@@ -1,0 +1,20 @@
+import { QUEUE_INGEST, QUEUE_SCRAPE } from '@coursehub/contracts';
+import { BullModule } from '@nestjs/bullmq';
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+
+/** BullMQ connection and the queues shared with the scraper node. */
+@Module({
+  imports: [
+    BullModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        connection: { url: config.getOrThrow<string>('REDIS_URL') },
+        defaultJobOptions: { removeOnComplete: 100, removeOnFail: 1000 },
+      }),
+    }),
+    BullModule.registerQueue({ name: QUEUE_SCRAPE }, { name: QUEUE_INGEST }),
+  ],
+  exports: [BullModule],
+})
+export class QueuesModule {}
