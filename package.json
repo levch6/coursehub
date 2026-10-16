@@ -1,0 +1,25 @@
+{
+  "name": "coursehub",
+  "private": true,
+  "description": "CourseHub — online course aggregator",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "postinstall": "pnpm --filter @coursehub/contracts run build",
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "dev": "pnpm -r --parallel --stream run dev",
+    "build": "pnpm -r run build",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "smoke:queue": "pnpm --filter @coursehub/api run smoke:queue"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.10"
+  }
+}

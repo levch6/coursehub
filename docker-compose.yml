@@ -1,0 +1,64 @@
+# Local infrastructure for development. Apps (api, worker, scraper, web) run as dev servers: `pnpm dev`.
+# Ports are bound to 127.0.0.1 only: Elasticsearch runs without security inside this setup.
+name: coursehub
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-coursehub}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-coursehub}
+      POSTGRES_DB: ${POSTGRES_DB:-coursehub}
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - pg-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8.10-alpine
+    # BullMQ requires noeviction: evicted keys would silently lose jobs
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  elasticsearch:
+    build: ./infra/elasticsearch
+    image: coursehub/elasticsearch:9.5.5
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: 'false'
+      ES_JAVA_OPTS: -Xms512m -Xmx1g
+      # dev laptops are often >90% full; don't flip indices to read-only because of it
+      cluster.routing.allocation.disk.threshold_enabled: 'false'
+    ports:
+      - '127.0.0.1:${ELASTICSEARCH_PORT:-9200}:9200'
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: curl -fs http://localhost:9200/_cluster/health || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.31
+    ports:
+      - '127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025'
+      - '127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025'
+
+volumes:
+  pg-data:
+  redis-data:
+  es-data:

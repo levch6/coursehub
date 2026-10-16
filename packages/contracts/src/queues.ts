@@ -1,0 +1,60 @@
+import type { RawCourse } from './raw-course.js';
+
+/**
+ * Queues connecting the core and the scraper node:
+ *
+ *   core (scheduler / Run Now) --scrape--> scraper node --ingest--> core worker
+ *
+ * The scraper node never talks to PostgreSQL or Elasticsearch; Redis is the only
+ * shared piece of infrastructure.
+ */
+export const QUEUE_SCRAPE = 'scrape';
+export const QUEUE_INGEST = 'ingest';
+
+export type ScrapeTrigger = 'cron' | 'manual';
+
+/** Job on the `scrape` queue: "sync this platform". Job id = runId. */
+export interface ScrapeJob {
+  /** Id of the scrape_runs row created by the core before enqueueing. */
+  runId: string;
+  /** Platform code (platforms.code): coursera, prometheus… */
+  platform: string;
+  trigger: ScrapeTrigger;
+  /** Cap on courses per run (platforms.max_courses). */
+  maxCourses?: number;
+}
+
+/**
+ * Job on the `ingest` queue: one batch of courses from a run.
+ * Job id = `${runId}-${batchIndex}` (BullMQ ids must not contain ':').
+ */
+export interface IngestBatch {
+  runId: string;
+  platform: string;
+  /** 0-based, consecutive within a run. */
+  batchIndex: number;
+  items: RawCourse[];
+  /** Per-course failures in this batch (fetch/parse errors). */
+  errors: ScrapeItemError[];
+  /** The last batch of the run: the core may finalize the run after processing it. */
+  final: boolean;
+  /** Total refs found by discovery; set on the final batch. */
+  discovered?: number;
+}
+
+export interface ScrapeItemError {
+  externalId?: string;
+  url?: string;
+  message: string;
+}
+
+/** Return value of a processed ingest job. */
+export interface IngestResult {
+  runId: string;
+  batchIndex: number;
+  received: number;
+  final: boolean;
+}
+
+export const ingestJobId = (runId: string, batchIndex: number): string =>
+  `${runId}-${batchIndex}`;
