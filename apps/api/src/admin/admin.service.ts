@@ -160,7 +160,13 @@ export class AdminService {
     const repo = this.dataSource.getRepository(Platform);
     const platform = await repo.findOneBy({ id });
     if (!platform) throw new NotFoundException(`Джерело ${id} не знайдено`);
-    await this.schedules.apply(await repo.save(repo.merge(platform, dto)));
+    const { isActive, name } = platform;
+    const saved = await repo.save(repo.merge(platform, dto));
+    await this.schedules.apply(saved);
+    // switched off: its courses leave the search; renamed: the cards change
+    if (saved.isActive !== isActive || saved.name !== name) {
+      await this.searchIndex.reindexPlatform(id);
+    }
     return (await this.platforms()).find((p) => p.id === id)!;
   }
 

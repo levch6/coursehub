@@ -59,21 +59,28 @@ export class SearchIndexer {
     });
 
     let indexed = 0;
-    for (let page = 0; ; page++) {
-      const courses = await this.courses()
-        .where('c.isStale = false')
-        .orderBy('c.id')
-        .skip(page * PAGE_SIZE)
-        .take(PAGE_SIZE)
-        .getMany();
-      if (courses.length === 0) break;
-      await this.bulk(
-        index,
-        courses.map((course) => ({ index: course })),
-      );
-      indexed += courses.length;
+    try {
+      for (let page = 0; ; page++) {
+        const courses = await this.courses()
+          .where('c.isStale = false')
+          .andWhere('p.isActive = true')
+          .orderBy('c.id')
+          .skip(page * PAGE_SIZE)
+          .take(PAGE_SIZE)
+          .getMany();
+        if (courses.length === 0) break;
+        await this.bulk(
+          index,
+          courses.map((course) => ({ index: course })),
+        );
+        indexed += courses.length;
+      }
+      await this.es.indices.refresh({ index });
+    } catch (error) {
+      // a half-filled index is never used: drop it instead of leaving an orphan
+      await this.es.indices.delete({ index }).catch(() => undefined);
+      throw error;
     }
-    await this.es.indices.refresh({ index });
 
     const previous = await this.aliasTargets();
     await this.es.indices.updateAliases({
@@ -89,20 +96,28 @@ export class SearchIndexer {
     return { index, indexed };
   }
 
-  /** After a sync: active courses of the platform indexed, stale ones removed. */
+  /**
+   * After a sync or a platform change: visible courses of the platform indexed,
+   * stale ones (all of them, if the platform is switched off) removed.
+   * Without the alias there is nothing to update: the index is built instead.
+   */
   async reindexPlatform(
     platformId: number,
   ): Promise<{ indexed: number; removed: number }> {
+    if (!(await this.es.indices.existsAlias({ name: this.alias }))) {
+      const { indexed } = await this.rebuild();
+      return { indexed, removed: 0 };
+    }
     const courses = await this.courses()
       .where('c.platformId = :platformId', { platformId })
       .getMany();
-    const active = courses.filter((c) => !c.isStale);
-    const stale = courses.filter((c) => c.isStale);
+    const visible = courses.filter((c) => !c.isStale && c.platform.isActive);
+    const hidden = courses.filter((c) => c.isStale || !c.platform.isActive);
     await this.bulk(this.alias, [
-      ...active.map((course) => ({ index: course })),
-      ...stale.map((course) => ({ delete: course.id })),
+      ...visible.map((course) => ({ index: course })),
+      ...hidden.map((course) => ({ delete: course.id })),
     ]);
-    return { indexed: active.length, removed: stale.length };
+    return { indexed: visible.length, removed: hidden.length };
   }
 
   private courses(): SelectQueryBuilder<Course> {
