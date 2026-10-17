@@ -37,19 +37,33 @@ pnpm dev           # contracts (watch), api + worker, scraper, web
 | Mailpit (локальна пошта) | http://localhost:8025             |
 | Elasticsearch            | http://localhost:9200             |
 
-Перевірка зв'язку ядро ↔ скрапер (при запущеному `pnpm dev`):
+## Синхронізація
+
+Запуск синку (при запущеному `pnpm dev`): ядро ставить джобу в чергу `scrape`, скрапер віддає курси пачками в `ingest`, воркер ядра нормалізує їх у проміжну таблицю й записує в каталог лише після успішного завершення всього запуску.
 
 ```bash
-pnpm smoke:queue             # джерело prometheus з fixtures/courses
-pnpm smoke:queue unknown     # завершиться помилкою: такого джерела немає
+pnpm sync prometheus                 # синк однієї платформи
+pnpm sync coursera:errors edx        # два запуски паралельно, перший з імітацією збоїв
 ```
+
+Сценарії `FixtureAdapter` (імітують поведінку справжнього джерела):
+
+| Сценарій     | Що відбувається                           | Очікуваний результат                           |
+| ------------ | ----------------------------------------- | ---------------------------------------------- |
+| `price-drop` | кожен третій платний курс дешевшає на 30% | `ok`, нові знімки в історії цін                |
+| `errors`     | 40% сторінок курсів відповідають помилкою | `failed` (stop-loss > 30%), каталог не змінено |
+| `empty`      | список курсів порожній                    | `failed`, каталог не змінено                   |
+| `shrink`     | у списку лише 5% курсів                   | `failed`, каталог не змінено                   |
+
+Курси, яких не бачили 3 успішні синки поспіль, приховуються як застарілі (не видаляються). Курс НБУ воркер оновлює щодня о 16:00 за Києвом і при старті.
 
 ## Команди
 
 ```bash
 pnpm lint          # oxlint (api, scraper, contracts), eslint (web)
 pnpm typecheck
-pnpm test          # vitest
+pnpm test          # unit-тести (vitest)
+pnpm test:integration  # інтеграційні тести на PostgreSQL (база coursehub_test створюється сама)
 pnpm build
 pnpm format        # prettier
 pnpm infra:down    # зупинити контейнери (дані лишаються у volumes)
@@ -59,4 +73,4 @@ pnpm --filter @coursehub/api db:generate src/database/migrations/<Name>  # мі�
 pnpm --filter @coursehub/api fixtures:generate        # перегенерувати демо-курси
 ```
 
-CI (GitHub Actions) запускає format:check, lint, typecheck, test і build на кожен push у `main` та на pull request.
+CI (GitHub Actions) запускає format:check, lint, typecheck, test, test:integration (з PostgreSQL у service-контейнері) і build на кожен push у `main` та на pull request.
