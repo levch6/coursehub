@@ -6,6 +6,7 @@ import {
   Post,
   Req,
   Res,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -72,7 +73,9 @@ export class AuthController {
         this.secure,
       );
     } catch (error) {
-      clearAuthCookies(res, this.secure);
+      // only a dead session is cleared: a database hiccup must not log the user out
+      if (error instanceof UnauthorizedException)
+        clearAuthCookies(res, this.secure);
       throw error;
     }
   }
