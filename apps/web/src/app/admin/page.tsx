@@ -5,20 +5,12 @@ import { Suspense, type ReactNode } from 'react';
 import { RunNowButton } from '@/components/admin/run-now-button';
 import { RunStatus } from '@/components/admin/run-status';
 import { requireAdmin } from '@/lib/admin';
-import { formatCount } from '@/lib/format';
+import { formatCount, formatShortDateTime } from '@/lib/format';
 import { getAsViewer } from '@/lib/session';
 
 export const metadata: Metadata = { title: 'Адмінка' };
 
-const dateTime = new Intl.DateTimeFormat('uk-UA', {
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone: 'Europe/Kyiv',
-});
-const when = (iso: string | null) =>
-  iso ? dateTime.format(new Date(iso)) : '—';
+const when = (iso: string | null) => (iso ? formatShortDateTime(iso) : '—');
 
 export default function AdminPage() {
   return (
