@@ -1,0 +1,190 @@
+import type {
+  IngestBatch,
+  IngestResult,
+  ScrapeItemError,
+} from '@coursehub/contracts';
+import { Injectable, Logger } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { commitCourses } from '../catalog/catalog-writer.js';
+import { Course } from '../catalog/entities/course.entity.js';
+import { coursesCount } from '../common/plural.js';
+import { Platform } from '../catalog/entities/platform.entity.js';
+import {
+  normalizeCourse,
+  type NormalizedCourse,
+} from '../normalization/index.js';
+import { RatesService } from '../rates/rates.service.js';
+import { ScrapeError } from './entities/scrape-error.entity.js';
+import { ScrapeRunItem } from './entities/scrape-run-item.entity.js';
+import { ScrapeRun } from './entities/scrape-run.entity.js';
+import { evaluateRun } from './run-evaluation.js';
+import { isRunId, OPEN_RUN_STATUSES } from './sync.service.js';
+
+const STAGING_CHUNK = 500;
+
+const errorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
+
+/**
+ * The core side of a sync: stages the batches sent by the scraper node and,
+ * once all of them are in, writes the run to the catalog or rejects it whole.
+ */
+@Injectable()
+export class IngestService {
+  private readonly logger = new Logger(IngestService.name);
+
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly rates: RatesService,
+  ) {}
+
+  async handleBatch(batch: IngestBatch): Promise<IngestResult> {
+    const { runId, batchIndex, final } = batch;
+    if (!isRunId(runId)) {
+      this.logger.warn(
+        `batch #${batchIndex} of unknown run "${runId}" ignored`,
+      );
+      return { runId, batchIndex, received: 0, final };
+    }
+
+    const rates = await this.rates.latest();
+    const items: NormalizedCourse[] = [];
+    const errors: ScrapeItemError[] = [...batch.errors];
+    for (const raw of batch.items) {
+      try {
+        items.push(normalizeCourse(raw, rates));
+      } catch (error) {
+        errors.push({
+          externalId: raw.externalId,
+          url: raw.url,
+          message: `Нормалізація: ${errorMessage(error)}`,
+        });
+      }
+    }
+
+    const accepted = await this.dataSource.transaction(async (manager) => {
+      // claims the batch: a retried or duplicated batch updates nothing
+      const claim = await manager
+        .createQueryBuilder()
+        .update(ScrapeRun)
+        .set({
+          status: 'running',
+          startedAt: () => 'COALESCE(started_at, now())',
+          errorsCount: () => 'errors_count + :errors',
+          receivedBatches: () => 'array_append(received_batches, :batchIndex)',
+          ...(final && {
+            batchesTotal: batchIndex + 1,
+            found: batch.discovered ?? 0,
+          }),
+        })
+        .where('id = :runId')
+        .andWhere('status IN (:...open)')
+        .andWhere('NOT (:batchIndex = ANY(received_batches))')
+        .setParameters({
+          runId,
+          batchIndex,
+          errors: errors.length,
+          open: OPEN_RUN_STATUSES,
+        })
+        .execute();
+      if (!claim.affected) return false;
+
+      for (let i = 0; i < items.length; i += STAGING_CHUNK) {
+        await manager.upsert(
+          ScrapeRunItem,
+          items
+            .slice(i, i + STAGING_CHUNK)
+            .map((data) => ({ runId, externalId: data.externalId, data })),
+          ['runId', 'externalId'],
+        );
+      }
+      if (errors.length > 0) {
+        await manager.insert(
+          ScrapeError,
+          errors.map((e) => ({
+            runId,
+            externalId: e.externalId ?? null,
+            url: e.url ?? null,
+            message: e.message,
+          })),
+        );
+      }
+      return true;
+    });
+    if (!accepted) {
+      this.logger.warn(
+        `run ${runId}: batch #${batchIndex} ignored (already processed or the run is closed)`,
+      );
+    }
+
+    await this.finalizeIfComplete(runId);
+    return { runId, batchIndex, received: accepted ? items.length : 0, final };
+  }
+
+  private async finalizeIfComplete(runId: string): Promise<void> {
+    const run = await this.dataSource
+      .getRepository(ScrapeRun)
+      .findOneBy({ id: runId });
+    if (
+      run?.status === 'running' &&
+      run.batchesTotal !== null &&
+      run.receivedBatches.length >= run.batchesTotal
+    ) {
+      await this.finalize(runId);
+    }
+  }
+
+  /** Writes the staged courses to the catalog if the run passes the checks. */
+  async finalize(runId: string): Promise<ScrapeRun | null> {
+    return this.dataSource.transaction(async (manager) => {
+      const run = await manager.findOne(ScrapeRun, {
+        where: { id: runId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (run?.status !== 'running') return run;
+
+      const staged = await manager.findBy(ScrapeRunItem, { runId });
+      const activeBefore = await manager.countBy(Course, {
+        platformId: run.platformId,
+        isStale: false,
+      });
+      const verdict = evaluateRun({
+        discovered: run.found,
+        staged: staged.length,
+        errors: run.errorsCount,
+        activeBefore,
+      });
+
+      const finishedAt = new Date();
+      if (verdict.ok) {
+        const result = await commitCourses(
+          manager,
+          run.platformId,
+          staged.map((item) => item.data),
+          { seenAt: finishedAt, markMissing: true },
+        );
+        run.status = 'ok';
+        run.created = result.created;
+        run.updated = result.updated;
+        run.message =
+          result.staled > 0
+            ? `Приховано як застарілі (давно не трапляються на платформі): ${coursesCount(result.staled)}`
+            : null;
+        await manager.update(Platform, run.platformId, {
+          lastRunAt: finishedAt,
+        });
+        this.logger.log(
+          `run ${runId}: ok, ${result.created} new, ${result.updated} changed, ${result.unchanged} unchanged, ${result.priceChangedIds.length} price changes, ${result.staled} stale`,
+        );
+      } else {
+        run.status = 'failed';
+        run.message = verdict.message;
+        this.logger.warn(`run ${runId}: rejected, ${verdict.message}`);
+      }
+      run.finishedAt = finishedAt;
+      await manager.save(run);
+      await manager.delete(ScrapeRunItem, { runId });
+      return run;
+    });
+  }
+}
