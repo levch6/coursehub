@@ -6,10 +6,11 @@ import { Suspense, type ReactNode } from 'react';
 import { CourseGrid } from '@/components/course-card';
 import { CompareToggle } from '@/components/compare';
 import { CoursePrice } from '@/components/course-price';
+import { PriceChart } from '@/components/price-chart';
 import { PlatformBadge } from '@/components/platform-badge';
 import { Rating } from '@/components/rating';
 import { WishlistButton } from '@/components/wishlist-button';
-import { getCourse } from '@/lib/api';
+import { getCourse, getPriceHistory } from '@/lib/api';
 import { getViewer } from '@/lib/session';
 import {
   ACCESS_LABELS,
@@ -83,6 +84,18 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
               <p className="mt-2 leading-relaxed">{course.description}</p>
             </section>
           )}
+
+          <section className="mt-8">
+            <h2 className="text-lg font-semibold">Історія ціни</h2>
+            <p className="mt-1 mb-3 text-sm text-muted">
+              Ціна в гривнях за курсом НБУ на день зміни; нова точка
+              зʼявляється, коли платформа змінює ціну.
+            </p>
+            <PriceChart
+              points={await getPriceHistory(course.id)}
+              until={course.lastSeenAt}
+            />
+          </section>
 
           {course.syllabus.length > 0 && (
             <section className="mt-8">
@@ -221,7 +234,7 @@ function Sidebar({
       >
         Перейти до курсу на {course.platform.name} ↗
       </a>
-      <div className="mt-2 grid grid-cols-2 gap-2">
+      <div className="mt-2 grid gap-2">
         <WishlistButton
           courseId={course.id}
           saved={viewer.savedIds.has(course.id)}
