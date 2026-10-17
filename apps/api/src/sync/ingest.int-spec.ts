@@ -1,0 +1,283 @@
+import type {
+  IngestBatch,
+  RawCourse,
+  ScrapeItemError,
+} from '@coursehub/contracts';
+import type { DataSource } from 'typeorm';
+import { STALE_AFTER_MISSED_RUNS } from '../catalog/catalog-writer.js';
+import { CoursePrice } from '../catalog/entities/course-price.entity.js';
+import { Course } from '../catalog/entities/course.entity.js';
+import { Platform } from '../catalog/entities/platform.entity.js';
+import type { RatesService } from '../rates/rates.service.js';
+import { createTestDataSource, resetDatabase } from '../test/test-database.js';
+import { ScrapeError } from './entities/scrape-error.entity.js';
+import { ScrapeRunItem } from './entities/scrape-run-item.entity.js';
+import { ScrapeRun } from './entities/scrape-run.entity.js';
+import { IngestService } from './ingest.service.js';
+
+const rates = {
+  latest: async () => ({ USD: 40, EUR: 45 }),
+} as unknown as RatesService;
+
+const course = (n: number, overrides: Partial<RawCourse> = {}): RawCourse => ({
+  externalId: `c${n}`,
+  url: `https://example.org/c${n}`,
+  title: `Course ${n}`,
+  language: 'English',
+  level: 'Beginner',
+  price: { amount: 10, currency: 'USD' },
+  scrapedAt: '2026-10-17T00:00:00.000Z',
+  raw: { n },
+  ...overrides,
+});
+const courses = (count: number) =>
+  Array.from({ length: count }, (_, i) => course(i + 1));
+
+function batches(
+  runId: string,
+  items: RawCourse[],
+  errors: ScrapeItemError[],
+  size: number,
+): IngestBatch[] {
+  const result: IngestBatch[] = [];
+  for (let i = 0; i < Math.max(items.length, 1); i += size) {
+    result.push({
+      runId,
+      platform: 'demo',
+      batchIndex: result.length,
+      items: items.slice(i, i + size),
+      errors: [],
+      final: false,
+    });
+  }
+  const last = result.at(-1)!;
+  last.final = true;
+  last.errors = errors;
+  last.discovered = items.length + errors.length;
+  return result;
+}
+
+describe('sync pipeline (PostgreSQL)', () => {
+  let ds: DataSource;
+  let ingest: IngestService;
+  let platformId: number;
+
+  beforeAll(async () => {
+    ds = await createTestDataSource();
+  });
+  afterAll(() => ds.destroy());
+
+  beforeEach(async () => {
+    await resetDatabase(ds);
+    platformId = (
+      await ds.getRepository(Platform).save({
+        code: 'demo',
+        name: 'Demo',
+        baseUrl: 'https://example.org',
+        parseType: 'api',
+      })
+    ).id;
+    ingest = new IngestService(ds, rates);
+  });
+
+  async function newRun(): Promise<string> {
+    const run = await ds
+      .getRepository(ScrapeRun)
+      .save({ platformId, trigger: 'manual' });
+    return run.id;
+  }
+
+  /** A whole run as the scraper node would send it. */
+  async function sync(
+    items: RawCourse[],
+    { errors = [] as ScrapeItemError[], batchSize = 2 } = {},
+  ): Promise<ScrapeRun> {
+    const runId = await newRun();
+    for (const batch of batches(runId, items, errors, batchSize)) {
+      await ingest.handleBatch(batch);
+    }
+    return ds.getRepository(ScrapeRun).findOneByOrFail({ id: runId });
+  }
+
+  const catalog = () =>
+    ds
+      .getRepository(Course)
+      .find({ where: { platformId }, order: { id: 'ASC' } });
+  const priceCount = () => ds.getRepository(CoursePrice).count();
+
+  it('fills an empty catalog', async () => {
+    const run = await sync(courses(5));
+
+    expect(run).toMatchObject({
+      status: 'ok',
+      found: 5,
+      created: 5,
+      updated: 0,
+    });
+    expect(run.finishedAt).toBeInstanceOf(Date);
+    const stored = await catalog();
+    expect(stored).toHaveLength(5);
+    expect(stored[0]).toMatchObject({
+      title: 'Course 1',
+      language: 'en',
+      level: 'beginner',
+      priceUah: 400,
+      accessType: 'paid',
+    });
+    expect(await priceCount()).toBe(5);
+    expect(await ds.getRepository(ScrapeRunItem).count()).toBe(0);
+  });
+
+  it('updates on a repeated run instead of duplicating', async () => {
+    await sync(courses(5));
+    const repeated = await sync(courses(5));
+    expect(repeated).toMatchObject({ status: 'ok', created: 0, updated: 0 });
+
+    const renamed = courses(5);
+    renamed[2] = course(3, { title: 'Course 3, second edition' });
+    const changed = await sync(renamed);
+    expect(changed).toMatchObject({ status: 'ok', created: 0, updated: 1 });
+    expect(await catalog()).toHaveLength(5);
+  });
+
+  it('stores a price snapshot only when the platform changes the price', async () => {
+    await sync(courses(5));
+    const cheaper = courses(5);
+    cheaper[0] = course(1, { price: { amount: 7, currency: 'USD' } });
+
+    const run = await sync(cheaper);
+
+    expect(run).toMatchObject({ status: 'ok', updated: 1 });
+    expect(await priceCount()).toBe(6);
+    const history = await ds.getRepository(CoursePrice).find({
+      where: { courseId: (await catalog())[0].id },
+      order: { capturedAt: 'ASC' },
+    });
+    expect(history.map((p) => p.priceOriginal)).toEqual([10, 7]);
+  });
+
+  it('stop-loss: 40% errors fail the run and leave the catalog untouched', async () => {
+    await sync(courses(10));
+    const before = await catalog();
+
+    const failing = courses(10).map((c) => ({ ...c, title: `${c.title}!` }));
+    const run = await sync(failing.slice(0, 6), {
+      errors: failing.slice(6).map((c) => ({
+        externalId: c.externalId,
+        message: 'HTTP 503',
+      })),
+    });
+
+    expect(run.status).toBe('failed');
+    expect(run.message).toMatch(/Stop-loss: помилки у 40%/);
+    expect(run.errorsCount).toBe(4);
+    expect(await catalog()).toEqual(before);
+    expect(await ds.getRepository(ScrapeError).countBy({ runId: run.id })).toBe(
+      4,
+    );
+    expect(await ds.getRepository(ScrapeRunItem).count()).toBe(0);
+  });
+
+  it('rejects an empty discovery when the catalog has courses', async () => {
+    await sync(courses(5));
+
+    const run = await sync([]);
+
+    expect(run.status).toBe('failed');
+    expect(run.message).toMatch(/жодного курсу/);
+    expect((await catalog()).every((c) => !c.isStale)).toBe(true);
+  });
+
+  it(`hides a course missed by ${STALE_AFTER_MISSED_RUNS} runs in a row, and brings it back`, async () => {
+    await sync(courses(5));
+    for (let i = 1; i <= STALE_AFTER_MISSED_RUNS; i++) {
+      await sync(courses(4));
+      const missing = (await catalog())[4];
+      expect(missing).toMatchObject({
+        missedRuns: i,
+        isStale: i === STALE_AFTER_MISSED_RUNS,
+      });
+    }
+
+    const back = await sync(courses(5));
+    expect(back).toMatchObject({ status: 'ok', updated: 1 });
+    expect((await catalog())[4]).toMatchObject({
+      missedRuns: 0,
+      isStale: false,
+    });
+  });
+
+  it('ignores a batch delivered twice', async () => {
+    const runId = await newRun();
+    const [first, last] = batches(runId, courses(4), [], 2);
+    const withError = { ...first, errors: [{ message: 'timeout' }] };
+
+    await ingest.handleBatch(withError);
+    await ingest.handleBatch(withError);
+    await ingest.handleBatch(last);
+
+    const run = await ds
+      .getRepository(ScrapeRun)
+      .findOneByOrFail({ id: runId });
+    expect(run).toMatchObject({ status: 'ok', created: 4, errorsCount: 1 });
+  });
+
+  it('waits for every batch when the final one arrives first', async () => {
+    const runId = await newRun();
+    const [first, second, last] = batches(runId, courses(6), [], 2);
+
+    await ingest.handleBatch(last);
+    await ingest.handleBatch(first);
+    let run = await ds.getRepository(ScrapeRun).findOneByOrFail({ id: runId });
+    expect(run.status).toBe('running');
+
+    await ingest.handleBatch(second);
+    run = await ds.getRepository(ScrapeRun).findOneByOrFail({ id: runId });
+    expect(run).toMatchObject({ status: 'ok', created: 6 });
+  });
+
+  it('a failing platform does not affect another one', async () => {
+    const other = await ds.getRepository(Platform).save({
+      code: 'other',
+      name: 'Other',
+      baseUrl: 'https://example.com',
+      parseType: 'scraping',
+    });
+    await sync(courses(10));
+
+    // interleaved batches of two runs: one fails the stop-loss, the other succeeds
+    const failingRun = await newRun();
+    const okRun = (
+      await ds
+        .getRepository(ScrapeRun)
+        .save({ platformId: other.id, trigger: 'manual' })
+    ).id;
+    const failing = batches(
+      failingRun,
+      courses(4),
+      [
+        { message: 'HTTP 503' },
+        { message: 'HTTP 503' },
+        { message: 'HTTP 503' },
+      ],
+      2,
+    );
+    const ok = batches(okRun, courses(4), [], 2);
+    for (let i = 0; i < 2; i++) {
+      await ingest.handleBatch(failing[i]);
+      await ingest.handleBatch(ok[i]);
+    }
+
+    const runs = ds.getRepository(ScrapeRun);
+    expect((await runs.findOneByOrFail({ id: failingRun })).status).toBe(
+      'failed',
+    );
+    expect(await runs.findOneByOrFail({ id: okRun })).toMatchObject({
+      status: 'ok',
+      created: 4,
+    });
+    expect(
+      await ds.getRepository(Course).countBy({ platformId: other.id }),
+    ).toBe(4);
+  });
+});
