@@ -1,0 +1,163 @@
+# Production: the core stack on the main server (the scraper node runs elsewhere,
+# see docker-compose.scraper.yml). Only Caddy is public; Redis is published on a
+# private address for the scraper node (REDIS_PUBLISH, e.g. the Tailscale IP).
+#
+#   docker compose -f docker-compose.prod.yml up -d --build
+name: coursehub-prod
+
+x-app: &app
+  restart: unless-stopped
+  env_file: .env
+  environment: &app-env
+    NODE_ENV: production
+    DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+    ELASTICSEARCH_URL: http://elasticsearch:9200
+  depends_on: &app-deps
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    elasticsearch:
+      condition: service_healthy
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [web, api]
+
+  web:
+    image: coursehub/web
+    build: { context: ., target: web }
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:4000
+    depends_on: [api]
+
+  # applies pending migrations, then exits; api and worker start after it
+  migrate:
+    <<: *app
+    image: coursehub/api
+    build: { context: ., target: api }
+    restart: 'no'
+    command:
+      [
+        'node',
+        'node_modules/typeorm/cli.js',
+        'migration:run',
+        '-d',
+        'dist/database/data-source.js',
+      ]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    image: coursehub/api
+    environment:
+      <<: *app-env
+      APP_ROLE: api
+    depends_on:
+      <<: *app-deps
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    image: coursehub/api
+    environment:
+      <<: *app-env
+      APP_ROLE: worker
+    depends_on:
+      <<: *app-deps
+      migrate:
+        condition: service_completed_successfully
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pg-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:8.10-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory-policy noeviction --requirepass ${REDIS_PASSWORD}
+    ports:
+      # private address only: the scraper node reaches the queues through it
+      - '${REDIS_PUBLISH:-127.0.0.1:6379}:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'redis-cli -a "$${REDIS_PASSWORD}" --no-auth-warning ping',
+        ]
+      interval: 5s
+      retries: 20
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+  elasticsearch:
+    build: ./infra/elasticsearch
+    image: coursehub/elasticsearch:9.5.5
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: 'false'
+      ES_JAVA_OPTS: -Xms512m -Xmx1g
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: curl -fs http://localhost:9200/_cluster/health || exit 1
+      interval: 10s
+      retries: 30
+
+  # nightly pg_dump, 7 days kept in ./backups
+  backup:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    volumes:
+      - ./backups:/backups
+    entrypoint:
+      - sh
+      - -c
+      - |
+        while true; do
+          pg_dump --format=custom --file=/backups/coursehub-$$(date +%Y-%m-%d).dump \
+            && find /backups -name 'coursehub-*.dump' -mtime +7 -delete
+          sleep 86400
+        done
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  caddy-data:
+  pg-data:
+  redis-data:
+  es-data:
