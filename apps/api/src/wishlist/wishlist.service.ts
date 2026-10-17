@@ -46,7 +46,7 @@ export class WishlistService {
     const course = await this.dataSource
       .getRepository(Course)
       .findOneBy({ id: courseId });
-    if (!course) throw new NotFoundException(`Course ${courseId} not found`);
+    if (!course) throw new NotFoundException(`Курс ${courseId} не знайдено`);
     await this.items
       .createQueryBuilder()
       .insert()
@@ -61,7 +61,7 @@ export class WishlistService {
       { alertEnabled },
     );
     if (!result.affected)
-      throw new NotFoundException('Course is not in the wishlist');
+      throw new NotFoundException('Цього курсу немає в обраному');
   }
 
   async remove(userId: string, courseId: number): Promise<void> {

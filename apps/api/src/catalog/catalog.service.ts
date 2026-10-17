@@ -76,7 +76,7 @@ export class CatalogService {
     const course = await this.withRelations()
       .where('c.id = :id', { id })
       .getOne();
-    if (!course) throw new NotFoundException(`Course ${id} not found`);
+    if (!course) throw new NotFoundException(`Курс ${id} не знайдено`);
 
     const categories: Array<{ id: number; slug: string; name: string }> =
       await this.courses.query(
