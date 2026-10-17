@@ -148,6 +148,24 @@ async function Comparison({
   }
 
   const courses = await getCompared(ids.join(','));
+  // a shared link to courses that are gone: keep the visitor's own selection
+  if (courses.length === 0) {
+    return (
+      <div className="mt-6 rounded-xl border border-dashed border-border p-10 text-center">
+        <p className="font-medium">Курсів із цього посилання вже немає</p>
+        <p className="mt-1 text-sm text-muted">
+          <Link href="/compare" className="text-accent hover:underline">
+            Відкрийте своє порівняння
+          </Link>{' '}
+          або оберіть курси в{' '}
+          <Link href="/courses" className="text-accent hover:underline">
+            каталозі
+          </Link>
+          .
+        </p>
+      </div>
+    );
+  }
   const shownIds = courses.map((c) => c.id);
   return (
     <div className="mt-6 overflow-x-auto rounded-xl border border-border bg-card">
