@@ -22,10 +22,14 @@ export class IngestProcessor extends WorkerHost {
     return this.ingest.handleBatch(job.data);
   }
 
-  /** A batch that failed for good fails its run: the catalog stays untouched. */
+  /**
+   * A batch that failed for good fails its run: the catalog stays untouched.
+   * "For good" is `finishedOn`, set only when no retry follows: a job that
+   * stalled twice fails at once with attemptsMade still below its attempts.
+   */
   @OnWorkerEvent('failed')
   async onFailed(job: Job<IngestBatch> | undefined, error: Error) {
-    if (!job || job.attemptsMade < (job.opts.attempts ?? 1)) return;
+    if (!job?.finishedOn) return;
     await this.sync.failRun(
       job.data.runId,
       `Не вдалося обробити пачку #${job.data.batchIndex}: ${error.message}`,
