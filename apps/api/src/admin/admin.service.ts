@@ -24,7 +24,7 @@ import { REDIS } from '../redis/redis.module.js';
 import { SearchIndexQueue } from '../search/search-index.queue.js';
 import { ScrapeError } from '../sync/entities/scrape-error.entity.js';
 import { ScrapeRun } from '../sync/entities/scrape-run.entity.js';
-import { nextRun, SyncSchedules } from '../sync/sync-schedules.js';
+import { nextRun, safeNextRun, SyncSchedules } from '../sync/sync-schedules.js';
 import type { CreatePlatformDto, UpdatePlatformDto } from './admin.dto.js';
 
 const toRunSummary = (run: ScrapeRun): ScrapeRunSummary => ({
@@ -89,7 +89,7 @@ export class AdminService {
       this.runs(10),
       this.redis.get(SCRAPER_HEARTBEAT_KEY).catch(() => null),
     ]);
-    const beat = heartbeat ? (JSON.parse(heartbeat) as ScraperHeartbeat) : null;
+    const beat = parseHeartbeat(heartbeat);
     return {
       courses: { active, stale },
       platforms: { total, active: activePlatforms },
@@ -133,7 +133,8 @@ export class AdminService {
         maxCourses: p.maxCourses,
         courses: counts.find((c) => c.platform_id === p.id)?.count ?? 0,
         lastRun: lastRun ? toRunSummary(lastRun) : null,
-        nextRunAt: p.isActive && p.cronExpr ? nextRun(p.cronExpr) : null,
+        // the page still opens when a bad cron got into the database
+        nextRunAt: p.isActive && p.cronExpr ? safeNextRun(p.cronExpr) : null,
       };
     });
   }
@@ -221,5 +222,14 @@ export class AdminService {
       await assignCategories(manager, platform.id);
     });
     await this.searchIndex.reindexPlatform(platform.id);
+  }
+}
+
+function parseHeartbeat(value: string | null): ScraperHeartbeat | null {
+  if (!value) return null;
+  try {
+    return JSON.parse(value) as ScraperHeartbeat;
+  } catch {
+    return null;
   }
 }

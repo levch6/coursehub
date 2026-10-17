@@ -22,6 +22,15 @@ export function nextRun(cronExpr: string, from = new Date()): string {
     .toISOString()!;
 }
 
+/** For display: a bad expression already in the database gives null, not an error. */
+export function safeNextRun(cronExpr: string): string | null {
+  try {
+    return nextRun(cronExpr);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Mirrors each platform's cron expression into a BullMQ job scheduler; the
  * scheduled job starts a run exactly as "Run Now" does. Schedulers live in
