@@ -30,6 +30,8 @@ export class WishlistService {
       basePriceUah: item.basePriceUah,
       alertEnabled: item.alertEnabled,
       history: histories.get(item.courseId) ?? [],
+      stale: item.course.isStale,
+      lastSeenAt: item.course.lastSeenAt.toISOString(),
     }));
   }
 
