@@ -23,7 +23,8 @@
     "user:admin": "pnpm --filter @coursehub/api run user:admin",
     "db:migrate": "pnpm --filter @coursehub/api run db:migrate",
     "db:revert": "pnpm --filter @coursehub/api run db:revert",
-    "db:seed": "pnpm --filter @coursehub/api run db:seed"
+    "db:seed": "pnpm --filter @coursehub/api run db:seed",
+    "db:check": "pnpm --filter @coursehub/api run db:check"
   },
   "devDependencies": {
     "prettier": "^3.9.10"

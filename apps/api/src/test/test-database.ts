@@ -19,7 +19,7 @@ const MIGRATIONS = Object.values(
 ).flatMap((module) => Object.values(module));
 
 /** TEST_DATABASE_URL, or DATABASE_URL with the database renamed to coursehub_test. */
-function testDatabaseUrl(): string {
+export function testDatabaseUrl(): string {
   loadEnvFiles();
   if (process.env.TEST_DATABASE_URL) return process.env.TEST_DATABASE_URL;
   const url = new URL(
