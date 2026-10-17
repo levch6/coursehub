@@ -125,7 +125,7 @@ export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
       {error && (
         <p
           role="alert"
-          className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600"
+          className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger"
         >
           {error}
         </p>

@@ -78,7 +78,7 @@ async function Dashboard() {
           label="Вузол скрапера"
           value={
             <span
-              className={`inline-flex items-center gap-2 text-lg ${scraper.online ? 'text-success' : 'text-red-600'}`}
+              className={`inline-flex items-center gap-2 text-lg ${scraper.online ? 'text-success' : 'text-danger'}`}
             >
               <span aria-hidden>{scraper.online ? '●' : '○'}</span>
               {scraper.online ? 'Онлайн' : 'Офлайн'}

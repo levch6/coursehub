@@ -47,8 +47,8 @@ export function WishlistButton({
         onClick={() => (loggedIn ? toggle(!saved) : setAsking(true))}
         className={
           variant === 'icon'
-            ? `relative z-10 flex size-8 items-center justify-center rounded-full border border-border bg-card text-base hover:border-accent ${saved ? 'text-red-500' : 'text-muted'}`
-            : `flex h-11 w-full items-center justify-center gap-2 rounded-lg border font-medium ${saved ? 'border-red-500/40 text-red-600' : 'border-border hover:border-accent'}`
+            ? `relative z-10 flex size-8 items-center justify-center rounded-full border border-border bg-card text-base hover:border-accent ${saved ? 'text-danger' : 'text-muted'}`
+            : `flex h-11 w-full items-center justify-center gap-2 rounded-lg border font-medium ${saved ? 'border-danger/40 text-danger' : 'border-border hover:border-accent'}`
         }
       >
         <span aria-hidden>{saved ? '♥' : '♡'}</span>

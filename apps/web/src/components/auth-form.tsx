@@ -48,9 +48,7 @@ export function AuthForm({
     <form onSubmit={submit} className="space-y-3">
       {register && (
         <label className="block text-sm">
-          <span className="mb-1 block text-muted">
-            Ім&apos;я (необов&apos;язково)
-          </span>
+          <span className="mb-1 block text-muted">Імʼя (необовʼязково)</span>
           <input
             name="fullName"
             autoComplete="name"
@@ -92,13 +90,13 @@ export function AuthForm({
           type="checkbox"
           className="size-4 accent-accent"
         />
-        Запам&apos;ятати мене
+        Запамʼятати мене
       </label>
 
       {error && (
         <p
           role="alert"
-          className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600"
+          className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger"
         >
           {error}
         </p>

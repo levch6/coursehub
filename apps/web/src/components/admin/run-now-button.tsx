@@ -32,10 +32,10 @@ export function RunNowButton({
         }}
         className="rounded-lg bg-accent px-3 py-1 text-xs font-medium text-accent-foreground hover:opacity-90 disabled:opacity-50"
       >
-        {state.pending ? 'Запуск…' : 'Run Now'}
+        {state.pending ? 'Запуск…' : 'Запустити зараз'}
       </button>
       {state.error && (
-        <span role="alert" className="mt-1 text-xs text-red-600">
+        <span role="alert" className="mt-1 text-xs text-danger">
           {state.error}
         </span>
       )}

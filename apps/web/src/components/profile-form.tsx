@@ -44,7 +44,7 @@ export function ProfileForm({ user }: { user: UserProfile }) {
         <input value={user.email} disabled className={`${input} opacity-70`} />
       </label>
       <label className="block text-sm">
-        <span className="mb-1 block text-muted">Ім&apos;я</span>
+        <span className="mb-1 block text-muted">Імʼя</span>
         <input
           name="fullName"
           defaultValue={user.fullName ?? ''}

@@ -29,7 +29,7 @@ function Message({
   return (
     <p
       role={kind === 'error' ? 'alert' : 'status'}
-      className={`rounded-lg px-3 py-2 text-sm ${kind === 'ok' ? 'bg-success/10 text-success' : 'bg-red-500/10 text-red-600'}`}
+      className={`rounded-lg px-3 py-2 text-sm ${kind === 'ok' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}
     >
       {children}
     </p>
