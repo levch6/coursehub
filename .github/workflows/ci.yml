@@ -22,6 +22,16 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
+      # queues for the HTTP tests of the whole API module graph
+      redis:
+        image: redis:8.10-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v7
       # started early: it boots while dependencies install and linters run
@@ -49,8 +59,13 @@ jobs:
       - run: pnpm test:integration
         env:
           TEST_DATABASE_URL: postgresql://coursehub:coursehub@localhost:5432/coursehub_test
+          REDIS_URL: redis://localhost:6379
           ELASTICSEARCH_URL: http://localhost:9200
       - run: pnpm build
+      # entities and migrations agree (the test database is migrated by now)
+      - run: pnpm db:check
+        env:
+          DATABASE_URL: postgresql://coursehub:coursehub@localhost:5432/coursehub_test
 
   # the production images must keep building (no push: deployment is manual)
   docker:

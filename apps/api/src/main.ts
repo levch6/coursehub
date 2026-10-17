@@ -1,12 +1,11 @@
 import './config/load-env.js';
-import { Logger, ValidationPipe } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import cookieParser from 'cookie-parser';
-import helmet from 'helmet';
 import { AppModule } from './app.module.js';
 import { parseRole } from './config/env.js';
+import { configureHttpApp } from './http-app.js';
 
 async function bootstrap() {
   const role = parseRole(process.env.APP_ROLE);
@@ -25,18 +24,7 @@ async function bootstrap() {
     AppModule.forRole(role),
   );
   app.enableShutdownHooks();
-  // client IPs (rate limits) come from X-Forwarded-For set by Next.js / the reverse proxy
-  app.set('trust proxy', ['loopback', 'linklocal', 'uniquelocal']);
-  app.use(helmet());
-  app.use(cookieParser());
-  app.setGlobalPrefix('api', { exclude: ['health'] });
-  app.useGlobalPipes(
-    new ValidationPipe({
-      transform: true,
-      whitelist: true,
-      forbidNonWhitelisted: true,
-    }),
-  );
+  configureHttpApp(app);
   const port = app.get(ConfigService).getOrThrow<number>('API_PORT');
   await app.listen(port);
   logger.log(`API (role: ${role}) listening on http://localhost:${port}`);
