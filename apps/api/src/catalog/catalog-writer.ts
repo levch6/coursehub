@@ -1,4 +1,5 @@
 import { In, type EntityManager } from 'typeorm';
+import { updateReturning } from '../common/sql.js';
 import { slugify, type NormalizedCourse } from '../normalization/index.js';
 import { assignCategories } from './category-assignment.js';
 import { courseChanged, priceChanged, type CourseRow } from './course-diff.js';
@@ -133,7 +134,8 @@ export async function commitCourses(
   await assignCategories(manager, platformId);
 
   if (markMissing) {
-    const missed: Array<{ became_stale: boolean }> = await manager.query(
+    const missed = await updateReturning<{ became_stale: boolean }>(
+      manager,
       `UPDATE courses
        SET missed_runs = missed_runs + 1,
            is_stale = missed_runs + 1 >= $3

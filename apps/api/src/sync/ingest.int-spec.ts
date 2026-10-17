@@ -9,6 +9,7 @@ import { CoursePrice } from '../catalog/entities/course-price.entity.js';
 import { Course } from '../catalog/entities/course.entity.js';
 import { Platform } from '../catalog/entities/platform.entity.js';
 import type { RatesService } from '../rates/rates.service.js';
+import type { AlertsQueue } from '../alerts/alerts.queue.js';
 import type { SearchIndexQueue } from '../search/search-index.queue.js';
 import { createTestDataSource, resetDatabase } from '../test/test-database.js';
 import { ScrapeError } from './entities/scrape-error.entity.js';
@@ -63,6 +64,7 @@ describe('sync pipeline (PostgreSQL)', () => {
   let ingest: IngestService;
   let platformId: number;
   let reindexed: number[];
+  let priceChecks: number[][];
 
   beforeAll(async () => {
     ds = await createTestDataSource();
@@ -80,11 +82,21 @@ describe('sync pipeline (PostgreSQL)', () => {
       })
     ).id;
     reindexed = [];
-    ingest = new IngestService(ds, rates, {
-      reindexPlatform: async (id: number) => {
-        reindexed.push(id);
-      },
-    } as unknown as SearchIndexQueue);
+    priceChecks = [];
+    ingest = new IngestService(
+      ds,
+      rates,
+      {
+        reindexPlatform: async (id: number) => {
+          reindexed.push(id);
+        },
+      } as unknown as SearchIndexQueue,
+      {
+        checkPrices: async (ids: number[]) => {
+          priceChecks.push(ids);
+        },
+      } as unknown as AlertsQueue,
+    );
   });
 
   async function newRun(): Promise<string> {
@@ -162,6 +174,8 @@ describe('sync pipeline (PostgreSQL)', () => {
       order: { capturedAt: 'ASC' },
     });
     expect(history.map((p) => p.priceOriginal)).toEqual([10, 7]);
+    // the changed course goes on to the price alert check
+    expect(priceChecks.at(-1)).toEqual([history[0].courseId]);
   });
 
   it('stop-loss: 40% errors fail the run and leave the catalog untouched', async () => {
@@ -208,6 +222,12 @@ describe('sync pipeline (PostgreSQL)', () => {
         isStale: i === STALE_AFTER_MISSED_RUNS,
       });
     }
+
+    // the third miss hides the course and the run reports it
+    const runs = await ds
+      .getRepository(ScrapeRun)
+      .find({ order: { createdAt: 'DESC' }, take: 1 });
+    expect(runs[0].message).toMatch(/застарілі.*1 курс/);
 
     const back = await sync(courses(5));
     expect(back).toMatchObject({ status: 'ok', updated: 1 });
