@@ -1,4 +1,9 @@
-import type { AccessType, CourseLevel, CourseSort } from '@coursehub/contracts';
+import type {
+  AccessType,
+  CourseLevel,
+  CourseSort,
+  NotificationFrequency,
+} from '@coursehub/contracts';
 
 const uah = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 });
 const compact = new Intl.NumberFormat('uk-UA', {
@@ -82,4 +87,11 @@ export const PLATFORM_COLORS: Record<string, string> = {
   edx: '#d23228',
   prometheus: '#f05a28',
   edera: '#16a34a',
+};
+
+export const FREQUENCY_LABELS: Record<NotificationFrequency, string> = {
+  instant: 'Одразу, щойно ціна знизиться',
+  daily: 'Щоденний дайджест',
+  weekly: 'Щотижневий дайджест',
+  never: 'Не надсилати листи',
 };

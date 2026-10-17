@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import Link from 'next/link';
+import { Suspense } from 'react';
+import { CompareBar } from '@/components/compare';
+import { UserMenu } from '@/components/user-menu';
 import './globals.css';
 
 const inter = Inter({
@@ -33,10 +36,22 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
               >
                 Каталог
               </Link>
+              <Link
+                href="/compare"
+                className="text-muted hover:text-foreground"
+              >
+                Порівняння
+              </Link>
             </nav>
+            <div className="ml-auto">
+              <Suspense fallback={null}>
+                <UserMenu />
+              </Suspense>
+            </div>
           </div>
         </header>
         <div className="flex-1">{children}</div>
+        <CompareBar />
         <footer className="border-t border-border py-6 text-sm text-muted">
           <div className="mx-auto max-w-7xl px-4">
             CourseHub збирає курси з Coursera, Udemy, edX, Prometheus та EdEra.

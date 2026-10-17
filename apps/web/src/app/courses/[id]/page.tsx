@@ -4,10 +4,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
 import { CourseGrid } from '@/components/course-card';
+import { CompareToggle } from '@/components/compare';
 import { CoursePrice } from '@/components/course-price';
 import { PlatformBadge } from '@/components/platform-badge';
 import { Rating } from '@/components/rating';
+import { WishlistButton } from '@/components/wishlist-button';
 import { getCourse } from '@/lib/api';
+import { getViewer } from '@/lib/session';
 import {
   ACCESS_LABELS,
   formatDate,
@@ -120,7 +123,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
         </article>
 
         <aside>
-          <Sidebar course={course} />
+          <Sidebar course={course} viewer={await getViewer()} />
         </aside>
       </div>
 
@@ -134,7 +137,13 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
-function Sidebar({ course }: { course: CourseDetail }) {
+function Sidebar({
+  course,
+  viewer,
+}: {
+  course: CourseDetail;
+  viewer: Awaited<ReturnType<typeof getViewer>>;
+}) {
   const facts: Array<[string, ReactNode]> = [
     ['Платформа', course.platform.name],
     [
@@ -194,6 +203,15 @@ function Sidebar({ course }: { course: CourseDetail }) {
       >
         Перейти до курсу на {course.platform.name} ↗
       </a>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <WishlistButton
+          courseId={course.id}
+          saved={viewer.savedIds.has(course.id)}
+          loggedIn={viewer.user !== null}
+          variant="full"
+        />
+        <CompareToggle courseId={course.id} variant="full" />
+      </div>
       <dl className="mt-5 space-y-2.5 text-sm">
         {facts
           .filter(([, value]) => value)
