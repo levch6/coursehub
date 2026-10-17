@@ -23,6 +23,8 @@ export class MailService {
       host: config.get<string>('SMTP_HOST') || 'localhost',
       port,
       secure: port === 465,
+      // 587 is STARTTLS: refuse to send credentials if the server does not upgrade
+      requireTLS: port === 587,
       auth: user ? { user, pass: config.get<string>('SMTP_PASS') } : undefined,
     });
     this.from =
@@ -31,6 +33,12 @@ export class MailService {
 
   async send(mail: Mail): Promise<void> {
     await this.transport.sendMail({ from: this.from, ...mail });
-    this.logger.log(`mail "${mail.subject}" sent to ${mail.to}`);
+    this.logger.log(`mail "${mail.subject}" sent to ${maskEmail(mail.to)}`);
   }
+}
+
+/** Logs keep no full addresses: o***@example.com. */
+export function maskEmail(email: string): string {
+  const at = email.indexOf('@');
+  return at > 0 ? `${email[0]}***${email.slice(at)}` : '***';
 }
