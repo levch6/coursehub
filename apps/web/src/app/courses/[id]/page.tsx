@@ -108,17 +108,23 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
             </section>
           )}
 
-          {course.sourceCategories.length > 0 && (
+          {course.categories.length > 0 && (
             <div className="mt-8 flex flex-wrap gap-2">
-              {course.sourceCategories.map((category) => (
-                <span
-                  key={category}
-                  className="rounded-full bg-accent-soft px-3 py-1 text-xs"
+              {course.categories.map((category) => (
+                <Link
+                  key={category.slug}
+                  href={`/courses?category=${category.slug}`}
+                  className="rounded-full bg-accent-soft px-3 py-1 text-xs hover:underline"
                 >
-                  {category}
-                </span>
+                  {category.name}
+                </Link>
               ))}
             </div>
+          )}
+          {course.sourceCategories.length > 0 && (
+            <p className="mt-2 text-xs text-muted">
+              На {course.platform.name}: {course.sourceCategories.join(', ')}
+            </p>
           )}
         </article>
 
@@ -126,6 +132,18 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
           <Sidebar course={course} viewer={await getViewer()} />
         </aside>
       </div>
+
+      {course.alsoOn.length > 0 && (
+        <section className="mt-12">
+          <h2 className="text-xl font-semibold">
+            Цей курс є й на інших платформах
+          </h2>
+          <p className="mt-1 mb-4 text-sm text-muted">
+            Та сама назва й викладачі: порівняйте умови та ціну.
+          </p>
+          <CourseGrid courses={course.alsoOn} />
+        </section>
+      )}
 
       {course.similar.length > 0 && (
         <section className="mt-12">

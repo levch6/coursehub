@@ -84,9 +84,20 @@ export function FiltersPanel({
   showCounts: boolean;
 }) {
   const selected = (
-    key: 'platform' | 'language' | 'level' | 'institution',
+    key: 'platform' | 'language' | 'level' | 'institution' | 'category',
     value: string,
   ) => values(params, key).includes(value);
+  // sections always; subsections of a section that is selected or has a selected subsection
+  const openSections = new Set(
+    facets.categories
+      .filter((c) => selected('category', c.slug))
+      .map((c) => c.parentSlug ?? c.slug),
+  );
+  const categories = facets.categories.filter(
+    (c) =>
+      (c.parentSlug === null || openSections.has(c.parentSlug)) &&
+      (c.count > 0 || selected('category', c.slug)),
+  );
   const count = (n: number) => (showCounts ? n : undefined);
   const q = first(params, 'q');
   const ratingMin = first(params, 'ratingMin') ?? '';
@@ -115,6 +126,22 @@ export function FiltersPanel({
           checked={first(params, 'certificate') === 'true'}
         />
       </div>
+
+      {categories.length > 0 && (
+        <Group title="Тема">
+          {categories.map((c) => (
+            <div key={c.slug} className={c.parentSlug ? 'pl-5' : undefined}>
+              <Option
+                name="category"
+                value={c.slug}
+                label={c.name}
+                count={count(c.count)}
+                checked={selected('category', c.slug)}
+              />
+            </div>
+          ))}
+        </Group>
+      )}
 
       <Group title="Платформа">
         {facets.platforms.map((p) => (

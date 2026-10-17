@@ -236,6 +236,24 @@ export interface CategoryInfo {
 }
 
 /**
+ * A section ticked together with one of its subsections means the subsection:
+ * "Програмування" + "Веброзробка" narrows to web development instead of
+ * staying at all programming (filters within a dimension are OR-ed).
+ */
+export function refineCategories(
+  selected: string[] | undefined,
+  categories: CategoryInfo[],
+): string[] | undefined {
+  if (!selected) return selected;
+  const parentsWithChild = new Set(
+    categories
+      .filter((c) => c.parentSlug && selected.includes(c.slug))
+      .map((c) => c.parentSlug),
+  );
+  return selected.filter((slug) => !parentsWithChild.has(slug));
+}
+
+/**
  * @param categories the whole tree: listed even with 0 results
  * @param platforms all active platforms: listed even with 0 results
  * @param selectedInstitutions selected ones outside the top buckets stay visible (count 0)

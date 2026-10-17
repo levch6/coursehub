@@ -3,6 +3,7 @@ import type { estypes } from '@elastic/elasticsearch';
 import {
   buildSearchRequest,
   effectiveSort,
+  refineCategories,
   toSearchResponse,
   type SearchQuery,
 } from './search-query.js';
@@ -147,5 +148,26 @@ describe('toSearchResponse', () => {
       certificate: 1,
       priceUah: { min: 505, max: 505 },
     });
+  });
+});
+
+describe('refineCategories', () => {
+  const tree = [
+    { slug: 'programming', name: 'Програмування', parentSlug: null },
+    { slug: 'web-development', name: 'Веброзробка', parentSlug: 'programming' },
+    { slug: 'business', name: 'Бізнес', parentSlug: null },
+  ];
+
+  it('lets a subsection narrow its own section', () => {
+    expect(refineCategories(['programming', 'web-development'], tree)).toEqual([
+      'web-development',
+    ]);
+  });
+
+  it('keeps unrelated sections', () => {
+    expect(
+      refineCategories(['business', 'programming', 'web-development'], tree),
+    ).toEqual(['business', 'web-development']);
+    expect(refineCategories(undefined, tree)).toBeUndefined();
   });
 });

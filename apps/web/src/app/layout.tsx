@@ -37,6 +37,12 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
                 Каталог
               </Link>
               <Link
+                href="/categories"
+                className="text-muted hover:text-foreground"
+              >
+                Теми
+              </Link>
+              <Link
                 href="/compare"
                 className="text-muted hover:text-foreground"
               >
