@@ -72,6 +72,7 @@ export class SyncService {
         {
           runId: run.id,
           platform: platform.code,
+          baseUrl: platform.baseUrl,
           trigger,
           maxCourses: platform.maxCourses,
           ...(fixtureScenario && { fixtureScenario }),
