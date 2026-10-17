@@ -52,11 +52,14 @@ export class IngestService {
     }
 
     const rates = await this.rates.latest();
-    const items: NormalizedCourse[] = [];
+    // a listing may repeat a course (several categories, shifting pages); one
+    // upsert cannot touch the same row twice, so the last copy wins
+    const byId = new Map<string, NormalizedCourse>();
     const errors: ScrapeItemError[] = [...batch.errors];
     for (const raw of batch.items) {
       try {
-        items.push(normalizeCourse(raw, rates));
+        const course = normalizeCourse(raw, rates);
+        byId.set(course.externalId, course);
       } catch (error) {
         errors.push({
           externalId: raw.externalId,
@@ -65,6 +68,7 @@ export class IngestService {
         });
       }
     }
+    const items = [...byId.values()];
 
     const accepted = await this.dataSource.transaction(async (manager) => {
       // claims the batch: a retried or duplicated batch updates nothing

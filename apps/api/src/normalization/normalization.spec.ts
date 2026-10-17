@@ -192,7 +192,24 @@ describe('normalizeCourse', () => {
 
   it('rejects a course without a title', () => {
     expect(() => normalizeCourse({ ...raw, title: ' ' }, rates)).toThrow(
-      /title/,
+      /назви/,
     );
+  });
+
+  it('rounds rating and price like their database columns', () => {
+    const course = normalizeCourse(
+      { ...raw, rating: 4.5634, price: { amount: 19.999, currency: 'USD' } },
+      rates,
+    );
+    expect(course).toMatchObject({ rating: 4.56, priceOriginal: 20 });
+  });
+
+  it('rejects a currency that is not a three-letter code', () => {
+    expect(() =>
+      normalizeCourse(
+        { ...raw, price: { amount: 10, currency: 'USD$' } },
+        rates,
+      ),
+    ).toThrow(/валюти "USD\$"/);
   });
 });

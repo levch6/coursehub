@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 // Ukrainian national transliteration (2010); the second value is used at the start of a word
 const UK: Record<string, string | [string, string]> = {
   а: 'a',
@@ -57,4 +59,12 @@ export function slugify(text: string): string {
     .replace(/['’ʼ`]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+}
+
+/** slugify() that is never empty: a name in another script gets a stable hash. */
+export function stableSlug(text: string): string {
+  return (
+    slugify(text) ||
+    `x-${createHash('sha1').update(text).digest('hex').slice(0, 10)}`
+  );
 }
