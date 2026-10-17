@@ -57,10 +57,13 @@ export class AlertsService {
               jsonb_build_object('title', c.title, 'platform', p.name,
                                  'oldPriceUah', w.base_price_uah, 'newPriceUah', c.price_uah)
        FROM wishlist_items w
+       JOIN users u ON u.id = w.user_id
        JOIN courses c ON c.id = w.course_id
        JOIN platforms p ON p.id = c.platform_id
        WHERE w.course_id = ANY($1)
          AND w.alert_enabled
+         -- nothing would ever send these
+         AND u.notif_frequency <> 'never'
          AND c.price_uah < w.base_price_uah
          AND NOT EXISTS (
            SELECT 1 FROM notifications n
