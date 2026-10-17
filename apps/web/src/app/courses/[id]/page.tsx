@@ -47,6 +47,11 @@ export default function CoursePage({ params }: PageProps<'/courses/[id]'>) {
 }
 
 async function Course({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  // requested together with the course instead of after it; a missing history is an empty chart
+  const history = /^\d+$/.test(id)
+    ? getPriceHistory(Number(id)).catch(() => [])
+    : Promise.resolve([]);
   const course = await loadCourse(params);
   if (!course) notFound();
 
@@ -92,7 +97,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
               зʼявляється, коли платформа змінює ціну.
             </p>
             <PriceChart
-              points={await getPriceHistory(course.id)}
+              points={await history}
               until={course.lastSeenAt}
             />
           </section>

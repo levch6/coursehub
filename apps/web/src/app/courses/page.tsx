@@ -35,7 +35,7 @@ async function Catalog({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const result = await searchCourses(catalogQuery(params));
+  const result = await searchCourses(catalogQuery(params).toString());
   const q = first(params, 'q');
   const sortParam = first(params, 'sort') as CourseSort | undefined;
   // the same default as the API: relevance for a text query, popularity otherwise

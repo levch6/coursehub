@@ -1,6 +1,7 @@
 import { ACCESS_COOKIE, type UserProfile } from '@coursehub/contracts';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
+import { API_TIMEOUT_MS } from './api';
 
 const apiUrl = () => process.env.API_URL ?? 'http://localhost:4000';
 
@@ -10,7 +11,7 @@ export async function getAsViewer<T>(path: string): Promise<T | null> {
   if (!store.has(ACCESS_COOKIE)) return null;
   const res = await fetch(`${apiUrl()}/api${path}`, {
     headers: { cookie: store.toString() },
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(API_TIMEOUT_MS),
   });
   if (res.status === 401 || res.status === 404) return null;
   if (!res.ok) throw new Error(`API ${res.status} on ${path}`);

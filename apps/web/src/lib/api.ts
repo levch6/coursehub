@@ -7,13 +7,17 @@ import type {
   CourseListResponse,
   SearchResponse,
 } from '@coursehub/contracts';
+import { cache } from 'react';
 
 /** Server components call the API directly; the browser goes through the /api rewrite. */
 const apiUrl = () => process.env.API_URL ?? 'http://localhost:4000';
 
+/** Longer than the API's own fallbacks take (a slow search hands over to SQL in 1.5 s). */
+export const API_TIMEOUT_MS = 8000;
+
 async function get<T>(path: string): Promise<T | null> {
   const res = await fetch(`${apiUrl()}/api${path}`, {
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(API_TIMEOUT_MS),
   });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`API ${res.status} on ${path}`);
@@ -26,21 +30,37 @@ async function getOrThrow<T>(path: string): Promise<T> {
   return data;
 }
 
-export const getCourses = (query: URLSearchParams) =>
-  getOrThrow<CourseListResponse>(`/courses?${query}`);
+/*
+ * Getters are wrapped in React cache(): a fetch with a signal (the timeout) is
+ * not memoized by Next, and generateMetadata and the page ask for the same data.
+ * Arguments are compared by value, so query strings, not URLSearchParams.
+ */
+
+export const getCourses = cache((query: string) =>
+  getOrThrow<CourseListResponse>(`/courses?${query}`),
+);
 
 /** Full-text search with facet counts (Elasticsearch, SQL when it is down). */
-export const searchCourses = (query: URLSearchParams) =>
-  getOrThrow<SearchResponse>(`/search?${query}`);
+export const searchCourses = cache((query: string) =>
+  getOrThrow<SearchResponse>(`/search?${query}`),
+);
 
-export const getCourse = (id: number) => get<CourseDetail>(`/courses/${id}`);
+export const getCourse = cache((id: number) =>
+  get<CourseDetail>(`/courses/${id}`),
+);
 
-export const getFilters = () => getOrThrow<CatalogFilters>('/courses/filters');
+export const getFilters = cache(() =>
+  getOrThrow<CatalogFilters>('/courses/filters'),
+);
 
-export const getCompared = (ids: number[]) =>
-  getOrThrow<ComparedCourse[]>(`/courses/compare?ids=${ids.join(',')}`);
+export const getCompared = cache((ids: string) =>
+  getOrThrow<ComparedCourse[]>(`/courses/compare?ids=${ids}`),
+);
 
-export const getCategories = () => getOrThrow<CategoryNode[]>('/categories');
+export const getCategories = cache(() =>
+  getOrThrow<CategoryNode[]>('/categories'),
+);
 
-export const getPriceHistory = (id: number) =>
-  getOrThrow<PricePoint[]>(`/courses/${id}/prices`);
+export const getPriceHistory = cache((id: number) =>
+  getOrThrow<PricePoint[]>(`/courses/${id}/prices`),
+);

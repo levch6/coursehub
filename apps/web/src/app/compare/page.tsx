@@ -147,7 +147,7 @@ async function Comparison({
     );
   }
 
-  const courses = await getCompared(ids);
+  const courses = await getCompared(ids.join(','));
   const shownIds = courses.map((c) => c.id);
   return (
     <div className="mt-6 overflow-x-auto rounded-xl border border-border bg-card">
