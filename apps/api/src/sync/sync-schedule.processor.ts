@@ -1,13 +1,17 @@
+import { SCRAPER_HEARTBEAT_KEY } from '@coursehub/contracts';
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import {
   ConflictException,
+  Inject,
   Logger,
   OnApplicationBootstrap,
 } from '@nestjs/common';
 import { Job } from 'bullmq';
+import { Redis } from 'ioredis';
 import { DataSource } from 'typeorm';
 import { Platform } from '../catalog/entities/platform.entity.js';
 import { QUEUE_SYNC_SCHEDULE } from '../queues/queue-names.js';
+import { REDIS } from '../redis/redis.module.js';
 import { SyncSchedules, type ScheduledSyncJob } from './sync-schedules.js';
 import { SyncService } from './sync.service.js';
 
@@ -22,6 +26,7 @@ export class SyncScheduleProcessor
     private readonly sync: SyncService,
     private readonly schedules: SyncSchedules,
     private readonly dataSource: DataSource,
+    @Inject(REDIS) private readonly redis: Redis,
   ) {
     super();
   }
@@ -33,6 +38,17 @@ export class SyncScheduleProcessor
   }
 
   async process(job: Job<ScheduledSyncJob>): Promise<string | null> {
+    // while the scraper node is offline every tick would queue one more full
+    // scan for it to work through when it is back; "Run Now" still queues
+    const online = await this.redis
+      .exists(SCRAPER_HEARTBEAT_KEY)
+      .catch(() => 1);
+    if (!online) {
+      this.logger.warn(
+        `scheduled sync of ${job.data.platformCode} skipped: the scraper node is offline`,
+      );
+      return null;
+    }
     try {
       const run = await this.sync.start(job.data.platformCode, 'cron');
       return run.id;
