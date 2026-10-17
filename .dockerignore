@@ -10,3 +10,7 @@
 docs
 CLAUDE.md
 .claude
+# server-side data and local caches: not part of any image
+backups
+.cache
+**/*.log
