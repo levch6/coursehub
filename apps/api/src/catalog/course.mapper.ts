@@ -42,6 +42,7 @@ export function toComparedCourse(course: Course): ComparedCourse {
     currency: course.currency,
     sourceCategories: course.sourceCategories,
     lastSeenAt: course.lastSeenAt.toISOString(),
+    stale: course.isStale,
   };
 }
 

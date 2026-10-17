@@ -82,6 +82,14 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
           <div className="mt-3">
             <Rating rating={course.rating} count={course.ratingsCount} />
           </div>
+          {course.stale && (
+            <p className="mt-4 rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning">
+              Курс давно не трапляється в синхронізаціях {course.platform.name}{' '}
+              (востаннє {formatDate(course.lastSeenAt)}), тому його немає в
+              каталозі. Ціна й опис можуть бути неактуальними: перевірте їх на
+              сайті платформи.
+            </p>
+          )}
 
           {course.description && (
             <section className="mt-8">

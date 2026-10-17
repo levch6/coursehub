@@ -97,6 +97,11 @@ export interface CourseInfo extends CourseCard {
   sourceCategories: string[];
   /** ISO 8601. */
   lastSeenAt: string;
+  /**
+   * Recent syncs no longer see it (gone from the platform or out of its first
+   * N courses): hidden from the catalog, its data and price are not updated.
+   */
+  stale: boolean;
 }
 
 export interface CourseDetail extends CourseInfo {

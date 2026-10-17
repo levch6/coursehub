@@ -31,6 +31,10 @@ export interface WishlistEntry {
   alertEnabled: boolean;
   /** Price snapshots, oldest first. */
   history: PricePoint[];
+  /** The course is stale (see CourseInfo.stale): its price is not followed any more. */
+  stale: boolean;
+  /** ISO 8601: when a sync last saw the course. */
+  lastSeenAt: string;
 }
 
 export interface WishlistResponse {

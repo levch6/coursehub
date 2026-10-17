@@ -89,6 +89,13 @@ async function Wishlist() {
               {entry.basePriceUah !== null &&
                 `, ціна тоді ${formatUah(entry.basePriceUah)}`}
             </p>
+            {entry.stale && (
+              <p className="mt-1 text-xs text-warning">
+                Курс зараз не відстежується (синхронізація востаннє бачила його{' '}
+                {formatDate(entry.lastSeenAt)}): ціна може бути неактуальною,
+                сповіщень про неї не буде.
+              </p>
+            )}
             <p className="mt-1 text-sm">
               <PriceChange entry={entry} />
             </p>
