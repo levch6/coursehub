@@ -12,30 +12,52 @@ import {
   Matches,
   MaxLength,
   MinLength,
+  ValidateBy,
 } from 'class-validator';
 
 const normalizeEmail = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim().toLowerCase() : value;
 
-/** bcrypt uses only the first 72 bytes, hence the upper bound. */
+/**
+ * bcrypt uses only the first 72 bytes and silently drops the rest; a Cyrillic
+ * letter takes two bytes in UTF-8, so the limit is in bytes, not characters.
+ */
+const PASSWORD_MAX_BYTES = 72;
+
+function MaxPasswordBytes(): PropertyDecorator {
+  return ValidateBy({
+    name: 'maxPasswordBytes',
+    validator: {
+      validate: (value) =>
+        typeof value === 'string' &&
+        Buffer.byteLength(value, 'utf8') <= PASSWORD_MAX_BYTES,
+      defaultMessage: () =>
+        'Пароль занадто довгий: до 72 латинських або 36 кириличних символів',
+    },
+  });
+}
+
 function Password(): PropertyDecorator {
   return (target, key) => {
-    IsString()(target, key);
+    IsString({ message: 'Вкажіть пароль' })(target, key);
     MinLength(8, { message: 'Пароль має містити щонайменше 8 символів' })(
       target,
       key,
     );
-    MaxLength(72, { message: 'Пароль занадто довгий' })(target, key);
+    MaxPasswordBytes()(target, key);
     Matches(/(?=.*\p{L})(?=.*\d)/u, {
       message: 'Пароль має містити літери й цифри',
     })(target, key);
   };
 }
 
+const EMAIL_TOO_LONG = { message: 'Email занадто довгий' };
+const NAME_TOO_LONG = { message: 'Імʼя занадто довге' };
+
 export class RegisterDto {
   @Transform(normalizeEmail)
   @IsEmail({}, { message: 'Вкажіть коректний email' })
-  @MaxLength(254)
+  @MaxLength(254, EMAIL_TOO_LONG)
   email: string;
 
   @Password()
@@ -43,7 +65,7 @@ export class RegisterDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(100, NAME_TOO_LONG)
   fullName?: string;
 
   @IsOptional()
@@ -56,8 +78,8 @@ export class LoginDto {
   @IsEmail({}, { message: 'Вкажіть коректний email' })
   email: string;
 
-  @IsString()
-  @MaxLength(72)
+  @IsString({ message: 'Вкажіть пароль' })
+  @MaxPasswordBytes()
   password: string;
 
   @IsOptional()
@@ -73,7 +95,7 @@ export class ForgotPasswordDto {
 
 export class ResetPasswordDto {
   @IsString()
-  @MaxLength(100)
+  @MaxLength(100, { message: 'Посилання для відновлення недійсне' })
   token: string;
 
   @Password()
@@ -81,8 +103,8 @@ export class ResetPasswordDto {
 }
 
 export class ChangePasswordDto {
-  @IsString()
-  @MaxLength(72)
+  @IsString({ message: 'Вкажіть поточний пароль' })
+  @MaxPasswordBytes()
   currentPassword: string;
 
   @Password()
@@ -92,7 +114,7 @@ export class ChangePasswordDto {
 export class UpdateProfileDto {
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(100, NAME_TOO_LONG)
   fullName?: string;
 
   @IsOptional()
