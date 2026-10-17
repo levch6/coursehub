@@ -1,4 +1,8 @@
-import type { CourseCard, CourseDetail } from '@coursehub/contracts';
+import type {
+  ComparedCourse,
+  CourseCard,
+  CourseDetail,
+} from '@coursehub/contracts';
 import type { Course } from './entities/course.entity.js';
 
 /** Expects `platform` and `institution` to be loaded. */
@@ -24,10 +28,7 @@ export function toCourseCard(course: Course): CourseCard {
   };
 }
 
-export function toCourseDetail(
-  course: Course,
-  similar: Course[],
-): CourseDetail {
+export function toComparedCourse(course: Course): ComparedCourse {
   return {
     ...toCourseCard(course),
     description: course.description,
@@ -40,6 +41,12 @@ export function toCourseDetail(
     currency: course.currency,
     sourceCategories: course.sourceCategories,
     lastSeenAt: course.lastSeenAt.toISOString(),
-    similar: similar.map(toCourseCard),
   };
+}
+
+export function toCourseDetail(
+  course: Course,
+  similar: Course[],
+): CourseDetail {
+  return { ...toComparedCourse(course), similar: similar.map(toCourseCard) };
 }

@@ -1,0 +1,36 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import nodemailer, { type Transporter } from 'nodemailer';
+
+export interface Mail {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+}
+
+/** SMTP: Mailpit locally, a real provider in production (same settings). */
+@Injectable()
+export class MailService {
+  private readonly logger = new Logger(MailService.name);
+  private readonly transport: Transporter;
+  private readonly from: string;
+
+  constructor(config: ConfigService) {
+    const port = Number(config.get('SMTP_PORT') || 1025);
+    const user = config.get<string>('SMTP_USER');
+    this.transport = nodemailer.createTransport({
+      host: config.get<string>('SMTP_HOST') || 'localhost',
+      port,
+      secure: port === 465,
+      auth: user ? { user, pass: config.get<string>('SMTP_PASS') } : undefined,
+    });
+    this.from =
+      config.get<string>('MAIL_FROM') || 'CourseHub <no-reply@coursehub.local>';
+  }
+
+  async send(mail: Mail): Promise<void> {
+    await this.transport.sendMail({ from: this.from, ...mail });
+    this.logger.log(`mail "${mail.subject}" sent to ${mail.to}`);
+  }
+}

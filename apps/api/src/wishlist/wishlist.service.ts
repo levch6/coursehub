@@ -1,0 +1,64 @@
+import type { WishlistEntry } from '@coursehub/contracts';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { toCourseCard } from '../catalog/course.mapper.js';
+import { Course } from '../catalog/entities/course.entity.js';
+import { WishlistItem } from './entities/wishlist-item.entity.js';
+
+@Injectable()
+export class WishlistService {
+  constructor(private readonly dataSource: DataSource) {}
+
+  private get items() {
+    return this.dataSource.getRepository(WishlistItem);
+  }
+
+  async list(userId: string): Promise<WishlistEntry[]> {
+    const items = await this.items.find({
+      where: { userId },
+      relations: { course: { platform: true, institution: true } },
+      order: { addedAt: 'DESC' },
+    });
+    return items.map((item) => ({
+      course: toCourseCard(item.course),
+      addedAt: item.addedAt.toISOString(),
+      basePriceUah: item.basePriceUah,
+      alertEnabled: item.alertEnabled,
+    }));
+  }
+
+  async courseIds(userId: string): Promise<number[]> {
+    const items = await this.items.find({
+      select: { courseId: true },
+      where: { userId },
+    });
+    return items.map((item) => item.courseId);
+  }
+
+  /** Idempotent; remembers the current price as the reference for price-drop alerts. */
+  async add(userId: string, courseId: number): Promise<void> {
+    const course = await this.dataSource
+      .getRepository(Course)
+      .findOneBy({ id: courseId });
+    if (!course) throw new NotFoundException(`Course ${courseId} not found`);
+    await this.items
+      .createQueryBuilder()
+      .insert()
+      .values({ userId, courseId, basePriceUah: course.priceUah })
+      .orIgnore()
+      .execute();
+  }
+
+  async setAlert(userId: string, courseId: number, alertEnabled: boolean) {
+    const result = await this.items.update(
+      { userId, courseId },
+      { alertEnabled },
+    );
+    if (!result.affected)
+      throw new NotFoundException('Course is not in the wishlist');
+  }
+
+  async remove(userId: string, courseId: number): Promise<void> {
+    await this.items.delete({ userId, courseId });
+  }
+}

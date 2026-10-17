@@ -4,6 +4,8 @@ const base = {
   DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
   REDIS_URL: 'redis://localhost:6379',
   ELASTICSEARCH_URL: 'http://localhost:9200',
+  JWT_ACCESS_SECRET: 'access',
+  JWT_REFRESH_SECRET: 'refresh',
 };
 
 describe('parseRole', () => {
@@ -28,7 +30,7 @@ describe('validateEnv', () => {
 
   it('lists every missing connection string', () => {
     expect(() => validateEnv({ REDIS_URL: base.REDIS_URL })).toThrow(
-      'Missing required env: DATABASE_URL, ELASTICSEARCH_URL',
+      'Missing required env: DATABASE_URL, ELASTICSEARCH_URL, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET',
     );
   });
 

@@ -1,21 +1,16 @@
 import {
+  NOTIFICATION_FREQUENCIES,
+  USER_ROLES,
+  type NotificationFrequency,
+  type UserRole,
+} from '@coursehub/contracts';
+import {
   Column,
   CreateDateColumn,
   Entity,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-
-export const USER_ROLES = ['user', 'admin'] as const;
-export type UserRole = (typeof USER_ROLES)[number];
-
-export const NOTIFICATION_FREQUENCIES = [
-  'instant',
-  'daily',
-  'weekly',
-  'never',
-] as const;
-export type NotificationFrequency = (typeof NOTIFICATION_FREQUENCIES)[number];
 
 @Entity('users')
 export class User {
@@ -48,6 +43,10 @@ export class User {
     default: 'instant',
   })
   notifFrequency: NotificationFrequency;
+
+  /** Bumped on password change/reset: refresh tokens of older versions stop working. */
+  @Column('int', { default: 0 })
+  tokenVersion: number;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
