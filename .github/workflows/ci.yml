@@ -50,3 +50,13 @@ jobs:
           TEST_DATABASE_URL: postgresql://coursehub:coursehub@localhost:5432/coursehub_test
           ELASTICSEARCH_URL: http://localhost:9200
       - run: pnpm build
+
+  # the production images must keep building (no push: deployment is manual)
+  docker:
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --target api -t coursehub/api .
+      - run: docker build --target scraper -t coursehub/scraper .
+      - run: docker build --target web -t coursehub/web .
