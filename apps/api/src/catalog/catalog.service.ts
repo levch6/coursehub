@@ -132,6 +132,7 @@ export class CatalogService {
        LEFT JOIN categories child ON child.parent_id = cat.id
        LEFT JOIN course_categories cc ON cc.category_id IN (cat.id, child.id)
        LEFT JOIN courses c ON c.id = cc.course_id AND NOT c.is_stale
+         AND c.platform_id IN (SELECT id FROM platforms WHERE is_active)
        GROUP BY cat.id, parent.slug
        ORDER BY cat.name`,
     );
@@ -192,11 +193,9 @@ export class CatalogService {
         value: CourseLevel;
         count: number;
       }>(),
-      this.courses
-        .createQueryBuilder('c')
+      this.visibleForCounts()
         .select('COALESCE(MIN(c.priceUah), 0)::float', 'min')
         .addSelect('COALESCE(MAX(c.priceUah), 0)::float', 'max')
-        .where('c.isStale = false')
         .getRawOne<{ min: number; max: number }>(),
     ]);
     return {
@@ -220,12 +219,19 @@ export class CatalogService {
       .andWhere('p.isActive = true');
   }
 
-  private countBy(column: string) {
+  /** The courses the counts are about: like visibleCourses(), without loading relations. */
+  private visibleForCounts(): SelectQueryBuilder<Course> {
     return this.courses
       .createQueryBuilder('c')
+      .innerJoin('c.platform', 'p')
+      .where('c.isStale = false')
+      .andWhere('p.isActive = true');
+  }
+
+  private countBy(column: string) {
+    return this.visibleForCounts()
       .select(column, 'value')
       .addSelect('COUNT(*)::int', 'count')
-      .where('c.isStale = false')
       .andWhere(`${column} IS NOT NULL`)
       .groupBy(column)
       .orderBy(column);
