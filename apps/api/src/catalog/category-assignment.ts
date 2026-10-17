@@ -31,7 +31,9 @@ export async function assignCategories(
        AND NOT EXISTS (
          SELECT 1 FROM platform_category_map m
          WHERE m.platform_id = c.platform_id AND m.external_name = ANY(c.source_categories)
-       )`,
+       )
+     -- a sync and an admin mapping may recompute the same platform at once
+     ON CONFLICT DO NOTHING`,
     [platformId, OTHER_CATEGORY_SLUG],
   );
 }
