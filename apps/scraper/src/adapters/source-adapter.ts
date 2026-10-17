@@ -15,4 +15,6 @@ export interface SourceAdapter {
   /** Lists courses to fetch, at most `limit` when given. */
   discover(limit?: number): Promise<ExternalCourseRef[]>;
   fetchDetails(ref: ExternalCourseRef): Promise<RawCourse>;
+  /** Frees what the adapter holds (a browser, open connections) after a run. */
+  close?(): Promise<void>;
 }

@@ -17,7 +17,11 @@ export async function* runScrape(
   job: ScrapeJob,
   batchSize: number,
 ): AsyncGenerator<IngestBatch> {
-  const refs = await adapter.discover(job.maxCourses);
+  // the cap and unique ids are checked here, not trusted to every adapter
+  const discovered = await adapter.discover(job.maxCourses);
+  const refs = [
+    ...new Map(discovered.map((ref) => [ref.externalId, ref])).values(),
+  ].slice(0, job.maxCourses);
   const chunks = chunk(refs, batchSize);
 
   for (const [batchIndex, refsChunk] of chunks.entries()) {
