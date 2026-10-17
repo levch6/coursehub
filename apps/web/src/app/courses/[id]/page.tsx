@@ -96,10 +96,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
               Ціна в гривнях за курсом НБУ на день зміни; нова точка
               зʼявляється, коли платформа змінює ціну.
             </p>
-            <PriceChart
-              points={await history}
-              until={course.lastSeenAt}
-            />
+            <PriceChart points={await history} until={course.lastSeenAt} />
           </section>
 
           {course.syllabus.length > 0 && (
@@ -241,6 +238,7 @@ function Sidebar({
       </a>
       <div className="mt-2 grid gap-2">
         <WishlistButton
+          key={`${course.id}:${viewer.savedIds.has(course.id)}`}
           courseId={course.id}
           saved={viewer.savedIds.has(course.id)}
           loggedIn={viewer.user !== null}

@@ -25,11 +25,15 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="uk" className={`${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <header className="border-b border-border bg-card">
-          <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4">
+          {/* on a phone the navigation moves to a second row */}
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:h-14 sm:flex-nowrap sm:py-0">
             <Link href="/" className="text-lg font-bold tracking-tight">
               Course<span className="text-accent">Hub</span>
             </Link>
-            <nav className="flex gap-4 text-sm">
+            <nav
+              aria-label="Основна навігація"
+              className="order-last flex w-full gap-4 text-sm sm:order-none sm:w-auto"
+            >
               <Link
                 href="/courses"
                 className="text-muted hover:text-foreground"

@@ -34,7 +34,8 @@ export function CourseCard({
       <h3 className="mt-3 leading-snug font-semibold">
         <Link
           href={`/courses/${course.id}`}
-          className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none"
+          // the outline moves to the overlay that covers the whole card
+          className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-background"
         >
           {course.title}
         </Link>
@@ -53,6 +54,8 @@ export function CourseCard({
         <div className="flex shrink-0 gap-1.5">
           <CompareToggle courseId={course.id} />
           <WishlistButton
+            // remounts when the session changes (after logout the heart empties)
+            key={`${course.id}:${saved}`}
             courseId={course.id}
             saved={saved}
             loggedIn={loggedIn}
