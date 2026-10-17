@@ -168,7 +168,7 @@ export class Course {
 
   /** Full source payload: normalization can be recomputed without re-scraping. */
   @Column('jsonb')
-  raw: unknown;
+  raw: object;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

@@ -29,7 +29,8 @@ export interface NormalizedCourse {
   currency: string | null;
   priceUah: number | null;
   listPriceUah: number | null;
-  raw: unknown;
+  /** Source payload for the jsonb column. */
+  raw: object;
 }
 
 const clean = (text: string | undefined): string | null =>
@@ -87,6 +88,6 @@ export function normalizeCourse(
     currency: raw.price?.currency.toUpperCase() ?? null,
     priceUah,
     listPriceUah: toUah(raw.listPrice, rates),
-    raw: raw.raw,
+    raw: typeof raw.raw === 'object' && raw.raw !== null ? raw.raw : {},
   };
 }
