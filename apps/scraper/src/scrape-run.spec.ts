@@ -50,6 +50,27 @@ describe('runScrape', () => {
     ]);
   });
 
+  it('drops repeated refs and caps whatever the adapter returns', async () => {
+    const adapter = new FixtureAdapter('demo', [1, 2, 3, 4].map(course));
+    // an adapter that ignores the limit and lists a course twice
+    adapter.discover = () =>
+      Promise.resolve(
+        ['c1', 'c2', 'c1', 'c3', 'c4'].map((id) => ({
+          externalId: id,
+          url: `https://example.org/courses/${id}`,
+        })),
+      );
+
+    const batches = await collect(adapter, { ...job, maxCourses: 3 });
+
+    expect(batches.flatMap((b) => b.items.map((c) => c.externalId))).toEqual([
+      'c1',
+      'c2',
+      'c3',
+    ]);
+    expect(batches.at(-1)!.discovered).toBe(3);
+  });
+
   it('reports a failing course and keeps going', async () => {
     const adapter = new FixtureAdapter('demo', [1, 2, 3].map(course));
     const fetchDetails = adapter.fetchDetails.bind(adapter);
