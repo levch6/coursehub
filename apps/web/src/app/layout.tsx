@@ -51,7 +51,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           </div>
         </header>
         <div className="flex-1">{children}</div>
-        <CompareBar />
+        {/* reads the pathname: a dynamic API, so it streams in its own boundary */}
+        <Suspense fallback={null}>
+          <CompareBar />
+        </Suspense>
         <footer className="border-t border-border py-6 text-sm text-muted">
           <div className="mx-auto max-w-7xl px-4">
             CourseHub збирає курси з Coursera, Udemy, edX, Prometheus та EdEra.
