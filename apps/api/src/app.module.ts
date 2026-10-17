@@ -1,5 +1,6 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { CatalogModule } from './catalog/catalog.module.js';
 import { type AppRole, validateEnv } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { ElasticsearchModule } from './elasticsearch/elasticsearch.module.js';
@@ -25,7 +26,7 @@ export class AppModule {
         DatabaseModule,
         QueuesModule,
         ElasticsearchModule,
-        ...(http ? [HealthModule] : []),
+        ...(http ? [HealthModule, CatalogModule] : []),
         ...(worker ? [IngestModule] : []),
       ],
     };
