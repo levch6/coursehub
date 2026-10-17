@@ -1,0 +1,16 @@
+# One domain for everything: /api and /health go to the API, the rest to Next.js.
+# DOMAIN=example.com gets a Let's Encrypt certificate automatically;
+# DOMAIN=localhost uses Caddy's local CA (for trying the stack on a laptop).
+{$DOMAIN:localhost} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+	handle /health {
+		reverse_proxy api:4000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

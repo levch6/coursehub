@@ -4,11 +4,10 @@ import { Injectable } from '@nestjs/common';
 import { FixtureAdapter } from './fixture.adapter.js';
 import type { SourceAdapter } from './source-adapter.js';
 
-/** fixtures/courses at the repo root; same depth from src/ and dist/. */
-const FIXTURES_DIR = resolve(
-  import.meta.dirname,
-  '../../../../fixtures/courses',
-);
+/** fixtures/courses at the repo root (same depth from src/ and dist/); FIXTURES_DIR in containers. */
+const FIXTURES_DIR = process.env.FIXTURES_DIR
+  ? resolve(process.env.FIXTURES_DIR, 'courses')
+  : resolve(import.meta.dirname, '../../../../fixtures/courses');
 
 @Injectable()
 export class AdapterRegistry {

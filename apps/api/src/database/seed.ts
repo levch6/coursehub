@@ -20,8 +20,10 @@ import { normalizeCourse } from '../normalization/index.js';
 import { ExchangeRate } from '../rates/entities/exchange-rate.entity.js';
 import dataSource from './data-source.js';
 
-/** fixtures/ at the repo root; same depth from src/database and dist/database. */
-const FIXTURES_DIR = resolve(import.meta.dirname, '../../../../fixtures');
+/** fixtures/ at the repo root (same depth from src/ and dist/); FIXTURES_DIR in containers. */
+const FIXTURES_DIR =
+  process.env.FIXTURES_DIR ??
+  resolve(import.meta.dirname, '../../../../fixtures');
 
 interface PlatformFixture {
   code: string;

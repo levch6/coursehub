@@ -4,6 +4,9 @@
   "private": true,
   "description": "Types shared between apps: core and scraper queue payloads, catalog API for the web app",
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
