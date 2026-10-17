@@ -37,6 +37,40 @@ export function parseRole(value: unknown): AppRole {
   return role as AppRole;
 }
 
+/**
+ * A password with `/` or `@` breaks a connection URL unless it is percent-encoded
+ * (compose substitutes it as is). The message never echoes the URL: it holds the password.
+ */
+export function checkConnectionUrl(key: string, value: unknown): void {
+  if (!URL.canParse(String(value))) {
+    throw new Error(
+      `${key} is not a valid URL: percent-encode special characters in the password or generate it with "openssl rand -hex 32"`,
+    );
+  }
+}
+
+const MIN_SECRET_LENGTH = 32;
+
+/** In production a placeholder or short JWT secret would let anyone sign tokens. */
+function checkSecrets(config: Record<string, unknown>): void {
+  for (const key of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET']) {
+    const value = String(config[key]);
+    if (value.length < MIN_SECRET_LENGTH || /change-me/i.test(value)) {
+      throw new Error(
+        `${key} is too weak for production: use at least ${MIN_SECRET_LENGTH} random characters ("openssl rand -base64 48")`,
+      );
+    }
+  }
+  if (config.JWT_ACCESS_SECRET === config.JWT_REFRESH_SECRET) {
+    throw new Error('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must differ');
+  }
+  if (!String(config.APP_URL ?? '').startsWith('https://')) {
+    throw new Error(
+      'APP_URL must be the public https:// address in production (links in emails, secure cookies)',
+    );
+  }
+}
+
 export function validateEnv(
   config: Record<string, unknown>,
 ): Record<string, unknown> {
@@ -46,6 +80,10 @@ export function validateEnv(
       `Missing required env: ${missing.join(', ')} (see .env.example)`,
     );
   }
+  for (const key of ['DATABASE_URL', 'REDIS_URL', 'ELASTICSEARCH_URL']) {
+    checkConnectionUrl(key, config[key]);
+  }
+  if (config.NODE_ENV === 'production') checkSecrets(config);
   const port = Number(config.API_PORT || 4000);
   if (!Number.isInteger(port) || port <= 0) {
     throw new Error(

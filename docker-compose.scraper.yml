@@ -1,7 +1,7 @@
 # The scraper node on its own server. It talks to the core only through Redis
-# (queues `scrape` and `ingest`): set REDIS_URL to the core's private address,
-# e.g. redis://:<REDIS_PASSWORD>@100.x.y.z:6379 over Tailscale/WireGuard.
+# (queues `scrape` and `ingest`) over the private network:
 #
+#   cp .env.scraper.example .env      # REDIS_URL with the core's private address
 #   docker compose -f docker-compose.scraper.yml up -d --build
 name: coursehub-scraper
 
@@ -12,5 +12,8 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
-      REDIS_URL: ${REDIS_URL}
+      REDIS_URL: ${REDIS_URL:?set REDIS_URL in .env (see .env.scraper.example)}
       SCRAPER_BATCH_SIZE: ${SCRAPER_BATCH_SIZE:-50}
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '3' }

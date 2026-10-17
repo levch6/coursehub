@@ -16,7 +16,15 @@ export function validateEnv(
   config: Record<string, unknown>,
 ): Record<string, unknown> {
   if (!config.REDIS_URL) {
-    throw new Error('Missing required env: REDIS_URL (see .env.example)');
+    throw new Error(
+      'Missing required env: REDIS_URL (see .env.example or .env.scraper.example)',
+    );
+  }
+  // the message never echoes the URL: it holds the Redis password
+  if (!URL.canParse(String(config.REDIS_URL))) {
+    throw new Error(
+      'REDIS_URL is not a valid URL: percent-encode special characters in the password',
+    );
   }
   const batchSize = Number(config.SCRAPER_BATCH_SIZE || 50);
   if (!Number.isInteger(batchSize) || batchSize <= 0) {
