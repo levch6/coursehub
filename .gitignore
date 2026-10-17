@@ -36,6 +36,8 @@ pnpm-debug.log*
 /docs/
 CLAUDE.md
 .claude/
+# architecture notes: kept local for now
+/ARCHITECTURE.md
 
 # database dumps (docker-compose.prod.yml backup service)
 backups/
