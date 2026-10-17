@@ -47,7 +47,7 @@
     "hasCertificate": true,
     "selfPaced": true,
     "title": "Network Security Essentials",
-    "description": "Network Security Essentials is a intermediate course on Network Security. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Network Security Essentials is an intermediate course on Network Security. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "Network Security basics",
@@ -157,7 +157,7 @@
     "selfPaced": false,
     "startDate": "2027-01-01",
     "title": "Introduction to Go",
-    "description": "A practical beginner-friendly course covering the essentials of Go, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Go, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Go basics",
@@ -302,7 +302,7 @@
     "selfPaced": false,
     "startDate": "2027-01-16",
     "title": "Foundations of Calculus",
-    "description": "A practical beginner-friendly course covering the essentials of Calculus, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Calculus, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Calculus basics",
@@ -414,7 +414,7 @@
     "ratingsCount": 31,
     "selfPaced": true,
     "title": "HTML and CSS: Principles and Practice",
-    "description": "HTML and CSS: Principles and Practice is a advanced course on HTML and CSS. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "HTML and CSS: Principles and Practice is an advanced course on HTML and CSS. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "HTML and CSS basics",
@@ -492,7 +492,7 @@
     "ratingsCount": 179,
     "selfPaced": true,
     "title": "Introduction to UI Design with Figma",
-    "description": "A practical beginner-friendly course covering the essentials of UI Design with Figma, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of UI Design with Figma, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "UI Design with Figma basics",
@@ -529,7 +529,7 @@
     "selfPaced": false,
     "startDate": "2027-02-26",
     "title": "Natural Language Processing: Principles and Practice",
-    "description": "A practical beginner-friendly course covering the essentials of Natural Language Processing, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Natural Language Processing, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Natural Language Processing basics",
@@ -642,7 +642,7 @@
     "selfPaced": false,
     "startDate": "2026-12-18",
     "title": "Graphic Design: Principles and Practice",
-    "description": "A practical beginner-friendly course covering the essentials of Graphic Design, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Graphic Design, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Graphic Design basics",
@@ -750,7 +750,7 @@
     "hasCertificate": true,
     "selfPaced": true,
     "title": "Introduction to Product Management",
-    "description": "A practical beginner-friendly course covering the essentials of Product Management, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Product Management, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Product Management basics",
@@ -821,7 +821,7 @@
     "hasCertificate": true,
     "selfPaced": true,
     "title": "Introduction to Python",
-    "description": "A practical beginner-friendly course covering the essentials of Python, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Python, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Python basics",
@@ -856,7 +856,7 @@
     "ratingsCount": 211,
     "selfPaced": true,
     "title": "Foundations of Critical Thinking",
-    "description": "A practical beginner-friendly course covering the essentials of Critical Thinking, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Critical Thinking, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Critical Thinking basics",
@@ -1001,7 +1001,7 @@
     "selfPaced": false,
     "startDate": "2026-11-17",
     "title": "Docker and Kubernetes Essentials",
-    "description": "Docker and Kubernetes Essentials is a intermediate course on Docker and Kubernetes. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Docker and Kubernetes Essentials is an intermediate course on Docker and Kubernetes. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "Docker and Kubernetes basics",
@@ -1077,7 +1077,7 @@
     "selfPaced": false,
     "startDate": "2026-11-06",
     "title": "Linear Algebra Essentials",
-    "description": "A practical beginner-friendly course covering the essentials of Linear Algebra, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Linear Algebra, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Linear Algebra basics",
@@ -1185,7 +1185,7 @@
     "ratingsCount": 18,
     "selfPaced": true,
     "title": "Business English: Principles and Practice",
-    "description": "Business English: Principles and Practice is a intermediate course on Business English. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Business English: Principles and Practice is an intermediate course on Business English. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "Business English basics",
@@ -1404,7 +1404,7 @@
     "selfPaced": false,
     "startDate": "2027-01-07",
     "title": "DevOps Essentials",
-    "description": "A practical beginner-friendly course covering the essentials of DevOps, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of DevOps, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "DevOps basics",
@@ -1439,7 +1439,7 @@
     "selfPaced": false,
     "startDate": "2026-11-23",
     "title": "Prompt Engineering: Principles and Practice",
-    "description": "A practical beginner-friendly course covering the essentials of Prompt Engineering, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Prompt Engineering, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Prompt Engineering basics",

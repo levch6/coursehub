@@ -131,7 +131,7 @@
     "ratingsCount": 1757,
     "selfPaced": true,
     "title": "English Grammar for Everyone",
-    "description": "A practical all-levels course covering the essentials of English Grammar, with exercises based on real tasks and a capstone project.",
+    "description": "An all-levels practical course covering the essentials of English Grammar, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "English Grammar basics",
@@ -251,7 +251,7 @@
     "ratingsCount": 3802,
     "selfPaced": true,
     "title": "Advanced TypeScript",
-    "description": "Advanced TypeScript is a advanced course on TypeScript. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Advanced TypeScript is an advanced course on TypeScript. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "TypeScript basics",
@@ -290,7 +290,7 @@
     "ratingsCount": 643,
     "selfPaced": true,
     "title": "Advanced Deep Learning",
-    "description": "Advanced Deep Learning is a advanced course on Deep Learning. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Advanced Deep Learning is an advanced course on Deep Learning. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "Deep Learning basics",
@@ -327,7 +327,7 @@
     "ratingsCount": 77792,
     "selfPaced": true,
     "title": "Advanced Business English",
-    "description": "Advanced Business English is a advanced course on Business English. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Advanced Business English is an advanced course on Business English. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "Business English basics",
@@ -445,7 +445,7 @@
     "ratingsCount": 77,
     "selfPaced": true,
     "title": "Linux for Everyone",
-    "description": "A practical all-levels course covering the essentials of Linux, with exercises based on real tasks and a capstone project.",
+    "description": "An all-levels practical course covering the essentials of Linux, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Linux basics",
@@ -485,7 +485,7 @@
     "ratingsCount": 42158,
     "selfPaced": true,
     "title": "Advanced Investing",
-    "description": "A practical advanced course covering the essentials of Investing, with exercises based on real tasks and a capstone project.",
+    "description": "An advanced practical course covering the essentials of Investing, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Investing basics",
@@ -524,7 +524,7 @@
     "ratingsCount": 27712,
     "selfPaced": true,
     "title": "Advanced Computer Vision",
-    "description": "A practical advanced course covering the essentials of Computer Vision, with exercises based on real tasks and a capstone project.",
+    "description": "An advanced practical course covering the essentials of Computer Vision, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Computer Vision basics",
@@ -601,7 +601,7 @@
     "ratingsCount": 26395,
     "selfPaced": false,
     "title": "Applied HTML and CSS",
-    "description": "A practical intermediate course covering the essentials of HTML and CSS, with exercises based on real tasks and a capstone project.",
+    "description": "An intermediate practical course covering the essentials of HTML and CSS, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "HTML and CSS basics",
@@ -642,7 +642,7 @@
     "ratingsCount": 82,
     "selfPaced": true,
     "title": "Applied Algorithms and Data Structures",
-    "description": "Applied Algorithms and Data Structures is a intermediate course on Algorithms and Data Structures. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Applied Algorithms and Data Structures is an intermediate course on Algorithms and Data Structures. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "Algorithms and Data Structures basics",
@@ -682,7 +682,7 @@
     "ratingsCount": 87417,
     "selfPaced": true,
     "title": "Applied Ethical Hacking",
-    "description": "Applied Ethical Hacking is a intermediate course on Ethical Hacking. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Applied Ethical Hacking is an intermediate course on Ethical Hacking. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "Ethical Hacking basics",
@@ -722,7 +722,7 @@
     "ratingsCount": 10,
     "selfPaced": true,
     "title": "Linear Algebra Fundamentals",
-    "description": "A practical beginner-friendly course covering the essentials of Linear Algebra, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Linear Algebra, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Linear Algebra basics",
@@ -762,7 +762,7 @@
     "ratingsCount": 21684,
     "selfPaced": true,
     "title": "Social Media Marketing for Everyone",
-    "description": "Social Media Marketing for Everyone is a all-levels course on Social Media Marketing. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Social Media Marketing for Everyone is an all-levels course on Social Media Marketing. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "Social Media Marketing basics",
@@ -802,7 +802,7 @@
     "ratingsCount": 435,
     "selfPaced": true,
     "title": "JavaScript Fundamentals",
-    "description": "A practical beginner-friendly course covering the essentials of JavaScript, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of JavaScript, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "JavaScript basics",
@@ -879,7 +879,7 @@
     "ratingsCount": 63,
     "selfPaced": true,
     "title": "Agile and Scrum Fundamentals",
-    "description": "A practical beginner-friendly course covering the essentials of Agile and Scrum, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Agile and Scrum, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Agile and Scrum basics",
@@ -916,7 +916,7 @@
     "ratingsCount": 186,
     "selfPaced": true,
     "title": "DevOps Fundamentals",
-    "description": "A practical beginner-friendly course covering the essentials of DevOps, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of DevOps, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "DevOps basics",
@@ -954,7 +954,7 @@
     "ratingsCount": 7713,
     "selfPaced": true,
     "title": "Excel for Data Analysis Fundamentals",
-    "description": "A practical beginner-friendly course covering the essentials of Excel for Data Analysis, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Excel for Data Analysis, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Excel for Data Analysis basics",
@@ -995,7 +995,7 @@
     "ratingsCount": 158,
     "selfPaced": true,
     "title": "Advanced Product Management",
-    "description": "A practical advanced course covering the essentials of Product Management, with exercises based on real tasks and a capstone project.",
+    "description": "An advanced practical course covering the essentials of Product Management, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Product Management basics",
@@ -1034,7 +1034,7 @@
     "ratingsCount": 15,
     "selfPaced": true,
     "title": "Applied Product Management",
-    "description": "Applied Product Management is a intermediate course on Product Management. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Applied Product Management is an intermediate course on Product Management. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "Product Management basics",
@@ -1072,7 +1072,7 @@
     "ratingsCount": 332,
     "selfPaced": true,
     "title": "Ethical Hacking Fundamentals",
-    "description": "A practical beginner-friendly course covering the essentials of Ethical Hacking, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Ethical Hacking, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Ethical Hacking basics",
@@ -1187,7 +1187,7 @@
     "ratingsCount": 427,
     "selfPaced": true,
     "title": "Advanced Digital Marketing",
-    "description": "A practical advanced course covering the essentials of Digital Marketing, with exercises based on real tasks and a capstone project.",
+    "description": "An advanced practical course covering the essentials of Digital Marketing, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Digital Marketing basics",
@@ -1228,7 +1228,7 @@
     "ratingsCount": 23002,
     "selfPaced": true,
     "title": "AWS Cloud for Everyone",
-    "description": "A practical all-levels course covering the essentials of AWS Cloud, with exercises based on real tasks and a capstone project.",
+    "description": "An all-levels practical course covering the essentials of AWS Cloud, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "AWS Cloud basics",
@@ -1349,7 +1349,7 @@
     "ratingsCount": 2226,
     "selfPaced": true,
     "title": "Applied SQL",
-    "description": "A practical intermediate course covering the essentials of SQL, with exercises based on real tasks and a capstone project.",
+    "description": "An intermediate practical course covering the essentials of SQL, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "SQL basics",
@@ -1426,7 +1426,7 @@
     "ratingsCount": 17684,
     "selfPaced": true,
     "title": "Financial Accounting for Everyone",
-    "description": "Financial Accounting for Everyone is a all-levels course on Financial Accounting. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Financial Accounting for Everyone is an all-levels course on Financial Accounting. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "Financial Accounting basics",
@@ -1464,7 +1464,7 @@
     "ratingsCount": 85365,
     "selfPaced": true,
     "title": "Machine Learning Fundamentals",
-    "description": "A practical beginner-friendly course covering the essentials of Machine Learning, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Machine Learning, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Machine Learning basics",
@@ -1505,7 +1505,7 @@
     "ratingsCount": 138,
     "selfPaced": true,
     "title": "Applied Entrepreneurship",
-    "description": "Applied Entrepreneurship is a intermediate course on Entrepreneurship. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Applied Entrepreneurship is an intermediate course on Entrepreneurship. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "Entrepreneurship basics",
@@ -1582,7 +1582,7 @@
     "ratingsCount": 77362,
     "selfPaced": true,
     "title": "Algorithms and Data Structures for Everyone",
-    "description": "A practical all-levels course covering the essentials of Algorithms and Data Structures, with exercises based on real tasks and a capstone project.",
+    "description": "An all-levels practical course covering the essentials of Algorithms and Data Structures, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Algorithms and Data Structures basics",
@@ -1699,7 +1699,7 @@
     "ratingsCount": 13,
     "selfPaced": true,
     "title": "Java Fundamentals",
-    "description": "A practical beginner-friendly course covering the essentials of Java, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Java, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Java basics",
@@ -1778,7 +1778,7 @@
     "ratingsCount": 253,
     "selfPaced": true,
     "title": "Advanced UI Design with Figma",
-    "description": "A practical advanced course covering the essentials of UI Design with Figma, with exercises based on real tasks and a capstone project.",
+    "description": "An advanced practical course covering the essentials of UI Design with Figma, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "UI Design with Figma basics",
@@ -1935,7 +1935,7 @@
     "ratingsCount": 873,
     "selfPaced": true,
     "title": "Applied Deep Learning",
-    "description": "Applied Deep Learning is a intermediate course on Deep Learning. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Applied Deep Learning is an intermediate course on Deep Learning. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "Deep Learning basics",
@@ -1976,7 +1976,7 @@
     "ratingsCount": 424,
     "selfPaced": true,
     "title": "Go Fundamentals",
-    "description": "A practical beginner-friendly course covering the essentials of Go, with exercises based on real tasks and a capstone project.",
+    "description": "A beginner-friendly practical course covering the essentials of Go, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Go basics",
@@ -2092,7 +2092,7 @@
     "ratingsCount": 13487,
     "selfPaced": true,
     "title": "Advanced Graphic Design",
-    "description": "Advanced Graphic Design is a advanced course on Graphic Design. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Advanced Graphic Design is an advanced course on Graphic Design. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "Graphic Design basics",
@@ -2289,7 +2289,7 @@
     "ratingsCount": 5034,
     "selfPaced": true,
     "title": "Advanced Ethical Hacking",
-    "description": "Advanced Ethical Hacking is a advanced course on Ethical Hacking. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Advanced Ethical Hacking is an advanced course on Ethical Hacking. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "Ethical Hacking basics",
@@ -2522,7 +2522,7 @@
     "ratingsCount": 89,
     "selfPaced": true,
     "title": "Agile and Scrum for Everyone",
-    "description": "A practical all-levels course covering the essentials of Agile and Scrum, with exercises based on real tasks and a capstone project.",
+    "description": "An all-levels practical course covering the essentials of Agile and Scrum, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "Agile and Scrum basics",
@@ -2641,7 +2641,7 @@
     "ratingsCount": 1210,
     "selfPaced": true,
     "title": "Advanced SQL",
-    "description": "A practical advanced course covering the essentials of SQL, with exercises based on real tasks and a capstone project.",
+    "description": "An advanced practical course covering the essentials of SQL, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "SQL basics",
@@ -2680,7 +2680,7 @@
     "ratingsCount": 20,
     "selfPaced": true,
     "title": "Advanced SEO",
-    "description": "A practical advanced course covering the essentials of SEO, with exercises based on real tasks and a capstone project.",
+    "description": "An advanced practical course covering the essentials of SEO, with exercises based on real tasks and a capstone project.",
     "syllabus": [
       "Getting started",
       "SEO basics",
@@ -2717,7 +2717,7 @@
     "ratingsCount": 288,
     "selfPaced": true,
     "title": "Advanced Statistics",
-    "description": "Advanced Statistics is a advanced course on Statistics. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "description": "Advanced Statistics is an advanced course on Statistics. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
     "syllabus": [
       "Getting started",
       "Statistics basics",
