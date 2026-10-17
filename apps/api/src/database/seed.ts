@@ -107,7 +107,14 @@ async function seedCategories(
 
 async function seed(manager: EntityManager): Promise<void> {
   const platforms = await readJson<PlatformFixture[]>('platforms.json');
-  await manager.upsert(Platform, platforms, ['code']);
+  // only new platforms: a re-seed must not undo schedules and caps set in the admin
+  await manager
+    .createQueryBuilder()
+    .insert()
+    .into(Platform)
+    .values(platforms)
+    .orIgnore()
+    .execute();
   const platformIds = new Map(
     (await manager.find(Platform)).map((p) => [p.code, p.id]),
   );
