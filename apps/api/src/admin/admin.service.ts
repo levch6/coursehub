@@ -3,6 +3,7 @@ import {
   type AdminDashboard,
   type AdminPlatform,
   type ScrapeErrorEntry,
+  type ScrapeRunDetail,
   type ScrapeRunSummary,
   type ScraperHeartbeat,
 } from '@coursehub/contracts';
@@ -181,9 +182,7 @@ export class AdminService {
     return (await qb.getMany()).map(toRunSummary);
   }
 
-  async run(
-    id: string,
-  ): Promise<{ run: ScrapeRunSummary; errors: ScrapeErrorEntry[] }> {
+  async run(id: string): Promise<ScrapeRunDetail> {
     const run = await this.dataSource
       .getRepository(ScrapeRun)
       .findOne({ where: { id }, relations: { platform: true } });
