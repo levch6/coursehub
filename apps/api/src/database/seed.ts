@@ -8,14 +8,13 @@ import '../config/load-env.js';
 import { readdir, readFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import type { RawCourse } from '@coursehub/contracts';
-import { In, type EntityManager } from 'typeorm';
-import { Course } from '../catalog/entities/course.entity.js';
-import { Institution } from '../catalog/entities/institution.entity.js';
+import type { EntityManager } from 'typeorm';
+import { commitCourses } from '../catalog/catalog-writer.js';
 import {
   Platform,
   type ParseType,
 } from '../catalog/entities/platform.entity.js';
-import { normalizeCourse, slugify } from '../normalization/index.js';
+import { normalizeCourse } from '../normalization/index.js';
 import { ExchangeRate } from '../rates/entities/exchange-rate.entity.js';
 import dataSource from './data-source.js';
 
@@ -40,44 +39,6 @@ async function readJson<T>(...path: string[]): Promise<T> {
   return JSON.parse(
     await readFile(resolve(FIXTURES_DIR, ...path), 'utf8'),
   ) as T;
-}
-
-async function seedCourses(
-  manager: EntityManager,
-  platformId: number,
-  raws: RawCourse[],
-  rates: Record<string, number>,
-): Promise<number> {
-  const courses = raws.map((raw) => normalizeCourse(raw, rates));
-
-  const names = [
-    ...new Set(courses.map((c) => c.institution).filter((n) => n !== null)),
-  ];
-  if (names.length > 0) {
-    await manager.upsert(
-      Institution,
-      names.map((name) => ({ name, slug: slugify(name) })),
-      ['name'],
-    );
-  }
-  const institutions = await manager.findBy(Institution, { name: In(names) });
-  const institutionIds = new Map(institutions.map((i) => [i.name, i.id]));
-
-  const seenAt = new Date();
-  await manager.upsert(
-    Course,
-    courses.map(({ institution, ...course }) => ({
-      ...course,
-      platformId,
-      institutionId: institution
-        ? (institutionIds.get(institution) ?? null)
-        : null,
-      lastSeenAt: seenAt,
-      isStale: false,
-    })),
-    ['platformId', 'externalId'],
-  );
-  return courses.length;
 }
 
 async function seed(manager: EntityManager): Promise<void> {
@@ -108,17 +69,16 @@ async function seed(manager: EntityManager): Promise<void> {
       continue;
     }
     const raws = await readJson<RawCourse[]>('courses', file);
-    const count = await seedCourses(manager, platformId, raws, rates);
-    console.log(`${code}: ${count} courses`);
+    const courses = raws.map((raw) => normalizeCourse(raw, rates));
+    // not a full sync: courses missing from the fixtures are left as they are
+    const result = await commitCourses(manager, platformId, courses, {
+      seenAt: new Date(),
+      markMissing: false,
+    });
+    console.log(
+      `${code}: ${courses.length} courses (${result.created} new, ${result.updated} changed)`,
+    );
   }
-
-  // the first price snapshot of every course: the start of its price history
-  await manager.query(`
-    INSERT INTO course_prices (course_id, price_original, currency, price_uah)
-    SELECT c.id, c.price_original, c.currency, c.price_uah
-    FROM courses c
-    WHERE NOT EXISTS (SELECT 1 FROM course_prices p WHERE p.course_id = c.id)
-  `);
 }
 
 await dataSource.initialize();
