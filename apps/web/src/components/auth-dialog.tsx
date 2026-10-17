@@ -27,6 +27,10 @@ export function AuthDialog({
     if (!element) return;
     if (open && !element.open) element.showModal();
     if (!open && element.open) element.close();
+    // a modal left open on a route hidden by navigation would block the next page
+    return () => {
+      if (element.open) element.close();
+    };
   }, [open]);
 
   return (
