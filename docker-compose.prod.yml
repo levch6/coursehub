@@ -10,6 +10,7 @@ x-app: &app
   env_file: .env
   environment: &app-env
     NODE_ENV: production
+    APP_URL: https://${DOMAIN}
     DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
     ELASTICSEARCH_URL: http://elasticsearch:9200

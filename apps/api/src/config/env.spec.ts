@@ -37,4 +37,37 @@ describe('validateEnv', () => {
   it('rejects a non-numeric port', () => {
     expect(() => validateEnv({ ...base, API_PORT: 'abc' })).toThrow(/API_PORT/);
   });
+
+  it('rejects a password that breaks the connection URL, without echoing it', () => {
+    const run = () =>
+      validateEnv({
+        ...base,
+        DATABASE_URL: 'postgresql://u:ab/cd@postgres:5432/db',
+      });
+    expect(run).toThrow(/DATABASE_URL is not a valid URL/);
+    expect(run).not.toThrow(/ab\/cd/);
+  });
+
+  describe('in production', () => {
+    const prod = {
+      ...base,
+      NODE_ENV: 'production',
+      APP_URL: 'https://coursehub.example.com',
+      JWT_ACCESS_SECRET: 'a'.repeat(32),
+      JWT_REFRESH_SECRET: 'r'.repeat(32),
+    };
+
+    it('accepts strong, distinct secrets and an https APP_URL', () => {
+      expect(() => validateEnv(prod)).not.toThrow();
+    });
+
+    it.each([
+      ['a placeholder', { JWT_ACCESS_SECRET: 'change-me' }],
+      ['a short secret', { JWT_REFRESH_SECRET: 'short' }],
+      ['equal secrets', { JWT_REFRESH_SECRET: 'a'.repeat(32) }],
+      ['a local APP_URL', { APP_URL: 'http://localhost:3000' }],
+    ])('rejects %s', (_, override) => {
+      expect(() => validateEnv({ ...prod, ...override })).toThrow();
+    });
+  });
 });
