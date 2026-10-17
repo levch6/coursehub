@@ -18,6 +18,7 @@ import { escapeLike } from '../common/sql.js';
 import { SEARCH_ALIAS } from './search-indexer.service.js';
 import {
   buildSearchRequest,
+  refineCategories,
   toSearchResponse,
   type CategoryInfo,
 } from './search-query.js';
@@ -43,16 +44,20 @@ export class SearchService {
     private readonly catalog: CatalogService,
   ) {}
 
-  async search(query: ListCoursesQuery): Promise<SearchResponse> {
+  async search(input: ListCoursesQuery): Promise<SearchResponse> {
     const [platforms, categories, selectedInstitutions] = await Promise.all([
       this.activePlatforms(),
       this.categories(),
-      query.institution
+      input.institution
         ? this.dataSource
             .getRepository(Institution)
-            .findBy({ slug: In(query.institution) })
+            .findBy({ slug: In(input.institution) })
         : [],
     ]);
+    const query = {
+      ...input,
+      category: refineCategories(input.category, categories),
+    };
     try {
       const response = await this.es.search<{ card: CourseCard }>(
         buildSearchRequest(this.alias, query),

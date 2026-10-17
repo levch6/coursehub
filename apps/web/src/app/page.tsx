@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { CourseGrid, CourseGridSkeleton } from '@/components/course-card';
 import { SearchBox } from '@/components/search-box';
-import { getCourses, getFilters } from '@/lib/api';
+import { getCategories, getCourses, getFilters } from '@/lib/api';
 import { coursesCount, PLATFORM_COLORS } from '@/lib/format';
 
 const COLLECTIONS = [
@@ -32,6 +32,10 @@ export default function Home() {
 
       <Suspense fallback={<div className="h-24" />}>
         <Platforms />
+      </Suspense>
+
+      <Suspense fallback={<div className="mt-12 h-32" />}>
+        <Topics />
       </Suspense>
 
       {COLLECTIONS.map((collection) => (
@@ -80,6 +84,37 @@ async function Platforms() {
             <div className="mt-1 text-sm text-muted">
               {coursesCount(p.count)}
             </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+async function Topics() {
+  const topics = (await getCategories())
+    .filter((c) => c.slug !== 'other' && c.count > 0)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 8);
+  return (
+    <section className="mt-12">
+      <div className="mb-4 flex items-baseline justify-between">
+        <h2 className="text-xl font-semibold">Популярні теми</h2>
+        <Link
+          href="/categories"
+          className="text-sm text-accent hover:underline"
+        >
+          Усі теми →
+        </Link>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {topics.map((topic) => (
+          <Link
+            key={topic.slug}
+            href={`/courses?category=${topic.slug}`}
+            className="rounded-full border border-border bg-card px-4 py-2 text-sm hover:border-accent/60"
+          >
+            {topic.name} <span className="text-muted">{topic.count}</span>
           </Link>
         ))}
       </div>

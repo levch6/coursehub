@@ -17,6 +17,7 @@ const CATALOG_KEYS = {
   platform: (value: string) => /^[a-z0-9-]+$/.test(value),
   language: (value: string) => /^[a-z]{2}$/.test(value),
   level: isOneOf(COURSE_LEVELS),
+  category: (value: string) => /^[a-z0-9-]+$/.test(value),
   institution: (value: string) => /^[a-z0-9-]+$/.test(value),
   priceMin: isNumber,
   priceMax: isNumber,

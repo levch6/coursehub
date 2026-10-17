@@ -1,5 +1,6 @@
 import type {
   CatalogFilters,
+  CategoryNode,
   ComparedCourse,
   CourseDetail,
   CourseListResponse,
@@ -37,3 +38,5 @@ export const getFilters = () => getOrThrow<CatalogFilters>('/courses/filters');
 
 export const getCompared = (ids: number[]) =>
   getOrThrow<ComparedCourse[]>(`/courses/compare?ids=${ids.join(',')}`);
+
+export const getCategories = () => getOrThrow<CategoryNode[]>('/categories');
