@@ -1,5 +1,4 @@
-export const ACCESS_COOKIE = 'access_token';
-export const REFRESH_COOKIE = 'refresh_token';
+export { ACCESS_COOKIE, REFRESH_COOKIE } from '@coursehub/contracts';
 
 export const ACCESS_TTL_SECONDS = 15 * 60;
 /** "Remember me": the refresh token lives a month, otherwise until the browser closes (and a day at most). */

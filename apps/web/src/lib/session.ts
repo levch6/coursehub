@@ -1,4 +1,4 @@
-import type { UserProfile } from '@coursehub/contracts';
+import { ACCESS_COOKIE, type UserProfile } from '@coursehub/contracts';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
 
@@ -7,7 +7,7 @@ const apiUrl = () => process.env.API_URL ?? 'http://localhost:4000';
 /** GET on behalf of the visitor: forwards their session cookies to the API. */
 export async function getAsViewer<T>(path: string): Promise<T | null> {
   const store = await cookies();
-  if (!store.has('access_token')) return null;
+  if (!store.has(ACCESS_COOKIE)) return null;
   const res = await fetch(`${apiUrl()}/api${path}`, {
     headers: { cookie: store.toString() },
     signal: AbortSignal.timeout(5000),

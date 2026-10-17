@@ -11,6 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { DataSource } from 'typeorm';
 import { setAuthCookies } from '../auth/auth-cookies.js';
@@ -19,6 +20,7 @@ import { ChangePasswordDto, UpdateProfileDto } from '../auth/auth.dto.js';
 import { AuthGuard, CurrentUser, type AuthUser } from '../auth/auth.guard.js';
 import { AuthService } from '../auth/auth.service.js';
 import { TokensService } from '../auth/tokens.service.js';
+import { UserThrottlerGuard } from '../auth/user-throttler.guard.js';
 import { User } from './entities/user.entity.js';
 import { toUserProfile } from './user-profile.js';
 
@@ -66,6 +68,8 @@ export class UsersController {
   /** Other sessions end; this one gets fresh tokens. */
   @Post('password')
   @HttpCode(204)
+  @UseGuards(UserThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   async changePassword(
     @CurrentUser() user: AuthUser,
     @Body() dto: ChangePasswordDto,
