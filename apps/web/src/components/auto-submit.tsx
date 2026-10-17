@@ -66,9 +66,12 @@ export function AutoSubmitForm({
 export function SortSelect({
   form,
   value,
+  withRelevance,
 }: {
   form: string;
   value: CourseSort;
+  /** Relevance only makes sense for a text query. */
+  withRelevance: boolean;
 }) {
   return (
     <label className="flex items-center gap-2 text-sm">
@@ -80,7 +83,9 @@ export function SortSelect({
         onChange={(event) => event.currentTarget.form?.requestSubmit()}
         className="h-9 rounded-lg border border-border bg-card px-2"
       >
-        {COURSE_SORTS.map((sort) => (
+        {COURSE_SORTS.filter(
+          (sort) => withRelevance || sort !== 'relevance',
+        ).map((sort) => (
           <option key={sort} value={sort}>
             {SORT_LABELS[sort]}
           </option>

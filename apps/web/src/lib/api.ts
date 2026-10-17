@@ -2,9 +2,10 @@ import type {
   CatalogFilters,
   CourseDetail,
   CourseListResponse,
+  SearchResponse,
 } from '@coursehub/contracts';
 
-/** Server-side only: the API is not exposed to the browser yet. */
+/** Server components call the API directly; the browser goes through the /api rewrite. */
 const apiUrl = () => process.env.API_URL ?? 'http://localhost:4000';
 
 async function get<T>(path: string): Promise<T | null> {
@@ -24,6 +25,10 @@ async function getOrThrow<T>(path: string): Promise<T> {
 
 export const getCourses = (query: URLSearchParams) =>
   getOrThrow<CourseListResponse>(`/courses?${query}`);
+
+/** Full-text search with facet counts (Elasticsearch, SQL when it is down). */
+export const searchCourses = (query: URLSearchParams) =>
+  getOrThrow<SearchResponse>(`/search?${query}`);
 
 export const getCourse = (id: number) => get<CourseDetail>(`/courses/${id}`);
 

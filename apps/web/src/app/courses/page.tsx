@@ -1,5 +1,4 @@
 import type { CourseSort } from '@coursehub/contracts';
-import { COURSE_SORTS } from '@coursehub/contracts';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Fragment, Suspense } from 'react';
@@ -9,7 +8,7 @@ import { FILTERS_FORM_ID, FiltersPanel } from '@/components/filters-panel';
 import { FiltersToggle } from '@/components/filters-toggle';
 import { Pagination } from '@/components/pagination';
 import { SearchBox } from '@/components/search-box';
-import { getCourses, getFilters } from '@/lib/api';
+import { searchCourses } from '@/lib/api';
 import { coursesCount } from '@/lib/format';
 import {
   catalogQuery,
@@ -37,14 +36,16 @@ async function Catalog({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const [filters, result] = await Promise.all([
-    getFilters(),
-    getCourses(catalogQuery(params)),
-  ]);
-  const sortParam = first(params, 'sort');
-  const sort: CourseSort = COURSE_SORTS.includes(sortParam as CourseSort)
-    ? (sortParam as CourseSort)
-    : 'popular';
+  const result = await searchCourses(catalogQuery(params));
+  const q = first(params, 'q');
+  const sortParam = first(params, 'sort') as CourseSort | undefined;
+  // the same default as the API: relevance for a text query, popularity otherwise
+  const sort: CourseSort =
+    sortParam && (sortParam !== 'relevance' || q)
+      ? sortParam
+      : q
+        ? 'relevance'
+        : 'popular';
   // remount the uncontrolled inputs when the URL changes (e.g. "Скинути")
   const formKey = catalogQuery(params).toString();
   const activeFilters = (
@@ -52,6 +53,7 @@ async function Catalog({
       'platform',
       'language',
       'level',
+      'institution',
       'priceMin',
       'priceMax',
       'ratingMin',
@@ -65,7 +67,11 @@ async function Catalog({
       <aside className="min-w-0">
         <FiltersToggle activeCount={activeFilters}>
           <Fragment key={formKey}>
-            <FiltersPanel filters={filters} params={params} />
+            <FiltersPanel
+              facets={result.facets}
+              params={params}
+              showCounts={!result.degraded}
+            />
           </Fragment>
         </FiltersToggle>
       </aside>
@@ -75,8 +81,19 @@ async function Catalog({
           <p className="text-sm text-muted">
             Знайдено {coursesCount(result.total)}
           </p>
-          <SortSelect key={formKey} form={FILTERS_FORM_ID} value={sort} />
+          <SortSelect
+            key={formKey}
+            form={FILTERS_FORM_ID}
+            value={sort}
+            withRelevance={Boolean(q)}
+          />
         </div>
+        {result.degraded && (
+          <p className="mb-4 rounded-lg border border-warning/40 bg-warning/10 px-4 py-2 text-sm">
+            Розумний пошук тимчасово недоступний: показуємо прості результати
+            без виправлення помилок у запиті.
+          </p>
+        )}
         {result.items.length > 0 ? (
           <>
             <CourseGrid courses={result.items} />
