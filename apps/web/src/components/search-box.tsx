@@ -4,7 +4,7 @@ import type { SearchSuggestions } from '@coursehub/contracts';
 import Form from 'next/form';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { PLATFORM_COLORS } from '@/lib/format';
+import { PLATFORM_COLORS, pluralUk } from '@/lib/format';
 
 const EMPTY: SearchSuggestions = {
   courses: [],
@@ -40,7 +40,7 @@ export function SearchBox({
   const [q, setQ] = useState(defaultValue);
   const [suggestions, setSuggestions] = useState(EMPTY);
   const [open, setOpen] = useState(false);
-  const listId = useId();
+  const statusId = useId();
   const box = useRef<HTMLDivElement>(null);
   const text = q.trim();
 
@@ -73,9 +73,9 @@ export function SearchBox({
   }, []);
 
   const shown = text.length >= MIN_LENGTH ? suggestions : EMPTY;
-  const hasSuggestions =
-    shown.courses.length + shown.institutions.length + shown.platforms.length >
-    0;
+  const suggestionCount =
+    shown.courses.length + shown.institutions.length + shown.platforms.length;
+  const hasSuggestions = suggestionCount > 0;
   const close = () => setOpen(false);
   const height = size === 'lg' ? 'h-12 text-base' : 'h-9 text-sm';
 
@@ -101,12 +101,9 @@ export function SearchBox({
           }}
           onFocus={() => setOpen(true)}
           autoComplete="off"
-          role="combobox"
-          aria-autocomplete="list"
           placeholder="Python, дизайн, Coursera, КПІ…"
           aria-label="Пошук курсів"
-          aria-expanded={open && hasSuggestions}
-          aria-controls={listId}
+          aria-describedby={statusId}
           className={`${height} min-w-0 flex-1 rounded-lg border border-border bg-card px-3 outline-none focus:border-accent`}
         />
         <button
@@ -117,9 +114,16 @@ export function SearchBox({
         </button>
       </Form>
 
+      {/* plain links reached with Tab: announced, not posing as an ARIA listbox */}
+      <p id={statusId} className="sr-only" aria-live="polite">
+        {open && hasSuggestions
+          ? `${suggestionCount} ${pluralUk(suggestionCount, 'підказка', 'підказки', 'підказок')}, перейдіть до них клавішею Tab`
+          : ''}
+      </p>
       {open && hasSuggestions && (
         <div
-          id={listId}
+          aria-label="Підказки"
+          role="region"
           className="absolute top-full right-0 left-0 z-20 mt-1 max-h-96 overflow-y-auto rounded-lg border border-border bg-card p-1 text-left shadow-lg"
         >
           {shown.courses.length > 0 && (
