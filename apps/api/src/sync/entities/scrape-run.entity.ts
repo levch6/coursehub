@@ -23,6 +23,11 @@ export type ScrapeStatus = (typeof SCRAPE_STATUSES)[number];
 /** One sync of one platform; its id is the runId passed through the queues. */
 @Entity('scrape_runs')
 @Index(['platformId', 'createdAt'])
+// at most one open run per platform, enforced by the database
+@Index('uq_scrape_runs_open_per_platform', ['platformId'], {
+  unique: true,
+  where: "status IN ('queued', 'running')",
+})
 export class ScrapeRun {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -66,4 +71,16 @@ export class ScrapeRun {
 
   @Column('int', { default: 0 })
   errorsCount: number;
+
+  /** Why the run failed or was aborted; shown to the admin. */
+  @Column('text', { nullable: true })
+  message: string | null;
+
+  /** Known once the final batch arrives. */
+  @Column('int', { nullable: true })
+  batchesTotal: number | null;
+
+  /** Indexes of processed ingest batches: guards against double processing on retries. */
+  @Column('int', { array: true, default: () => "'{}'" })
+  receivedBatches: number[];
 }
