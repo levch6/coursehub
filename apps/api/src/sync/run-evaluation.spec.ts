@@ -63,6 +63,12 @@ describe('evaluateRun', () => {
     expect(!verdict.ok && verdict.message).toMatch(/вдесятеро менше/);
   });
 
+  it('does not take a listing cut at the platform limit for a broken one', () => {
+    const lowered = { discovered: 3, staged: 3, errors: 0, activeBefore: 47 };
+    expect(evaluateRun({ ...lowered, cap: 3 })).toEqual({ ok: true });
+    expect(evaluateRun({ ...lowered, cap: 100 })).toMatchObject({ ok: false });
+  });
+
   it('does not apply the shrink check to small catalogs', () => {
     expect(
       evaluateRun({ discovered: 1, staged: 1, errors: 0, activeBefore: 15 }),
