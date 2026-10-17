@@ -17,7 +17,10 @@
     "test": "pnpm -r run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "smoke:queue": "pnpm --filter @coursehub/api run smoke:queue"
+    "smoke:queue": "pnpm --filter @coursehub/api run smoke:queue",
+    "db:migrate": "pnpm --filter @coursehub/api run db:migrate",
+    "db:revert": "pnpm --filter @coursehub/api run db:revert",
+    "db:seed": "pnpm --filter @coursehub/api run db:seed"
   },
   "devDependencies": {
     "prettier": "^3.9.10"
