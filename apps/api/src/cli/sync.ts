@@ -1,9 +1,10 @@
 /**
- * Starts sync runs and waits for their outcome (until the admin "Run Now" exists).
+ * Starts sync runs from the terminal and waits for their outcome (the admin's
+ * "Run Now" starts the same runs).
  *
  * Usage: pnpm sync <platform>[:scenario] ...
  *   pnpm sync prometheus                  full sync of one platform
- *   pnpm sync prometheus:errors edera     two runs at once, the first one failing
+ *   pnpm sync prometheus:errors edera     two runs (the scraper takes them in turn), the first one failing
  * Scenarios imitate a misbehaving source: price-drop, errors, empty, shrink.
  * Needs the worker and the scraper running (`pnpm dev`).
  */

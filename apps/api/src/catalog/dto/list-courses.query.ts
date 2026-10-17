@@ -43,7 +43,7 @@ const toBoolean = ({ value }: TransformFnParams): unknown => {
 };
 
 export class ListCoursesQuery {
-  /** Substring of the title or the institution (full-text search arrives with Elasticsearch). */
+  /** Substring of the title or the institution here; /search ranks it in Elasticsearch. */
   @IsOptional()
   @IsString()
   @MaxLength(200)
