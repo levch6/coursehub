@@ -392,12 +392,16 @@ const kebab = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+/** With the article: "an advanced course", "a beginner-friendly course". */
 const EN_LEVEL_ADJ: Record<Level, string> = {
-  beginner: 'beginner-friendly',
-  intermediate: 'intermediate',
-  advanced: 'advanced',
-  mixed: 'all-levels',
+  beginner: 'a beginner-friendly',
+  intermediate: 'an intermediate',
+  advanced: 'an advanced',
+  mixed: 'an all-levels',
 };
+const capitalize = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1);
+
 const UK_LEVEL_GEN: Record<Level, string> = {
   beginner: 'початкового',
   intermediate: 'середнього',
@@ -408,9 +412,9 @@ const UK_LEVEL_GEN: Record<Level, string> = {
 function description(lang: Lang, title: string, topic: string, level: Level) {
   if (lang === 'en') {
     return pick([
-      `${title} is a ${EN_LEVEL_ADJ[level]} course on ${topic}. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.`,
+      `${title} is ${EN_LEVEL_ADJ[level]} course on ${topic}. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.`,
       `Learn ${topic} step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.`,
-      `A practical ${EN_LEVEL_ADJ[level]} course covering the essentials of ${topic}, with exercises based on real tasks and a capstone project.`,
+      `${capitalize(EN_LEVEL_ADJ[level])} practical course covering the essentials of ${topic}, with exercises based on real tasks and a capstone project.`,
     ]);
   }
   return pick([
