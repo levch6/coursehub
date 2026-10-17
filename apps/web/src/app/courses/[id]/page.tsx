@@ -137,7 +137,17 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
 function Sidebar({ course }: { course: CourseDetail }) {
   const facts: Array<[string, ReactNode]> = [
     ['Платформа', course.platform.name],
-    ['Заклад', course.institution?.name],
+    [
+      'Заклад',
+      course.institution && (
+        <Link
+          href={`/courses?institution=${course.institution.slug}`}
+          className="text-accent hover:underline"
+        >
+          {course.institution.name}
+        </Link>
+      ),
+    ],
     ['Рівень', course.level && LEVEL_LABELS[course.level]],
     [
       'Тривалість',

@@ -1,7 +1,8 @@
 import type { NextConfig } from 'next';
 
+const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -11,6 +12,11 @@ const nextConfig: NextConfig = {
         as: '*.css',
       },
     },
+  },
+  // the browser calls the API on the same origin (search suggestions); in production
+  // the reverse proxy routes /api to the API before it reaches Next.js
+  async rewrites() {
+    return [{ source: '/api/:path*', destination: `${apiUrl}/api/:path*` }];
   },
 };
 

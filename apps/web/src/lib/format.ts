@@ -67,6 +67,7 @@ export const ACCESS_LABELS: Record<AccessType, string> = {
 };
 
 export const SORT_LABELS: Record<CourseSort, string> = {
+  relevance: 'За релевантністю',
   popular: 'Популярні',
   rating: 'За рейтингом',
   price_asc: 'Спочатку дешевші',

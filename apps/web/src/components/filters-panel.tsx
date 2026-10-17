@@ -1,4 +1,4 @@
-import type { CatalogFilters } from '@coursehub/contracts';
+import type { SearchFacets } from '@coursehub/contracts';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { formatUah, languageLabel, LEVEL_LABELS } from '@/lib/format';
@@ -14,11 +14,24 @@ const RATINGS = [
   { value: '3.5', label: '3,5 і вище' },
 ];
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+function Group({
+  title,
+  scroll = false,
+  children,
+}: {
+  title: string;
+  /** Long lists (institutions) scroll inside the panel. */
+  scroll?: boolean;
+  children: ReactNode;
+}) {
   return (
     <fieldset className="min-w-0 border-t border-border pt-4">
       <legend className="mb-2 text-sm font-semibold">{title}</legend>
-      <div className="space-y-1.5">{children}</div>
+      <div
+        className={`space-y-1.5 ${scroll ? 'max-h-56 overflow-y-auto pr-1' : ''}`}
+      >
+        {children}
+      </div>
     </fieldset>
   );
 }
@@ -47,7 +60,9 @@ function Option({
         defaultChecked={checked}
         className="size-4 accent-accent"
       />
-      <span className="flex-1">{label}</span>
+      <span className="min-w-0 flex-1 truncate" title={label}>
+        {label}
+      </span>
       {count !== undefined && (
         <span className="text-xs text-muted">{count}</span>
       )}
@@ -55,16 +70,24 @@ function Option({
   );
 }
 
-/** Filters as a GET form: the URL is the state, so results are shareable and work without JS. */
+/**
+ * Filters as a GET form: the URL is the state, so results are shareable and work
+ * without JS. Counts come from the current search (hidden in the degraded mode).
+ */
 export function FiltersPanel({
-  filters,
+  facets,
   params,
+  showCounts,
 }: {
-  filters: CatalogFilters;
+  facets: SearchFacets;
   params: SearchParams;
+  showCounts: boolean;
 }) {
-  const selected = (key: 'platform' | 'language' | 'level', value: string) =>
-    values(params, key).includes(value);
+  const selected = (
+    key: 'platform' | 'language' | 'level' | 'institution',
+    value: string,
+  ) => values(params, key).includes(value);
+  const count = (n: number) => (showCounts ? n : undefined);
   const q = first(params, 'q');
   const ratingMin = first(params, 'ratingMin') ?? '';
 
@@ -81,54 +104,71 @@ export function FiltersPanel({
           name="free"
           value="true"
           label="Безкоштовні"
+          count={count(facets.free)}
           checked={first(params, 'free') === 'true'}
         />
         <Option
           name="certificate"
           value="true"
           label="З сертифікатом"
+          count={count(facets.certificate)}
           checked={first(params, 'certificate') === 'true'}
         />
       </div>
 
       <Group title="Платформа">
-        {filters.platforms.map((p) => (
+        {facets.platforms.map((p) => (
           <Option
             key={p.code}
             name="platform"
             value={p.code}
             label={p.name}
-            count={p.count}
+            count={count(p.count)}
             checked={selected('platform', p.code)}
           />
         ))}
       </Group>
 
       <Group title="Мова">
-        {filters.languages.map((l) => (
+        {facets.languages.map((l) => (
           <Option
             key={l.value}
             name="language"
             value={l.value}
             label={languageLabel(l.value)}
-            count={l.count}
+            count={count(l.count)}
             checked={selected('language', l.value)}
           />
         ))}
       </Group>
 
       <Group title="Рівень">
-        {filters.levels.map((l) => (
+        {facets.levels.map((l) => (
           <Option
             key={l.value}
             name="level"
             value={l.value}
             label={LEVEL_LABELS[l.value]}
-            count={l.count}
+            count={count(l.count)}
             checked={selected('level', l.value)}
           />
         ))}
       </Group>
+
+      {facets.institutions.length > 0 && (
+        <Group title="Заклад" scroll>
+          {facets.institutions.map((i) => (
+            <Option
+              key={i.slug}
+              name="institution"
+              value={i.slug}
+              label={i.name}
+              count={count(i.count)}
+              checked={selected('institution', i.slug)}
+            />
+          ))}
+        </Group>
+      )}
 
       <Group title="Рейтинг">
         {RATINGS.map((r) => (
@@ -159,7 +199,7 @@ export function FiltersPanel({
             type="number"
             name="priceMax"
             min={0}
-            placeholder={`до ${formatUah(Math.ceil(filters.priceUah.max))}`}
+            placeholder={`до ${formatUah(Math.ceil(facets.priceUah.max))}`}
             defaultValue={first(params, 'priceMax')}
             aria-label="Ціна до"
             className="h-9 w-full rounded-lg border border-border bg-card px-2 text-sm"
