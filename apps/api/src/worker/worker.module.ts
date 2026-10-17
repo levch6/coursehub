@@ -6,6 +6,7 @@ import { RatesModule } from '../rates/rates.module.js';
 import { RatesProcessor } from '../rates/rates.processor.js';
 import { SearchIndexModule } from '../search/search-index.module.js';
 import { SearchProcessor } from '../search/search.processor.js';
+import { SyncScheduleProcessor } from '../sync/sync-schedule.processor.js';
 import { SyncModule } from '../sync/sync.module.js';
 import { IngestProcessor } from './ingest.processor.js';
 import { ScrapeEventsListener } from './scrape-events.listener.js';
@@ -25,6 +26,7 @@ import { ScrapeEventsListener } from './scrape-events.listener.js';
     RatesProcessor,
     SearchProcessor,
     AlertsProcessor,
+    SyncScheduleProcessor,
   ],
 })
 export class WorkerModule {}

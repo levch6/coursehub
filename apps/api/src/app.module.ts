@@ -1,5 +1,6 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AdminModule } from './admin/admin.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { type AppRole, validateEnv } from './config/env.js';
@@ -38,6 +39,7 @@ export class AppModule {
               AuthModule,
               UsersModule,
               WishlistModule,
+              AdminModule,
             ]
           : []),
         ...(worker ? [WorkerModule] : []),

@@ -20,6 +20,7 @@
     "format:check": "prettier --check .",
     "sync": "pnpm --filter @coursehub/api run sync",
     "search:reindex": "pnpm --filter @coursehub/api run search:reindex",
+    "user:admin": "pnpm --filter @coursehub/api run user:admin",
     "db:migrate": "pnpm --filter @coursehub/api run db:migrate",
     "db:revert": "pnpm --filter @coursehub/api run db:revert",
     "db:seed": "pnpm --filter @coursehub/api run db:seed"
