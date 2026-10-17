@@ -1,11 +1,8 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
+import { safeNext } from '@/lib/safe-next';
 import { AuthForm, type AuthMode } from './auth-form';
-
-/** Only local paths: an open redirect would let a link send users elsewhere after login. */
-const safeNext = (value: string | null) =>
-  value?.startsWith('/') && !value.startsWith('//') ? value : '/';
 
 export function AuthPanel({ mode }: { mode: AuthMode }) {
   const router = useRouter();
