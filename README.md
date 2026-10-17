@@ -26,6 +26,7 @@ pnpm install
 pnpm infra:up      # PostgreSQL, Redis, Elasticsearch, Mailpit; чекає, поки всі стануть healthy
 pnpm db:migrate    # схема бази (міграції TypeORM)
 pnpm db:seed       # демо-дані: 5 платформ, 264 курси (повторний запуск оновлює, а не дублює)
+pnpm search:reindex  # пошуковий індекс з бази (воркер також будує його сам, якщо індексу немає)
 pnpm dev           # contracts (watch), api + worker, scraper, web
 ```
 
@@ -55,7 +56,13 @@ pnpm sync coursera:errors edx        # два запуски паралельн�
 | `empty`      | список курсів порожній                    | `failed`, каталог не змінено                   |
 | `shrink`     | у списку лише 5% курсів                   | `failed`, каталог не змінено                   |
 
-Курси, яких не бачили 3 успішні синки поспіль, приховуються як застарілі (не видаляються). Курс НБУ воркер оновлює щодня о 16:00 за Києвом і при старті.
+Курси, яких не бачили 3 успішні синки поспіль, приховуються як застарілі (не видаляються). Курс НБУ воркер оновлює щодня о 16:00 за Києвом і при старті. Після кожного успішного синку воркер оновлює документи платформи в пошуковому індексі.
+
+## Пошук
+
+`GET /api/search` (Elasticsearch): нечіткий пошук з виправленням помилок (`pyton` → Python, `програмуваня` → програмування), англійський і український морфологічні аналізатори, фільтри, сортування й лічильники фасетів для поточного запиту. `GET /api/search/suggest?q=` — підказки під час введення: курси, заклади, платформи. Якщо Elasticsearch недоступний, пошук переходить на SQL (`degraded: true`), сайт продовжує працювати.
+
+Повна перебудова індексу (`pnpm search:reindex`) заповнює новий індекс і перемикає на нього alias `courses`, тож пошук під час перебудови не зупиняється.
 
 ## Команди
 
@@ -63,7 +70,7 @@ pnpm sync coursera:errors edx        # два запуски паралельн�
 pnpm lint          # oxlint (api, scraper, contracts), eslint (web)
 pnpm typecheck
 pnpm test          # unit-тести (vitest)
-pnpm test:integration  # інтеграційні тести на PostgreSQL (база coursehub_test створюється сама)
+pnpm test:integration  # інтеграційні тести на PostgreSQL (база coursehub_test) і Elasticsearch (alias courses-test)
 pnpm build
 pnpm format        # prettier
 pnpm infra:down    # зупинити контейнери (дані лишаються у volumes)
@@ -73,4 +80,4 @@ pnpm --filter @coursehub/api db:generate src/database/migrations/<Name>  # мі�
 pnpm --filter @coursehub/api fixtures:generate        # перегенерувати демо-курси
 ```
 
-CI (GitHub Actions) запускає format:check, lint, typecheck, test, test:integration (з PostgreSQL у service-контейнері) і build на кожен push у `main` та на pull request.
+CI (GitHub Actions) запускає format:check, lint, typecheck, test, test:integration (PostgreSQL у service-контейнері, Elasticsearch з українським аналізатором збирається з `infra/elasticsearch`) і build на кожен push у `main` та на pull request.
