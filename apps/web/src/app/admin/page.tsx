@@ -1,0 +1,229 @@
+import type { AdminDashboard, AdminPlatform } from '@coursehub/contracts';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Suspense, type ReactNode } from 'react';
+import { RunNowButton } from '@/components/admin/run-now-button';
+import { RunStatus } from '@/components/admin/run-status';
+import { requireAdmin } from '@/lib/admin';
+import { formatCount } from '@/lib/format';
+import { getAsViewer } from '@/lib/session';
+
+export const metadata: Metadata = { title: 'Адмінка' };
+
+const dateTime = new Intl.DateTimeFormat('uk-UA', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Kyiv',
+});
+const when = (iso: string | null) =>
+  iso ? dateTime.format(new Date(iso)) : '—';
+
+export default function AdminPage() {
+  return (
+    <Suspense
+      fallback={<div className="h-96 animate-pulse rounded-xl bg-card" />}
+    >
+      <Dashboard />
+    </Suspense>
+  );
+}
+
+function Tile({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+}) {
+  return (
+    <div className="rounded-xl border border-border bg-card p-4">
+      <div className="text-sm text-muted">{label}</div>
+      <div className="mt-1 text-2xl font-semibold">{value}</div>
+      {hint && <div className="mt-1 text-xs text-muted">{hint}</div>}
+    </div>
+  );
+}
+
+async function Dashboard() {
+  await requireAdmin('/admin');
+  const [dashboard, platforms] = await Promise.all([
+    getAsViewer<AdminDashboard>('/admin/dashboard'),
+    getAsViewer<AdminPlatform[]>('/admin/platforms'),
+  ]);
+  if (!dashboard || !platforms) return null;
+  const { scraper } = dashboard;
+
+  return (
+    <div className="space-y-8">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Tile
+          label="Курсів у каталозі"
+          value={formatCount(dashboard.courses.active)}
+          hint={`застарілих: ${dashboard.courses.stale}`}
+        />
+        <Tile
+          label="Активні джерела"
+          value={`${dashboard.platforms.active} з ${dashboard.platforms.total}`}
+        />
+        <Tile
+          label="Помилок за 24 год"
+          value={dashboard.errors24h}
+          hint="на рівні окремих курсів"
+        />
+        <Tile
+          label="Останній успішний синк"
+          value={
+            <span className="text-lg">
+              {when(dashboard.lastSuccessfulSyncAt)}
+            </span>
+          }
+        />
+        <Tile
+          label="Вузол скрапера"
+          value={
+            <span
+              className={`inline-flex items-center gap-2 text-lg ${scraper.online ? 'text-success' : 'text-red-600'}`}
+            >
+              <span aria-hidden>{scraper.online ? '●' : '○'}</span>
+              {scraper.online ? 'Онлайн' : 'Офлайн'}
+            </span>
+          }
+          hint={
+            scraper.online
+              ? `режим ${scraper.mode}, сигнал ${when(scraper.lastSeenAt)}`
+              : 'немає сигналу понад хвилину'
+          }
+        />
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-semibold">Джерела даних</h2>
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full min-w-[820px] text-sm">
+            <thead className="text-left text-muted">
+              <tr className="border-b border-border">
+                <th className="p-3 font-normal">Джерело</th>
+                <th className="p-3 font-normal">Тип</th>
+                <th className="p-3 font-normal">Розклад</th>
+                <th className="p-3 font-normal">Курсів</th>
+                <th className="p-3 font-normal">Останній запуск</th>
+                <th className="p-3 font-normal" />
+              </tr>
+            </thead>
+            <tbody>
+              {platforms.map((p) => (
+                <tr
+                  key={p.id}
+                  className="border-b border-border last:border-0 align-top"
+                >
+                  <td className="p-3">
+                    <div className="font-medium">{p.name}</div>
+                    <div className="text-xs text-muted">
+                      {p.isActive ? p.baseUrl : 'вимкнене'}
+                    </div>
+                  </td>
+                  <td className="p-3">
+                    {p.parseType === 'api' ? 'API' : 'Скрапінг'}
+                  </td>
+                  <td className="p-3">
+                    <code className="text-xs">{p.cronExpr ?? 'вручну'}</code>
+                    {p.nextRunAt && (
+                      <div className="text-xs text-muted">
+                        далі {when(p.nextRunAt)}
+                      </div>
+                    )}
+                  </td>
+                  <td className="p-3">
+                    {p.courses}
+                    <div className="text-xs text-muted">
+                      ліміт {p.maxCourses}
+                    </div>
+                  </td>
+                  <td className="p-3">
+                    {p.lastRun ? (
+                      <Link
+                        href={`/admin/runs/${p.lastRun.id}`}
+                        className="flex flex-col gap-1 hover:underline"
+                      >
+                        <RunStatus status={p.lastRun.status} />
+                        <span className="text-xs text-muted">
+                          {when(p.lastRun.createdAt)}
+                        </span>
+                      </Link>
+                    ) : (
+                      <span className="text-muted">ще не було</span>
+                    )}
+                  </td>
+                  <td className="p-3">
+                    <div className="flex items-start gap-3">
+                      <RunNowButton code={p.code} disabled={!p.isActive} />
+                      <Link
+                        href={`/admin/platforms/${p.id}`}
+                        className="text-xs text-accent hover:underline"
+                      >
+                        Змінити
+                      </Link>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-semibold">Останні запуски</h2>
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full min-w-[820px] text-sm">
+            <thead className="text-left text-muted">
+              <tr className="border-b border-border">
+                <th className="p-3 font-normal">Коли</th>
+                <th className="p-3 font-normal">Джерело</th>
+                <th className="p-3 font-normal">Запуск</th>
+                <th className="p-3 font-normal">Статус</th>
+                <th className="p-3 font-normal">
+                  Знайдено / нових / змінених / помилок
+                </th>
+                <th className="p-3 font-normal">Повідомлення</th>
+              </tr>
+            </thead>
+            <tbody>
+              {dashboard.recentRuns.map((run) => (
+                <tr
+                  key={run.id}
+                  className="border-b border-border last:border-0 align-top"
+                >
+                  <td className="p-3 whitespace-nowrap">
+                    <Link
+                      href={`/admin/runs/${run.id}`}
+                      className="hover:underline"
+                    >
+                      {when(run.createdAt)}
+                    </Link>
+                  </td>
+                  <td className="p-3">{run.platform.name}</td>
+                  <td className="p-3 text-muted">
+                    {run.trigger === 'cron' ? 'розклад' : 'вручну'}
+                  </td>
+                  <td className="p-3">
+                    <RunStatus status={run.status} />
+                  </td>
+                  <td className="p-3 tabular-nums">
+                    {run.found} / {run.created} / {run.updated} /{' '}
+                    {run.errorsCount}
+                  </td>
+                  <td className="p-3 text-xs text-muted">{run.message}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
