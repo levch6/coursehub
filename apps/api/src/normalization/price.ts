@@ -3,6 +3,9 @@ import type { AccessType, Money, RawCourse } from '@coursehub/contracts';
 /** UAH per unit of a currency (NBU official rate). */
 export type ExchangeRates = Readonly<Record<string, number>>;
 
+/** To the 2 decimals of the numeric(…, 2) columns: compared after a database round-trip. */
+export const round2 = (value: number): number => Math.round(value * 100) / 100;
+
 /** Converts to UAH, rounded to kopiyky; unknown currency → null. */
 export function toUah(
   money: Money | null | undefined,
@@ -12,7 +15,7 @@ export function toUah(
   const currency = money.currency.toUpperCase();
   const rate = currency === 'UAH' ? 1 : rates[currency];
   if (!rate) return null;
-  return Math.round(money.amount * rate * 100) / 100;
+  return round2(money.amount * rate);
 }
 
 export function accessTypeOf(raw: RawCourse): AccessType {

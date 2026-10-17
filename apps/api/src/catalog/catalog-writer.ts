@@ -1,6 +1,6 @@
 import { In, type EntityManager } from 'typeorm';
 import { updateReturning } from '../common/sql.js';
-import { slugify, type NormalizedCourse } from '../normalization/index.js';
+import { stableSlug, type NormalizedCourse } from '../normalization/index.js';
 import { assignCategories } from './category-assignment.js';
 import { courseChanged, priceChanged, type CourseRow } from './course-diff.js';
 import { CoursePrice } from './entities/course-price.entity.js';
@@ -38,21 +38,39 @@ function chunks<T>(list: T[]): T[][] {
   return result;
 }
 
+/**
+ * Institution ids by slug. The slug is the identity: "Google" and "GOOGLE", or
+ * "КПІ" and "KPI", are one institution (and both name and slug are unique).
+ * The first spelling seen is kept.
+ */
 async function institutionIds(
   manager: EntityManager,
   courses: NormalizedCourse[],
 ): Promise<Map<string, number>> {
-  const names = [
-    ...new Set(courses.map((c) => c.institution).filter((n) => n !== null)),
-  ];
-  if (names.length === 0) return new Map();
-  await manager.upsert(
-    Institution,
-    names.map((name) => ({ name, slug: slugify(name) })),
-    ['name'],
-  );
-  const rows = await manager.findBy(Institution, { name: In(names) });
-  return new Map(rows.map((i) => [i.name, i.id]));
+  const bySlug = new Map<string, string>();
+  for (const { institution } of courses) {
+    if (institution === null) continue;
+    const slug = stableSlug(institution);
+    if (!bySlug.has(slug)) bySlug.set(slug, institution);
+  }
+  if (bySlug.size === 0) return new Map();
+  await manager
+    .createQueryBuilder()
+    .insert()
+    .into(Institution)
+    .values([...bySlug].map(([slug, name]) => ({ slug, name })))
+    .orIgnore()
+    .execute();
+  const rows = await manager.findBy(Institution, [
+    { slug: In([...bySlug.keys()]) },
+    { name: In([...bySlug.values()]) },
+  ]);
+  const ids = new Map(rows.map((i) => [i.slug, i.id]));
+  for (const row of rows) {
+    const slug = stableSlug(row.name);
+    if (!ids.has(slug)) ids.set(slug, row.id);
+  }
+  return ids;
 }
 
 /**
@@ -77,7 +95,9 @@ export async function commitCourses(
   const rows: CourseRow[] = courses.map(({ institution, ...course }) => ({
     ...course,
     platformId,
-    institutionId: institution ? (institutions.get(institution) ?? null) : null,
+    institutionId: institution
+      ? (institutions.get(stableSlug(institution)) ?? null)
+      : null,
     lastSeenAt: seenAt,
     missedRuns: 0,
     isStale: false,

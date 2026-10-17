@@ -7,6 +7,7 @@ import type { DataSource } from 'typeorm';
 import { STALE_AFTER_MISSED_RUNS } from '../catalog/catalog-writer.js';
 import { CoursePrice } from '../catalog/entities/course-price.entity.js';
 import { Course } from '../catalog/entities/course.entity.js';
+import { Institution } from '../catalog/entities/institution.entity.js';
 import { Platform } from '../catalog/entities/platform.entity.js';
 import type { RatesService } from '../rates/rates.service.js';
 import type { AlertsQueue } from '../alerts/alerts.queue.js';
@@ -146,6 +147,60 @@ describe('sync pipeline (PostgreSQL)', () => {
     expect(await priceCount()).toBe(5);
     expect(await ds.getRepository(ScrapeRunItem).count()).toBe(0);
     expect(reindexed).toEqual([platformId]);
+  });
+
+  it('takes the last copy of a course listed twice in one batch', async () => {
+    const run = await sync(
+      [course(1), course(2), course(1, { title: 'Course 1, updated' })],
+      { batchSize: 3 },
+    );
+    expect(run).toMatchObject({ status: 'ok', created: 2 });
+    expect((await catalog()).map((c) => c.title)).toEqual([
+      'Course 1, updated',
+      'Course 2',
+    ]);
+  });
+
+  it('sees no change in values the database stores rounded', async () => {
+    const precise = [
+      course(1, { rating: 4.5634, price: { amount: 19.999, currency: 'USD' } }),
+    ];
+    await sync(precise);
+    const repeated = await sync(precise);
+    expect(repeated).toMatchObject({ status: 'ok', updated: 0 });
+    expect(await priceCount()).toBe(1);
+  });
+
+  it('keeps one institution for spellings with the same slug', async () => {
+    await sync([
+      course(1, { institution: 'KPI' }),
+      course(2, { institution: 'КПІ' }),
+      course(3, { institution: 'kpi' }),
+    ]);
+    const run = await sync([course(4, { institution: 'GOOGLE' })]);
+    await sync([course(5, { institution: 'Google' })]);
+
+    expect(run.status).toBe('ok');
+    const institutions = await ds
+      .getRepository(Institution)
+      .find({ order: { slug: 'ASC' } });
+    expect(institutions.map((i) => [i.slug, i.name])).toEqual([
+      ['google', 'GOOGLE'],
+      ['kpi', 'KPI'],
+    ]);
+    const stored = await ds.getRepository(Course).find();
+    expect(new Set(stored.map((c) => c.institutionId)).size).toBe(2);
+  });
+
+  it('records a bad currency as an error of that course only', async () => {
+    const run = await sync([
+      ...courses(4),
+      course(5, { price: { amount: 5, currency: 'USD$' } }),
+    ]);
+    expect(run).toMatchObject({ status: 'ok', created: 4, errorsCount: 1 });
+    const [error] = await ds.getRepository(ScrapeError).find();
+    expect(error).toMatchObject({ externalId: 'c5' });
+    expect(error.message).toMatch(/^Нормалізація: невідомий код валюти/);
   });
 
   it('updates on a repeated run instead of duplicating', async () => {

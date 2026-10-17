@@ -3,7 +3,7 @@ import { dedupKey } from './dedup.js';
 import { parseDurationHours } from './duration.js';
 import { normalizeLanguage } from './language.js';
 import { normalizeLevel } from './level.js';
-import { accessTypeOf, type ExchangeRates, toUah } from './price.js';
+import { accessTypeOf, type ExchangeRates, round2, toUah } from './price.js';
 
 /** A course in the unified model, ready to be stored (platform and institution are resolved by the caller). */
 export interface NormalizedCourse {
@@ -57,15 +57,21 @@ export function normalizeCourse(
   const url = clean(raw.url);
   const title = clean(raw.title);
   if (!externalId || !url || !title) {
-    throw new Error('course without externalId, url or title');
+    throw new Error('курс без externalId, url або назви');
+  }
+  // char(3) in the database: a bad code must fail this course, not the whole run
+  const currency = raw.price?.currency.trim().toUpperCase() ?? null;
+  if (currency !== null && !/^[A-Z]{3}$/.test(currency)) {
+    throw new Error(`невідомий код валюти "${raw.price!.currency}"`);
   }
 
   const instructors = cleanList(raw.instructors);
   const accessType = accessTypeOf(raw);
   const priceUah = accessType === 'free' ? 0 : toUah(raw.price, rates);
+  // rounded like the numeric(3,2) column, or every sync would see a "change"
   const rating =
     raw.rating !== undefined && raw.rating >= 0 && raw.rating <= 5
-      ? raw.rating
+      ? round2(raw.rating)
       : null;
 
   return {
@@ -88,8 +94,8 @@ export function normalizeCourse(
     accessType,
     selfPaced: raw.selfPaced ?? null,
     nextStartDate: isoDate(raw.startDate),
-    priceOriginal: raw.price?.amount ?? null,
-    currency: raw.price?.currency.toUpperCase() ?? null,
+    priceOriginal: raw.price ? round2(raw.price.amount) : null,
+    currency,
     priceUah,
     listPriceUah: toUah(raw.listPrice, rates),
     dedupKey: dedupKey(title, instructors),
