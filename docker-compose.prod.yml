@@ -5,9 +5,16 @@
 #   docker compose -f docker-compose.prod.yml up -d --build
 name: coursehub-prod
 
+# a full disk turns the Elasticsearch index read-only: cap every container's log
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: '3' }
+
 x-app: &app
   restart: unless-stopped
   env_file: .env
+  logging: *logging
+  mem_limit: 512m
   environment: &app-env
     NODE_ENV: production
     APP_URL: https://${DOMAIN}
@@ -26,6 +33,8 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    logging: *logging
+    mem_limit: 128m
     environment:
       DOMAIN: ${DOMAIN}
     ports:
@@ -40,9 +49,21 @@ services:
     image: coursehub/web
     build: { context: ., target: web }
     restart: unless-stopped
+    logging: *logging
+    mem_limit: 512m
     environment:
       API_URL: http://api:4000
     depends_on: [api]
+    healthcheck:
+      # a static route: the check says whether Next.js is up, not whether the API is
+      test:
+        [
+          'CMD-SHELL',
+          'wget -qO- http://127.0.0.1:3000/favicon.ico >/dev/null || exit 1',
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
 
   # applies pending migrations, then exits; api and worker start after it
   migrate:
@@ -72,6 +93,15 @@ services:
       <<: *app-deps
       migrate:
         condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'wget -qO- http://127.0.0.1:4000/health >/dev/null || exit 1',
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
 
   worker:
     <<: *app
@@ -87,6 +117,8 @@ services:
   postgres:
     image: postgres:18-alpine
     restart: unless-stopped
+    logging: *logging
+    mem_limit: 512m
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -101,6 +133,8 @@ services:
   redis:
     image: redis:8.10-alpine
     restart: unless-stopped
+    logging: *logging
+    mem_limit: 256m
     command: redis-server --appendonly yes --maxmemory-policy noeviction --requirepass ${REDIS_PASSWORD}
     ports:
       # private address only: the scraper node reaches the queues through it
@@ -122,10 +156,16 @@ services:
     build: ./infra/elasticsearch
     image: coursehub/elasticsearch:9.5.5
     restart: unless-stopped
+    logging: *logging
+    mem_limit: 1536m
     environment:
       discovery.type: single-node
       xpack.security.enabled: 'false'
-      ES_JAVA_OPTS: -Xms512m -Xmx1g
+      # Elasticsearch wants a fixed heap (Xms = Xmx)
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+      # indices are created by the app only: a write to a missing alias must fail,
+      # not create an index with a guessed mapping under the alias name
+      action.auto_create_index: 'false'
     volumes:
       - es-data:/usr/share/elasticsearch/data
     healthcheck:
@@ -133,10 +173,14 @@ services:
       interval: 10s
       retries: 30
 
-  # nightly pg_dump, 7 days kept in ./backups
+  # pg_dump every night at 03:00 UTC, 7 days kept in ./backups. A dump is written
+  # to .tmp first, so a failed one never replaces a good one; failures show up in
+  # `docker compose -f docker-compose.prod.yml logs backup`
   backup:
     image: postgres:18-alpine
     restart: unless-stopped
+    logging: *logging
+    mem_limit: 256m
     environment:
       PGHOST: postgres
       PGUSER: ${POSTGRES_USER}
@@ -149,9 +193,15 @@ services:
       - -c
       - |
         while true; do
-          pg_dump --format=custom --file=/backups/coursehub-$$(date +%Y-%m-%d).dump \
-            && find /backups -name 'coursehub-*.dump' -mtime +7 -delete
-          sleep 86400
+          sleep $$(( (86400 + 3 * 3600 - $$(date +%s) % 86400) % 86400 + 1 ))
+          f=/backups/coursehub-$$(date +%Y-%m-%d).dump
+          if pg_dump --format=custom --file="$$f.tmp"; then
+            mv "$$f.tmp" "$$f" && echo "backup: $$f"
+            find /backups -name 'coursehub-*.dump' -mtime +6 -delete
+          else
+            rm -f "$$f.tmp"
+            echo 'backup FAILED' >&2
+          fi
         done
     depends_on:
       postgres:
