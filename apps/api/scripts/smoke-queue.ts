@@ -24,7 +24,7 @@ for (const path of ['.env', '../../.env']) {
 
 const TIMEOUT_MS = 30_000;
 const connection = { url: process.env.REDIS_URL ?? 'redis://localhost:6379' };
-const platform = process.argv[2] ?? 'demo';
+const platform = process.argv[2] ?? 'prometheus';
 const runId = randomUUID();
 
 const scrape = new Queue<ScrapeJob>(QUEUE_SCRAPE, { connection });

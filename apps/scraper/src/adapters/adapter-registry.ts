@@ -3,8 +3,11 @@ import { Injectable } from '@nestjs/common';
 import { FixtureAdapter } from './fixture.adapter.js';
 import type { SourceAdapter } from './source-adapter.js';
 
-/** Relative to the scraper package (the working directory of `pnpm dev` / the container). */
-const FIXTURES_DIR = resolve('fixtures');
+/** fixtures/courses at the repo root; same depth from src/ and dist/. */
+const FIXTURES_DIR = resolve(
+  import.meta.dirname,
+  '../../../../fixtures/courses',
+);
 
 @Injectable()
 export class AdapterRegistry {

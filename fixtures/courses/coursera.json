@@ -1,0 +1,2783 @@
+[
+  {
+    "externalId": "applied-data-visualization",
+    "url": "https://www.coursera.org/search?query=Applied%20Data%20Visualization",
+    "durationText": "7 weeks at 7 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 59294,
+    "selfPaced": true,
+    "title": "Applied Data Visualization",
+    "description": "Learn Data Visualization step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Data Visualization basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Emily Chen",
+      "Laura Novak"
+    ],
+    "institution": "Yale University",
+    "categories": [
+      "Data Science",
+      "Data Analysis"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "machine-learning-for-everyone",
+    "url": "https://www.coursera.org/search?query=Machine%20Learning%20for%20Everyone",
+    "durationText": "7 weeks at 3 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 80228,
+    "selfPaced": true,
+    "title": "Machine Learning for Everyone",
+    "description": "Learn Machine Learning step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Machine Learning basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Mixed",
+    "instructors": [
+      "Anna Kowalski"
+    ],
+    "institution": "Imperial College London",
+    "categories": [
+      "Data Science",
+      "Machine Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-typescript",
+    "url": "https://www.coursera.org/search?query=Applied%20TypeScript",
+    "durationText": "Approx. 24 hours to complete",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 6310,
+    "selfPaced": true,
+    "title": "Applied TypeScript",
+    "description": "Learn TypeScript step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "TypeScript basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Andrew Collins",
+      "Olivia Martins"
+    ],
+    "institution": "Duke University",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "english-grammar-for-everyone",
+    "url": "https://www.coursera.org/search?query=English%20Grammar%20for%20Everyone",
+    "durationText": "Approx. 47 hours to complete",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 1757,
+    "selfPaced": true,
+    "title": "English Grammar for Everyone",
+    "description": "A practical all-levels course covering the essentials of English Grammar, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "English Grammar basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Mixed",
+    "instructors": [
+      "Thomas Wright",
+      "Sarah Thompson"
+    ],
+    "institution": "Yale University",
+    "categories": [
+      "Language Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "data-analysis-with-pandas-fundamentals",
+    "url": "https://www.coursera.org/search?query=Data%20Analysis%20with%20Pandas%20Fundamentals",
+    "durationText": "5 weeks at 7 hours a week",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 367,
+    "selfPaced": true,
+    "title": "Data Analysis with Pandas Fundamentals",
+    "description": "Learn Data Analysis with Pandas step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Data Analysis with Pandas basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Kevin O'Brien"
+    ],
+    "institution": "IBM",
+    "categories": [
+      "Data Science",
+      "Data Analysis"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "introduction-to-typescript",
+    "url": "https://www.coursera.org/search?query=Introduction%20to%20TypeScript",
+    "durationText": "3 weeks at 6 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 63961,
+    "selfPaced": true,
+    "title": "Introduction to TypeScript",
+    "description": "Learn TypeScript step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "TypeScript basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Sofia Rossi",
+      "Robert Nguyen"
+    ],
+    "institution": "Yale University",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "advanced-typescript",
+    "url": "https://www.coursera.org/search?query=Advanced%20TypeScript",
+    "durationText": "4 weeks at 8 hours a week",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 3802,
+    "selfPaced": true,
+    "title": "Advanced TypeScript",
+    "description": "Advanced TypeScript is a advanced course on TypeScript. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "TypeScript basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Anna Kowalski"
+    ],
+    "institution": "Meta",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "advanced-deep-learning",
+    "url": "https://www.coursera.org/search?query=Advanced%20Deep%20Learning",
+    "durationText": "8 weeks at 8 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 643,
+    "selfPaced": true,
+    "title": "Advanced Deep Learning",
+    "description": "Advanced Deep Learning is a advanced course on Deep Learning. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Deep Learning basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Laura Novak"
+    ],
+    "institution": "Johns Hopkins University",
+    "categories": [
+      "Data Science",
+      "Machine Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "advanced-business-english",
+    "url": "https://www.coursera.org/search?query=Advanced%20Business%20English",
+    "durationText": "5 weeks at 2 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 77792,
+    "selfPaced": true,
+    "title": "Advanced Business English",
+    "description": "Advanced Business English is a advanced course on Business English. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Business English basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "David Kim",
+      "Lucas Silva"
+    ],
+    "institution": "Johns Hopkins University",
+    "categories": [
+      "Language Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "power-bi-for-everyone",
+    "url": "https://www.coursera.org/search?query=Power%20BI%20for%20Everyone",
+    "durationText": "Approx. 39 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 51347,
+    "selfPaced": true,
+    "title": "Power BI for Everyone",
+    "description": "Learn Power BI step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Power BI basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Mixed",
+    "instructors": [
+      "Laura Novak",
+      "Olivia Martins"
+    ],
+    "institution": "Yale University",
+    "categories": [
+      "Data Science",
+      "Data Analysis"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "ui-design-with-figma-fundamentals",
+    "url": "https://www.coursera.org/search?query=UI%20Design%20with%20Figma%20Fundamentals",
+    "durationText": "6 weeks at 4 hours a week",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.9,
+    "ratingsCount": 24,
+    "selfPaced": true,
+    "title": "UI Design with Figma Fundamentals",
+    "description": "UI Design with Figma Fundamentals is a beginner-friendly course on UI Design with Figma. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "UI Design with Figma basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Sofia Rossi",
+      "Kevin O'Brien"
+    ],
+    "institution": "Imperial College London",
+    "categories": [
+      "Arts and Humanities",
+      "Design and Product"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "linux-for-everyone",
+    "url": "https://www.coursera.org/search?query=Linux%20for%20Everyone",
+    "durationText": "Approx. 21 hours to complete",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.6,
+    "ratingsCount": 77,
+    "selfPaced": true,
+    "title": "Linux for Everyone",
+    "description": "A practical all-levels course covering the essentials of Linux, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Linux basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Mixed",
+    "instructors": [
+      "Nina Petrova"
+    ],
+    "institution": "University of Michigan",
+    "categories": [
+      "Information Technology",
+      "Cloud Computing"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "advanced-investing",
+    "url": "https://www.coursera.org/search?query=Advanced%20Investing",
+    "durationText": "7 weeks at 6 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 42158,
+    "selfPaced": true,
+    "title": "Advanced Investing",
+    "description": "A practical advanced course covering the essentials of Investing, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Investing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Hannah Weber",
+      "James Patel"
+    ],
+    "institution": "University of Michigan",
+    "categories": [
+      "Business",
+      "Finance"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "advanced-computer-vision",
+    "url": "https://www.coursera.org/search?query=Advanced%20Computer%20Vision",
+    "durationText": "Approx. 18 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 27712,
+    "selfPaced": true,
+    "title": "Advanced Computer Vision",
+    "description": "A practical advanced course covering the essentials of Computer Vision, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Computer Vision basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Anna Kowalski"
+    ],
+    "institution": "IBM",
+    "categories": [
+      "Data Science",
+      "Machine Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-go",
+    "url": "https://www.coursera.org/search?query=Applied%20Go",
+    "durationText": "6 weeks at 4 hours a week",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 4236,
+    "selfPaced": true,
+    "title": "Applied Go",
+    "description": "Learn Go step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Go basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Olivia Martins"
+    ],
+    "institution": "Stanford University",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-html-and-css",
+    "url": "https://www.coursera.org/search?query=Applied%20HTML%20and%20CSS",
+    "durationText": "8 weeks at 6 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 26395,
+    "selfPaced": false,
+    "title": "Applied HTML and CSS",
+    "description": "A practical intermediate course covering the essentials of HTML and CSS, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "HTML and CSS basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Hannah Weber",
+      "David Kim"
+    ],
+    "institution": "IBM",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-algorithms-and-data-structures",
+    "url": "https://www.coursera.org/search?query=Applied%20Algorithms%20and%20Data%20Structures",
+    "durationText": "Approx. 9 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 82,
+    "selfPaced": true,
+    "title": "Applied Algorithms and Data Structures",
+    "description": "Applied Algorithms and Data Structures is a intermediate course on Algorithms and Data Structures. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Algorithms and Data Structures basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Sarah Thompson",
+      "Michael Brown"
+    ],
+    "institution": "University of Michigan",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-ethical-hacking",
+    "url": "https://www.coursera.org/search?query=Applied%20Ethical%20Hacking",
+    "durationText": "Approx. 54 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 87417,
+    "selfPaced": true,
+    "title": "Applied Ethical Hacking",
+    "description": "Applied Ethical Hacking is a intermediate course on Ethical Hacking. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Ethical Hacking basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Andrew Collins",
+      "Grace Lee"
+    ],
+    "institution": "IBM",
+    "categories": [
+      "Information Technology",
+      "Security"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "linear-algebra-fundamentals",
+    "url": "https://www.coursera.org/search?query=Linear%20Algebra%20Fundamentals",
+    "durationText": "4 weeks at 7 hours a week",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 10,
+    "selfPaced": true,
+    "title": "Linear Algebra Fundamentals",
+    "description": "A practical beginner-friendly course covering the essentials of Linear Algebra, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Linear Algebra basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "David Kim",
+      "Laura Novak"
+    ],
+    "institution": "Yale University",
+    "categories": [
+      "Math and Logic"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "social-media-marketing-for-everyone",
+    "url": "https://www.coursera.org/search?query=Social%20Media%20Marketing%20for%20Everyone",
+    "durationText": "4 weeks at 4 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 21684,
+    "selfPaced": true,
+    "title": "Social Media Marketing for Everyone",
+    "description": "Social Media Marketing for Everyone is a all-levels course on Social Media Marketing. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Social Media Marketing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Mixed",
+    "instructors": [
+      "Anna Kowalski",
+      "Laura Novak"
+    ],
+    "institution": "Johns Hopkins University",
+    "categories": [
+      "Business",
+      "Marketing"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "javascript-fundamentals",
+    "url": "https://www.coursera.org/search?query=JavaScript%20Fundamentals",
+    "durationText": "Approx. 23 hours to complete",
+    "isFree": false,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 435,
+    "selfPaced": true,
+    "title": "JavaScript Fundamentals",
+    "description": "A practical beginner-friendly course covering the essentials of JavaScript, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "JavaScript basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Daniel Fischer",
+      "Michael Brown"
+    ],
+    "institution": "Google",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-public-speaking",
+    "url": "https://www.coursera.org/search?query=Applied%20Public%20Speaking",
+    "durationText": "5 weeks at 2 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 2173,
+    "selfPaced": true,
+    "title": "Applied Public Speaking",
+    "description": "Learn Public Speaking step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Public Speaking basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Lucas Silva",
+      "Daniel Fischer"
+    ],
+    "institution": "Johns Hopkins University",
+    "categories": [
+      "Personal Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "agile-and-scrum-fundamentals",
+    "url": "https://www.coursera.org/search?query=Agile%20and%20Scrum%20Fundamentals",
+    "durationText": "Approx. 8 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 63,
+    "selfPaced": true,
+    "title": "Agile and Scrum Fundamentals",
+    "description": "A practical beginner-friendly course covering the essentials of Agile and Scrum, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Agile and Scrum basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Lucas Silva"
+    ],
+    "institution": "Yale University",
+    "categories": [
+      "Business",
+      "Leadership and Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "devops-fundamentals",
+    "url": "https://www.coursera.org/search?query=DevOps%20Fundamentals",
+    "durationText": "Approx. 29 hours to complete",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 186,
+    "selfPaced": true,
+    "title": "DevOps Fundamentals",
+    "description": "A practical beginner-friendly course covering the essentials of DevOps, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "DevOps basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Daniel Fischer"
+    ],
+    "institution": "Imperial College London",
+    "categories": [
+      "Information Technology",
+      "Cloud Computing"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "excel-for-data-analysis-fundamentals",
+    "url": "https://www.coursera.org/search?query=Excel%20for%20Data%20Analysis%20Fundamentals",
+    "durationText": "8 weeks at 2 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 7713,
+    "selfPaced": true,
+    "title": "Excel for Data Analysis Fundamentals",
+    "description": "A practical beginner-friendly course covering the essentials of Excel for Data Analysis, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Excel for Data Analysis basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Hannah Weber",
+      "Laura Novak"
+    ],
+    "institution": "Imperial College London",
+    "categories": [
+      "Data Science",
+      "Data Analysis"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "advanced-product-management",
+    "url": "https://www.coursera.org/search?query=Advanced%20Product%20Management",
+    "durationText": "7 weeks at 8 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 158,
+    "selfPaced": true,
+    "title": "Advanced Product Management",
+    "description": "A practical advanced course covering the essentials of Product Management, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Product Management basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Thomas Wright"
+    ],
+    "institution": "University of Michigan",
+    "categories": [
+      "Business",
+      "Leadership and Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-product-management",
+    "url": "https://www.coursera.org/search?query=Applied%20Product%20Management",
+    "durationText": "5 weeks at 7 hours a week",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 15,
+    "selfPaced": true,
+    "title": "Applied Product Management",
+    "description": "Applied Product Management is a intermediate course on Product Management. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Product Management basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Nina Petrova"
+    ],
+    "institution": "University of Pennsylvania",
+    "categories": [
+      "Business",
+      "Leadership and Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "ethical-hacking-fundamentals",
+    "url": "https://www.coursera.org/search?query=Ethical%20Hacking%20Fundamentals",
+    "durationText": "5 weeks at 8 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 332,
+    "selfPaced": true,
+    "title": "Ethical Hacking Fundamentals",
+    "description": "A practical beginner-friendly course covering the essentials of Ethical Hacking, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Ethical Hacking basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "David Kim",
+      "Olivia Martins"
+    ],
+    "institution": "Google",
+    "categories": [
+      "Information Technology",
+      "Security"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "introduction-to-kotlin",
+    "url": "https://www.coursera.org/search?query=Introduction%20to%20Kotlin",
+    "durationText": "Approx. 31 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 132,
+    "selfPaced": true,
+    "title": "Introduction to Kotlin",
+    "description": "Learn Kotlin step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Kotlin basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Anna Kowalski",
+      "Daniel Fischer"
+    ],
+    "institution": "Imperial College London",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "physics-fundamentals",
+    "url": "https://www.coursera.org/search?query=Physics%20Fundamentals",
+    "durationText": "4 weeks at 5 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 919,
+    "selfPaced": true,
+    "title": "Physics Fundamentals",
+    "description": "Learn Physics step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Physics basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Olivia Martins",
+      "Grace Lee"
+    ],
+    "institution": "Johns Hopkins University",
+    "categories": [
+      "Math and Logic"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "advanced-digital-marketing",
+    "url": "https://www.coursera.org/search?query=Advanced%20Digital%20Marketing",
+    "durationText": "Approx. 24 hours to complete",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.6,
+    "ratingsCount": 427,
+    "selfPaced": true,
+    "title": "Advanced Digital Marketing",
+    "description": "A practical advanced course covering the essentials of Digital Marketing, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Digital Marketing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Thomas Wright",
+      "James Patel"
+    ],
+    "institution": "Johns Hopkins University",
+    "categories": [
+      "Business",
+      "Marketing"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "aws-cloud-for-everyone",
+    "url": "https://www.coursera.org/search?query=AWS%20Cloud%20for%20Everyone",
+    "durationText": "Approx. 51 hours to complete",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 23002,
+    "selfPaced": true,
+    "title": "AWS Cloud for Everyone",
+    "description": "A practical all-levels course covering the essentials of AWS Cloud, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "AWS Cloud basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Mixed",
+    "instructors": [
+      "Nina Petrova"
+    ],
+    "institution": "Yale University",
+    "categories": [
+      "Information Technology",
+      "Cloud Computing"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "introduction-to-java",
+    "url": "https://www.coursera.org/search?query=Introduction%20to%20Java",
+    "durationText": "8 weeks at 4 hours a week",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 11,
+    "selfPaced": true,
+    "title": "Introduction to Java",
+    "description": "Introduction to Java is a beginner-friendly course on Java. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Java basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Peter Jansen",
+      "Robert Nguyen"
+    ],
+    "institution": "Yale University",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "git-and-github-fundamentals",
+    "url": "https://www.coursera.org/search?query=Git%20and%20GitHub%20Fundamentals",
+    "durationText": "3 weeks at 7 hours a week",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 6034,
+    "selfPaced": false,
+    "title": "Git and GitHub Fundamentals",
+    "description": "Learn Git and GitHub step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Git and GitHub basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Peter Jansen"
+    ],
+    "institution": "Stanford University",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-sql",
+    "url": "https://www.coursera.org/search?query=Applied%20SQL",
+    "durationText": "5 weeks at 7 hours a week",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 2226,
+    "selfPaced": true,
+    "title": "Applied SQL",
+    "description": "A practical intermediate course covering the essentials of SQL, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "SQL basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "James Patel"
+    ],
+    "institution": "Stanford University",
+    "categories": [
+      "Data Science",
+      "Data Analysis"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "introduction-to-english-grammar",
+    "url": "https://www.coursera.org/search?query=Introduction%20to%20English%20Grammar",
+    "durationText": "7 weeks at 5 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 126,
+    "selfPaced": true,
+    "title": "Introduction to English Grammar",
+    "description": "Introduction to English Grammar is a beginner-friendly course on English Grammar. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "English Grammar basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Sofia Rossi",
+      "Nina Petrova"
+    ],
+    "institution": "Johns Hopkins University",
+    "categories": [
+      "Language Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "financial-accounting-for-everyone",
+    "url": "https://www.coursera.org/search?query=Financial%20Accounting%20for%20Everyone",
+    "durationText": "Approx. 38 hours to complete",
+    "isFree": false,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.6,
+    "ratingsCount": 17684,
+    "selfPaced": true,
+    "title": "Financial Accounting for Everyone",
+    "description": "Financial Accounting for Everyone is a all-levels course on Financial Accounting. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Financial Accounting basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Mixed",
+    "instructors": [
+      "Kevin O'Brien",
+      "Emily Chen"
+    ],
+    "institution": "Johns Hopkins University",
+    "categories": [
+      "Business",
+      "Finance"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "machine-learning-fundamentals",
+    "url": "https://www.coursera.org/search?query=Machine%20Learning%20Fundamentals",
+    "durationText": "5 weeks at 5 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 85365,
+    "selfPaced": true,
+    "title": "Machine Learning Fundamentals",
+    "description": "A practical beginner-friendly course covering the essentials of Machine Learning, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Machine Learning basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "James Patel",
+      "Daniel Fischer"
+    ],
+    "institution": "Johns Hopkins University",
+    "categories": [
+      "Data Science",
+      "Machine Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-entrepreneurship",
+    "url": "https://www.coursera.org/search?query=Applied%20Entrepreneurship",
+    "durationText": "8 weeks at 3 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 138,
+    "selfPaced": true,
+    "title": "Applied Entrepreneurship",
+    "description": "Applied Entrepreneurship is a intermediate course on Entrepreneurship. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Entrepreneurship basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Emily Chen"
+    ],
+    "institution": "Yale University",
+    "categories": [
+      "Business",
+      "Leadership and Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "prompt-engineering-fundamentals",
+    "url": "https://www.coursera.org/search?query=Prompt%20Engineering%20Fundamentals",
+    "durationText": "Approx. 49 hours to complete",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 12,
+    "selfPaced": true,
+    "title": "Prompt Engineering Fundamentals",
+    "description": "Prompt Engineering Fundamentals is a beginner-friendly course on Prompt Engineering. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Prompt Engineering basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Olivia Martins"
+    ],
+    "institution": "Stanford University",
+    "categories": [
+      "Data Science",
+      "Machine Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "algorithms-and-data-structures-for-everyone",
+    "url": "https://www.coursera.org/search?query=Algorithms%20and%20Data%20Structures%20for%20Everyone",
+    "durationText": "7 weeks at 6 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 77362,
+    "selfPaced": true,
+    "title": "Algorithms and Data Structures for Everyone",
+    "description": "A practical all-levels course covering the essentials of Algorithms and Data Structures, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Algorithms and Data Structures basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Mixed",
+    "instructors": [
+      "Laura Novak",
+      "Grace Lee"
+    ],
+    "institution": "University of Pennsylvania",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "introduction-to-javascript",
+    "url": "https://www.coursera.org/search?query=Introduction%20to%20JavaScript",
+    "durationText": "Approx. 30 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 35308,
+    "selfPaced": true,
+    "title": "Introduction to JavaScript",
+    "description": "Introduction to JavaScript is a beginner-friendly course on JavaScript. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "JavaScript basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Emily Chen"
+    ],
+    "institution": "Stanford University",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "introduction-to-generative-ai",
+    "url": "https://www.coursera.org/search?query=Introduction%20to%20Generative%20AI",
+    "durationText": "3 weeks at 6 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 25542,
+    "selfPaced": true,
+    "title": "Introduction to Generative AI",
+    "description": "Learn Generative AI step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Generative AI basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Sarah Thompson"
+    ],
+    "institution": "Meta",
+    "categories": [
+      "Data Science",
+      "Machine Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "java-fundamentals",
+    "url": "https://www.coursera.org/search?query=Java%20Fundamentals",
+    "durationText": "6 weeks at 2 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 13,
+    "selfPaced": true,
+    "title": "Java Fundamentals",
+    "description": "A practical beginner-friendly course covering the essentials of Java, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Java basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Anna Kowalski",
+      "Grace Lee"
+    ],
+    "institution": "Yale University",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-social-media-marketing",
+    "url": "https://www.coursera.org/search?query=Applied%20Social%20Media%20Marketing",
+    "durationText": "6 weeks at 3 hours a week",
+    "isFree": false,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.6,
+    "ratingsCount": 60634,
+    "selfPaced": true,
+    "title": "Applied Social Media Marketing",
+    "description": "Learn Social Media Marketing step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Social Media Marketing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Robert Nguyen",
+      "Maria Gonzalez"
+    ],
+    "institution": "University of Pennsylvania",
+    "categories": [
+      "Business",
+      "Marketing"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "advanced-ui-design-with-figma",
+    "url": "https://www.coursera.org/search?query=Advanced%20UI%20Design%20with%20Figma",
+    "durationText": "Approx. 7 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 253,
+    "selfPaced": true,
+    "title": "Advanced UI Design with Figma",
+    "description": "A practical advanced course covering the essentials of UI Design with Figma, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "UI Design with Figma basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Hannah Weber",
+      "David Kim"
+    ],
+    "institution": "Imperial College London",
+    "categories": [
+      "Arts and Humanities",
+      "Design and Product"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "advanced-docker-and-kubernetes",
+    "url": "https://www.coursera.org/search?query=Advanced%20Docker%20and%20Kubernetes",
+    "durationText": "Approx. 37 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 3078,
+    "selfPaced": true,
+    "title": "Advanced Docker and Kubernetes",
+    "description": "Learn Docker and Kubernetes step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Docker and Kubernetes basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Lucas Silva"
+    ],
+    "institution": "Johns Hopkins University",
+    "categories": [
+      "Information Technology",
+      "Cloud Computing"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "computer-vision-for-everyone",
+    "url": "https://www.coursera.org/search?query=Computer%20Vision%20for%20Everyone",
+    "durationText": "Approx. 40 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 9574,
+    "selfPaced": false,
+    "title": "Computer Vision for Everyone",
+    "description": "Learn Computer Vision step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Computer Vision basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Mixed",
+    "instructors": [
+      "Grace Lee",
+      "Daniel Fischer"
+    ],
+    "institution": "Stanford University",
+    "categories": [
+      "Data Science",
+      "Machine Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "introduction-to-natural-language-processing",
+    "url": "https://www.coursera.org/search?query=Introduction%20to%20Natural%20Language%20Processing",
+    "durationText": "Approx. 11 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 39988,
+    "selfPaced": true,
+    "title": "Introduction to Natural Language Processing",
+    "description": "Learn Natural Language Processing step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Natural Language Processing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Daniel Fischer",
+      "Peter Jansen"
+    ],
+    "institution": "Duke University",
+    "categories": [
+      "Data Science",
+      "Machine Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-deep-learning",
+    "url": "https://www.coursera.org/search?query=Applied%20Deep%20Learning",
+    "durationText": "8 weeks at 6 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 873,
+    "selfPaced": true,
+    "title": "Applied Deep Learning",
+    "description": "Applied Deep Learning is a intermediate course on Deep Learning. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Deep Learning basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Laura Novak",
+      "Sofia Rossi"
+    ],
+    "institution": "Duke University",
+    "categories": [
+      "Data Science",
+      "Machine Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "go-fundamentals",
+    "url": "https://www.coursera.org/search?query=Go%20Fundamentals",
+    "durationText": "Approx. 16 hours to complete",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 424,
+    "selfPaced": true,
+    "title": "Go Fundamentals",
+    "description": "A practical beginner-friendly course covering the essentials of Go, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Go basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Sofia Rossi",
+      "Michael Brown"
+    ],
+    "institution": "IBM",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-devops",
+    "url": "https://www.coursera.org/search?query=Applied%20DevOps",
+    "durationText": "Approx. 13 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 21902,
+    "selfPaced": true,
+    "title": "Applied DevOps",
+    "description": "Learn DevOps step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "DevOps basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Andrew Collins"
+    ],
+    "institution": "IBM",
+    "categories": [
+      "Information Technology",
+      "Cloud Computing"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-linear-algebra",
+    "url": "https://www.coursera.org/search?query=Applied%20Linear%20Algebra",
+    "durationText": "Approx. 42 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 49346,
+    "selfPaced": true,
+    "title": "Applied Linear Algebra",
+    "description": "Learn Linear Algebra step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Linear Algebra basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Emily Chen",
+      "Hannah Weber"
+    ],
+    "institution": "Imperial College London",
+    "categories": [
+      "Math and Logic"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "advanced-graphic-design",
+    "url": "https://www.coursera.org/search?query=Advanced%20Graphic%20Design",
+    "durationText": "Approx. 30 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 13487,
+    "selfPaced": true,
+    "title": "Advanced Graphic Design",
+    "description": "Advanced Graphic Design is a advanced course on Graphic Design. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Graphic Design basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Olivia Martins"
+    ],
+    "institution": "University of Pennsylvania",
+    "categories": [
+      "Arts and Humanities",
+      "Design and Product"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "introduction-to-deep-learning",
+    "url": "https://www.coursera.org/search?query=Introduction%20to%20Deep%20Learning",
+    "durationText": "Approx. 26 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 14,
+    "selfPaced": true,
+    "title": "Introduction to Deep Learning",
+    "description": "Learn Deep Learning step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Deep Learning basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Lucas Silva"
+    ],
+    "institution": "Meta",
+    "categories": [
+      "Data Science",
+      "Machine Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "rust-fundamentals",
+    "url": "https://www.coursera.org/search?query=Rust%20Fundamentals",
+    "durationText": "5 weeks at 2 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 10,
+    "selfPaced": true,
+    "title": "Rust Fundamentals",
+    "description": "Rust Fundamentals is a beginner-friendly course on Rust. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Rust basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Thomas Wright",
+      "Olivia Martins"
+    ],
+    "institution": "University of Michigan",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-javascript",
+    "url": "https://www.coursera.org/search?query=Applied%20JavaScript",
+    "durationText": "6 weeks at 8 hours a week",
+    "isFree": false,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.6,
+    "ratingsCount": 941,
+    "selfPaced": true,
+    "title": "Applied JavaScript",
+    "description": "Learn JavaScript step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "JavaScript basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Laura Novak"
+    ],
+    "institution": "DeepLearning.AI",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-excel-for-data-analysis",
+    "url": "https://www.coursera.org/search?query=Applied%20Excel%20for%20Data%20Analysis",
+    "durationText": "8 weeks at 4 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 260,
+    "selfPaced": true,
+    "title": "Applied Excel for Data Analysis",
+    "description": "Learn Excel for Data Analysis step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Excel for Data Analysis basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Robert Nguyen"
+    ],
+    "institution": "Meta",
+    "categories": [
+      "Data Science",
+      "Data Analysis"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "advanced-ethical-hacking",
+    "url": "https://www.coursera.org/search?query=Advanced%20Ethical%20Hacking",
+    "durationText": "5 weeks at 4 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 5034,
+    "selfPaced": true,
+    "title": "Advanced Ethical Hacking",
+    "description": "Advanced Ethical Hacking is a advanced course on Ethical Hacking. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Ethical Hacking basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Daniel Fischer",
+      "Laura Novak"
+    ],
+    "institution": "DeepLearning.AI",
+    "categories": [
+      "Information Technology",
+      "Security"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "introduction-to-agile-and-scrum",
+    "url": "https://www.coursera.org/search?query=Introduction%20to%20Agile%20and%20Scrum",
+    "durationText": "3 weeks at 5 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.6,
+    "ratingsCount": 25644,
+    "selfPaced": true,
+    "title": "Introduction to Agile and Scrum",
+    "description": "Learn Agile and Scrum step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Agile and Scrum basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Sarah Thompson"
+    ],
+    "institution": "Stanford University",
+    "categories": [
+      "Business",
+      "Leadership and Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "introduction-to-react",
+    "url": "https://www.coursera.org/search?query=Introduction%20to%20React",
+    "durationText": "3 weeks at 2 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 386,
+    "selfPaced": true,
+    "title": "Introduction to React",
+    "description": "Introduction to React is a beginner-friendly course on React. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "React basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Emily Chen"
+    ],
+    "institution": "IBM",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "deep-learning-fundamentals",
+    "url": "https://www.coursera.org/search?query=Deep%20Learning%20Fundamentals",
+    "durationText": "5 weeks at 6 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 72968,
+    "selfPaced": true,
+    "title": "Deep Learning Fundamentals",
+    "description": "Deep Learning Fundamentals is a beginner-friendly course on Deep Learning. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Deep Learning basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Nina Petrova",
+      "Anna Kowalski"
+    ],
+    "institution": "Johns Hopkins University",
+    "categories": [
+      "Data Science",
+      "Machine Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-kotlin",
+    "url": "https://www.coursera.org/search?query=Applied%20Kotlin",
+    "durationText": "4 weeks at 7 hours a week",
+    "isFree": false,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 4220,
+    "selfPaced": true,
+    "title": "Applied Kotlin",
+    "description": "Learn Kotlin step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Kotlin basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Emily Chen"
+    ],
+    "institution": "University of Michigan",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "applied-ui-design-with-figma",
+    "url": "https://www.coursera.org/search?query=Applied%20UI%20Design%20with%20Figma",
+    "durationText": "Approx. 58 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 5346,
+    "selfPaced": true,
+    "title": "Applied UI Design with Figma",
+    "description": "Learn UI Design with Figma step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "UI Design with Figma basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Anna Kowalski"
+    ],
+    "institution": "University of Michigan",
+    "categories": [
+      "Arts and Humanities",
+      "Design and Product"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "agile-and-scrum-for-everyone",
+    "url": "https://www.coursera.org/search?query=Agile%20and%20Scrum%20for%20Everyone",
+    "durationText": "8 weeks at 8 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 89,
+    "selfPaced": true,
+    "title": "Agile and Scrum for Everyone",
+    "description": "A practical all-levels course covering the essentials of Agile and Scrum, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Agile and Scrum basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Mixed",
+    "instructors": [
+      "Andrew Collins",
+      "Lucas Silva"
+    ],
+    "institution": "Johns Hopkins University",
+    "categories": [
+      "Business",
+      "Leadership and Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "entrepreneurship-fundamentals",
+    "url": "https://www.coursera.org/search?query=Entrepreneurship%20Fundamentals",
+    "durationText": "Approx. 57 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 5591,
+    "selfPaced": true,
+    "title": "Entrepreneurship Fundamentals",
+    "description": "Entrepreneurship Fundamentals is a beginner-friendly course on Entrepreneurship. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Entrepreneurship basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Emily Chen",
+      "Anna Kowalski"
+    ],
+    "institution": "Imperial College London",
+    "categories": [
+      "Business",
+      "Leadership and Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "node-js-for-everyone",
+    "url": "https://www.coursera.org/search?query=Node.js%20for%20Everyone",
+    "durationText": "Approx. 27 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 20616,
+    "selfPaced": true,
+    "title": "Node.js for Everyone",
+    "description": "Learn Node.js step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Node.js basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Mixed",
+    "instructors": [
+      "Michael Brown"
+    ],
+    "institution": "Stanford University",
+    "categories": [
+      "Computer Science",
+      "Software Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "advanced-sql",
+    "url": "https://www.coursera.org/search?query=Advanced%20SQL",
+    "durationText": "Approx. 36 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 1210,
+    "selfPaced": true,
+    "title": "Advanced SQL",
+    "description": "A practical advanced course covering the essentials of SQL, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "SQL basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Hannah Weber"
+    ],
+    "institution": "Google",
+    "categories": [
+      "Data Science",
+      "Data Analysis"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "advanced-seo",
+    "url": "https://www.coursera.org/search?query=Advanced%20SEO",
+    "durationText": "6 weeks at 5 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 59,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.6,
+    "ratingsCount": 20,
+    "selfPaced": true,
+    "title": "Advanced SEO",
+    "description": "A practical advanced course covering the essentials of SEO, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "SEO basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Hannah Weber"
+    ],
+    "institution": "Stanford University",
+    "categories": [
+      "Business",
+      "Marketing"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "advanced-statistics",
+    "url": "https://www.coursera.org/search?query=Advanced%20Statistics",
+    "durationText": "7 weeks at 3 hours a week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 288,
+    "selfPaced": true,
+    "title": "Advanced Statistics",
+    "description": "Advanced Statistics is a advanced course on Statistics. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Statistics basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Michael Brown",
+      "Grace Lee"
+    ],
+    "institution": "University of Michigan",
+    "categories": [
+      "Data Science",
+      "Data Analysis"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "introduction-to-machine-learning",
+    "url": "https://www.coursera.org/search?query=Introduction%20to%20Machine%20Learning",
+    "durationText": "Approx. 56 hours to complete",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "subscription": true,
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 62692,
+    "selfPaced": true,
+    "title": "Introduction to Machine Learning",
+    "description": "Learn Machine Learning step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Machine Learning basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner",
+    "instructors": [
+      "Emily Chen"
+    ],
+    "institution": "IBM",
+    "categories": [
+      "Data Science",
+      "Machine Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  }
+]

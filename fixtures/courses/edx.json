@@ -1,0 +1,1502 @@
+[
+  {
+    "externalId": "course-v1:edX+JAVASCRIPT-E1+2026",
+    "url": "https://www.edx.org/search?q=JavaScript%20Essentials",
+    "durationText": "12 weeks, 2–9 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 199,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 15,
+    "selfPaced": true,
+    "title": "JavaScript Essentials",
+    "description": "JavaScript Essentials is a beginner-friendly course on JavaScript. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "JavaScript basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "James Patel",
+      "Daniel Fischer"
+    ],
+    "institution": "Massachusetts Institute of Technology",
+    "categories": [
+      "Computer Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+NETWORK-SECU2+2026",
+    "url": "https://www.edx.org/search?q=Network%20Security%20Essentials",
+    "durationText": "10 weeks, 3–7 hours per week",
+    "isFree": false,
+    "price": {
+      "amount": 349,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": true,
+    "title": "Network Security Essentials",
+    "description": "Network Security Essentials is a intermediate course on Network Security. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Network Security basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Kevin O'Brien"
+    ],
+    "institution": "The University of British Columbia",
+    "categories": [
+      "Computer Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+FOUNDATIONS-3+2026",
+    "url": "https://www.edx.org/search?q=Foundations%20of%20Generative%20AI",
+    "durationText": "12 weeks, 3–6 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": true,
+    "title": "Foundations of Generative AI",
+    "description": "Foundations of Generative AI is a beginner-friendly course on Generative AI. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Generative AI basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Thomas Wright"
+    ],
+    "institution": "Massachusetts Institute of Technology",
+    "categories": [
+      "Computer Science",
+      "Data Analysis & Statistics"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+FOUNDATIONS-4+2026",
+    "url": "https://www.edx.org/search?q=Foundations%20of%20AWS%20Cloud",
+    "durationText": "8 weeks, 2–6 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 149,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.6,
+    "ratingsCount": 1391,
+    "selfPaced": false,
+    "startDate": "2027-01-19",
+    "title": "Foundations of AWS Cloud",
+    "description": "Foundations of AWS Cloud is a beginner-friendly course on AWS Cloud. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "AWS Cloud basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Emily Chen",
+      "Sofia Rossi"
+    ],
+    "institution": "Harvard University",
+    "categories": [
+      "Computer Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+INTRODUCTION5+2026",
+    "url": "https://www.edx.org/search?q=Introduction%20to%20Go",
+    "durationText": "8 weeks, 2–9 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 249,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": false,
+    "startDate": "2027-01-01",
+    "title": "Introduction to Go",
+    "description": "A practical beginner-friendly course covering the essentials of Go, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Go basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Robert Nguyen"
+    ],
+    "institution": "Delft University of Technology",
+    "categories": [
+      "Computer Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+GIT-AND-GITH6+2026",
+    "url": "https://www.edx.org/search?q=Git%20and%20GitHub%20Essentials",
+    "durationText": "11 weeks, 5–10 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 149,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": true,
+    "title": "Git and GitHub Essentials",
+    "description": "Git and GitHub Essentials is a beginner-friendly course on Git and GitHub. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Git and GitHub basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Hannah Weber",
+      "Emily Chen"
+    ],
+    "institution": "Delft University of Technology",
+    "categories": [
+      "Computer Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+FOUNDATIONS-7+2026",
+    "url": "https://www.edx.org/search?q=Foundations%20of%20Project%20Management",
+    "durationText": "12 weeks, 5–6 hours per week",
+    "isFree": false,
+    "price": {
+      "amount": 349,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": false,
+    "startDate": "2027-01-17",
+    "title": "Foundations of Project Management",
+    "description": "Foundations of Project Management is a beginner-friendly course on Project Management. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Project Management basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Hannah Weber",
+      "Kevin O'Brien"
+    ],
+    "institution": "Delft University of Technology",
+    "categories": [
+      "Business & Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+FOUNDATIONS-8+2026",
+    "url": "https://www.edx.org/search?q=Foundations%20of%20Prompt%20Engineering",
+    "durationText": "5 weeks, 3–6 hours per week",
+    "isFree": false,
+    "price": {
+      "amount": 499,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 19,
+    "selfPaced": true,
+    "title": "Foundations of Prompt Engineering",
+    "description": "Foundations of Prompt Engineering is a beginner-friendly course on Prompt Engineering. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Prompt Engineering basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Emily Chen",
+      "Sofia Rossi"
+    ],
+    "institution": "Microsoft",
+    "categories": [
+      "Computer Science",
+      "Data Analysis & Statistics"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+FOUNDATIONS-9+2026",
+    "url": "https://www.edx.org/search?q=Foundations%20of%20Calculus",
+    "durationText": "11 weeks, 2–10 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": false,
+    "startDate": "2027-01-16",
+    "title": "Foundations of Calculus",
+    "description": "A practical beginner-friendly course covering the essentials of Calculus, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Calculus basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Laura Novak",
+      "Lucas Silva"
+    ],
+    "institution": "Massachusetts Institute of Technology",
+    "categories": [
+      "Math",
+      "Physics"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+UI-DESIGN-WI10+2026",
+    "url": "https://www.edx.org/search?q=UI%20Design%20with%20Figma%3A%20Principles%20and%20Practice",
+    "durationText": "12 weeks, 2–7 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 199,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": false,
+    "startDate": "2027-02-05",
+    "title": "UI Design with Figma: Principles and Practice",
+    "description": "Learn UI Design with Figma step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "UI Design with Figma basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "James Patel",
+      "Sarah Thompson"
+    ],
+    "institution": "The University of British Columbia",
+    "categories": [
+      "Design"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+INTRODUCTION11+2026",
+    "url": "https://www.edx.org/search?q=Introduction%20to%20Digital%20Marketing",
+    "durationText": "8 weeks, 4–6 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 249,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.2,
+    "ratingsCount": 71,
+    "selfPaced": false,
+    "startDate": "2026-11-28",
+    "title": "Introduction to Digital Marketing",
+    "description": "Learn Digital Marketing step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Digital Marketing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Daniel Fischer"
+    ],
+    "institution": "The University of British Columbia",
+    "categories": [
+      "Business & Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+HTML-AND-CSS12+2026",
+    "url": "https://www.edx.org/search?q=HTML%20and%20CSS%3A%20Principles%20and%20Practice",
+    "durationText": "6 weeks, 3–6 hours per week",
+    "isFree": false,
+    "price": {
+      "amount": 349,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 31,
+    "selfPaced": true,
+    "title": "HTML and CSS: Principles and Practice",
+    "description": "HTML and CSS: Principles and Practice is a advanced course on HTML and CSS. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "HTML and CSS basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Peter Jansen",
+      "Nina Petrova"
+    ],
+    "institution": "Massachusetts Institute of Technology",
+    "categories": [
+      "Computer Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+COMPUTER-VIS13+2026",
+    "url": "https://www.edx.org/search?q=Computer%20Vision%20Essentials",
+    "durationText": "7 weeks, 5–9 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 299,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.1,
+    "ratingsCount": 300,
+    "selfPaced": false,
+    "startDate": "2027-02-24",
+    "title": "Computer Vision Essentials",
+    "description": "Learn Computer Vision step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Computer Vision basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Anna Kowalski"
+    ],
+    "institution": "Delft University of Technology",
+    "categories": [
+      "Computer Science",
+      "Data Analysis & Statistics"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+INTRODUCTION14+2026",
+    "url": "https://www.edx.org/search?q=Introduction%20to%20UI%20Design%20with%20Figma",
+    "durationText": "7 weeks, 5–8 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 249,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.1,
+    "ratingsCount": 179,
+    "selfPaced": true,
+    "title": "Introduction to UI Design with Figma",
+    "description": "A practical beginner-friendly course covering the essentials of UI Design with Figma, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "UI Design with Figma basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "James Patel"
+    ],
+    "institution": "Massachusetts Institute of Technology",
+    "categories": [
+      "Design"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+NATURAL-LANG15+2026",
+    "url": "https://www.edx.org/search?q=Natural%20Language%20Processing%3A%20Principles%20and%20Practice",
+    "durationText": "10 weeks, 4–7 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 199,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 3.9,
+    "ratingsCount": 657,
+    "selfPaced": false,
+    "startDate": "2027-02-26",
+    "title": "Natural Language Processing: Principles and Practice",
+    "description": "A practical beginner-friendly course covering the essentials of Natural Language Processing, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Natural Language Processing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Nina Petrova",
+      "Hannah Weber"
+    ],
+    "institution": "University of California, Berkeley",
+    "categories": [
+      "Computer Science",
+      "Data Analysis & Statistics"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+INTRODUCTION16+2026",
+    "url": "https://www.edx.org/search?q=Introduction%20to%20Financial%20Accounting",
+    "durationText": "11 weeks, 3–9 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 299,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 487,
+    "selfPaced": false,
+    "startDate": "2026-12-19",
+    "title": "Introduction to Financial Accounting",
+    "description": "Learn Financial Accounting step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Financial Accounting basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Sofia Rossi"
+    ],
+    "institution": "Delft University of Technology",
+    "categories": [
+      "Economics & Finance"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+FOUNDATIONS-17+2026",
+    "url": "https://www.edx.org/search?q=Foundations%20of%20Rust",
+    "durationText": "5 weeks, 3–8 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 139,
+    "selfPaced": true,
+    "title": "Foundations of Rust",
+    "description": "Foundations of Rust is a beginner-friendly course on Rust. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Rust basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Nina Petrova",
+      "Robert Nguyen"
+    ],
+    "institution": "Massachusetts Institute of Technology",
+    "categories": [
+      "Computer Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+GRAPHIC-DESI18+2026",
+    "url": "https://www.edx.org/search?q=Graphic%20Design%3A%20Principles%20and%20Practice",
+    "durationText": "9 weeks, 4–8 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": false,
+    "startDate": "2026-12-18",
+    "title": "Graphic Design: Principles and Practice",
+    "description": "A practical beginner-friendly course covering the essentials of Graphic Design, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Graphic Design basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Robert Nguyen",
+      "Sarah Thompson"
+    ],
+    "institution": "The University of British Columbia",
+    "categories": [
+      "Design"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+FOUNDATIONS-19+2026",
+    "url": "https://www.edx.org/search?q=Foundations%20of%20Financial%20Accounting",
+    "durationText": "12 weeks, 4–9 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": true,
+    "title": "Foundations of Financial Accounting",
+    "description": "Foundations of Financial Accounting is a beginner-friendly course on Financial Accounting. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Financial Accounting basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Hannah Weber"
+    ],
+    "institution": "The University of British Columbia",
+    "categories": [
+      "Economics & Finance"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+ENGLISH-GRAM20+2026",
+    "url": "https://www.edx.org/search?q=English%20Grammar%20Essentials",
+    "durationText": "5 weeks, 3–6 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 149,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 1711,
+    "selfPaced": true,
+    "title": "English Grammar Essentials",
+    "description": "Learn English Grammar step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "English Grammar basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Lucas Silva",
+      "David Kim"
+    ],
+    "institution": "Massachusetts Institute of Technology",
+    "categories": [
+      "Language"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+INTRODUCTION21+2026",
+    "url": "https://www.edx.org/search?q=Introduction%20to%20Product%20Management",
+    "durationText": "12 weeks, 4–7 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 249,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": true,
+    "title": "Introduction to Product Management",
+    "description": "A practical beginner-friendly course covering the essentials of Product Management, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Product Management basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Laura Novak"
+    ],
+    "institution": "University of California, Berkeley",
+    "categories": [
+      "Business & Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+SEO-PRINCIPL22+2026",
+    "url": "https://www.edx.org/search?q=SEO%3A%20Principles%20and%20Practice",
+    "durationText": "9 weeks, 5–10 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": false,
+    "startDate": "2027-01-30",
+    "title": "SEO: Principles and Practice",
+    "description": "Learn SEO step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "SEO basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Peter Jansen",
+      "Thomas Wright"
+    ],
+    "institution": "University of California, Berkeley",
+    "categories": [
+      "Business & Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+INTRODUCTION23+2026",
+    "url": "https://www.edx.org/search?q=Introduction%20to%20Python",
+    "durationText": "10 weeks, 2–7 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 249,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": true,
+    "title": "Introduction to Python",
+    "description": "A practical beginner-friendly course covering the essentials of Python, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Python basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Emily Chen"
+    ],
+    "institution": "Microsoft",
+    "categories": [
+      "Computer Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+FOUNDATIONS-24+2026",
+    "url": "https://www.edx.org/search?q=Foundations%20of%20Critical%20Thinking",
+    "durationText": "11 weeks, 3–7 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 149,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 211,
+    "selfPaced": true,
+    "title": "Foundations of Critical Thinking",
+    "description": "A practical beginner-friendly course covering the essentials of Critical Thinking, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Critical Thinking basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Nina Petrova",
+      "Peter Jansen"
+    ],
+    "institution": "Harvard University",
+    "categories": [
+      "Communication"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+NODE-JS-ESSE25+2026",
+    "url": "https://www.edx.org/search?q=Node.js%20Essentials",
+    "durationText": "12 weeks, 5–9 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 249,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": true,
+    "title": "Node.js Essentials",
+    "description": "Node.js Essentials is a beginner-friendly course on Node.js. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Node.js basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Daniel Fischer",
+      "Grace Lee"
+    ],
+    "institution": "Imperial College London",
+    "categories": [
+      "Computer Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+SEO-ESSENTIA26+2026",
+    "url": "https://www.edx.org/search?q=SEO%20Essentials",
+    "durationText": "9 weeks, 3–9 hours per week",
+    "isFree": false,
+    "price": {
+      "amount": 199,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 720,
+    "selfPaced": false,
+    "startDate": "2026-11-27",
+    "title": "SEO Essentials",
+    "description": "Learn SEO step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "SEO basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Olivia Martins",
+      "Michael Brown"
+    ],
+    "institution": "Delft University of Technology",
+    "categories": [
+      "Business & Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+CRITICAL-THI27+2026",
+    "url": "https://www.edx.org/search?q=Critical%20Thinking%20Essentials",
+    "durationText": "9 weeks, 4–9 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 199,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": true,
+    "title": "Critical Thinking Essentials",
+    "description": "Learn Critical Thinking step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Critical Thinking basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Thomas Wright"
+    ],
+    "institution": "Delft University of Technology",
+    "categories": [
+      "Communication"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+DOCKER-AND-K28+2026",
+    "url": "https://www.edx.org/search?q=Docker%20and%20Kubernetes%20Essentials",
+    "durationText": "11 weeks, 2–8 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 149,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": false,
+    "startDate": "2026-11-17",
+    "title": "Docker and Kubernetes Essentials",
+    "description": "Docker and Kubernetes Essentials is a intermediate course on Docker and Kubernetes. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Docker and Kubernetes basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "James Patel",
+      "Laura Novak"
+    ],
+    "institution": "IBM",
+    "categories": [
+      "Computer Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+SOCIAL-MEDIA29+2026",
+    "url": "https://www.edx.org/search?q=Social%20Media%20Marketing%3A%20Principles%20and%20Practice",
+    "durationText": "8 weeks, 3–10 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 249,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": true,
+    "title": "Social Media Marketing: Principles and Practice",
+    "description": "Learn Social Media Marketing step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Social Media Marketing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Anna Kowalski"
+    ],
+    "institution": "Harvard University",
+    "categories": [
+      "Business & Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+LINEAR-ALGEB30+2026",
+    "url": "https://www.edx.org/search?q=Linear%20Algebra%20Essentials",
+    "durationText": "5 weeks, 4–9 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 249,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.6,
+    "ratingsCount": 20,
+    "selfPaced": false,
+    "startDate": "2026-11-06",
+    "title": "Linear Algebra Essentials",
+    "description": "A practical beginner-friendly course covering the essentials of Linear Algebra, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Linear Algebra basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Nina Petrova",
+      "Anna Kowalski"
+    ],
+    "institution": "The University of British Columbia",
+    "categories": [
+      "Math",
+      "Physics"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+TYPESCRIPT-P31+2026",
+    "url": "https://www.edx.org/search?q=TypeScript%3A%20Principles%20and%20Practice",
+    "durationText": "12 weeks, 4–10 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 149,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": true,
+    "title": "TypeScript: Principles and Practice",
+    "description": "Learn TypeScript step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "TypeScript basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Advanced",
+    "instructors": [
+      "Sarah Thompson"
+    ],
+    "institution": "University of California, Berkeley",
+    "categories": [
+      "Computer Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+INTRODUCTION32+2026",
+    "url": "https://www.edx.org/search?q=Introduction%20to%20English%20Grammar",
+    "durationText": "5 weeks, 2–9 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 299,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": false,
+    "startDate": "2026-12-22",
+    "title": "Introduction to English Grammar",
+    "description": "Introduction to English Grammar is a beginner-friendly course on English Grammar. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "English Grammar basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Thomas Wright"
+    ],
+    "institution": "The University of British Columbia",
+    "categories": [
+      "Language"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+BUSINESS-ENG33+2026",
+    "url": "https://www.edx.org/search?q=Business%20English%3A%20Principles%20and%20Practice",
+    "durationText": "7 weeks, 5–6 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 18,
+    "selfPaced": true,
+    "title": "Business English: Principles and Practice",
+    "description": "Business English: Principles and Practice is a intermediate course on Business English. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Business English basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Olivia Martins"
+    ],
+    "institution": "University of California, Berkeley",
+    "categories": [
+      "Language"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+TIME-MANAGEM34+2026",
+    "url": "https://www.edx.org/search?q=Time%20Management%3A%20Principles%20and%20Practice",
+    "durationText": "9 weeks, 3–10 hours per week",
+    "isFree": false,
+    "price": {
+      "amount": 199,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": false,
+    "startDate": "2026-12-02",
+    "title": "Time Management: Principles and Practice",
+    "description": "Learn Time Management step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Time Management basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Grace Lee"
+    ],
+    "institution": "Delft University of Technology",
+    "categories": [
+      "Communication"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+INTRODUCTION35+2026",
+    "url": "https://www.edx.org/search?q=Introduction%20to%20Natural%20Language%20Processing",
+    "durationText": "12 weeks, 2–8 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": false,
+    "startDate": "2026-11-16",
+    "title": "Introduction to Natural Language Processing",
+    "description": "Learn Natural Language Processing step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Natural Language Processing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Olivia Martins"
+    ],
+    "institution": "University of California, Berkeley",
+    "categories": [
+      "Computer Science",
+      "Data Analysis & Statistics"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+ETHICAL-HACK36+2026",
+    "url": "https://www.edx.org/search?q=Ethical%20Hacking%3A%20Principles%20and%20Practice",
+    "durationText": "6 weeks, 5–6 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.2,
+    "ratingsCount": 1717,
+    "selfPaced": true,
+    "title": "Ethical Hacking: Principles and Practice",
+    "description": "Ethical Hacking: Principles and Practice is a beginner-friendly course on Ethical Hacking. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Ethical Hacking basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "David Kim"
+    ],
+    "institution": "Massachusetts Institute of Technology",
+    "categories": [
+      "Computer Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+FOUNDATIONS-37+2026",
+    "url": "https://www.edx.org/search?q=Foundations%20of%20Linux",
+    "durationText": "5 weeks, 4–8 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 149,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": true,
+    "title": "Foundations of Linux",
+    "description": "Foundations of Linux is a beginner-friendly course on Linux. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Linux basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Anna Kowalski"
+    ],
+    "institution": "Harvard University",
+    "categories": [
+      "Computer Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+SPANISH-PRIN38+2026",
+    "url": "https://www.edx.org/search?q=Spanish%3A%20Principles%20and%20Practice",
+    "durationText": "9 weeks, 3–6 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": false,
+    "startDate": "2027-01-03",
+    "title": "Spanish: Principles and Practice",
+    "description": "Learn Spanish step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Spanish basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate",
+    "instructors": [
+      "Michael Brown",
+      "Andrew Collins"
+    ],
+    "institution": "Imperial College London",
+    "categories": [
+      "Language"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+DEVOPS-ESSEN39+2026",
+    "url": "https://www.edx.org/search?q=DevOps%20Essentials",
+    "durationText": "5 weeks, 3–10 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4,
+    "ratingsCount": 17,
+    "selfPaced": false,
+    "startDate": "2027-01-07",
+    "title": "DevOps Essentials",
+    "description": "A practical beginner-friendly course covering the essentials of DevOps, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "DevOps basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Olivia Martins"
+    ],
+    "institution": "IBM",
+    "categories": [
+      "Computer Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+PROMPT-ENGIN40+2026",
+    "url": "https://www.edx.org/search?q=Prompt%20Engineering%3A%20Principles%20and%20Practice",
+    "durationText": "6 weeks, 4–7 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 249,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": false,
+    "startDate": "2026-11-23",
+    "title": "Prompt Engineering: Principles and Practice",
+    "description": "A practical beginner-friendly course covering the essentials of Prompt Engineering, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Prompt Engineering basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Peter Jansen"
+    ],
+    "institution": "University of California, Berkeley",
+    "categories": [
+      "Computer Science",
+      "Data Analysis & Statistics"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "course-v1:edX+INTRODUCTION41+2026",
+    "url": "https://www.edx.org/search?q=Introduction%20to%20Machine%20Learning",
+    "durationText": "9 weeks, 3–7 hours per week",
+    "isFree": true,
+    "price": {
+      "amount": 49,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": true,
+    "title": "Introduction to Machine Learning",
+    "description": "Introduction to Machine Learning is a beginner-friendly course on Machine Learning. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Machine Learning basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Introductory",
+    "instructors": [
+      "Emily Chen"
+    ],
+    "institution": "IBM",
+    "categories": [
+      "Computer Science",
+      "Data Analysis & Statistics"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  }
+]

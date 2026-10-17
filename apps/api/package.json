@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
-    "smoke:queue": "node scripts/smoke-queue.ts"
+    "smoke:queue": "node scripts/smoke-queue.ts",
+    "fixtures:generate": "node scripts/generate-fixtures.ts"
   },
   "dependencies": {
     "@coursehub/contracts": "workspace:*",

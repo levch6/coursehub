@@ -1,0 +1,42 @@
+[
+  {
+    "code": "coursera",
+    "name": "Coursera",
+    "baseUrl": "https://www.coursera.org",
+    "parseType": "api",
+    "cronExpr": "0 2 * * *",
+    "maxCourses": 2000
+  },
+  {
+    "code": "edx",
+    "name": "edX",
+    "baseUrl": "https://www.edx.org",
+    "parseType": "scraping",
+    "cronExpr": "30 2 * * *",
+    "maxCourses": 1500
+  },
+  {
+    "code": "udemy",
+    "name": "Udemy",
+    "baseUrl": "https://www.udemy.com",
+    "parseType": "scraping",
+    "cronExpr": "0 3 * * *",
+    "maxCourses": 500
+  },
+  {
+    "code": "prometheus",
+    "name": "Prometheus",
+    "baseUrl": "https://prometheus.org.ua",
+    "parseType": "api",
+    "cronExpr": "30 3 * * *",
+    "maxCourses": 1000
+  },
+  {
+    "code": "edera",
+    "name": "EdEra",
+    "baseUrl": "https://www.ed-era.com",
+    "parseType": "scraping",
+    "cronExpr": "0 4 * * *",
+    "maxCourses": 500
+  }
+]

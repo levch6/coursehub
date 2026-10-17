@@ -1,0 +1,10 @@
+{
+  "source": "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json",
+  "date": "2026-10-19",
+  "rates": {
+    "USD": 44.8625,
+    "EUR": 50.4977,
+    "GBP": 59.8246,
+    "PLN": 11.5573
+  }
+}

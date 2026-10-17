@@ -1,0 +1,3061 @@
+[
+  {
+    "externalId": "4007919",
+    "url": "https://www.udemy.com/courses/search/?q=The%20Complete%20Personal%20Finance%20Bootcamp%202026",
+    "durationText": "25 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 99.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 3.8,
+    "ratingsCount": 12413,
+    "selfPaced": true,
+    "title": "The Complete Personal Finance Bootcamp 2026",
+    "description": "The Complete Personal Finance Bootcamp 2026 is a all-levels course on Personal Finance. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Personal Finance basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Emily Chen"
+    ],
+    "categories": [
+      "Finance & Accounting"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4015838",
+    "url": "https://www.udemy.com/courses/search/?q=Advanced%20Critical%20Thinking",
+    "durationText": "8.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 19.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 199.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 3.8,
+    "ratingsCount": 70439,
+    "selfPaced": true,
+    "title": "Advanced Critical Thinking",
+    "description": "Learn Critical Thinking step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Critical Thinking basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "Daniel Fischer"
+    ],
+    "categories": [
+      "Personal Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4023757",
+    "url": "https://www.udemy.com/courses/search/?q=Learn%20Business%20English%20in%2030%20Days",
+    "durationText": "12 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 19.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 59.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 18,
+    "selfPaced": true,
+    "title": "Learn Business English in 30 Days",
+    "description": "Learn Business English step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Business English basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Maria Gonzalez"
+    ],
+    "categories": [
+      "Teaching & Academics",
+      "Language Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4031676",
+    "url": "https://www.udemy.com/courses/search/?q=Advanced%20Excel%20for%20Data%20Analysis",
+    "durationText": "52 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 49.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 8222,
+    "selfPaced": true,
+    "title": "Advanced Excel for Data Analysis",
+    "description": "Learn Excel for Data Analysis step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Excel for Data Analysis basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "Emily Chen"
+    ],
+    "categories": [
+      "Development",
+      "Data Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4039595",
+    "url": "https://www.udemy.com/courses/search/?q=Product%20Management%3A%20From%20Zero%20to%20Hero",
+    "durationText": "2 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 19.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 84.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 49580,
+    "selfPaced": true,
+    "title": "Product Management: From Zero to Hero",
+    "description": "A practical all-levels course covering the essentials of Product Management, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Product Management basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Sofia Rossi"
+    ],
+    "categories": [
+      "Business",
+      "Project Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4047514",
+    "url": "https://www.udemy.com/courses/search/?q=UX%20Design%20Masterclass",
+    "durationText": "36.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 12.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 59.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 20,
+    "selfPaced": true,
+    "title": "UX Design Masterclass",
+    "description": "Learn UX Design step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "UX Design basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate Level",
+    "instructors": [
+      "David Kim"
+    ],
+    "categories": [
+      "Design",
+      "Graphic Design & Illustration"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4055433",
+    "url": "https://www.udemy.com/courses/search/?q=HTML%20and%20CSS%3A%20From%20Zero%20to%20Hero",
+    "durationText": "50 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 19.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 49.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "selfPaced": true,
+    "title": "HTML and CSS: From Zero to Hero",
+    "description": "Learn HTML and CSS step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "HTML and CSS basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Maria Gonzalez"
+    ],
+    "categories": [
+      "Development",
+      "Web Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4063352",
+    "url": "https://www.udemy.com/courses/search/?q=Advanced%20Linux",
+    "durationText": "8.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 12.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 59.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 63,
+    "selfPaced": true,
+    "title": "Advanced Linux",
+    "description": "A practical advanced course covering the essentials of Linux, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Linux basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "Maria Gonzalez"
+    ],
+    "categories": [
+      "IT & Software",
+      "IT Certifications"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4071271",
+    "url": "https://www.udemy.com/courses/search/?q=The%20Complete%20UX%20Design%20Bootcamp%202026",
+    "durationText": "5.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 19.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 74.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 420,
+    "selfPaced": true,
+    "title": "The Complete UX Design Bootcamp 2026",
+    "description": "Learn UX Design step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "UX Design basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Sarah Thompson"
+    ],
+    "categories": [
+      "Design",
+      "Graphic Design & Illustration"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4079190",
+    "url": "https://www.udemy.com/courses/search/?q=Data%20Analysis%20with%20Pandas%20for%20Beginners",
+    "durationText": "31 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 59.99,
+      "currency": "USD"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 4.6,
+    "ratingsCount": 16,
+    "selfPaced": true,
+    "title": "Data Analysis with Pandas for Beginners",
+    "description": "A practical beginner-friendly course covering the essentials of Data Analysis with Pandas, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Data Analysis with Pandas basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Nina Petrova"
+    ],
+    "categories": [
+      "Development",
+      "Data Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4087109",
+    "url": "https://www.udemy.com/courses/search/?q=Advanced%20Project%20Management",
+    "durationText": "56 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 99.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4,
+    "ratingsCount": 20097,
+    "selfPaced": true,
+    "title": "Advanced Project Management",
+    "description": "A practical advanced course covering the essentials of Project Management, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Project Management basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "Emily Chen"
+    ],
+    "categories": [
+      "Business",
+      "Project Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4095028",
+    "url": "https://www.udemy.com/courses/search/?q=Learn%20Git%20and%20GitHub%20in%2030%20Days",
+    "durationText": "7.5 total hours",
+    "isFree": true,
+    "price": null,
+    "listPrice": null,
+    "hasCertificate": false,
+    "rating": 4.3,
+    "ratingsCount": 124119,
+    "selfPaced": true,
+    "title": "Learn Git and GitHub in 30 Days",
+    "description": "A practical beginner-friendly course covering the essentials of Git and GitHub, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Git and GitHub basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Grace Lee"
+    ],
+    "categories": [
+      "Development",
+      "Programming Languages"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4102947",
+    "url": "https://www.udemy.com/courses/search/?q=Git%20and%20GitHub%20for%20Beginners",
+    "durationText": "7 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 12.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 49.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "selfPaced": true,
+    "title": "Git and GitHub for Beginners",
+    "description": "Git and GitHub for Beginners is a beginner-friendly course on Git and GitHub. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Git and GitHub basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Kevin O'Brien"
+    ],
+    "categories": [
+      "Development",
+      "Programming Languages"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4110866",
+    "url": "https://www.udemy.com/courses/search/?q=Investing%20for%20Beginners",
+    "durationText": "33.5 total hours",
+    "isFree": true,
+    "price": null,
+    "listPrice": null,
+    "hasCertificate": false,
+    "rating": 4.1,
+    "ratingsCount": 10485,
+    "selfPaced": true,
+    "title": "Investing for Beginners",
+    "description": "Investing for Beginners is a beginner-friendly course on Investing. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Investing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Maria Gonzalez"
+    ],
+    "categories": [
+      "Finance & Accounting"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4118785",
+    "url": "https://www.udemy.com/courses/search/?q=Network%20Security%20for%20Beginners",
+    "durationText": "10.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 49.99,
+      "currency": "EUR"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 207445,
+    "selfPaced": true,
+    "title": "Network Security for Beginners",
+    "description": "Learn Network Security step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Network Security basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Peter Jansen"
+    ],
+    "categories": [
+      "IT & Software",
+      "Network & Security"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4126704",
+    "url": "https://www.udemy.com/courses/search/?q=Learn%20Power%20BI%20in%2030%20Days",
+    "durationText": "35 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 14.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 59.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 3.8,
+    "ratingsCount": 20,
+    "selfPaced": true,
+    "title": "Learn Power BI in 30 Days",
+    "description": "A practical advanced course covering the essentials of Power BI, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Power BI basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "Anna Kowalski"
+    ],
+    "categories": [
+      "Development",
+      "Data Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4134623",
+    "url": "https://www.udemy.com/courses/search/?q=The%20Complete%20Algorithms%20and%20Data%20Structures%20Bootcamp%202026",
+    "durationText": "55 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 84.99,
+      "currency": "EUR"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 40,
+    "selfPaced": true,
+    "title": "The Complete Algorithms and Data Structures Bootcamp 2026",
+    "description": "The Complete Algorithms and Data Structures Bootcamp 2026 is a all-levels course on Algorithms and Data Structures. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Algorithms and Data Structures basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Michael Brown"
+    ],
+    "categories": [
+      "Development",
+      "Programming Languages"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4142542",
+    "url": "https://www.udemy.com/courses/search/?q=Learn%20Network%20Security%20in%2030%20Days",
+    "durationText": "2.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 99.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 756,
+    "selfPaced": true,
+    "title": "Learn Network Security in 30 Days",
+    "description": "Learn Network Security in 30 Days is a beginner-friendly course on Network Security. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Network Security basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Nina Petrova"
+    ],
+    "categories": [
+      "IT & Software",
+      "Network & Security"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4150461",
+    "url": "https://www.udemy.com/courses/search/?q=Docker%20and%20Kubernetes%20Masterclass",
+    "durationText": "9 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 129.99,
+      "currency": "USD"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 3.9,
+    "ratingsCount": 15231,
+    "selfPaced": true,
+    "title": "Docker and Kubernetes Masterclass",
+    "description": "Docker and Kubernetes Masterclass is a intermediate course on Docker and Kubernetes. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Docker and Kubernetes basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate Level",
+    "instructors": [
+      "Kevin O'Brien"
+    ],
+    "categories": [
+      "IT & Software",
+      "IT Certifications"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4158380",
+    "url": "https://www.udemy.com/courses/search/?q=Advanced%20Machine%20Learning",
+    "durationText": "6.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 59.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.2,
+    "ratingsCount": 37,
+    "selfPaced": true,
+    "title": "Advanced Machine Learning",
+    "description": "Learn Machine Learning step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Machine Learning basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "Michael Brown"
+    ],
+    "categories": [
+      "Development",
+      "Data Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4166299",
+    "url": "https://www.udemy.com/courses/search/?q=Natural%20Language%20Processing%20for%20Beginners",
+    "durationText": "8 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 84.99,
+      "currency": "USD"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 4.1,
+    "ratingsCount": 29,
+    "selfPaced": true,
+    "title": "Natural Language Processing for Beginners",
+    "description": "Natural Language Processing for Beginners is a beginner-friendly course on Natural Language Processing. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Natural Language Processing basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Grace Lee"
+    ],
+    "categories": [
+      "Development",
+      "Data Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4174218",
+    "url": "https://www.udemy.com/courses/search/?q=Graphic%20Design%20Masterclass",
+    "durationText": "34 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 74.99,
+      "currency": "EUR"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 4.6,
+    "ratingsCount": 8723,
+    "selfPaced": true,
+    "title": "Graphic Design Masterclass",
+    "description": "A practical intermediate course covering the essentials of Graphic Design, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Graphic Design basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate Level",
+    "instructors": [
+      "Maria Gonzalez"
+    ],
+    "categories": [
+      "Design",
+      "Graphic Design & Illustration"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4182137",
+    "url": "https://www.udemy.com/courses/search/?q=Advanced%20JavaScript",
+    "durationText": "46.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 84.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 70,
+    "selfPaced": true,
+    "title": "Advanced JavaScript",
+    "description": "Learn JavaScript step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "JavaScript basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "David Kim"
+    ],
+    "categories": [
+      "Development",
+      "Web Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4190056",
+    "url": "https://www.udemy.com/courses/search/?q=Go%3A%20From%20Zero%20to%20Hero",
+    "durationText": "23.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 99.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.1,
+    "ratingsCount": 15,
+    "selfPaced": true,
+    "title": "Go: From Zero to Hero",
+    "description": "Go: From Zero to Hero is a all-levels course on Go. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Go basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Lucas Silva"
+    ],
+    "categories": [
+      "Development",
+      "Programming Languages"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4197975",
+    "url": "https://www.udemy.com/courses/search/?q=Learn%20TypeScript%20in%2030%20Days",
+    "durationText": "23.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 59.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 3.8,
+    "ratingsCount": 176,
+    "selfPaced": true,
+    "title": "Learn TypeScript in 30 Days",
+    "description": "Learn TypeScript step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "TypeScript basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate Level",
+    "instructors": [
+      "Peter Jansen"
+    ],
+    "categories": [
+      "Development",
+      "Web Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4205894",
+    "url": "https://www.udemy.com/courses/search/?q=Entrepreneurship%20for%20Beginners",
+    "durationText": "56.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 199.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.2,
+    "ratingsCount": 56142,
+    "selfPaced": true,
+    "title": "Entrepreneurship for Beginners",
+    "description": "A practical beginner-friendly course covering the essentials of Entrepreneurship, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Entrepreneurship basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Grace Lee"
+    ],
+    "categories": [
+      "Business",
+      "Project Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4213813",
+    "url": "https://www.udemy.com/courses/search/?q=Learn%20DevOps%20in%2030%20Days",
+    "durationText": "50.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 199.99,
+      "currency": "EUR"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 4.8,
+    "ratingsCount": 192,
+    "selfPaced": true,
+    "title": "Learn DevOps in 30 Days",
+    "description": "Learn DevOps step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "DevOps basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "Peter Jansen"
+    ],
+    "categories": [
+      "IT & Software",
+      "IT Certifications"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4221732",
+    "url": "https://www.udemy.com/courses/search/?q=Linux%20for%20Beginners",
+    "durationText": "34 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 19.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 59.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.1,
+    "ratingsCount": 28949,
+    "selfPaced": true,
+    "title": "Linux for Beginners",
+    "description": "Learn Linux step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Linux basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Anna Kowalski"
+    ],
+    "categories": [
+      "IT & Software",
+      "IT Certifications"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4229651",
+    "url": "https://www.udemy.com/courses/search/?q=Learn%20Machine%20Learning%20in%2030%20Days",
+    "durationText": "32.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 129.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 41194,
+    "selfPaced": true,
+    "title": "Learn Machine Learning in 30 Days",
+    "description": "A practical intermediate course covering the essentials of Machine Learning, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Machine Learning basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate Level",
+    "instructors": [
+      "Andrew Collins"
+    ],
+    "categories": [
+      "Development",
+      "Data Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4237570",
+    "url": "https://www.udemy.com/courses/search/?q=The%20Complete%20Project%20Management%20Bootcamp%202026",
+    "durationText": "54 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 14.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 74.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 3.8,
+    "ratingsCount": 201678,
+    "selfPaced": true,
+    "title": "The Complete Project Management Bootcamp 2026",
+    "description": "The Complete Project Management Bootcamp 2026 is a all-levels course on Project Management. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Project Management basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Sarah Thompson"
+    ],
+    "categories": [
+      "Business",
+      "Project Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4245489",
+    "url": "https://www.udemy.com/courses/search/?q=Advanced%20Digital%20Marketing",
+    "durationText": "35 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 14.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 74.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.6,
+    "ratingsCount": 53,
+    "selfPaced": true,
+    "title": "Advanced Digital Marketing",
+    "description": "Advanced Digital Marketing is a advanced course on Digital Marketing. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Digital Marketing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "David Kim"
+    ],
+    "categories": [
+      "Marketing",
+      "Digital Marketing"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4253408",
+    "url": "https://www.udemy.com/courses/search/?q=Advanced%20Entrepreneurship",
+    "durationText": "2.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 19.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 74.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 14,
+    "selfPaced": true,
+    "title": "Advanced Entrepreneurship",
+    "description": "Learn Entrepreneurship step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Entrepreneurship basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "Anna Kowalski"
+    ],
+    "categories": [
+      "Business",
+      "Project Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4261327",
+    "url": "https://www.udemy.com/courses/search/?q=The%20Complete%20Digital%20Marketing%20Bootcamp%202026",
+    "durationText": "31 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 49.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4,
+    "ratingsCount": 6085,
+    "selfPaced": true,
+    "title": "The Complete Digital Marketing Bootcamp 2026",
+    "description": "Learn Digital Marketing step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Digital Marketing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Sofia Rossi"
+    ],
+    "categories": [
+      "Marketing",
+      "Digital Marketing"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4269246",
+    "url": "https://www.udemy.com/courses/search/?q=Learn%20Kotlin%20in%2030%20Days",
+    "durationText": "59.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 14.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 129.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4,
+    "ratingsCount": 228263,
+    "selfPaced": true,
+    "title": "Learn Kotlin in 30 Days",
+    "description": "A practical advanced course covering the essentials of Kotlin, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Kotlin basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "Michael Brown"
+    ],
+    "categories": [
+      "Development",
+      "Programming Languages"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4277165",
+    "url": "https://www.udemy.com/courses/search/?q=Cybersecurity%20for%20Beginners",
+    "durationText": "2 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 49.99,
+      "currency": "USD"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 4.6,
+    "ratingsCount": 1849,
+    "selfPaced": true,
+    "title": "Cybersecurity for Beginners",
+    "description": "A practical beginner-friendly course covering the essentials of Cybersecurity, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Cybersecurity basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Sarah Thompson"
+    ],
+    "categories": [
+      "IT & Software",
+      "Network & Security"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4285084",
+    "url": "https://www.udemy.com/courses/search/?q=The%20Complete%20Public%20Speaking%20Bootcamp%202026",
+    "durationText": "33.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 129.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.2,
+    "ratingsCount": 15706,
+    "selfPaced": true,
+    "title": "The Complete Public Speaking Bootcamp 2026",
+    "description": "The Complete Public Speaking Bootcamp 2026 is a all-levels course on Public Speaking. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Public Speaking basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Peter Jansen"
+    ],
+    "categories": [
+      "Personal Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4293003",
+    "url": "https://www.udemy.com/courses/search/?q=Advanced%20Agile%20and%20Scrum",
+    "durationText": "41.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 19.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 74.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.2,
+    "ratingsCount": 3828,
+    "selfPaced": true,
+    "title": "Advanced Agile and Scrum",
+    "description": "A practical advanced course covering the essentials of Agile and Scrum, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Agile and Scrum basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "Olivia Martins"
+    ],
+    "categories": [
+      "Business",
+      "Project Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4300922",
+    "url": "https://www.udemy.com/courses/search/?q=The%20Complete%20Spanish%20Bootcamp%202026",
+    "durationText": "49.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 59.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.1,
+    "ratingsCount": 55,
+    "selfPaced": true,
+    "title": "The Complete Spanish Bootcamp 2026",
+    "description": "A practical all-levels course covering the essentials of Spanish, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Spanish basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Grace Lee"
+    ],
+    "categories": [
+      "Teaching & Academics",
+      "Language Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4308841",
+    "url": "https://www.udemy.com/courses/search/?q=Learn%20Graphic%20Design%20in%2030%20Days",
+    "durationText": "39 total hours",
+    "isFree": true,
+    "price": null,
+    "listPrice": null,
+    "hasCertificate": false,
+    "rating": 4.1,
+    "ratingsCount": 36983,
+    "selfPaced": true,
+    "title": "Learn Graphic Design in 30 Days",
+    "description": "Learn Graphic Design in 30 Days is a advanced course on Graphic Design. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Graphic Design basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "Hannah Weber"
+    ],
+    "categories": [
+      "Design",
+      "Graphic Design & Illustration"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4316760",
+    "url": "https://www.udemy.com/courses/search/?q=JavaScript%20for%20Beginners",
+    "durationText": "55 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 99.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 3.9,
+    "ratingsCount": 12308,
+    "selfPaced": true,
+    "title": "JavaScript for Beginners",
+    "description": "JavaScript for Beginners is a beginner-friendly course on JavaScript. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "JavaScript basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Sofia Rossi"
+    ],
+    "categories": [
+      "Development",
+      "Web Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4324679",
+    "url": "https://www.udemy.com/courses/search/?q=Git%20and%20GitHub%20Masterclass",
+    "durationText": "51 total hours",
+    "isFree": true,
+    "price": null,
+    "listPrice": null,
+    "hasCertificate": false,
+    "rating": 3.9,
+    "ratingsCount": 2375,
+    "selfPaced": true,
+    "title": "Git and GitHub Masterclass",
+    "description": "A practical intermediate course covering the essentials of Git and GitHub, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Git and GitHub basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate Level",
+    "instructors": [
+      "Peter Jansen"
+    ],
+    "categories": [
+      "Development",
+      "Programming Languages"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4332598",
+    "url": "https://www.udemy.com/courses/search/?q=The%20Complete%20Generative%20AI%20Bootcamp%202026",
+    "durationText": "4 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 14.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 74.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 3691,
+    "selfPaced": true,
+    "title": "The Complete Generative AI Bootcamp 2026",
+    "description": "The Complete Generative AI Bootcamp 2026 is a all-levels course on Generative AI. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Generative AI basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Robert Nguyen"
+    ],
+    "categories": [
+      "Development",
+      "Data Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4340517",
+    "url": "https://www.udemy.com/courses/search/?q=The%20Complete%20Python%20Bootcamp%202026",
+    "durationText": "58.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 199.99,
+      "currency": "EUR"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 85574,
+    "selfPaced": true,
+    "title": "The Complete Python Bootcamp 2026",
+    "description": "The Complete Python Bootcamp 2026 is a all-levels course on Python. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Python basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Michael Brown"
+    ],
+    "categories": [
+      "Development",
+      "Programming Languages"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4348436",
+    "url": "https://www.udemy.com/courses/search/?q=Advanced%20TypeScript",
+    "durationText": "28.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 14.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 49.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 3.9,
+    "ratingsCount": 1697,
+    "selfPaced": true,
+    "title": "Advanced TypeScript",
+    "description": "Learn TypeScript step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "TypeScript basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "Daniel Fischer"
+    ],
+    "categories": [
+      "Development",
+      "Web Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4356355",
+    "url": "https://www.udemy.com/courses/search/?q=The%20Complete%20Statistics%20Bootcamp%202026",
+    "durationText": "51.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 19.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 59.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.6,
+    "ratingsCount": 203077,
+    "selfPaced": true,
+    "title": "The Complete Statistics Bootcamp 2026",
+    "description": "Learn Statistics step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Statistics basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Sarah Thompson"
+    ],
+    "categories": [
+      "Development",
+      "Data Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4364274",
+    "url": "https://www.udemy.com/courses/search/?q=Physics%20for%20Beginners",
+    "durationText": "15 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 19.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 74.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 3.8,
+    "ratingsCount": 2618,
+    "selfPaced": true,
+    "title": "Physics for Beginners",
+    "description": "A practical beginner-friendly course covering the essentials of Physics, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Physics basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Hannah Weber"
+    ],
+    "categories": [
+      "Teaching & Academics",
+      "Math"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4372193",
+    "url": "https://www.udemy.com/courses/search/?q=The%20Complete%20Java%20Bootcamp%202026",
+    "durationText": "53 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 59.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.2,
+    "ratingsCount": 37996,
+    "selfPaced": true,
+    "title": "The Complete Java Bootcamp 2026",
+    "description": "Learn Java step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Java basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Hannah Weber"
+    ],
+    "categories": [
+      "Development",
+      "Programming Languages"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4380112",
+    "url": "https://www.udemy.com/courses/search/?q=Entrepreneurship%20Masterclass",
+    "durationText": "29.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 12.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 49.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 35519,
+    "selfPaced": true,
+    "title": "Entrepreneurship Masterclass",
+    "description": "Learn Entrepreneurship step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Entrepreneurship basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate Level",
+    "instructors": [
+      "James Patel"
+    ],
+    "categories": [
+      "Business",
+      "Project Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4388031",
+    "url": "https://www.udemy.com/courses/search/?q=Data%20Visualization%20Masterclass",
+    "durationText": "28.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 59.99,
+      "currency": "EUR"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 3.8,
+    "ratingsCount": 1272,
+    "selfPaced": true,
+    "title": "Data Visualization Masterclass",
+    "description": "Data Visualization Masterclass is a intermediate course on Data Visualization. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Data Visualization basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate Level",
+    "instructors": [
+      "Michael Brown"
+    ],
+    "categories": [
+      "Development",
+      "Data Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4395950",
+    "url": "https://www.udemy.com/courses/search/?q=Computer%20Vision%20for%20Beginners",
+    "durationText": "55 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 9.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 99.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.2,
+    "ratingsCount": 48692,
+    "selfPaced": true,
+    "title": "Computer Vision for Beginners",
+    "description": "Learn Computer Vision step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Computer Vision basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Hannah Weber"
+    ],
+    "categories": [
+      "Development",
+      "Data Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4403869",
+    "url": "https://www.udemy.com/courses/search/?q=HTML%20and%20CSS%20Masterclass",
+    "durationText": "9.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 12.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 84.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 3.9,
+    "ratingsCount": 259,
+    "selfPaced": true,
+    "title": "HTML and CSS Masterclass",
+    "description": "A practical intermediate course covering the essentials of HTML and CSS, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "HTML and CSS basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate Level",
+    "instructors": [
+      "Michael Brown"
+    ],
+    "categories": [
+      "Development",
+      "Web Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4411788",
+    "url": "https://www.udemy.com/courses/search/?q=Product%20Management%20for%20Beginners",
+    "durationText": "19.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 12.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 49.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 108,
+    "selfPaced": true,
+    "title": "Product Management for Beginners",
+    "description": "Product Management for Beginners is a beginner-friendly course on Product Management. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Product Management basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Lucas Silva"
+    ],
+    "categories": [
+      "Business",
+      "Project Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4419707",
+    "url": "https://www.udemy.com/courses/search/?q=Spanish%20Masterclass",
+    "durationText": "55.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 12.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 59.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 2257,
+    "selfPaced": true,
+    "title": "Spanish Masterclass",
+    "description": "A practical intermediate course covering the essentials of Spanish, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Spanish basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate Level",
+    "instructors": [
+      "David Kim"
+    ],
+    "categories": [
+      "Teaching & Academics",
+      "Language Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4427626",
+    "url": "https://www.udemy.com/courses/search/?q=Learn%20AWS%20Cloud%20in%2030%20Days",
+    "durationText": "26.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 14.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 49.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.6,
+    "ratingsCount": 20661,
+    "selfPaced": true,
+    "title": "Learn AWS Cloud in 30 Days",
+    "description": "A practical beginner-friendly course covering the essentials of AWS Cloud, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "AWS Cloud basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Olivia Martins"
+    ],
+    "categories": [
+      "IT & Software",
+      "IT Certifications"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4435545",
+    "url": "https://www.udemy.com/courses/search/?q=Advanced%20UX%20Design",
+    "durationText": "58.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 49.99,
+      "currency": "USD"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 116368,
+    "selfPaced": true,
+    "title": "Advanced UX Design",
+    "description": "Advanced UX Design is a advanced course on UX Design. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "UX Design basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "Daniel Fischer"
+    ],
+    "categories": [
+      "Design",
+      "Graphic Design & Illustration"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4443464",
+    "url": "https://www.udemy.com/courses/search/?q=Java%20for%20Beginners",
+    "durationText": "48 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 14.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 199.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.1,
+    "ratingsCount": 9410,
+    "selfPaced": true,
+    "title": "Java for Beginners",
+    "description": "A practical beginner-friendly course covering the essentials of Java, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Java basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Lucas Silva"
+    ],
+    "categories": [
+      "Development",
+      "Programming Languages"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4451383",
+    "url": "https://www.udemy.com/courses/search/?q=Learn%20React%20in%2030%20Days",
+    "durationText": "38.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 14.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 199.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 3.8,
+    "ratingsCount": 38978,
+    "selfPaced": true,
+    "title": "Learn React in 30 Days",
+    "description": "A practical advanced course covering the essentials of React, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "React basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "Grace Lee"
+    ],
+    "categories": [
+      "Development",
+      "Web Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4459302",
+    "url": "https://www.udemy.com/courses/search/?q=Learn%20HTML%20and%20CSS%20in%2030%20Days",
+    "durationText": "53 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 129.99,
+      "currency": "EUR"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 3.9,
+    "ratingsCount": 152671,
+    "selfPaced": true,
+    "title": "Learn HTML and CSS in 30 Days",
+    "description": "Learn HTML and CSS step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "HTML and CSS basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Grace Lee"
+    ],
+    "categories": [
+      "Development",
+      "Web Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4467221",
+    "url": "https://www.udemy.com/courses/search/?q=Digital%20Marketing%20for%20Beginners",
+    "durationText": "10 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 12.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 59.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 74,
+    "selfPaced": true,
+    "title": "Digital Marketing for Beginners",
+    "description": "Digital Marketing for Beginners is a beginner-friendly course on Digital Marketing. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Digital Marketing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Lucas Silva"
+    ],
+    "categories": [
+      "Marketing",
+      "Digital Marketing"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4475140",
+    "url": "https://www.udemy.com/courses/search/?q=React%3A%20From%20Zero%20to%20Hero",
+    "durationText": "9 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 99.99,
+      "currency": "EUR"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 4,
+    "ratingsCount": 23,
+    "selfPaced": true,
+    "title": "React: From Zero to Hero",
+    "description": "React: From Zero to Hero is a all-levels course on React. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "React basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Maria Gonzalez"
+    ],
+    "categories": [
+      "Development",
+      "Web Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4483059",
+    "url": "https://www.udemy.com/courses/search/?q=The%20Complete%20C%2B%2B%20Bootcamp%202026",
+    "durationText": "27 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 12.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 129.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 3.8,
+    "ratingsCount": 156018,
+    "selfPaced": true,
+    "title": "The Complete C++ Bootcamp 2026",
+    "description": "The Complete C++ Bootcamp 2026 is a all-levels course on C++. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "C++ basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Hannah Weber"
+    ],
+    "categories": [
+      "Development",
+      "Programming Languages"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4490978",
+    "url": "https://www.udemy.com/courses/search/?q=The%20Complete%20Social%20Media%20Marketing%20Bootcamp%202026",
+    "durationText": "4.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 19.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 74.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 242,
+    "selfPaced": true,
+    "title": "The Complete Social Media Marketing Bootcamp 2026",
+    "description": "Learn Social Media Marketing step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Social Media Marketing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Michael Brown"
+    ],
+    "categories": [
+      "Marketing",
+      "Digital Marketing"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4498897",
+    "url": "https://www.udemy.com/courses/search/?q=UI%20Design%20with%20Figma%20for%20Beginners",
+    "durationText": "58.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 12.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 84.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.5,
+    "ratingsCount": 103448,
+    "selfPaced": true,
+    "title": "UI Design with Figma for Beginners",
+    "description": "Learn UI Design with Figma step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "UI Design with Figma basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "Olivia Martins"
+    ],
+    "categories": [
+      "Design",
+      "Graphic Design & Illustration"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4506816",
+    "url": "https://www.udemy.com/courses/search/?q=Node.js%3A%20From%20Zero%20to%20Hero",
+    "durationText": "36.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 199.99,
+      "currency": "EUR"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 75670,
+    "selfPaced": true,
+    "title": "Node.js: From Zero to Hero",
+    "description": "Learn Node.js step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Node.js basics",
+      "Core concepts",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Peter Jansen"
+    ],
+    "categories": [
+      "Development",
+      "Web Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4514735",
+    "url": "https://www.udemy.com/courses/search/?q=Data%20Analysis%20with%20Pandas%20Masterclass",
+    "durationText": "43 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 14.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 99.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 1460,
+    "selfPaced": true,
+    "title": "Data Analysis with Pandas Masterclass",
+    "description": "A practical intermediate course covering the essentials of Data Analysis with Pandas, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Data Analysis with Pandas basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate Level",
+    "instructors": [
+      "Sofia Rossi"
+    ],
+    "categories": [
+      "Development",
+      "Data Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4522654",
+    "url": "https://www.udemy.com/courses/search/?q=Ethical%20Hacking%20for%20Beginners",
+    "durationText": "47 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 99.99,
+      "currency": "EUR"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 97,
+    "selfPaced": true,
+    "title": "Ethical Hacking for Beginners",
+    "description": "Ethical Hacking for Beginners is a beginner-friendly course on Ethical Hacking. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Ethical Hacking basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Beginner Level",
+    "instructors": [
+      "James Patel"
+    ],
+    "categories": [
+      "IT & Software",
+      "Network & Security"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4530573",
+    "url": "https://www.udemy.com/courses/search/?q=Investing%20Masterclass",
+    "durationText": "42 total hours",
+    "isFree": true,
+    "price": null,
+    "listPrice": null,
+    "hasCertificate": false,
+    "rating": 4.2,
+    "ratingsCount": 5675,
+    "selfPaced": true,
+    "title": "Investing Masterclass",
+    "description": "Investing Masterclass is a intermediate course on Investing. Short video lectures, hands-on exercises and a final project help you build skills you can apply right away.",
+    "syllabus": [
+      "Getting started",
+      "Investing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Intermediate Level",
+    "instructors": [
+      "Grace Lee"
+    ],
+    "categories": [
+      "Finance & Accounting"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4538492",
+    "url": "https://www.udemy.com/courses/search/?q=Spanish%3A%20From%20Zero%20to%20Hero",
+    "durationText": "42.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 12.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 49.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.1,
+    "ratingsCount": 1451,
+    "selfPaced": true,
+    "title": "Spanish: From Zero to Hero",
+    "description": "Learn Spanish step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Spanish basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "All Levels",
+    "instructors": [
+      "Emily Chen"
+    ],
+    "categories": [
+      "Teaching & Academics",
+      "Language Learning"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4546411",
+    "url": "https://www.udemy.com/courses/search/?q=Advanced%20Data%20Visualization",
+    "durationText": "34 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 14.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 99.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 41846,
+    "selfPaced": true,
+    "title": "Advanced Data Visualization",
+    "description": "Learn Data Visualization step by step, from the core ideas to real-world practice. The course combines lectures, quizzes and guided projects.",
+    "syllabus": [
+      "Getting started",
+      "Data Visualization basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Tools and workflow",
+      "Best practices",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "James Patel"
+    ],
+    "categories": [
+      "Development",
+      "Data Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4554330",
+    "url": "https://www.udemy.com/courses/search/?q=Advanced%20Natural%20Language%20Processing",
+    "durationText": "36.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 59.99,
+      "currency": "EUR"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 4.2,
+    "ratingsCount": 158762,
+    "selfPaced": true,
+    "title": "Advanced Natural Language Processing",
+    "description": "A practical advanced course covering the essentials of Natural Language Processing, with exercises based on real tasks and a capstone project.",
+    "syllabus": [
+      "Getting started",
+      "Natural Language Processing basics",
+      "Core concepts",
+      "Hands-on practice",
+      "Final project"
+    ],
+    "language": "English",
+    "level": "Expert Level",
+    "instructors": [
+      "James Patel"
+    ],
+    "categories": [
+      "Development",
+      "Data Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4562249",
+    "url": "https://www.udemy.com/courses/search/?q=%D0%9C%D0%B0%D1%80%D0%BA%D0%B5%D1%82%D0%B8%D0%BD%D0%B3%20%D1%83%20%D1%81%D0%BE%D1%86%D0%BC%D0%B5%D1%80%D0%B5%D0%B6%D0%B0%D1%85%20%D0%B4%D0%BB%D1%8F%20%D0%BF%D0%BE%D1%87%D0%B0%D1%82%D0%BA%D1%96%D0%B2%D1%86%D1%96%D0%B2",
+    "durationText": "26.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 12.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 49.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 3.8,
+    "ratingsCount": 18,
+    "selfPaced": true,
+    "title": "Маркетинг у соцмережах для початківців",
+    "description": "Покроково опановуємо тему «Маркетинг у соцмережах»: від базових понять до практики на реальних прикладах. Лекції, тести й практичні завдання.",
+    "syllabus": [
+      "Вступ",
+      "Маркетинг у соцмережах: основні поняття",
+      "Ключові інструменти",
+      "Підсумковий проєкт"
+    ],
+    "language": "Ukrainian",
+    "level": "Beginner Level",
+    "instructors": [
+      "Наталія Ткаченко"
+    ],
+    "categories": [
+      "Marketing",
+      "Digital Marketing"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4570168",
+    "url": "https://www.udemy.com/courses/search/?q=%D0%91%D1%96%D0%B7%D0%BD%D0%B5%D1%81-%D0%B0%D0%BD%D0%B0%D0%BB%D1%96%D0%B7%20%D0%B4%D0%BB%D1%8F%20%D0%BF%D0%BE%D1%87%D0%B0%D1%82%D0%BA%D1%96%D0%B2%D1%86%D1%96%D0%B2",
+    "durationText": "17.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 12.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 199.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.1,
+    "ratingsCount": 119,
+    "selfPaced": true,
+    "title": "Бізнес-аналіз для початківців",
+    "description": "Покроково опановуємо тему «Бізнес-аналіз»: від базових понять до практики на реальних прикладах. Лекції, тести й практичні завдання.",
+    "syllabus": [
+      "Вступ",
+      "Бізнес-аналіз: основні поняття",
+      "Ключові інструменти",
+      "Практичні завдання",
+      "Типові помилки",
+      "Кращі практики",
+      "Підсумковий проєкт"
+    ],
+    "language": "Ukrainian",
+    "level": "Beginner Level",
+    "instructors": [
+      "Богдан Гнатюк"
+    ],
+    "categories": [
+      "Business",
+      "Project Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4578087",
+    "url": "https://www.udemy.com/courses/search/?q=%D0%A1%D1%82%D0%B2%D0%BE%D1%80%D0%B5%D0%BD%D0%BD%D1%8F%20%D1%81%D1%82%D0%B0%D1%80%D1%82%D0%B0%D0%BF%D1%83.%20%D0%9F%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D1%87%D0%BD%D0%B8%D0%B9%20%D0%BA%D1%83%D1%80%D1%81",
+    "durationText": "40 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 84.99,
+      "currency": "USD"
+    },
+    "listPrice": null,
+    "hasCertificate": true,
+    "rating": 4.2,
+    "ratingsCount": 5367,
+    "selfPaced": true,
+    "title": "Створення стартапу. Практичний курс",
+    "description": "Покроково опановуємо тему «Створення стартапу»: від базових понять до практики на реальних прикладах. Лекції, тести й практичні завдання.",
+    "syllabus": [
+      "Вступ",
+      "Створення стартапу: основні поняття",
+      "Ключові інструменти",
+      "Практичні завдання",
+      "Типові помилки",
+      "Підсумковий проєкт"
+    ],
+    "language": "Ukrainian",
+    "level": "Intermediate Level",
+    "instructors": [
+      "Ірина Бойко"
+    ],
+    "categories": [
+      "Business",
+      "Project Management"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4586006",
+    "url": "https://www.udemy.com/courses/search/?q=%D0%92%D0%B5%D0%B1%D1%80%D0%BE%D0%B7%D1%80%D0%BE%D0%B1%D0%BA%D0%B0%3A%20HTML%20%D1%96%20CSS",
+    "durationText": "5.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 19.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 199.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.4,
+    "ratingsCount": 92,
+    "selfPaced": true,
+    "title": "Веброзробка: HTML і CSS",
+    "description": "Покроково опановуємо тему «Веброзробка: HTML і CSS»: від базових понять до практики на реальних прикладах. Лекції, тести й практичні завдання.",
+    "syllabus": [
+      "Вступ",
+      "Веброзробка: HTML і CSS: основні поняття",
+      "Ключові інструменти",
+      "Підсумковий проєкт"
+    ],
+    "language": "Ukrainian",
+    "level": "Expert Level",
+    "instructors": [
+      "Дмитро Кравченко"
+    ],
+    "categories": [
+      "Development",
+      "Web Development"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4593925",
+    "url": "https://www.udemy.com/courses/search/?q=%D0%91%D1%96%D0%BE%D0%BB%D0%BE%D0%B3%D1%96%D1%8F%3A%20%D0%BF%D0%BE%D0%B3%D0%BB%D0%B8%D0%B1%D0%BB%D0%B5%D0%BD%D0%B8%D0%B9%20%D0%BA%D1%83%D1%80%D1%81",
+    "durationText": "27.5 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 14.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 129.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.3,
+    "ratingsCount": 8923,
+    "selfPaced": true,
+    "title": "Біологія: поглиблений курс",
+    "description": "Курс «Біологія: поглиблений курс» для слухачів поглибленого рівня: короткі відеолекції, практичні завдання й підсумковий проєкт.",
+    "syllabus": [
+      "Вступ",
+      "Біологія: основні поняття",
+      "Ключові інструменти",
+      "Практичні завдання",
+      "Підсумковий проєкт"
+    ],
+    "language": "Ukrainian",
+    "level": "Expert Level",
+    "instructors": [
+      "Максим Павленко"
+    ],
+    "categories": [
+      "Teaching & Academics",
+      "Math"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4601844",
+    "url": "https://www.udemy.com/courses/search/?q=%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D0%B8%20SQL%20%D0%B4%D0%BB%D1%8F%20%D0%BF%D0%BE%D1%87%D0%B0%D1%82%D0%BA%D1%96%D0%B2%D1%86%D1%96%D0%B2",
+    "durationText": "27.5 total hours",
+    "isFree": true,
+    "price": null,
+    "listPrice": null,
+    "hasCertificate": false,
+    "rating": 4,
+    "ratingsCount": 5718,
+    "selfPaced": true,
+    "title": "Основи SQL для початківців",
+    "description": "Покроково опановуємо тему «Основи SQL»: від базових понять до практики на реальних прикладах. Лекції, тести й практичні завдання.",
+    "syllabus": [
+      "Вступ",
+      "Основи SQL: основні поняття",
+      "Ключові інструменти",
+      "Підсумковий проєкт"
+    ],
+    "language": "Ukrainian",
+    "level": "Beginner Level",
+    "instructors": [
+      "Сергій Олійник"
+    ],
+    "categories": [
+      "Development",
+      "Data Science"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4609763",
+    "url": "https://www.udemy.com/courses/search/?q=%D0%91%D1%96%D0%BE%D0%BB%D0%BE%D0%B3%D1%96%D1%8F%20%D0%B4%D0%BB%D1%8F%20%D0%BF%D0%BE%D1%87%D0%B0%D1%82%D0%BA%D1%96%D0%B2%D1%86%D1%96%D0%B2",
+    "durationText": "12 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 12.99,
+      "currency": "EUR"
+    },
+    "listPrice": {
+      "amount": 199.99,
+      "currency": "EUR"
+    },
+    "hasCertificate": true,
+    "rating": 4.7,
+    "ratingsCount": 87,
+    "selfPaced": true,
+    "title": "Біологія для початківців",
+    "description": "Курс «Біологія для початківців» для слухачів початкового рівня: короткі відеолекції, практичні завдання й підсумковий проєкт.",
+    "syllabus": [
+      "Вступ",
+      "Біологія: основні поняття",
+      "Ключові інструменти",
+      "Підсумковий проєкт"
+    ],
+    "language": "Ukrainian",
+    "level": "Beginner Level",
+    "instructors": [
+      "Катерина Лисенко"
+    ],
+    "categories": [
+      "Teaching & Academics",
+      "Math"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  },
+  {
+    "externalId": "4617682",
+    "url": "https://www.udemy.com/courses/search/?q=%D0%93%D1%80%D0%B0%D1%84%D1%96%D1%87%D0%BD%D0%B8%D0%B9%20%D0%B4%D0%B8%D0%B7%D0%B0%D0%B9%D0%BD%3A%20%D0%BF%D0%BE%D0%B3%D0%BB%D0%B8%D0%B1%D0%BB%D0%B5%D0%BD%D0%B8%D0%B9%20%D0%BA%D1%83%D1%80%D1%81",
+    "durationText": "9 total hours",
+    "isFree": false,
+    "price": {
+      "amount": 12.99,
+      "currency": "USD"
+    },
+    "listPrice": {
+      "amount": 74.99,
+      "currency": "USD"
+    },
+    "hasCertificate": true,
+    "rating": 4.2,
+    "ratingsCount": 9910,
+    "selfPaced": true,
+    "title": "Графічний дизайн: поглиблений курс",
+    "description": "Курс «Графічний дизайн: поглиблений курс» для слухачів поглибленого рівня: короткі відеолекції, практичні завдання й підсумковий проєкт.",
+    "syllabus": [
+      "Вступ",
+      "Графічний дизайн: основні поняття",
+      "Ключові інструменти",
+      "Підсумковий проєкт"
+    ],
+    "language": "Ukrainian",
+    "level": "Expert Level",
+    "instructors": [
+      "Сергій Олійник"
+    ],
+    "categories": [
+      "Design",
+      "Graphic Design & Illustration"
+    ],
+    "scrapedAt": "2026-10-17T00:00:00.000Z",
+    "raw": {
+      "source": "seed"
+    }
+  }
+]
