@@ -9,5 +9,6 @@ import { Platform } from './entities/platform.entity.js';
   imports: [TypeOrmModule.forFeature([Course, Platform])],
   controllers: [CatalogController],
   providers: [CatalogService],
+  exports: [CatalogService],
 })
 export class CatalogModule {}

@@ -1,0 +1,192 @@
+import {
+  COURSE_LEVELS,
+  type CourseCard,
+  type InstitutionFacet,
+  type PlatformRef,
+  type SearchResponse,
+  type SearchSuggestions,
+} from '@coursehub/contracts';
+import { Client, errors } from '@elastic/elasticsearch';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { DataSource, In } from 'typeorm';
+import { CatalogService } from '../catalog/catalog.service.js';
+import type { ListCoursesQuery } from '../catalog/dto/list-courses.query.js';
+import { Course } from '../catalog/entities/course.entity.js';
+import { Institution } from '../catalog/entities/institution.entity.js';
+import { Platform } from '../catalog/entities/platform.entity.js';
+import { escapeLike } from '../common/sql.js';
+import { SEARCH_ALIAS } from './search-indexer.service.js';
+import { buildSearchRequest, toSearchResponse } from './search-query.js';
+
+const SUGGESTIONS = { courses: 5, institutions: 3, platforms: 3 };
+
+/** ES is down, restarting or the index is missing: serve from SQL instead of failing. */
+const isUnavailable = (error: unknown) =>
+  error instanceof errors.ConnectionError ||
+  error instanceof errors.TimeoutError ||
+  error instanceof errors.NoLivingConnectionsError ||
+  (error instanceof errors.ResponseError &&
+    (error.statusCode === 404 || (error.statusCode ?? 0) >= 500));
+
+@Injectable()
+export class SearchService {
+  private readonly logger = new Logger(SearchService.name);
+
+  constructor(
+    private readonly es: Client,
+    @Inject(SEARCH_ALIAS) private readonly alias: string,
+    private readonly dataSource: DataSource,
+    private readonly catalog: CatalogService,
+  ) {}
+
+  async search(query: ListCoursesQuery): Promise<SearchResponse> {
+    const [platforms, selectedInstitutions] = await Promise.all([
+      this.activePlatforms(),
+      query.institution
+        ? this.dataSource
+            .getRepository(Institution)
+            .findBy({ slug: In(query.institution) })
+        : [],
+    ]);
+    try {
+      const response = await this.es.search<{ card: CourseCard }>(
+        buildSearchRequest(this.alias, query),
+      );
+      return toSearchResponse(response, query, platforms, selectedInstitutions);
+    } catch (error) {
+      if (!isUnavailable(error)) throw error;
+      this.logger.warn(`search falls back to SQL: ${String(error)}`);
+      return this.searchSql(query, selectedInstitutions);
+    }
+  }
+
+  async suggest(q: string): Promise<SearchSuggestions> {
+    const text = q.trim();
+    if (text.length < 2)
+      return { courses: [], institutions: [], platforms: [] };
+    const like = `%${escapeLike(text)}%`;
+
+    const [courses, institutions, platforms] = await Promise.all([
+      this.suggestCourses(text, like),
+      this.dataSource
+        .getRepository(Institution)
+        .createQueryBuilder('i')
+        .innerJoin(Course, 'c', 'c.institutionId = i.id AND c.isStale = false')
+        .select('i.name', 'name')
+        .addSelect('i.slug', 'slug')
+        .addSelect('COUNT(c.id)::int', 'count')
+        .where('i.name ILIKE :like', { like })
+        .groupBy('i.id')
+        .orderBy('count', 'DESC')
+        .limit(SUGGESTIONS.institutions)
+        .getRawMany<InstitutionFacet>(),
+      this.dataSource.getRepository(Platform).find({
+        select: { code: true, name: true },
+        where: { isActive: true },
+      }),
+    ]);
+    return {
+      courses,
+      institutions,
+      platforms: platforms
+        .filter((p) => p.name.toLowerCase().includes(text.toLowerCase()))
+        .slice(0, SUGGESTIONS.platforms)
+        .map(({ code, name }) => ({ code, name })),
+    };
+  }
+
+  private async suggestCourses(
+    text: string,
+    like: string,
+  ): Promise<SearchSuggestions['courses']> {
+    try {
+      const response = await this.es.search<{ card: CourseCard }>({
+        index: this.alias,
+        size: SUGGESTIONS.courses,
+        _source: ['card'],
+        query: {
+          multi_match: {
+            query: text,
+            type: 'bool_prefix',
+            fields: [
+              'title.suggest',
+              'title.suggest._2gram',
+              'title.suggest._3gram',
+            ],
+            fuzziness: 'AUTO',
+            prefix_length: 1,
+          },
+        },
+      });
+      return response.hits.hits.flatMap((hit) =>
+        hit._source
+          ? [
+              {
+                id: hit._source.card.id,
+                title: hit._source.card.title,
+                platform: hit._source.card.platform,
+              },
+            ]
+          : [],
+      );
+    } catch (error) {
+      if (!isUnavailable(error)) throw error;
+      const rows = await this.dataSource
+        .getRepository(Course)
+        .createQueryBuilder('c')
+        .innerJoinAndSelect('c.platform', 'p')
+        .where('c.isStale = false')
+        .andWhere('c.title ILIKE :like', { like })
+        .orderBy('c.ratingsCount', 'DESC', 'NULLS LAST')
+        .limit(SUGGESTIONS.courses)
+        .getMany();
+      return rows.map((c) => ({
+        id: c.id,
+        title: c.title,
+        platform: { code: c.platform.code, name: c.platform.name },
+      }));
+    }
+  }
+
+  private async activePlatforms(): Promise<PlatformRef[]> {
+    const platforms = await this.dataSource.getRepository(Platform).find({
+      where: { isActive: true },
+      order: { name: 'ASC' },
+    });
+    return platforms
+      .map(({ code, name }) => ({ code, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /** Degraded mode: SQL filters and global counts, no typo tolerance. */
+  private async searchSql(
+    query: ListCoursesQuery,
+    selectedInstitutions: Institution[],
+  ): Promise<SearchResponse> {
+    const [result, filters] = await Promise.all([
+      this.catalog.list(query),
+      this.catalog.filters(),
+    ]);
+    const levels = new Map(filters.levels.map((l) => [l.value, l.count]));
+    return {
+      ...result,
+      degraded: true,
+      facets: {
+        platforms: filters.platforms,
+        languages: filters.languages,
+        levels: COURSE_LEVELS.map((value) => ({
+          value,
+          count: levels.get(value) ?? 0,
+        })),
+        institutions: selectedInstitutions.map(({ name, slug }) => ({
+          name,
+          slug,
+          count: 0,
+        })),
+        free: 0,
+        certificate: 0,
+        priceUah: filters.priceUah,
+      },
+    };
+  }
+}

@@ -1,0 +1,140 @@
+import { Client, errors, type estypes } from '@elastic/elasticsearch';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { DataSource, type SelectQueryBuilder } from 'typeorm';
+import { Course } from '../catalog/entities/course.entity.js';
+import {
+  COURSES_MAPPINGS,
+  COURSES_SETTINGS,
+  toSearchDocument,
+  type SearchDocument,
+} from './search-index.js';
+
+/** Name of the alias searches go through (`courses`; a separate one in tests). */
+export const SEARCH_ALIAS = Symbol('SEARCH_ALIAS');
+
+const PAGE_SIZE = 1000;
+
+type Operation = { index: Course } | { delete: number };
+
+export const isNotFound = (error: unknown) =>
+  error instanceof errors.ResponseError && error.statusCode === 404;
+
+/**
+ * Keeps Elasticsearch in line with PostgreSQL, the source of truth:
+ * the index can always be rebuilt from the database.
+ */
+@Injectable()
+export class SearchIndexer {
+  private readonly logger = new Logger(SearchIndexer.name);
+
+  constructor(
+    private readonly es: Client,
+    private readonly dataSource: DataSource,
+    @Inject(SEARCH_ALIAS) private readonly alias: string,
+  ) {}
+
+  /** Builds the index on the first start (or after the volume was wiped). */
+  async ensureIndex(): Promise<void> {
+    if (await this.es.indices.existsAlias({ name: this.alias })) return;
+    this.logger.log(`alias "${this.alias}" not found: building the index`);
+    await this.rebuild();
+  }
+
+  /** Fills a fresh index and swaps the alias to it: searches never see a half-built index. */
+  async rebuild(): Promise<{ index: string; indexed: number }> {
+    const index = `${this.alias}-${Date.now()}`;
+    await this.es.indices.create({
+      index,
+      settings: COURSES_SETTINGS,
+      mappings: COURSES_MAPPINGS,
+    });
+
+    let indexed = 0;
+    for (let page = 0; ; page++) {
+      const courses = await this.courses()
+        .where('c.isStale = false')
+        .orderBy('c.id')
+        .skip(page * PAGE_SIZE)
+        .take(PAGE_SIZE)
+        .getMany();
+      if (courses.length === 0) break;
+      await this.bulk(
+        index,
+        courses.map((course) => ({ index: course })),
+      );
+      indexed += courses.length;
+    }
+    await this.es.indices.refresh({ index });
+
+    const previous = await this.aliasTargets();
+    await this.es.indices.updateAliases({
+      actions: [
+        ...previous.map((old) => ({
+          remove: { index: old, alias: this.alias },
+        })),
+        { add: { index, alias: this.alias } },
+      ],
+    });
+    if (previous.length > 0) await this.es.indices.delete({ index: previous });
+    this.logger.log(`rebuilt "${this.alias}" as ${index}: ${indexed} courses`);
+    return { index, indexed };
+  }
+
+  /** After a sync: active courses of the platform indexed, stale ones removed. */
+  async reindexPlatform(
+    platformId: number,
+  ): Promise<{ indexed: number; removed: number }> {
+    const courses = await this.courses()
+      .where('c.platformId = :platformId', { platformId })
+      .getMany();
+    const active = courses.filter((c) => !c.isStale);
+    const stale = courses.filter((c) => c.isStale);
+    await this.bulk(this.alias, [
+      ...active.map((course) => ({ index: course })),
+      ...stale.map((course) => ({ delete: course.id })),
+    ]);
+    return { indexed: active.length, removed: stale.length };
+  }
+
+  private courses(): SelectQueryBuilder<Course> {
+    return this.dataSource
+      .getRepository(Course)
+      .createQueryBuilder('c')
+      .innerJoinAndSelect('c.platform', 'p')
+      .leftJoinAndSelect('c.institution', 'i');
+  }
+
+  private async aliasTargets(): Promise<string[]> {
+    try {
+      return Object.keys(await this.es.indices.getAlias({ name: this.alias }));
+    } catch (error) {
+      if (isNotFound(error)) return [];
+      throw error;
+    }
+  }
+
+  private async bulk(index: string, operations: Operation[]): Promise<void> {
+    if (operations.length === 0) return;
+    const response = await this.es.bulk({
+      operations: operations.flatMap<
+        estypes.BulkOperationContainer | SearchDocument
+      >((op) =>
+        'index' in op
+          ? [
+              { index: { _index: index, _id: String(op.index.id) } },
+              toSearchDocument(op.index),
+            ]
+          : [{ delete: { _index: index, _id: String(op.delete) } }],
+      ),
+    });
+    // deleting a document that is not indexed is fine ("not_found", no error)
+    const failed = response.items.flatMap((item) =>
+      Object.values(item).filter((result) => result?.error),
+    );
+    if (failed.length > 0) {
+      throw new Error(
+        `bulk indexing: ${failed.length} failed, first: ${JSON.stringify(failed[0]?.error)}`,
+      );
+    }
+  }
+}
