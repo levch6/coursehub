@@ -153,6 +153,71 @@ describe('search (PostgreSQL + Elasticsearch)', () => {
     ]);
   });
 
+  it('finds a query whose words are in different fields', async () => {
+    expect(
+      (await query({ q: 'python кпі' })).items.map((c) => c.title),
+    ).toEqual(['Програмування на Python']);
+    expect(
+      (await query({ q: 'python udemy' })).items.map((c) => c.title),
+    ).toEqual(['The Complete Python Bootcamp']);
+  });
+
+  it('answers a page past the result window with an empty page', async () => {
+    const result = await query({ page: 500 });
+    expect(result).toMatchObject({ items: [], total: 5 });
+  });
+
+  it('hides a switched-off platform at once, and drops it from the index on reindex', async () => {
+    const repo = ds.getRepository(Platform);
+    await repo.update(platforms.prometheus, { isActive: false });
+    try {
+      const result = await query({ q: 'python' });
+      expect(result.items.map((c) => c.title)).toEqual([
+        'The Complete Python Bootcamp',
+      ]);
+      expect(result.facets.platforms.map((p) => p.code)).toEqual(['udemy']);
+
+      await indexer.reindexPlatform(platforms.prometheus);
+      await es.indices.refresh({ index: ALIAS });
+      expect((await es.count({ index: ALIAS })).count).toBe(3);
+    } finally {
+      await repo.update(platforms.prometheus, { isActive: true });
+      await indexer.reindexPlatform(platforms.prometheus);
+      await es.indices.refresh({ index: ALIAS });
+    }
+  });
+
+  it('falls back to SQL when Elasticsearch is unreachable', async () => {
+    const down = new Client({
+      node: 'http://127.0.0.1:9',
+      requestTimeout: 300,
+      maxRetries: 0,
+    });
+    const degraded = new SearchService(
+      down,
+      ALIAS,
+      ds,
+      new CatalogService(ds.getRepository(Course), ds.getRepository(Platform)),
+    );
+    try {
+      const result = await degraded.search({
+        q: 'Python',
+        page: 1,
+        pageSize: 24,
+      });
+      expect(result.degraded).toBe(true);
+      expect(result.items.map((c) => c.title).sort()).toEqual([
+        'The Complete Python Bootcamp',
+        'Програмування на Python',
+      ]);
+      expect((await degraded.suggest('mach')).courses).toMatchObject([
+        { title: 'Machine Learning A-Z' },
+      ]);
+    } finally {
+      await down.close();
+    }
+  });
+
   it('drops stale courses from the index on a platform reindex', async () => {
     await ds
       .getRepository(Course)

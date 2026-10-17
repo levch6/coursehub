@@ -34,7 +34,7 @@ const multilingual = (extra: Record<string, estypes.MappingProperty> = {}) =>
   }) satisfies estypes.MappingProperty;
 
 /** Bump on any mapping change: the worker then rebuilds the index on start. */
-export const COURSES_MAPPING_VERSION = 2;
+export const COURSES_MAPPING_VERSION = 3;
 
 export const COURSES_MAPPINGS: estypes.MappingTypeMapping = {
   dynamic: 'strict',
@@ -52,6 +52,8 @@ export const COURSES_MAPPINGS: estypes.MappingTypeMapping = {
       fields: { keyword: { type: 'keyword' } },
     },
     platform: { type: 'keyword' },
+    // searchable by name: "python coursera"
+    platformName: { type: 'text', analyzer: 'folded' },
     // our category slugs plus their parents: filtering by a section includes its subsections
     categories: { type: 'keyword' },
     institution: {
@@ -88,6 +90,7 @@ export function toSearchDocument(course: Course) {
     instructors: course.instructors,
     sourceCategories: course.sourceCategories,
     platform: course.platform.code,
+    platformName: course.platform.name,
     categories: [
       ...new Set(
         (course.categories ?? []).flatMap((category) =>

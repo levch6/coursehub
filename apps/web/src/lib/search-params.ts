@@ -25,7 +25,8 @@ const CATALOG_KEYS = {
   free: isFlag,
   certificate: isFlag,
   sort: isOneOf(COURSE_SORTS),
-  page: (value: string) => /^[1-9]\d{0,4}$/.test(value),
+  // up to 9999, as the API accepts
+  page: (value: string) => /^[1-9]\d{0,3}$/.test(value),
 } satisfies Record<string, (value: string) => boolean>;
 type CatalogKey = keyof typeof CATALOG_KEYS;
 

@@ -11,8 +11,9 @@ import { ConfigService } from '@nestjs/config';
       useFactory: (config: ConfigService) =>
         new Client({
           node: config.getOrThrow<string>('ELASTICSEARCH_URL'),
-          // fail fast: search falls back to SQL instead of hanging
-          requestTimeout: 5000,
+          // indexing a platform may take a while; searches set their own short
+          // timeout (SEARCH_TIMEOUT) and fall back to SQL instead of hanging
+          requestTimeout: 30_000,
           maxRetries: 1,
         }),
     },

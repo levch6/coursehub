@@ -121,6 +121,8 @@ export class ListCoursesQuery {
   @Transform(toNumber)
   @IsInt()
   @Min(1)
+  // the same bound as the web app's URL check; deep pages come back empty
+  @Max(9999)
   page = 1;
 
   @IsOptional()

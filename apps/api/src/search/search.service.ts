@@ -7,7 +7,12 @@ import {
   type SearchSuggestions,
 } from '@coursehub/contracts';
 import { Client, errors } from '@elastic/elasticsearch';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import { DataSource, In } from 'typeorm';
 import { CatalogService } from '../catalog/catalog.service.js';
 import type { ListCoursesQuery } from '../catalog/dto/list-courses.query.js';
@@ -25,13 +30,27 @@ import {
 
 const SUGGESTIONS = { courses: 5, institutions: 3, platforms: 3 };
 
-/** ES is down, restarting or the index is missing: serve from SQL instead of failing. */
+/**
+ * A search normally takes milliseconds. A slow ES must hand over to SQL well
+ * before the web app gives up on the API (8 s), or the fallback never shows.
+ */
+const SEARCH_TIMEOUT = { requestTimeout: 1500, maxRetries: 0 };
+
+/** ES is down, slow, overloaded or the index is missing: serve from SQL instead of failing. */
 const isUnavailable = (error: unknown) =>
   error instanceof errors.ConnectionError ||
   error instanceof errors.TimeoutError ||
   error instanceof errors.NoLivingConnectionsError ||
   (error instanceof errors.ResponseError &&
-    (error.statusCode === 404 || (error.statusCode ?? 0) >= 500));
+    (error.statusCode === 404 ||
+      error.statusCode === 429 ||
+      (error.statusCode ?? 0) >= 500));
+
+/** Any other 4xx means our request is wrong: a client error, not a 500. */
+const isBadRequest = (error: unknown) =>
+  error instanceof errors.ResponseError &&
+  (error.statusCode ?? 0) >= 400 &&
+  (error.statusCode ?? 0) < 500;
 
 @Injectable()
 export class SearchService {
@@ -60,7 +79,12 @@ export class SearchService {
     };
     try {
       const response = await this.es.search<{ card: CourseCard }>(
-        buildSearchRequest(this.alias, query),
+        buildSearchRequest(
+          this.alias,
+          query,
+          platforms.map((p) => p.code),
+        ),
+        SEARCH_TIMEOUT,
       );
       return toSearchResponse(
         response,
@@ -70,6 +94,10 @@ export class SearchService {
         categories,
       );
     } catch (error) {
+      if (isBadRequest(error)) {
+        this.logger.error(`search request rejected by ES: ${String(error)}`);
+        throw new BadRequestException('Некоректний пошуковий запит');
+      }
       if (!isUnavailable(error)) throw error;
       this.logger.warn(`search falls back to SQL: ${String(error)}`);
       return this.searchSql(query, selectedInstitutions, categories);
@@ -81,13 +109,19 @@ export class SearchService {
     if (text.length < 2)
       return { courses: [], institutions: [], platforms: [] };
     const like = `%${escapeLike(text)}%`;
+    const platforms = await this.activePlatforms();
 
-    const [courses, institutions, platforms] = await Promise.all([
-      this.suggestCourses(text, like),
+    const [courses, institutions] = await Promise.all([
+      this.suggestCourses(
+        text,
+        like,
+        platforms.map((p) => p.code),
+      ),
       this.dataSource
         .getRepository(Institution)
         .createQueryBuilder('i')
         .innerJoin(Course, 'c', 'c.institutionId = i.id AND c.isStale = false')
+        .innerJoin(Platform, 'p', 'p.id = c.platformId AND p.isActive = true')
         .select('i.name', 'name')
         .addSelect('i.slug', 'slug')
         .addSelect('COUNT(c.id)::int', 'count')
@@ -96,44 +130,48 @@ export class SearchService {
         .orderBy('count', 'DESC')
         .limit(SUGGESTIONS.institutions)
         .getRawMany<InstitutionFacet>(),
-      this.dataSource.getRepository(Platform).find({
-        select: { code: true, name: true },
-        where: { isActive: true },
-      }),
     ]);
     return {
       courses,
       institutions,
       platforms: platforms
         .filter((p) => p.name.toLowerCase().includes(text.toLowerCase()))
-        .slice(0, SUGGESTIONS.platforms)
-        .map(({ code, name }) => ({ code, name })),
+        .slice(0, SUGGESTIONS.platforms),
     };
   }
 
   private async suggestCourses(
     text: string,
     like: string,
+    activePlatforms: string[],
   ): Promise<SearchSuggestions['courses']> {
     try {
-      const response = await this.es.search<{ card: CourseCard }>({
-        index: this.alias,
-        size: SUGGESTIONS.courses,
-        _source: ['card'],
-        query: {
-          multi_match: {
-            query: text,
-            type: 'bool_prefix',
-            fields: [
-              'title.suggest',
-              'title.suggest._2gram',
-              'title.suggest._3gram',
-            ],
-            fuzziness: 'AUTO',
-            prefix_length: 1,
+      const response = await this.es.search<{ card: CourseCard }>(
+        {
+          index: this.alias,
+          size: SUGGESTIONS.courses,
+          _source: ['card'],
+          query: {
+            bool: {
+              must: {
+                multi_match: {
+                  query: text,
+                  type: 'bool_prefix',
+                  fields: [
+                    'title.suggest',
+                    'title.suggest._2gram',
+                    'title.suggest._3gram',
+                  ],
+                  fuzziness: 'AUTO',
+                  prefix_length: 1,
+                },
+              },
+              filter: { terms: { platform: activePlatforms } },
+            },
           },
         },
-      });
+        SEARCH_TIMEOUT,
+      );
       return response.hits.hits.flatMap((hit) =>
         hit._source
           ? [
@@ -152,6 +190,7 @@ export class SearchService {
         .createQueryBuilder('c')
         .innerJoinAndSelect('c.platform', 'p')
         .where('c.isStale = false')
+        .andWhere('p.isActive = true')
         .andWhere('c.title ILIKE :like', { like })
         .orderBy('c.ratingsCount', 'DESC', 'NULLS LAST')
         .limit(SUGGESTIONS.courses)
@@ -198,17 +237,28 @@ export class SearchService {
     selectedInstitutions: Institution[],
     categories: CategoryInfo[],
   ): Promise<SearchResponse> {
-    const [result, filters] = await Promise.all([
+    const [result, filters, tree] = await Promise.all([
       this.catalog.list(query),
       this.catalog.filters(),
+      this.catalog.categoryTree(),
     ]);
     const levels = new Map(filters.levels.map((l) => [l.value, l.count]));
+    // topics keep their (global) counts, so the topic filter stays usable
+    const categoryCounts = new Map(
+      tree.flatMap((root) => [
+        [root.slug, root.count] as const,
+        ...root.children.map((child) => [child.slug, child.count] as const),
+      ]),
+    );
     return {
       ...result,
       degraded: true,
       facets: {
         platforms: filters.platforms,
-        categories: categories.map((c) => ({ ...c, count: 0 })),
+        categories: categories.map((c) => ({
+          ...c,
+          count: categoryCounts.get(c.slug) ?? 0,
+        })),
         languages: filters.languages,
         levels: COURSE_LEVELS.map((value) => ({
           value,
