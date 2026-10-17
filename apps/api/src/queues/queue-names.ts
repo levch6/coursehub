@@ -2,3 +2,4 @@
 export const QUEUE_RATES = 'rates';
 export const QUEUE_SEARCH = 'search';
 export const QUEUE_ALERTS = 'alerts';
+export const QUEUE_SYNC_SCHEDULE = 'sync-schedule';

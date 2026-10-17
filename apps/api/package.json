@@ -23,7 +23,8 @@
     "db:generate": "nest build && typeorm migration:generate -d dist/database/data-source.js --pretty",
     "db:seed": "nest build && node dist/database/seed.js",
     "sync": "nest build && node dist/cli/sync.js",
-    "search:reindex": "nest build && node dist/cli/search-reindex.js"
+    "search:reindex": "nest build && node dist/cli/search-reindex.js",
+    "user:admin": "nest build && node dist/cli/make-admin.js"
   },
   "dependencies": {
     "@coursehub/contracts": "workspace:*",
@@ -42,6 +43,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",
+    "cron-parser": "5.10.2",
     "helmet": "^8.3.0",
     "ioredis": "^6.0.0",
     "nodemailer": "^10.1.2",

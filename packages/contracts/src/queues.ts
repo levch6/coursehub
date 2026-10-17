@@ -76,3 +76,17 @@ export interface IngestResult {
 
 export const ingestJobId = (runId: string, batchIndex: number): string =>
   `${runId}-${batchIndex}`;
+
+/**
+ * The scraper node refreshes this Redis key while it runs; the admin dashboard
+ * shows the node offline when the key expires.
+ */
+export const SCRAPER_HEARTBEAT_KEY = 'coursehub:scraper:heartbeat';
+export const SCRAPER_HEARTBEAT_TTL_SECONDS = 60;
+
+export interface ScraperHeartbeat {
+  /** ISO 8601. */
+  at: string;
+  /** fixture (local) or live (the scraper server). */
+  mode: string;
+}
