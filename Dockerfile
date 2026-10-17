@@ -8,6 +8,9 @@ RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
 
 FROM base AS build
 WORKDIR /repo
+# Next.js bakes rewrites at build time: the browser's /api calls inside the
+# compose network go to the api service (Caddy normally routes /api before Next)
+ARG API_URL=http://api:4000
 COPY . .
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 RUN pnpm -r run build
@@ -37,8 +40,8 @@ CMD ["node", "dist/main"]
 FROM node:22-alpine AS web
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
-COPY --from=build /repo/apps/web/.next/standalone ./
-COPY --from=build /repo/apps/web/.next/static ./apps/web/.next/static
+COPY --from=build --chown=node:node /repo/apps/web/.next/standalone ./
+COPY --from=build --chown=node:node /repo/apps/web/.next/static ./apps/web/.next/static
 EXPOSE 3000
 USER node
 CMD ["node", "apps/web/server.js"]
