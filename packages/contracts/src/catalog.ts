@@ -23,6 +23,7 @@ export const ACCESS_TYPES = [
 export type AccessType = (typeof ACCESS_TYPES)[number];
 
 export const COURSE_SORTS = [
+  'relevance',
   'popular',
   'rating',
   'price_asc',
@@ -99,4 +100,36 @@ export interface CatalogFilters {
   languages: FacetValue[];
   levels: FacetValue<CourseLevel>[];
   priceUah: { min: number; max: number };
+}
+
+export interface InstitutionFacet extends InstitutionRef {
+  count: number;
+}
+
+/**
+ * Counts for the filter panel, computed for the current search: each dimension
+ * counts with all the other filters applied (picking a value never zeroes its siblings).
+ */
+export interface SearchFacets {
+  platforms: Array<PlatformRef & { count: number }>;
+  languages: FacetValue[];
+  levels: FacetValue<CourseLevel>[];
+  institutions: InstitutionFacet[];
+  /** Free to learn (free + free_audit). */
+  free: number;
+  certificate: number;
+  priceUah: { min: number; max: number };
+}
+
+export interface SearchResponse extends CourseListResponse {
+  facets: SearchFacets;
+  /** Elasticsearch is unavailable: plain SQL results, no typo tolerance, global counts. */
+  degraded?: boolean;
+}
+
+/** Search-as-you-type suggestions, grouped like on Class Central. */
+export interface SearchSuggestions {
+  courses: Array<Pick<CourseCard, 'id' | 'title' | 'platform'>>;
+  institutions: InstitutionFacet[];
+  platforms: PlatformRef[];
 }

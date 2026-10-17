@@ -9,7 +9,12 @@ import { ConfigService } from '@nestjs/config';
       provide: Client,
       inject: [ConfigService],
       useFactory: (config: ConfigService) =>
-        new Client({ node: config.getOrThrow<string>('ELASTICSEARCH_URL') }),
+        new Client({
+          node: config.getOrThrow<string>('ELASTICSEARCH_URL'),
+          // fail fast: search falls back to SQL instead of hanging
+          requestTimeout: 5000,
+          maxRetries: 1,
+        }),
     },
   ],
   exports: [Client],

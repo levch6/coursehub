@@ -8,6 +8,7 @@ import type {
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository, type SelectQueryBuilder } from 'typeorm';
+import { escapeLike } from '../common/sql.js';
 import { toCourseCard, toCourseDetail } from './course.mapper.js';
 import type { ListCoursesQuery } from './dto/list-courses.query.js';
 import { Course } from './entities/course.entity.js';
@@ -16,6 +17,11 @@ import { Platform } from './entities/platform.entity.js';
 type Order = [column: string, direction: 'ASC' | 'DESC'];
 
 const SORTS: Record<CourseSort, Order[]> = {
+  // no text ranking in SQL: relevance falls back to popularity
+  relevance: [
+    ['c.ratingsCount', 'DESC'],
+    ['c.rating', 'DESC'],
+  ],
   popular: [
     ['c.ratingsCount', 'DESC'],
     ['c.rating', 'DESC'],
@@ -31,8 +37,6 @@ const SORTS: Record<CourseSort, Order[]> = {
 
 const SIMILAR_LIMIT = 4;
 
-const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
-
 @Injectable()
 export class CatalogService {
   constructor(
@@ -44,7 +48,7 @@ export class CatalogService {
   async list(query: ListCoursesQuery): Promise<CourseListResponse> {
     const qb = this.visibleCourses();
     this.applyFilters(qb, query);
-    for (const [column, direction] of SORTS[query.sort]) {
+    for (const [column, direction] of SORTS[query.sort ?? 'popular']) {
       qb.addOrderBy(column, direction, 'NULLS LAST');
     }
     qb.addOrderBy('c.id', 'ASC'); // stable pagination
@@ -164,6 +168,11 @@ export class CatalogService {
     }
     if (query.level) {
       qb.andWhere('c.level IN (:...levels)', { levels: query.level });
+    }
+    if (query.institution) {
+      qb.andWhere('i.slug IN (:...institutions)', {
+        institutions: query.institution,
+      });
     }
     if (query.priceMin !== undefined) {
       qb.andWhere('c.priceUah >= :priceMin', { priceMin: query.priceMin });

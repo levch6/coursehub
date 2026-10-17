@@ -6,6 +6,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { ElasticsearchModule } from './elasticsearch/elasticsearch.module.js';
 import { HealthModule } from './health/health.module.js';
 import { QueuesModule } from './queues/queues.module.js';
+import { SearchModule } from './search/search.module.js';
 import { WorkerModule } from './worker/worker.module.js';
 
 @Module({})
@@ -26,7 +27,7 @@ export class AppModule {
         DatabaseModule,
         QueuesModule,
         ElasticsearchModule,
-        ...(http ? [HealthModule, CatalogModule] : []),
+        ...(http ? [HealthModule, CatalogModule, SearchModule] : []),
         ...(worker ? [WorkerModule] : []),
       ],
     };

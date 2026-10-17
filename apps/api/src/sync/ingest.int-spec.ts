@@ -9,6 +9,7 @@ import { CoursePrice } from '../catalog/entities/course-price.entity.js';
 import { Course } from '../catalog/entities/course.entity.js';
 import { Platform } from '../catalog/entities/platform.entity.js';
 import type { RatesService } from '../rates/rates.service.js';
+import type { SearchIndexQueue } from '../search/search-index.queue.js';
 import { createTestDataSource, resetDatabase } from '../test/test-database.js';
 import { ScrapeError } from './entities/scrape-error.entity.js';
 import { ScrapeRunItem } from './entities/scrape-run-item.entity.js';
@@ -61,6 +62,7 @@ describe('sync pipeline (PostgreSQL)', () => {
   let ds: DataSource;
   let ingest: IngestService;
   let platformId: number;
+  let reindexed: number[];
 
   beforeAll(async () => {
     ds = await createTestDataSource();
@@ -77,7 +79,12 @@ describe('sync pipeline (PostgreSQL)', () => {
         parseType: 'api',
       })
     ).id;
-    ingest = new IngestService(ds, rates);
+    reindexed = [];
+    ingest = new IngestService(ds, rates, {
+      reindexPlatform: async (id: number) => {
+        reindexed.push(id);
+      },
+    } as unknown as SearchIndexQueue);
   });
 
   async function newRun(): Promise<string> {
@@ -126,6 +133,7 @@ describe('sync pipeline (PostgreSQL)', () => {
     });
     expect(await priceCount()).toBe(5);
     expect(await ds.getRepository(ScrapeRunItem).count()).toBe(0);
+    expect(reindexed).toEqual([platformId]);
   });
 
   it('updates on a repeated run instead of duplicating', async () => {
@@ -176,6 +184,8 @@ describe('sync pipeline (PostgreSQL)', () => {
       4,
     );
     expect(await ds.getRepository(ScrapeRunItem).count()).toBe(0);
+    // only the first, successful run asks for a search update
+    expect(reindexed).toEqual([platformId]);
   });
 
   it('rejects an empty discovery when the catalog has courses', async () => {

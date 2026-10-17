@@ -14,6 +14,7 @@ import {
   type NormalizedCourse,
 } from '../normalization/index.js';
 import { RatesService } from '../rates/rates.service.js';
+import { SearchIndexQueue } from '../search/search-index.queue.js';
 import { ScrapeError } from './entities/scrape-error.entity.js';
 import { ScrapeRunItem } from './entities/scrape-run-item.entity.js';
 import { ScrapeRun } from './entities/scrape-run.entity.js';
@@ -36,6 +37,7 @@ export class IngestService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly rates: RatesService,
+    private readonly searchIndex: SearchIndexQueue,
   ) {}
 
   async handleBatch(batch: IngestBatch): Promise<IngestResult> {
@@ -130,7 +132,19 @@ export class IngestService {
       run.batchesTotal !== null &&
       run.receivedBatches.length >= run.batchesTotal
     ) {
-      await this.finalize(runId);
+      const finished = await this.finalize(runId);
+      if (finished?.status === 'ok') await this.reindex(finished.platformId);
+    }
+  }
+
+  /** Search catches up asynchronously; the catalog is already committed. */
+  private async reindex(platformId: number): Promise<void> {
+    try {
+      await this.searchIndex.reindexPlatform(platformId);
+    } catch (error) {
+      this.logger.error(
+        `search reindex of platform ${platformId} not scheduled: ${errorMessage(error)}`,
+      );
     }
   }
 

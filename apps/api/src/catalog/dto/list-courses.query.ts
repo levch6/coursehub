@@ -68,6 +68,13 @@ export class ListCoursesQuery {
   @IsIn(COURSE_LEVELS, { each: true })
   level?: CourseLevel[];
 
+  /** Institution slugs. */
+  @IsOptional()
+  @Transform(toList)
+  @IsArray()
+  @IsString({ each: true })
+  institution?: string[];
+
   @IsOptional()
   @Transform(toNumber)
   @IsNumber()
@@ -98,9 +105,10 @@ export class ListCoursesQuery {
   @IsBoolean()
   certificate?: boolean;
 
+  /** Default: relevance with a text query, popularity without. */
   @IsOptional()
   @IsIn(COURSE_SORTS)
-  sort: CourseSort = 'popular';
+  sort?: CourseSort;
 
   @IsOptional()
   @Transform(toNumber)
