@@ -2,7 +2,7 @@
   "name": "@coursehub/contracts",
   "version": "0.0.1",
   "private": true,
-  "description": "Contracts shared between the core (api/worker) and the scraper node: queue names and payloads",
+  "description": "Types shared between apps: core and scraper queue payloads, catalog API for the web app",
   "type": "module",
   "exports": {
     ".": {
