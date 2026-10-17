@@ -19,6 +19,8 @@ export interface ScrapeJob {
   runId: string;
   /** Platform code (platforms.code): coursera, prometheus… */
   platform: string;
+  /** platforms.base_url as the admin set it: where a live adapter starts. */
+  baseUrl?: string;
   trigger: ScrapeTrigger;
   /** Cap on courses per run (platforms.max_courses). */
   maxCourses?: number;
