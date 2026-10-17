@@ -1,0 +1,186 @@
+import type {
+  CatalogFilters,
+  CourseDetail,
+  CourseLevel,
+  CourseListResponse,
+  CourseSort,
+} from '@coursehub/contracts';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Brackets, Repository, type SelectQueryBuilder } from 'typeorm';
+import { toCourseCard, toCourseDetail } from './course.mapper.js';
+import type { ListCoursesQuery } from './dto/list-courses.query.js';
+import { Course } from './entities/course.entity.js';
+import { Platform } from './entities/platform.entity.js';
+
+type Order = [column: string, direction: 'ASC' | 'DESC'];
+
+const SORTS: Record<CourseSort, Order[]> = {
+  popular: [
+    ['c.ratingsCount', 'DESC'],
+    ['c.rating', 'DESC'],
+  ],
+  rating: [
+    ['c.rating', 'DESC'],
+    ['c.ratingsCount', 'DESC'],
+  ],
+  price_asc: [['c.priceUah', 'ASC']],
+  price_desc: [['c.priceUah', 'DESC']],
+  newest: [['c.firstSeenAt', 'DESC']],
+};
+
+const SIMILAR_LIMIT = 4;
+
+const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
+
+@Injectable()
+export class CatalogService {
+  constructor(
+    @InjectRepository(Course) private readonly courses: Repository<Course>,
+    @InjectRepository(Platform)
+    private readonly platforms: Repository<Platform>,
+  ) {}
+
+  async list(query: ListCoursesQuery): Promise<CourseListResponse> {
+    const qb = this.visibleCourses();
+    this.applyFilters(qb, query);
+    for (const [column, direction] of SORTS[query.sort]) {
+      qb.addOrderBy(column, direction, 'NULLS LAST');
+    }
+    qb.addOrderBy('c.id', 'ASC'); // stable pagination
+
+    const [items, total] = await qb
+      .offset((query.page - 1) * query.pageSize)
+      .limit(query.pageSize)
+      .getManyAndCount();
+    return {
+      items: items.map(toCourseCard),
+      total,
+      page: query.page,
+      pageSize: query.pageSize,
+    };
+  }
+
+  async detail(id: number): Promise<CourseDetail> {
+    // stale courses stay reachable by a direct link (e.g. from a wishlist)
+    const course = await this.withRelations()
+      .where('c.id = :id', { id })
+      .getOne();
+    if (!course) throw new NotFoundException(`Course ${id} not found`);
+
+    const similar =
+      course.sourceCategories.length > 0
+        ? await this.visibleCourses()
+            .andWhere('c.id != :id', { id })
+            .andWhere('c.platformId = :platformId', {
+              platformId: course.platformId,
+            })
+            .andWhere('c.sourceCategories && :categories', {
+              categories: course.sourceCategories,
+            })
+            .orderBy('c.rating', 'DESC', 'NULLS LAST')
+            .addOrderBy('c.ratingsCount', 'DESC', 'NULLS LAST')
+            .limit(SIMILAR_LIMIT)
+            .getMany()
+        : [];
+    return toCourseDetail(course, similar);
+  }
+
+  async filters(): Promise<CatalogFilters> {
+    const [platforms, languages, levels, price] = await Promise.all([
+      this.platforms
+        .createQueryBuilder('p')
+        .leftJoin(Course, 'c', 'c.platformId = p.id AND c.isStale = false')
+        .select('p.code', 'code')
+        .addSelect('p.name', 'name')
+        .addSelect('COUNT(c.id)::int', 'count')
+        .where('p.isActive = true')
+        .groupBy('p.id')
+        .orderBy('p.name')
+        .getRawMany<{ code: string; name: string; count: number }>(),
+      this.countBy('c.language').getRawMany<{ value: string; count: number }>(),
+      this.countBy('c.level').getRawMany<{
+        value: CourseLevel;
+        count: number;
+      }>(),
+      this.courses
+        .createQueryBuilder('c')
+        .select('COALESCE(MIN(c.priceUah), 0)::float', 'min')
+        .addSelect('COALESCE(MAX(c.priceUah), 0)::float', 'max')
+        .where('c.isStale = false')
+        .getRawOne<{ min: number; max: number }>(),
+    ]);
+    return {
+      platforms,
+      languages,
+      levels,
+      priceUah: price ?? { min: 0, max: 0 },
+    };
+  }
+
+  private withRelations(): SelectQueryBuilder<Course> {
+    return this.courses
+      .createQueryBuilder('c')
+      .innerJoinAndSelect('c.platform', 'p')
+      .leftJoinAndSelect('c.institution', 'i');
+  }
+
+  private visibleCourses(): SelectQueryBuilder<Course> {
+    return this.withRelations()
+      .where('c.isStale = false')
+      .andWhere('p.isActive = true');
+  }
+
+  private countBy(column: string) {
+    return this.courses
+      .createQueryBuilder('c')
+      .select(column, 'value')
+      .addSelect('COUNT(*)::int', 'count')
+      .where('c.isStale = false')
+      .andWhere(`${column} IS NOT NULL`)
+      .groupBy(column)
+      .orderBy(column);
+  }
+
+  private applyFilters(
+    qb: SelectQueryBuilder<Course>,
+    query: ListCoursesQuery,
+  ): void {
+    if (query.q) {
+      const q = `%${escapeLike(query.q.trim())}%`;
+      qb.andWhere(
+        new Brackets((or) =>
+          or.where('c.title ILIKE :q', { q }).orWhere('i.name ILIKE :q', { q }),
+        ),
+      );
+    }
+    if (query.platform) {
+      qb.andWhere('p.code IN (:...platforms)', { platforms: query.platform });
+    }
+    if (query.language) {
+      qb.andWhere('c.language IN (:...languages)', {
+        languages: query.language,
+      });
+    }
+    if (query.level) {
+      qb.andWhere('c.level IN (:...levels)', { levels: query.level });
+    }
+    if (query.priceMin !== undefined) {
+      qb.andWhere('c.priceUah >= :priceMin', { priceMin: query.priceMin });
+    }
+    if (query.priceMax !== undefined) {
+      qb.andWhere('c.priceUah <= :priceMax', { priceMax: query.priceMax });
+    }
+    if (query.ratingMin !== undefined) {
+      qb.andWhere('c.rating >= :ratingMin', { ratingMin: query.ratingMin });
+    }
+    if (query.free) {
+      qb.andWhere('c.accessType IN (:...free)', {
+        free: ['free', 'free_audit'],
+      });
+    }
+    if (query.certificate) {
+      qb.andWhere('c.hasCertificate = true');
+    }
+  }
+}
