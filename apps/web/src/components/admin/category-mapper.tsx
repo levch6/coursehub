@@ -55,7 +55,7 @@ export function CategoryMapper({
         Зіставити
       </button>
       {status && (
-        <span role="alert" className="text-sm text-red-600">
+        <span role="alert" className="text-sm text-danger">
           {status}
         </span>
       )}

@@ -6,7 +6,7 @@ import { requireAdmin } from '@/lib/admin';
 import { getCategories } from '@/lib/api';
 import { getAsViewer } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'Немапнуті категорії' };
+export const metadata: Metadata = { title: 'Незіставлені категорії' };
 
 export default function UnmappedPage() {
   return (
@@ -26,7 +26,7 @@ async function Unmapped() {
   ]);
   return (
     <div>
-      <h1 className="text-xl font-semibold">Немапнуті категорії</h1>
+      <h1 className="text-xl font-semibold">Незіставлені категорії</h1>
       <p className="mt-1 mb-4 text-sm text-muted">
         Назви категорій платформ, яких немає в таблиці відповідностей. Курси
         лише з такими категоріями потрапляють в «Інше». Після зіставлення курси

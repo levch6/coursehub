@@ -18,7 +18,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           href="/admin/categories"
           className="text-muted hover:text-foreground"
         >
-          Немапнуті категорії
+          Незіставлені категорії
         </Link>
       </nav>
       {children}

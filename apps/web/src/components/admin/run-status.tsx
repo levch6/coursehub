@@ -9,7 +9,7 @@ const STATUS: Record<
   failed: {
     icon: '✕',
     label: 'Помилка',
-    className: 'bg-red-500/10 text-red-600',
+    className: 'bg-danger/10 text-danger',
   },
   running: {
     icon: '◷',
