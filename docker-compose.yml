@@ -39,7 +39,8 @@ services:
     environment:
       discovery.type: single-node
       xpack.security.enabled: 'false'
-      ES_JAVA_OPTS: -Xms512m -Xmx1g
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+      action.auto_create_index: 'false'
       # dev laptops are often >90% full; don't flip indices to read-only because of it
       cluster.routing.allocation.disk.threshold_enabled: 'false'
     ports:
