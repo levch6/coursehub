@@ -2,8 +2,9 @@ import { QUEUE_INGEST, QUEUE_SCRAPE } from '@coursehub/contracts';
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { QUEUE_RATES } from './queue-names.js';
 
-/** BullMQ connection and the queues shared with the scraper node. */
+/** BullMQ connection, the queues shared with the scraper node and core-internal ones. */
 @Module({
   imports: [
     BullModule.forRootAsync({
@@ -13,7 +14,11 @@ import { ConfigService } from '@nestjs/config';
         defaultJobOptions: { removeOnComplete: 100, removeOnFail: 1000 },
       }),
     }),
-    BullModule.registerQueue({ name: QUEUE_SCRAPE }, { name: QUEUE_INGEST }),
+    BullModule.registerQueue(
+      { name: QUEUE_SCRAPE },
+      { name: QUEUE_INGEST },
+      { name: QUEUE_RATES },
+    ),
   ],
   exports: [BullModule],
 })
