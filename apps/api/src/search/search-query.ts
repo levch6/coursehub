@@ -16,6 +16,7 @@ export type SearchQuery = Pick<
   | 'platform'
   | 'language'
   | 'level'
+  | 'category'
   | 'institution'
   | 'priceMin'
   | 'priceMax'
@@ -30,6 +31,7 @@ export type SearchQuery = Pick<
 type Query = estypes.QueryDslQueryContainer;
 type Dimension =
   | 'platform'
+  | 'category'
   | 'language'
   | 'level'
   | 'institution'
@@ -87,6 +89,9 @@ function filtersOf(query: SearchQuery): Partial<Record<Dimension, Query>> {
   if (query.language)
     filters.language = { terms: { language: query.language } };
   if (query.level) filters.level = { terms: { level: query.level } };
+  if (query.category) {
+    filters.category = { terms: { categories: query.category } };
+  }
   if (query.institution) {
     filters.institution = { terms: { 'institution.slug': query.institution } };
   }
@@ -170,6 +175,9 @@ export function buildSearchRequest(
       platforms: facet('platform', {
         values: { terms: { field: 'platform', size: 50 } },
       }),
+      categories: facet('category', {
+        values: { terms: { field: 'categories', size: 200 } },
+      }),
       languages: facet('language', {
         values: { terms: { field: 'language', size: 50 } },
       }),
@@ -209,6 +217,7 @@ interface InstitutionBucket extends Bucket {
 }
 interface Aggregations {
   platforms: TermsFacet;
+  categories: TermsFacet;
   languages: TermsFacet;
   levels: TermsFacet;
   institutions: { values: { buckets: InstitutionBucket[] } };
@@ -220,7 +229,14 @@ interface Aggregations {
 const counts = (facet: TermsFacet) =>
   new Map(facet.values.buckets.map((b) => [b.key, b.doc_count]));
 
+export interface CategoryInfo {
+  slug: string;
+  name: string;
+  parentSlug: string | null;
+}
+
 /**
+ * @param categories the whole tree: listed even with 0 results
  * @param platforms all active platforms: listed even with 0 results
  * @param selectedInstitutions selected ones outside the top buckets stay visible (count 0)
  */
@@ -229,11 +245,13 @@ export function toSearchResponse(
   query: SearchQuery,
   platforms: PlatformRef[],
   selectedInstitutions: InstitutionRef[] = [],
+  categories: CategoryInfo[] = [],
 ): SearchResponse {
   const aggs = response.aggregations as unknown as Aggregations;
   const total = response.hits.total;
 
   const platformCounts = counts(aggs.platforms);
+  const categoryCounts = counts(aggs.categories);
   const languageCounts = counts(aggs.languages);
   for (const language of query.language ?? []) {
     if (!languageCounts.has(language)) languageCounts.set(language, 0);
@@ -264,6 +282,10 @@ export function toSearchResponse(
       platforms: platforms.map((p) => ({
         ...p,
         count: platformCounts.get(p.code) ?? 0,
+      })),
+      categories: categories.map((c) => ({
+        ...c,
+        count: categoryCounts.get(c.slug) ?? 0,
       })),
       languages: [...languageCounts]
         .map(([value, count]) => ({ value, count }))

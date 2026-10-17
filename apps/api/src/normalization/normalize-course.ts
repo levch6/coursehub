@@ -1,4 +1,5 @@
 import type { AccessType, CourseLevel, RawCourse } from '@coursehub/contracts';
+import { dedupKey } from './dedup.js';
 import { parseDurationHours } from './duration.js';
 import { normalizeLanguage } from './language.js';
 import { normalizeLevel } from './level.js';
@@ -29,6 +30,8 @@ export interface NormalizedCourse {
   currency: string | null;
   priceUah: number | null;
   listPriceUah: number | null;
+  /** Same course on another platform: see dedupKey(). */
+  dedupKey: string | null;
   /** Source payload for the jsonb column. */
   raw: object;
 }
@@ -57,6 +60,7 @@ export function normalizeCourse(
     throw new Error('course without externalId, url or title');
   }
 
+  const instructors = cleanList(raw.instructors);
   const accessType = accessTypeOf(raw);
   const priceUah = accessType === 'free' ? 0 : toUah(raw.price, rates);
   const rating =
@@ -76,7 +80,7 @@ export function normalizeCourse(
     durationText: clean(raw.durationText),
     rating,
     ratingsCount: rating !== null ? (raw.ratingsCount ?? null) : null,
-    instructors: cleanList(raw.instructors),
+    instructors,
     institution: clean(raw.institution),
     imageUrl: clean(raw.imageUrl),
     sourceCategories: cleanList(raw.categories),
@@ -88,6 +92,7 @@ export function normalizeCourse(
     currency: raw.price?.currency.toUpperCase() ?? null,
     priceUah,
     listPriceUah: toUah(raw.listPrice, rates),
+    dedupKey: dedupKey(title, instructors),
     raw: typeof raw.raw === 'object' && raw.raw !== null ? raw.raw : {},
   };
 }

@@ -96,6 +96,7 @@ describe('toSearchResponse', () => {
     },
     aggregations: {
       platforms: { values: { buckets: [bucket('udemy', 1)] } },
+      categories: { values: { buckets: [bucket('programming', 1)] } },
       languages: { values: { buckets: [bucket('en', 1)] } },
       levels: { values: { buckets: [bucket('beginner', 1)] } },
       institutions: {

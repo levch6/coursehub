@@ -166,6 +166,11 @@ export class Course {
   @Column('int', { default: 0 })
   missedRuns: number;
 
+  /** Normalized title + instructors: finds the same course on other platforms. */
+  @Index()
+  @Column('text', { nullable: true })
+  dedupKey: string | null;
+
   /** Not seen by the last syncs; hidden from the catalog, never deleted. */
   @Column('boolean', { default: false })
   isStale: boolean;

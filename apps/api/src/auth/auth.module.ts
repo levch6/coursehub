@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { MailModule } from '../mail/mail.module.js';
 import { AuthController } from './auth.controller.js';
+import { AdminGuard } from './admin.guard.js';
 import { AuthGuard } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 import { TokensService } from './tokens.service.js';
@@ -16,7 +17,7 @@ import { TokensService } from './tokens.service.js';
     MailModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, TokensService, AuthGuard],
-  exports: [AuthService, TokensService, AuthGuard],
+  providers: [AuthService, TokensService, AuthGuard, AdminGuard],
+  exports: [AuthService, TokensService, AuthGuard, AdminGuard],
 })
 export class AuthModule {}

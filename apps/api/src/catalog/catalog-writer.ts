@@ -1,5 +1,6 @@
 import { In, type EntityManager } from 'typeorm';
 import { slugify, type NormalizedCourse } from '../normalization/index.js';
+import { assignCategories } from './category-assignment.js';
 import { courseChanged, priceChanged, type CourseRow } from './course-diff.js';
 import { CoursePrice } from './entities/course-price.entity.js';
 import { Course } from './entities/course.entity.js';
@@ -128,6 +129,8 @@ export async function commitCourses(
   for (const chunk of chunks(snapshots)) {
     await manager.insert(CoursePrice, chunk);
   }
+
+  await assignCategories(manager, platformId);
 
   if (markMissing) {
     const missed: Array<{ became_stale: boolean }> = await manager.query(

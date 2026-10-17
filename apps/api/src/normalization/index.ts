@@ -1,3 +1,4 @@
+export * from './dedup.js';
 export * from './duration.js';
 export * from './language.js';
 export * from './level.js';

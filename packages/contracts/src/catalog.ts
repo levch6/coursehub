@@ -64,7 +64,25 @@ export interface CourseCard {
   imageUrl: string | null;
 }
 
-export interface CourseDetail extends CourseCard {
+export interface CategoryRef {
+  slug: string;
+  name: string;
+}
+
+/** A node of the category tree with the number of active courses. */
+export interface CategoryNode extends CategoryRef {
+  count: number;
+  children: Array<CategoryRef & { count: number }>;
+}
+
+export interface CategoryFacet extends CategoryRef {
+  /** null for a top-level category. */
+  parentSlug: string | null;
+  count: number;
+}
+
+/** A course with everything the course page and the comparison show. */
+export interface CourseInfo extends CourseCard {
   description: string | null;
   syllabus: string[];
   instructors: string[];
@@ -79,7 +97,14 @@ export interface CourseDetail extends CourseCard {
   sourceCategories: string[];
   /** ISO 8601. */
   lastSeenAt: string;
+}
+
+export interface CourseDetail extends CourseInfo {
+  /** Our categories (not the platform's). */
+  categories: CategoryRef[];
   similar: CourseCard[];
+  /** The same course published on other platforms (exact title + instructors). */
+  alsoOn: CourseCard[];
 }
 
 export interface CourseListResponse {
@@ -112,6 +137,7 @@ export interface InstitutionFacet extends InstitutionRef {
  */
 export interface SearchFacets {
   platforms: Array<PlatformRef & { count: number }>;
+  categories: CategoryFacet[];
   languages: FacetValue[];
   levels: FacetValue<CourseLevel>[];
   institutions: InstitutionFacet[];
