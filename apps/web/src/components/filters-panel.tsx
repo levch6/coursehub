@@ -1,0 +1,186 @@
+import type { CatalogFilters } from '@coursehub/contracts';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { formatUah, languageLabel, LEVEL_LABELS } from '@/lib/format';
+import { first, type SearchParams, values } from '@/lib/search-params';
+import { AutoSubmitForm } from './auto-submit';
+
+export const FILTERS_FORM_ID = 'catalog-filters';
+
+const RATINGS = [
+  { value: '', label: 'Будь-який' },
+  { value: '4.5', label: '4,5 і вище' },
+  { value: '4', label: '4,0 і вище' },
+  { value: '3.5', label: '3,5 і вище' },
+];
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <fieldset className="min-w-0 border-t border-border pt-4">
+      <legend className="mb-2 text-sm font-semibold">{title}</legend>
+      <div className="space-y-1.5">{children}</div>
+    </fieldset>
+  );
+}
+
+function Option({
+  type = 'checkbox',
+  name,
+  value,
+  label,
+  count,
+  checked,
+}: {
+  type?: 'checkbox' | 'radio';
+  name: string;
+  value: string;
+  label: string;
+  count?: number;
+  checked: boolean;
+}) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2 text-sm">
+      <input
+        type={type}
+        name={name}
+        value={value}
+        defaultChecked={checked}
+        className="size-4 accent-accent"
+      />
+      <span className="flex-1">{label}</span>
+      {count !== undefined && (
+        <span className="text-xs text-muted">{count}</span>
+      )}
+    </label>
+  );
+}
+
+/** Filters as a GET form: the URL is the state, so results are shareable and work without JS. */
+export function FiltersPanel({
+  filters,
+  params,
+}: {
+  filters: CatalogFilters;
+  params: SearchParams;
+}) {
+  const selected = (key: 'platform' | 'language' | 'level', value: string) =>
+    values(params, key).includes(value);
+  const q = first(params, 'q');
+  const ratingMin = first(params, 'ratingMin') ?? '';
+
+  return (
+    <AutoSubmitForm
+      id={FILTERS_FORM_ID}
+      action="/courses"
+      className="space-y-4"
+    >
+      {q && <input type="hidden" name="q" value={q} />}
+
+      <div className="space-y-1.5">
+        <Option
+          name="free"
+          value="true"
+          label="Безкоштовні"
+          checked={first(params, 'free') === 'true'}
+        />
+        <Option
+          name="certificate"
+          value="true"
+          label="З сертифікатом"
+          checked={first(params, 'certificate') === 'true'}
+        />
+      </div>
+
+      <Group title="Платформа">
+        {filters.platforms.map((p) => (
+          <Option
+            key={p.code}
+            name="platform"
+            value={p.code}
+            label={p.name}
+            count={p.count}
+            checked={selected('platform', p.code)}
+          />
+        ))}
+      </Group>
+
+      <Group title="Мова">
+        {filters.languages.map((l) => (
+          <Option
+            key={l.value}
+            name="language"
+            value={l.value}
+            label={languageLabel(l.value)}
+            count={l.count}
+            checked={selected('language', l.value)}
+          />
+        ))}
+      </Group>
+
+      <Group title="Рівень">
+        {filters.levels.map((l) => (
+          <Option
+            key={l.value}
+            name="level"
+            value={l.value}
+            label={LEVEL_LABELS[l.value]}
+            count={l.count}
+            checked={selected('level', l.value)}
+          />
+        ))}
+      </Group>
+
+      <Group title="Рейтинг">
+        {RATINGS.map((r) => (
+          <Option
+            key={r.value}
+            type="radio"
+            name="ratingMin"
+            value={r.value}
+            label={r.label}
+            checked={ratingMin === r.value}
+          />
+        ))}
+      </Group>
+
+      <Group title="Ціна, ₴">
+        <div className="flex items-center gap-2">
+          <input
+            type="number"
+            name="priceMin"
+            min={0}
+            placeholder="від"
+            defaultValue={first(params, 'priceMin')}
+            aria-label="Ціна від"
+            className="h-9 w-full rounded-lg border border-border bg-card px-2 text-sm"
+          />
+          <span className="text-muted">–</span>
+          <input
+            type="number"
+            name="priceMax"
+            min={0}
+            placeholder={`до ${formatUah(Math.ceil(filters.priceUah.max))}`}
+            defaultValue={first(params, 'priceMax')}
+            aria-label="Ціна до"
+            className="h-9 w-full rounded-lg border border-border bg-card px-2 text-sm"
+          />
+        </div>
+      </Group>
+
+      <div className="flex items-center gap-3 border-t border-border pt-4">
+        <button
+          type="submit"
+          className="h-9 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground hover:opacity-90"
+        >
+          Застосувати
+        </button>
+        <Link
+          href="/courses"
+          className="text-sm text-muted hover:text-foreground"
+        >
+          Скинути
+        </Link>
+      </div>
+    </AutoSubmitForm>
+  );
+}

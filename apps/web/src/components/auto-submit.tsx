@@ -1,0 +1,91 @@
+'use client';
+
+import type { CourseSort } from '@coursehub/contracts';
+import { COURSE_SORTS } from '@coursehub/contracts';
+import Form from 'next/form';
+import type { ChangeEvent, FormEvent, ReactNode } from 'react';
+import { SORT_LABELS } from '@/lib/format';
+
+/**
+ * Keeps the URL clean (no "priceMin=&ratingMin="): empty fields are disabled
+ * for the moment the form data is collected, so they are not submitted.
+ */
+function skipEmptyFields(event: FormEvent<HTMLFormElement>) {
+  const empty = Array.from(event.currentTarget.elements).filter(
+    (el): el is HTMLInputElement | HTMLSelectElement =>
+      (el instanceof HTMLInputElement || el instanceof HTMLSelectElement) &&
+      !el.disabled &&
+      el.value === '' &&
+      !(el instanceof HTMLInputElement && el.type === 'checkbox'),
+  );
+  for (const el of empty) el.disabled = true;
+  setTimeout(() => {
+    for (const el of empty) el.disabled = false;
+  });
+}
+
+/**
+ * A GET form that re-submits when a checkbox, radio or select changes.
+ * Text and number inputs wait for Enter or the submit button.
+ */
+export function AutoSubmitForm({
+  id,
+  action,
+  className,
+  children,
+}: {
+  id: string;
+  action: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const onChange = (event: ChangeEvent<HTMLFormElement>) => {
+    const target = event.target as HTMLElement;
+    if (
+      target instanceof HTMLSelectElement ||
+      (target instanceof HTMLInputElement &&
+        (target.type === 'checkbox' || target.type === 'radio'))
+    ) {
+      event.currentTarget.requestSubmit();
+    }
+  };
+  return (
+    <Form
+      id={id}
+      action={action}
+      className={className}
+      onChange={onChange}
+      onSubmit={skipEmptyFields}
+    >
+      {children}
+    </Form>
+  );
+}
+
+/** Sort control placed outside the filter form but submitted with it (`form` attribute). */
+export function SortSelect({
+  form,
+  value,
+}: {
+  form: string;
+  value: CourseSort;
+}) {
+  return (
+    <label className="flex items-center gap-2 text-sm">
+      <span className="text-muted">Сортування</span>
+      <select
+        name="sort"
+        form={form}
+        defaultValue={value}
+        onChange={(event) => event.currentTarget.form?.requestSubmit()}
+        className="h-9 rounded-lg border border-border bg-card px-2"
+      >
+        {COURSE_SORTS.map((sort) => (
+          <option key={sort} value={sort}>
+            {SORT_LABELS[sort]}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}

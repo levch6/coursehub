@@ -96,7 +96,7 @@ export class CatalogService {
         .addSelect('COUNT(c.id)::int', 'count')
         .where('p.isActive = true')
         .groupBy('p.id')
-        .orderBy('p.name')
+        .orderBy('LOWER(p.name)')
         .getRawMany<{ code: string; name: string; count: number }>(),
       this.countBy('c.language').getRawMany<{ value: string; count: number }>(),
       this.countBy('c.level').getRawMany<{
