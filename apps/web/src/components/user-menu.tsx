@@ -16,6 +16,11 @@ export async function UserMenu() {
   }
   return (
     <div className="flex items-center gap-4 text-sm">
+      {user.role === 'admin' && (
+        <Link href="/admin" className="text-muted hover:text-foreground">
+          Адмінка
+        </Link>
+      )}
       <Link href="/wishlist" className="text-muted hover:text-foreground">
         Обране{savedIds.size > 0 && ` (${savedIds.size})`}
       </Link>
