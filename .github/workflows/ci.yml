@@ -24,6 +24,15 @@ jobs:
           --health-retries 20
     steps:
       - uses: actions/checkout@v7
+      # started early: it boots while dependencies install and linters run
+      - name: Start Elasticsearch with the Ukrainian analyzer
+        run: |
+          docker build -t coursehub/elasticsearch infra/elasticsearch
+          docker run -d --name elasticsearch -p 9200:9200 \
+            -e discovery.type=single-node \
+            -e xpack.security.enabled=false \
+            -e ES_JAVA_OPTS="-Xms512m -Xmx512m" \
+            coursehub/elasticsearch
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -34,7 +43,10 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Wait for Elasticsearch
+        run: timeout 180 sh -c 'until curl -fs "localhost:9200/_cluster/health?wait_for_status=green&timeout=5s"; do sleep 3; done'
       - run: pnpm test:integration
         env:
           TEST_DATABASE_URL: postgresql://coursehub:coursehub@localhost:5432/coursehub_test
+          ELASTICSEARCH_URL: http://localhost:9200
       - run: pnpm build
