@@ -1,8 +1,7 @@
+import { ACCESS_COOKIE, REFRESH_COOKIE } from '@coursehub/contracts';
 import { NextResponse, type NextRequest } from 'next/server';
 
 const API_URL = process.env.API_URL ?? 'http://localhost:4000';
-const ACCESS = 'access_token';
-const REFRESH = 'refresh_token';
 
 /**
  * The access token lives 15 minutes. When its cookie is gone but the refresh
@@ -10,12 +9,18 @@ const REFRESH = 'refresh_token';
  * see a valid session, and the browser gets the new cookies with this response.
  */
 export async function proxy(request: NextRequest) {
-  const refresh = request.cookies.get(REFRESH);
-  if (request.cookies.has(ACCESS) || !refresh) return NextResponse.next();
+  const refresh = request.cookies.get(REFRESH_COOKIE);
+  if (request.cookies.has(ACCESS_COOKIE) || !refresh)
+    return NextResponse.next();
 
+  // the API rate-limits refresh per client IP: pass the visitor's, not this server's
+  const forwardedFor = request.headers.get('x-forwarded-for');
   const res = await fetch(`${API_URL}/api/auth/refresh`, {
     method: 'POST',
-    headers: { cookie: `${REFRESH}=${refresh.value}` },
+    headers: {
+      cookie: `${REFRESH_COOKIE}=${refresh.value}`,
+      ...(forwardedFor && { 'x-forwarded-for': forwardedFor }),
+    },
     signal: AbortSignal.timeout(5000),
   }).catch(() => null);
   if (!res) return NextResponse.next();

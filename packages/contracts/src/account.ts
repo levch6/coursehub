@@ -41,3 +41,7 @@ export interface WishlistResponse {
 export const COMPARE_LIMIT = 4;
 
 export type ComparedCourse = CourseInfo;
+
+/** Session cookies: the API sets them, the web proxy and server components read them. */
+export const ACCESS_COOKIE = 'access_token';
+export const REFRESH_COOKIE = 'refresh_token';
