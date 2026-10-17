@@ -31,16 +31,21 @@ export class ScrapeProcessor extends WorkerHost {
   }
 
   async process(job: Job<ScrapeJob>): Promise<{ batches: number }> {
-    const { runId, platform } = job.data;
-    const adapter = await this.adapters.get(platform);
+    const { runId, platform, fixtureScenario } = job.data;
+    const adapter = await this.adapters.get(platform, fixtureScenario);
     let batches = 0;
     for await (const batch of runScrape(adapter, job.data, this.batchSize)) {
       await this.ingest.add('batch', batch, {
         jobId: ingestJobId(runId, batch.batchIndex),
+        // the core retries a batch that failed on a transient DB error
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 2000 },
       });
       batches++;
     }
-    this.logger.log(`run ${runId} [${platform}]: sent ${batches} batch(es)`);
+    this.logger.log(
+      `run ${runId} [${platform}${fixtureScenario ? `, scenario ${fixtureScenario}` : ''}]: sent ${batches} batch(es)`,
+    );
     return { batches };
   }
 }

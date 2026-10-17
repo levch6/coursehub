@@ -22,7 +22,25 @@ export interface ScrapeJob {
   trigger: ScrapeTrigger;
   /** Cap on courses per run (platforms.max_courses). */
   maxCourses?: number;
+  /**
+   * Local runs only: makes the FixtureAdapter imitate source behaviour
+   * (price changes, failures, a broken listing). Live adapters ignore it.
+   */
+  fixtureScenario?: FixtureScenario;
 }
+
+export const FIXTURE_SCENARIOS = [
+  'price-drop',
+  'errors',
+  'empty',
+  'shrink',
+] as const;
+/**
+ * price-drop: every third priced course is 30% cheaper;
+ * errors: 40% of course pages fail; empty: discovery finds nothing;
+ * shrink: discovery finds only 5% of the courses (a broken listing page).
+ */
+export type FixtureScenario = (typeof FIXTURE_SCENARIOS)[number];
 
 /**
  * Job on the `ingest` queue: one batch of courses from a run.
