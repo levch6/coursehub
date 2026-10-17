@@ -16,6 +16,8 @@ export interface RunStats {
   errors: number;
   /** Active courses of the platform in the catalog before the run. */
   activeBefore: number;
+  /** The platform's course limit (platforms.max_courses). */
+  cap?: number;
 }
 
 export type RunVerdict = { ok: true } | { ok: false; message: string };
@@ -31,6 +33,7 @@ export function evaluateRun({
   staged,
   errors,
   activeBefore,
+  cap,
 }: RunStats): RunVerdict {
   if (staged === 0) {
     if (activeBefore === 0 && errors === 0) return { ok: true };
@@ -52,7 +55,10 @@ export function evaluateRun({
     };
   }
 
+  // a listing cut at the limit is not broken: the admin may have lowered the limit
+  const reachedCap = cap !== undefined && discovered >= cap;
   if (
+    !reachedCap &&
     activeBefore >= SHRINK_MIN_CATALOG &&
     staged * SHRINK_FACTOR < activeBefore
   ) {

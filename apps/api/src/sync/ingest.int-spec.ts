@@ -5,6 +5,7 @@ import type {
 } from '@coursehub/contracts';
 import type { DataSource } from 'typeorm';
 import { STALE_AFTER_MISSED_RUNS } from '../catalog/catalog-writer.js';
+import { CatalogService } from '../catalog/catalog.service.js';
 import { CoursePrice } from '../catalog/entities/course-price.entity.js';
 import { Course } from '../catalog/entities/course.entity.js';
 import { Institution } from '../catalog/entities/institution.entity.js';
@@ -149,6 +150,27 @@ describe('sync pipeline (PostgreSQL)', () => {
     expect(reindexed).toEqual([platformId]);
   });
 
+  it('on a platform cut at its limit, explains hidden courses by the limit', async () => {
+    await ds.getRepository(Platform).update(platformId, { maxCourses: 4 });
+    await sync(courses(5));
+    let run!: ScrapeRun;
+    // the listing stops at 4 courses: the fifth falls out of it
+    for (let i = 0; i < STALE_AFTER_MISSED_RUNS; i++)
+      run = await sync(courses(4));
+
+    expect(run).toMatchObject({ status: 'ok', found: 4 });
+    expect(run.message).toBe(
+      'Приховано як застарілі: 1 курс (3 запуски поспіль не потрапляли в перші 4 курси платформи, тобто в ліміт джерела, або зникли з неї)',
+    );
+  });
+
+  it('accepts a run cut by a lowered limit instead of calling the listing broken', async () => {
+    await sync(courses(25));
+    await ds.getRepository(Platform).update(platformId, { maxCourses: 2 });
+    const run = await sync(courses(2));
+    expect(run).toMatchObject({ status: 'ok', found: 2 });
+  });
+
   it('takes the last copy of a course listed twice in one batch', async () => {
     const run = await sync(
       [course(1), course(2), course(1, { title: 'Course 1, updated' })],
@@ -282,7 +304,16 @@ describe('sync pipeline (PostgreSQL)', () => {
     const runs = await ds
       .getRepository(ScrapeRun)
       .find({ order: { createdAt: 'DESC' }, take: 1 });
-    expect(runs[0].message).toMatch(/застарілі.*1 курс/);
+    expect(runs[0].message).toBe(
+      'Приховано як застарілі: 1 курс (не траплялися на платформі 3 запуски поспіль)',
+    );
+    // still reachable by a link (e.g. from a wishlist), marked as not followed
+    const catalogService = new CatalogService(
+      ds.getRepository(Course),
+      ds.getRepository(Platform),
+    );
+    const hidden = (await catalog())[4];
+    expect((await catalogService.detail(hidden.id)).stale).toBe(true);
 
     const back = await sync(courses(5));
     expect(back).toMatchObject({ status: 'ok', updated: 1 });

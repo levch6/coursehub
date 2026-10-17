@@ -5,9 +5,12 @@ import type {
 } from '@coursehub/contracts';
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { commitCourses } from '../catalog/catalog-writer.js';
+import {
+  commitCourses,
+  STALE_AFTER_MISSED_RUNS,
+} from '../catalog/catalog-writer.js';
 import { Course } from '../catalog/entities/course.entity.js';
-import { coursesCount } from '../common/plural.js';
+import { coursesCount, pluralUk } from '../common/plural.js';
 import { Platform } from '../catalog/entities/platform.entity.js';
 import {
   normalizeCourse,
@@ -190,11 +193,15 @@ export class IngestService {
         platformId: run.platformId,
         isStale: false,
       });
+      const { maxCourses } = await manager.findOneByOrFail(Platform, {
+        id: run.platformId,
+      });
       const verdict = evaluateRun({
         discovered: run.found,
         staged: staged.length,
         errors: run.errorsCount,
         activeBefore,
+        cap: maxCourses,
       });
 
       const finishedAt = new Date();
@@ -211,7 +218,10 @@ export class IngestService {
         run.updated = result.updated;
         run.message =
           result.staled > 0
-            ? `Приховано як застарілі (давно не трапляються на платформі): ${coursesCount(result.staled)}`
+            ? staleMessage(
+                result.staled,
+                run.found >= maxCourses ? maxCourses : null,
+              )
             : null;
         await manager.update(Platform, run.platformId, {
           lastRunAt: finishedAt,
@@ -230,4 +240,15 @@ export class IngestService {
       return { run, priceChangedIds };
     });
   }
+}
+
+/**
+ * Why courses were hidden. A run cut at the platform limit cannot tell a course
+ * that left the platform from one that fell out of its first N: say both.
+ */
+function staleMessage(count: number, cap: number | null): string {
+  const runs = `${STALE_AFTER_MISSED_RUNS} ${pluralUk(STALE_AFTER_MISSED_RUNS, 'запуск', 'запуски', 'запусків')} поспіль`;
+  return cap !== null
+    ? `Приховано як застарілі: ${coursesCount(count)} (${runs} не потрапляли в перші ${coursesCount(cap)} платформи, тобто в ліміт джерела, або зникли з неї)`
+    : `Приховано як застарілі: ${coursesCount(count)} (не траплялися на платформі ${runs})`;
 }
