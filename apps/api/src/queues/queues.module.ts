@@ -2,7 +2,7 @@ import { QUEUE_INGEST, QUEUE_SCRAPE } from '@coursehub/contracts';
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { QUEUE_RATES, QUEUE_SEARCH } from './queue-names.js';
+import { QUEUE_ALERTS, QUEUE_RATES, QUEUE_SEARCH } from './queue-names.js';
 
 /** BullMQ connection, the queues shared with the scraper node and core-internal ones. */
 @Module({
@@ -19,6 +19,7 @@ import { QUEUE_RATES, QUEUE_SEARCH } from './queue-names.js';
       { name: QUEUE_INGEST },
       { name: QUEUE_RATES },
       { name: QUEUE_SEARCH },
+      { name: QUEUE_ALERTS },
     ),
   ],
   exports: [BullModule],

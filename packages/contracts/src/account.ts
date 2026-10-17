@@ -1,4 +1,4 @@
-import type { CourseCard, CourseInfo } from './catalog.js';
+import type { CourseCard, CourseInfo, PricePoint } from './catalog.js';
 
 export const USER_ROLES = ['user', 'admin'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
@@ -29,6 +29,8 @@ export interface WishlistEntry {
   /** Price when the course was added: price alerts compare against it. */
   basePriceUah: number | null;
   alertEnabled: boolean;
+  /** Price snapshots, oldest first. */
+  history: PricePoint[];
 }
 
 export interface WishlistResponse {

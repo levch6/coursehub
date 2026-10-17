@@ -1,0 +1,140 @@
+import type { NotificationFrequency } from '@coursehub/contracts';
+import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { DataSource } from 'typeorm';
+import { coursesCount } from '../common/plural.js';
+import { updateReturning } from '../common/sql.js';
+import { MailService } from '../mail/mail.service.js';
+
+interface PriceDrop {
+  id: number;
+  user_id: string;
+  email: string;
+  course_id: number;
+  payload: {
+    title: string;
+    platform: string;
+    oldPriceUah: number;
+    newPriceUah: number;
+  };
+}
+
+const uah = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 });
+const formatUah = (amount: number) => `${uah.format(Math.round(amount))} ₴`;
+const escapeHtml = (text: string) =>
+  text.replace(
+    /[&<>"']/g,
+    (char) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
+        char
+      ]!,
+  );
+
+/** Price-drop notifications for wishlists and their emails. */
+@Injectable()
+export class AlertsService {
+  private readonly logger = new Logger(AlertsService.name);
+  private readonly appUrl: string;
+
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly mail: MailService,
+    config: ConfigService,
+  ) {
+    this.appUrl = config.get<string>('APP_URL') ?? 'http://localhost:3000';
+  }
+
+  /**
+   * After a sync changed prices: a notification for every saved course that is now
+   * cheaper than when it was added, unless this price (or a lower one) was already
+   * reported. Instant subscribers get their email right away.
+   */
+  async checkPriceDrops(courseIds: number[]): Promise<number> {
+    if (courseIds.length === 0) return 0;
+    const created: unknown[] = await this.dataSource.query(
+      `INSERT INTO notifications (user_id, course_id, type, payload)
+       SELECT w.user_id, c.id, 'price_drop',
+              jsonb_build_object('title', c.title, 'platform', p.name,
+                                 'oldPriceUah', w.base_price_uah, 'newPriceUah', c.price_uah)
+       FROM wishlist_items w
+       JOIN courses c ON c.id = w.course_id
+       JOIN platforms p ON p.id = c.platform_id
+       WHERE w.course_id = ANY($1)
+         AND w.alert_enabled
+         AND c.price_uah < w.base_price_uah
+         AND NOT EXISTS (
+           SELECT 1 FROM notifications n
+           WHERE n.user_id = w.user_id AND n.course_id = c.id AND n.type = 'price_drop'
+             AND (n.payload->>'newPriceUah')::numeric <= c.price_uah)
+       RETURNING id`,
+      [courseIds],
+    );
+    if (created.length > 0) {
+      this.logger.log(`${created.length} price-drop notification(s) created`);
+      await this.sendDue('instant');
+    }
+    return created.length;
+  }
+
+  /**
+   * Emails unsent notifications of users with the given frequency, one letter per user.
+   * Notifications are claimed first (SKIP LOCKED): two workers never send the same one.
+   */
+  async sendDue(
+    frequency: Exclude<NotificationFrequency, 'never'>,
+  ): Promise<number> {
+    const claimed = await updateReturning<PriceDrop>(
+      this.dataSource,
+      `UPDATE notifications SET sent_at = now()
+       WHERE id IN (
+         SELECT n.id FROM notifications n JOIN users u ON u.id = n.user_id
+         WHERE n.sent_at IS NULL AND n.type = 'price_drop' AND u.notif_frequency = $1
+         FOR UPDATE OF n SKIP LOCKED)
+       RETURNING id, user_id, course_id, payload,
+                 (SELECT email FROM users WHERE users.id = notifications.user_id) AS email`,
+      [frequency],
+    );
+    const byUser = new Map<string, PriceDrop[]>();
+    for (const drop of claimed) {
+      byUser.set(drop.user_id, [...(byUser.get(drop.user_id) ?? []), drop]);
+    }
+
+    let sent = 0;
+    for (const drops of byUser.values()) {
+      try {
+        await this.mail.send(this.letter(drops, frequency));
+        sent++;
+      } catch (error) {
+        // back to the queue: the next run retries this user
+        await this.dataSource.query(
+          `UPDATE notifications SET sent_at = NULL WHERE id = ANY($1)`,
+          [drops.map((d) => d.id)],
+        );
+        this.logger.error(`price alert email failed: ${String(error)}`);
+      }
+    }
+    return sent;
+  }
+
+  private letter(drops: PriceDrop[], frequency: NotificationFrequency) {
+    const lines = drops.map(({ course_id, payload }) => ({
+      text: `${payload.title} (${payload.platform}): ${formatUah(Number(payload.oldPriceUah))} → ${formatUah(Number(payload.newPriceUah))}\n${this.appUrl}/courses/${course_id}`,
+      html: `<li><a href="${this.appUrl}/courses/${course_id}">${escapeHtml(payload.title)}</a> (${escapeHtml(payload.platform)}): <s>${formatUah(Number(payload.oldPriceUah))}</s> → <b>${formatUah(Number(payload.newPriceUah))}</b></li>`,
+    }));
+    const subject =
+      drops.length === 1
+        ? `Ціна знизилась: ${drops[0].payload.title}`
+        : `${frequency === 'instant' ? 'Ціни знизились' : 'Дайджест цін'}: ${coursesCount(drops.length)} з обраного`;
+    const intro =
+      drops.length === 1
+        ? 'Курс з вашого обраного подешевшав відносно ціни на момент додавання:'
+        : `${coursesCount(drops.length)} з вашого обраного подешевшали відносно ціни на момент додавання:`;
+    const footer = `Частоту листів можна змінити в профілі: ${this.appUrl}/profile`;
+    return {
+      to: drops[0].email,
+      subject,
+      text: `${intro}\n\n${lines.map((l) => l.text).join('\n\n')}\n\n${footer}`,
+      html: `<p>${intro}</p><ul>${lines.map((l) => l.html).join('')}</ul><p>${footer}</p>`,
+    };
+  }
+}
