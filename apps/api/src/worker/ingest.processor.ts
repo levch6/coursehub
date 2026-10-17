@@ -3,24 +3,32 @@ import {
   type IngestBatch,
   type IngestResult,
 } from '@coursehub/contracts';
-import { Processor, WorkerHost } from '@nestjs/bullmq';
-import { Logger } from '@nestjs/common';
+import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
+import { IngestService } from '../sync/ingest.service.js';
+import { SyncService } from '../sync/sync.service.js';
 
-/**
- * Consumes course batches sent by the scraper node.
- * Phase 0: acknowledges batches only. Phase 2: normalize → staging → upsert →
- * price snapshots → reindex → scrape_runs.
- */
+/** Consumes course batches sent by the scraper node. */
 @Processor(QUEUE_INGEST)
 export class IngestProcessor extends WorkerHost {
-  private readonly logger = new Logger(IngestProcessor.name);
+  constructor(
+    private readonly ingest: IngestService,
+    private readonly sync: SyncService,
+  ) {
+    super();
+  }
 
-  async process(job: Job<IngestBatch, IngestResult>): Promise<IngestResult> {
-    const { runId, platform, batchIndex, items, errors, final } = job.data;
-    this.logger.log(
-      `run ${runId} [${platform}] batch #${batchIndex}: ${items.length} courses, ${errors.length} errors${final ? ' (final)' : ''}`,
+  process(job: Job<IngestBatch, IngestResult>): Promise<IngestResult> {
+    return this.ingest.handleBatch(job.data);
+  }
+
+  /** A batch that failed for good fails its run: the catalog stays untouched. */
+  @OnWorkerEvent('failed')
+  async onFailed(job: Job<IngestBatch> | undefined, error: Error) {
+    if (!job || job.attemptsMade < (job.opts.attempts ?? 1)) return;
+    await this.sync.failRun(
+      job.data.runId,
+      `Не вдалося обробити пачку #${job.data.batchIndex}: ${error.message}`,
     );
-    return { runId, batchIndex, received: items.length, final };
   }
 }
