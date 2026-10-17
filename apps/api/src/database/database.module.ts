@@ -1,18 +1,14 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { databaseOptions } from './database.options.js';
 
 @Module({
   imports: [
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        type: 'postgres',
-        url: config.getOrThrow<string>('DATABASE_URL'),
-        autoLoadEntities: true,
-        // schema changes go through migrations only
-        synchronize: false,
-      }),
+      useFactory: (config: ConfigService) =>
+        databaseOptions(config.getOrThrow<string>('DATABASE_URL')),
     }),
   ],
 })
