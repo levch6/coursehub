@@ -24,22 +24,50 @@ describe('effectiveSort', () => {
 describe('buildSearchRequest', () => {
   it('matches everything without a text query', () => {
     const request = buildSearchRequest('courses', base);
-    expect(request.query).toEqual({ match_all: {} });
+    expect(request.query).toEqual({ bool: { filter: [] } });
     expect(sortOf(request)[0]).toEqual({
       ratingsCount: { order: 'desc', missing: '_last' },
     });
   });
 
-  it('searches the text fuzzily across languages', () => {
+  it('leaves out courses of inactive platforms, in results and counts', () => {
+    const request = buildSearchRequest('courses', base, ['coursera', 'edx']);
+    expect(request.query).toEqual({
+      bool: { filter: [{ terms: { platform: ['coursera', 'edx'] } }] },
+    });
+  });
+
+  it('searches the text fuzzily within a field, or word by word across fields', () => {
     const request = buildSearchRequest('courses', { ...base, q: ' pyton ' });
     const [must] = request.query!.bool!
       .must as estypes.QueryDslQueryContainer[];
-    const match = must!.multi_match;
-    expect(match).toMatchObject({ query: 'pyton', fuzziness: 'AUTO' });
-    expect(match?.fields).toEqual(
+    const [fuzzy, cross] = must!.bool!
+      .should as estypes.QueryDslQueryContainer[];
+    expect(fuzzy!.multi_match).toMatchObject({
+      query: 'pyton',
+      type: 'best_fields',
+      fuzziness: 'AUTO',
+    });
+    expect(fuzzy!.multi_match?.fields).toEqual(
       expect.arrayContaining(['title^4', 'title.en^3', 'title.uk^3']),
     );
+    expect(cross!.multi_match).toMatchObject({
+      type: 'cross_fields',
+      operator: 'and',
+    });
+    expect(cross!.multi_match?.fields).toEqual(
+      expect.arrayContaining(['institution.name^2', 'platformName']),
+    );
     expect(sortOf(request)[0]).toBe('_score');
+  });
+
+  it('returns an empty page past the result window instead of an ES error', () => {
+    const request = buildSearchRequest('courses', {
+      ...base,
+      page: 500,
+      pageSize: 24,
+    });
+    expect(request).toMatchObject({ from: 0, size: 0, track_total_hits: true });
   });
 
   it('paginates and breaks ties by id', () => {
@@ -148,6 +176,36 @@ describe('toSearchResponse', () => {
       certificate: 1,
       priceUah: { min: 505, max: 505 },
     });
+  });
+});
+
+describe('toSearchResponse with a selected institution outside the top', () => {
+  it('shows its exact count, not zero', () => {
+    const aggregations = {
+      platforms: { values: { buckets: [] } },
+      categories: { values: { buckets: [] } },
+      languages: { values: { buckets: [] } },
+      levels: { values: { buckets: [] } },
+      institutions: {
+        values: { buckets: [] },
+        selected: { buckets: [{ key: 'yale-university', doc_count: 4 }] },
+      },
+      free: { doc_count: 0 },
+      certificate: { doc_count: 0 },
+      price: { min: { value: null }, max: { value: null } },
+    };
+    const result = toSearchResponse(
+      {
+        hits: { total: { value: 4, relation: 'eq' }, hits: [] },
+        aggregations,
+      } as unknown as estypes.SearchResponse<{ card: CourseCard }>,
+      { ...base, institution: ['yale-university'] },
+      [],
+      [{ name: 'Yale University', slug: 'yale-university' }],
+    );
+    expect(result.facets.institutions).toEqual([
+      { slug: 'yale-university', name: 'Yale University', count: 4 },
+    ]);
   });
 });
 

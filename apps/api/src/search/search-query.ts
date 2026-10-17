@@ -53,7 +53,23 @@ const TEXT_FIELDS = [
   'description.uk',
 ];
 
+/**
+ * A query whose words sit in different fields ("python кпі", "python coursera"):
+ * every word must be found, in any of them. Fields sharing one analyzer, so the
+ * words are matched across them as one blended field.
+ */
+const CROSS_FIELDS = [
+  'title^4',
+  'institution.name^2',
+  'platformName',
+  'sourceCategories^1.5',
+  'instructors^1.5',
+];
+
 export const INSTITUTION_FACET_SIZE = 15;
+
+/** ES refuses to page past index.max_result_window. */
+export const MAX_RESULT_WINDOW = 10_000;
 
 const desc = (field: string): estypes.SortCombinations => ({
   [field]: { order: 'desc', missing: '_last' },
@@ -120,16 +136,55 @@ const allBut = (
   },
 });
 
+/** Typo-tolerant within a field, or every word across fields. */
+function textQuery(text: string): Query {
+  return {
+    bool: {
+      should: [
+        {
+          multi_match: {
+            query: text,
+            fields: TEXT_FIELDS,
+            type: 'best_fields',
+            // "pyton" → python, "програмуваня" → програмування
+            fuzziness: 'AUTO',
+            prefix_length: 1,
+            // all words of a short query, three in four of a long one
+            minimum_should_match: '2<75%',
+          },
+        },
+        {
+          multi_match: {
+            query: text,
+            fields: CROSS_FIELDS,
+            type: 'cross_fields',
+            operator: 'and',
+          },
+        },
+      ],
+      minimum_should_match: 1,
+    },
+  };
+}
+
 /**
  * Filters go to post_filter, and every facet counts with all filters except its
  * own (disjunctive faceting): ticking "Coursera" keeps the other platforms' counts.
+ * Courses of platforms outside `activePlatforms` are left out of results and counts.
  */
 export function buildSearchRequest(
   index: string,
   query: SearchQuery,
+  activePlatforms?: string[],
 ): estypes.SearchRequest {
   const text = query.q?.trim();
   const filters = filtersOf(query);
+  const visible: Query[] = activePlatforms
+    ? [{ terms: { platform: activePlatforms } }]
+    : [];
+  const from = (query.page - 1) * query.pageSize;
+  // a page past the window is simply empty: totals and facets still come back
+  const beyondWindow = from + query.pageSize > MAX_RESULT_WINDOW;
   const facet = (
     dimension: Dimension,
     aggs: Record<string, estypes.AggregationsAggregationContainer>,
@@ -146,30 +201,23 @@ export function buildSearchRequest(
 
   return {
     index,
-    from: (query.page - 1) * query.pageSize,
-    size: query.pageSize,
+    from: beyondWindow ? 0 : from,
+    size: beyondWindow ? 0 : query.pageSize,
     track_total_hits: true,
     _source: ['card'],
-    query: text
-      ? {
-          bool: {
-            must: [
-              {
-                multi_match: {
-                  query: text,
-                  fields: TEXT_FIELDS,
-                  type: 'best_fields',
-                  // "pyton" → python, "програмуваня" → програмування
-                  fuzziness: 'AUTO',
-                  prefix_length: 1,
-                  operator: 'and',
-                },
-              },
-            ],
-            should: [{ match_phrase: { title: { query: text, boost: 2 } } }],
-          },
-        }
-      : { match_all: {} },
+    query: {
+      bool: {
+        filter: visible,
+        ...(text
+          ? {
+              must: [textQuery(text)],
+              should: [
+                { match_phrase: { title: { query: text, slop: 2, boost: 2 } } },
+              ],
+            }
+          : {}),
+      },
+    },
     post_filter: allBut(filters),
     aggs: {
       platforms: facet('platform', {
@@ -191,6 +239,16 @@ export function buildSearchRequest(
             name: { top_hits: { size: 1, _source: ['institution.name'] } },
           },
         },
+        // exact counts for the selected ones, even outside the top buckets
+        ...(query.institution && {
+          selected: {
+            terms: {
+              field: 'institution.slug',
+              include: query.institution,
+              size: query.institution.length,
+            },
+          },
+        }),
       }),
       free: flagCount('free', { term: { isFree: true } }),
       certificate: flagCount('certificate', { term: { hasCertificate: true } }),
@@ -220,7 +278,10 @@ interface Aggregations {
   categories: TermsFacet;
   languages: TermsFacet;
   levels: TermsFacet;
-  institutions: { values: { buckets: InstitutionBucket[] } };
+  institutions: {
+    values: { buckets: InstitutionBucket[] };
+    selected?: { buckets: Bucket[] };
+  };
   free: { doc_count: number };
   certificate: { doc_count: number };
   price: { min: { value: number | null }; max: { value: number | null } };
@@ -256,7 +317,7 @@ export function refineCategories(
 /**
  * @param categories the whole tree: listed even with 0 results
  * @param platforms all active platforms: listed even with 0 results
- * @param selectedInstitutions selected ones outside the top buckets stay visible (count 0)
+ * @param selectedInstitutions selected ones outside the top buckets stay visible
  */
 export function toSearchResponse(
   response: estypes.SearchResponse<{ card: CourseCard }>,
@@ -283,9 +344,18 @@ export function toSearchResponse(
       count: b.doc_count,
     }),
   );
+  const selectedCounts = new Map(
+    (aggs.institutions.selected?.buckets ?? []).map((b) => [
+      b.key,
+      b.doc_count,
+    ]),
+  );
   for (const selected of selectedInstitutions) {
     if (!institutions.some((i) => i.slug === selected.slug)) {
-      institutions.push({ ...selected, count: 0 });
+      institutions.push({
+        ...selected,
+        count: selectedCounts.get(selected.slug) ?? 0,
+      });
     }
   }
 
