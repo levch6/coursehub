@@ -16,7 +16,11 @@ import { Institution } from '../catalog/entities/institution.entity.js';
 import { Platform } from '../catalog/entities/platform.entity.js';
 import { escapeLike } from '../common/sql.js';
 import { SEARCH_ALIAS } from './search-indexer.service.js';
-import { buildSearchRequest, toSearchResponse } from './search-query.js';
+import {
+  buildSearchRequest,
+  toSearchResponse,
+  type CategoryInfo,
+} from './search-query.js';
 
 const SUGGESTIONS = { courses: 5, institutions: 3, platforms: 3 };
 
@@ -40,8 +44,9 @@ export class SearchService {
   ) {}
 
   async search(query: ListCoursesQuery): Promise<SearchResponse> {
-    const [platforms, selectedInstitutions] = await Promise.all([
+    const [platforms, categories, selectedInstitutions] = await Promise.all([
       this.activePlatforms(),
+      this.categories(),
       query.institution
         ? this.dataSource
             .getRepository(Institution)
@@ -52,11 +57,17 @@ export class SearchService {
       const response = await this.es.search<{ card: CourseCard }>(
         buildSearchRequest(this.alias, query),
       );
-      return toSearchResponse(response, query, platforms, selectedInstitutions);
+      return toSearchResponse(
+        response,
+        query,
+        platforms,
+        selectedInstitutions,
+        categories,
+      );
     } catch (error) {
       if (!isUnavailable(error)) throw error;
       this.logger.warn(`search falls back to SQL: ${String(error)}`);
-      return this.searchSql(query, selectedInstitutions);
+      return this.searchSql(query, selectedInstitutions, categories);
     }
   }
 
@@ -148,6 +159,24 @@ export class SearchService {
     }
   }
 
+  /** The tree, flattened, in display order (sections by name, subsections after them). */
+  private async categories(): Promise<CategoryInfo[]> {
+    const rows: Array<{
+      slug: string;
+      name: string;
+      parent_slug: string | null;
+    }> = await this.dataSource.query(
+      `SELECT c.slug, c.name, p.slug AS parent_slug
+         FROM categories c LEFT JOIN categories p ON p.id = c.parent_id
+         ORDER BY COALESCE(p.name, c.name), c.parent_id NULLS FIRST, c.name`,
+    );
+    return rows.map((r) => ({
+      slug: r.slug,
+      name: r.name,
+      parentSlug: r.parent_slug,
+    }));
+  }
+
   private async activePlatforms(): Promise<PlatformRef[]> {
     const platforms = await this.dataSource.getRepository(Platform).find({
       where: { isActive: true },
@@ -162,6 +191,7 @@ export class SearchService {
   private async searchSql(
     query: ListCoursesQuery,
     selectedInstitutions: Institution[],
+    categories: CategoryInfo[],
   ): Promise<SearchResponse> {
     const [result, filters] = await Promise.all([
       this.catalog.list(query),
@@ -173,6 +203,7 @@ export class SearchService {
       degraded: true,
       facets: {
         platforms: filters.platforms,
+        categories: categories.map((c) => ({ ...c, count: 0 })),
         languages: filters.languages,
         levels: COURSE_LEVELS.map((value) => ({
           value,

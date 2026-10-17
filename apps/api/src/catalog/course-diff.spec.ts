@@ -24,6 +24,7 @@ const row: CourseRow = {
   currency: 'EUR',
   priceUah: 655.97,
   listPriceUah: null,
+  dedupKey: null,
   raw: {},
   platformId: 1,
   institutionId: null,

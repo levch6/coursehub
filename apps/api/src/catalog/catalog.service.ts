@@ -1,5 +1,6 @@
 import type {
   CatalogFilters,
+  CategoryNode,
   ComparedCourse,
   CourseDetail,
   CourseLevel,
@@ -77,22 +78,89 @@ export class CatalogService {
       .getOne();
     if (!course) throw new NotFoundException(`Course ${id} not found`);
 
+    const categories: Array<{ id: number; slug: string; name: string }> =
+      await this.courses.query(
+        `SELECT cat.id, cat.slug, cat.name
+         FROM course_categories cc JOIN categories cat ON cat.id = cc.category_id
+         WHERE cc.course_id = $1 ORDER BY cat.name`,
+        [id],
+      );
+    // across platforms: sharing one of our categories, not the same course elsewhere
     const similar =
-      course.sourceCategories.length > 0
+      categories.length > 0
         ? await this.visibleCourses()
             .andWhere('c.id != :id', { id })
-            .andWhere('c.platformId = :platformId', {
-              platformId: course.platformId,
-            })
-            .andWhere('c.sourceCategories && :categories', {
-              categories: course.sourceCategories,
+            .andWhere(
+              'c.id IN (SELECT cc.course_id FROM course_categories cc WHERE cc.category_id IN (:...categoryIds))',
+              { categoryIds: categories.map((c) => c.id) },
+            )
+            .andWhere('(c.dedupKey IS NULL OR c.dedupKey != :dedupKey)', {
+              dedupKey: course.dedupKey ?? '',
             })
             .orderBy('c.rating', 'DESC', 'NULLS LAST')
             .addOrderBy('c.ratingsCount', 'DESC', 'NULLS LAST')
             .limit(SIMILAR_LIMIT)
             .getMany()
         : [];
-    return toCourseDetail(course, similar);
+    const alsoOn = course.dedupKey
+      ? await this.visibleCourses()
+          .andWhere('c.dedupKey = :dedupKey', { dedupKey: course.dedupKey })
+          .andWhere('c.platformId != :platformId', {
+            platformId: course.platformId,
+          })
+          .getMany()
+      : [];
+    return toCourseDetail(course, {
+      categories: categories.map(({ slug, name }) => ({ slug, name })),
+      similar,
+      alsoOn,
+    });
+  }
+
+  /** The category tree with active course counts (a parent counts its children's courses). */
+  async categoryTree(): Promise<CategoryNode[]> {
+    const rows: Array<{
+      slug: string;
+      name: string;
+      parent_slug: string | null;
+      count: number;
+    }> = await this.courses.query(
+      `SELECT cat.slug, cat.name, parent.slug AS parent_slug,
+              COUNT(DISTINCT c.id)::int AS count
+       FROM categories cat
+       LEFT JOIN categories parent ON parent.id = cat.parent_id
+       LEFT JOIN categories child ON child.parent_id = cat.id
+       LEFT JOIN course_categories cc ON cc.category_id IN (cat.id, child.id)
+       LEFT JOIN courses c ON c.id = cc.course_id AND NOT c.is_stale
+       GROUP BY cat.id, parent.slug
+       ORDER BY cat.name`,
+    );
+    const roots = rows.filter((r) => r.parent_slug === null);
+    return roots.map((root) => ({
+      slug: root.slug,
+      name: root.name,
+      count: root.count,
+      children: rows
+        .filter((r) => r.parent_slug === root.slug)
+        .map(({ slug, name, count }) => ({ slug, name, count })),
+    }));
+  }
+
+  /** Platform category names without a mapping: for the admin to map by hand. */
+  unmappedCategories(): Promise<
+    Array<{ platform: string; name: string; courses: number }>
+  > {
+    return this.courses.query(
+      `SELECT p.code AS platform, sc.name, COUNT(*)::int AS courses
+       FROM courses c
+       JOIN platforms p ON p.id = c.platform_id
+       CROSS JOIN LATERAL unnest(c.source_categories) AS sc(name)
+       LEFT JOIN platform_category_map m
+         ON m.platform_id = c.platform_id AND m.external_name = sc.name
+       WHERE m.category_id IS NULL AND NOT c.is_stale
+       GROUP BY p.code, sc.name
+       ORDER BY courses DESC, p.code, sc.name`,
+    );
   }
 
   /** Courses for the comparison matrix, in the requested order. */
@@ -185,6 +253,16 @@ export class CatalogService {
     }
     if (query.level) {
       qb.andWhere('c.level IN (:...levels)', { levels: query.level });
+    }
+    if (query.category) {
+      qb.andWhere(
+        `EXISTS (SELECT 1 FROM course_categories cc
+           JOIN categories cat ON cat.id = cc.category_id
+           LEFT JOIN categories parent ON parent.id = cat.parent_id
+           WHERE cc.course_id = c.id
+             AND (cat.slug IN (:...categories) OR parent.slug IN (:...categories)))`,
+        { categories: query.category },
+      );
     }
     if (query.institution) {
       qb.andWhere('i.slug IN (:...institutions)', {

@@ -180,6 +180,7 @@ describe('normalizeCourse', () => {
       currency: 'EUR',
       priceUah: 655.97,
       listPriceUah: 4544.29,
+      dedupKey: 'sql bootcamp|john smith',
       raw: { id: 4123 },
     });
   });

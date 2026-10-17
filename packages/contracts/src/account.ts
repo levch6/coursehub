@@ -1,4 +1,4 @@
-import type { CourseCard, CourseDetail } from './catalog.js';
+import type { CourseCard, CourseInfo } from './catalog.js';
 
 export const USER_ROLES = ['user', 'admin'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
@@ -38,4 +38,4 @@ export interface WishlistResponse {
 /** Courses side by side in the comparison matrix. */
 export const COMPARE_LIMIT = 4;
 
-export type ComparedCourse = Omit<CourseDetail, 'similar'>;
+export type ComparedCourse = CourseInfo;

@@ -1,4 +1,5 @@
 import type {
+  CategoryRef,
   ComparedCourse,
   CourseCard,
   CourseDetail,
@@ -46,7 +47,12 @@ export function toComparedCourse(course: Course): ComparedCourse {
 
 export function toCourseDetail(
   course: Course,
-  similar: Course[],
+  related: { categories: CategoryRef[]; similar: Course[]; alsoOn: Course[] },
 ): CourseDetail {
-  return { ...toComparedCourse(course), similar: similar.map(toCourseCard) };
+  return {
+    ...toComparedCourse(course),
+    categories: related.categories,
+    similar: related.similar.map(toCourseCard),
+    alsoOn: related.alsoOn.map(toCourseCard),
+  };
 }

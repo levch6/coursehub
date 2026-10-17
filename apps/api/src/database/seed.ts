@@ -8,8 +8,10 @@ import '../config/load-env.js';
 import { readdir, readFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import type { RawCourse } from '@coursehub/contracts';
-import type { EntityManager } from 'typeorm';
+import { IsNull, type EntityManager } from 'typeorm';
 import { commitCourses } from '../catalog/catalog-writer.js';
+import { Category } from '../catalog/entities/category.entity.js';
+import { PlatformCategoryMap } from '../catalog/entities/platform-category-map.entity.js';
 import {
   Platform,
   type ParseType,
@@ -30,6 +32,15 @@ interface PlatformFixture {
   maxCourses: number;
 }
 
+interface CategoryFixture {
+  slug: string;
+  name: string;
+  children: Array<{ slug: string; name: string }>;
+}
+
+/** platform code → its category name → our category slug. */
+type CategoryMapFixture = Record<string, Record<string, string>>;
+
 interface RatesFixture {
   date: string;
   rates: Record<string, number>;
@@ -41,12 +52,65 @@ async function readJson<T>(...path: string[]): Promise<T> {
   ) as T;
 }
 
+/** The category tree and platform mappings: needed before courses are categorized. */
+async function seedCategories(
+  manager: EntityManager,
+  platformIds: Map<string, number>,
+): Promise<void> {
+  const tree = await readJson<CategoryFixture[]>('categories.json');
+  await manager.upsert(
+    Category,
+    tree.map(({ slug, name }) => ({ slug, name, parentId: null })),
+    ['slug'],
+  );
+  const roots = new Map(
+    (await manager.findBy(Category, { parentId: IsNull() })).map((c) => [
+      c.slug,
+      c.id,
+    ]),
+  );
+  await manager.upsert(
+    Category,
+    tree.flatMap((root) =>
+      root.children.map(({ slug, name }) => ({
+        slug,
+        name,
+        parentId: roots.get(root.slug)!,
+      })),
+    ),
+    ['slug'],
+  );
+  const categoryIds = new Map(
+    (await manager.find(Category)).map((c) => [c.slug, c.id]),
+  );
+
+  const mapping = await readJson<CategoryMapFixture>('category-map.json');
+  const rows = Object.entries(mapping).flatMap(([code, names]) => {
+    const platformId = platformIds.get(code);
+    if (!platformId) return [];
+    return Object.entries(names).map(([externalName, slug]) => ({
+      platformId,
+      externalName,
+      categoryId: categoryIds.get(slug)!,
+    }));
+  });
+  await manager.upsert(PlatformCategoryMap, rows, [
+    'platformId',
+    'externalName',
+  ]);
+  console.log(
+    `categories: ${categoryIds.size}, platform mappings: ${rows.length}`,
+  );
+}
+
 async function seed(manager: EntityManager): Promise<void> {
   const platforms = await readJson<PlatformFixture[]>('platforms.json');
   await manager.upsert(Platform, platforms, ['code']);
   const platformIds = new Map(
     (await manager.find(Platform)).map((p) => [p.code, p.id]),
   );
+
+  await seedCategories(manager, platformIds);
 
   const { date, rates } = await readJson<RatesFixture>('exchange-rates.json');
   await manager.upsert(

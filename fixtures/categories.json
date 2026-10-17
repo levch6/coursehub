@@ -1,0 +1,142 @@
+[
+  {
+    "slug": "programming",
+    "name": "Програмування",
+    "children": [
+      {
+        "slug": "web-development",
+        "name": "Веброзробка"
+      },
+      {
+        "slug": "software-development",
+        "name": "Розробка ПЗ"
+      },
+      {
+        "slug": "programming-languages",
+        "name": "Мови програмування"
+      }
+    ]
+  },
+  {
+    "slug": "data-science",
+    "name": "Аналіз даних і ШІ",
+    "children": [
+      {
+        "slug": "data-analysis",
+        "name": "Аналітика даних"
+      },
+      {
+        "slug": "machine-learning",
+        "name": "Машинне навчання та ШІ"
+      },
+      {
+        "slug": "statistics",
+        "name": "Статистика"
+      }
+    ]
+  },
+  {
+    "slug": "it",
+    "name": "IT та безпека",
+    "children": [
+      {
+        "slug": "cloud",
+        "name": "Хмари та DevOps"
+      },
+      {
+        "slug": "cybersecurity",
+        "name": "Кібербезпека"
+      }
+    ]
+  },
+  {
+    "slug": "business",
+    "name": "Бізнес",
+    "children": [
+      {
+        "slug": "management",
+        "name": "Менеджмент і проєкти"
+      },
+      {
+        "slug": "marketing",
+        "name": "Маркетинг"
+      },
+      {
+        "slug": "finance",
+        "name": "Фінанси"
+      }
+    ]
+  },
+  {
+    "slug": "design",
+    "name": "Дизайн",
+    "children": [
+      {
+        "slug": "ux-ui",
+        "name": "UX/UI і продукт"
+      },
+      {
+        "slug": "graphic-design",
+        "name": "Графічний дизайн"
+      }
+    ]
+  },
+  {
+    "slug": "languages",
+    "name": "Мови",
+    "children": []
+  },
+  {
+    "slug": "personal-development",
+    "name": "Саморозвиток",
+    "children": [
+      {
+        "slug": "soft-skills",
+        "name": "Soft skills"
+      }
+    ]
+  },
+  {
+    "slug": "science",
+    "name": "Природничі науки й математика",
+    "children": [
+      {
+        "slug": "math",
+        "name": "Математика"
+      },
+      {
+        "slug": "physics",
+        "name": "Фізика"
+      }
+    ]
+  },
+  {
+    "slug": "humanities",
+    "name": "Гуманітарні науки",
+    "children": [
+      {
+        "slug": "history",
+        "name": "Історія"
+      },
+      {
+        "slug": "civic-education",
+        "name": "Громадянська освіта"
+      }
+    ]
+  },
+  {
+    "slug": "education",
+    "name": "Освіта",
+    "children": [
+      {
+        "slug": "for-teachers",
+        "name": "Для вчителів"
+      }
+    ]
+  },
+  {
+    "slug": "other",
+    "name": "Інше",
+    "children": []
+  }
+]

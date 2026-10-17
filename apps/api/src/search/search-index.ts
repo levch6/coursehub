@@ -33,8 +33,12 @@ const multilingual = (extra: Record<string, estypes.MappingProperty> = {}) =>
     },
   }) satisfies estypes.MappingProperty;
 
+/** Bump on any mapping change: the worker then rebuilds the index on start. */
+export const COURSES_MAPPING_VERSION = 2;
+
 export const COURSES_MAPPINGS: estypes.MappingTypeMapping = {
   dynamic: 'strict',
+  _meta: { version: COURSES_MAPPING_VERSION },
   properties: {
     id: { type: 'integer' },
     title: multilingual({
@@ -48,6 +52,8 @@ export const COURSES_MAPPINGS: estypes.MappingTypeMapping = {
       fields: { keyword: { type: 'keyword' } },
     },
     platform: { type: 'keyword' },
+    // our category slugs plus their parents: filtering by a section includes its subsections
+    categories: { type: 'keyword' },
     institution: {
       properties: {
         name: {
@@ -73,7 +79,7 @@ export const COURSES_MAPPINGS: estypes.MappingTypeMapping = {
   },
 };
 
-/** Expects `platform` and `institution` to be loaded. */
+/** Expects `platform`, `institution` and `categories.parent` to be loaded. */
 export function toSearchDocument(course: Course) {
   return {
     id: course.id,
@@ -82,6 +88,15 @@ export function toSearchDocument(course: Course) {
     instructors: course.instructors,
     sourceCategories: course.sourceCategories,
     platform: course.platform.code,
+    categories: [
+      ...new Set(
+        (course.categories ?? []).flatMap((category) =>
+          category.parent
+            ? [category.slug, category.parent.slug]
+            : [category.slug],
+        ),
+      ),
+    ],
     institution: course.institution
       ? { name: course.institution.name, slug: course.institution.slug }
       : null,

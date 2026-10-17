@@ -68,6 +68,13 @@ export class ListCoursesQuery {
   @IsIn(COURSE_LEVELS, { each: true })
   level?: CourseLevel[];
 
+  /** Category slugs; a top-level category includes its subcategories. */
+  @IsOptional()
+  @Transform(toList)
+  @IsArray()
+  @IsString({ each: true })
+  category?: string[];
+
   /** Institution slugs. */
   @IsOptional()
   @Transform(toList)

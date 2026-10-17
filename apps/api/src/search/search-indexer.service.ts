@@ -3,6 +3,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DataSource, type SelectQueryBuilder } from 'typeorm';
 import { Course } from '../catalog/entities/course.entity.js';
 import {
+  COURSES_MAPPING_VERSION,
   COURSES_MAPPINGS,
   COURSES_SETTINGS,
   toSearchDocument,
@@ -33,10 +34,18 @@ export class SearchIndexer {
     @Inject(SEARCH_ALIAS) private readonly alias: string,
   ) {}
 
-  /** Builds the index on the first start (or after the volume was wiped). */
+  /** Builds the index on the first start, or rebuilds it after a mapping change. */
   async ensureIndex(): Promise<void> {
-    if (await this.es.indices.existsAlias({ name: this.alias })) return;
-    this.logger.log(`alias "${this.alias}" not found: building the index`);
+    if (await this.es.indices.existsAlias({ name: this.alias })) {
+      const mappings = await this.es.indices.getMapping({ index: this.alias });
+      const version = Object.values(mappings)[0]?.mappings._meta?.version;
+      if (version === COURSES_MAPPING_VERSION) return;
+      this.logger.log(
+        `index mapping v${String(version)} is outdated (v${COURSES_MAPPING_VERSION}): rebuilding`,
+      );
+    } else {
+      this.logger.log(`alias "${this.alias}" not found: building the index`);
+    }
     await this.rebuild();
   }
 
@@ -101,7 +110,9 @@ export class SearchIndexer {
       .getRepository(Course)
       .createQueryBuilder('c')
       .innerJoinAndSelect('c.platform', 'p')
-      .leftJoinAndSelect('c.institution', 'i');
+      .leftJoinAndSelect('c.institution', 'i')
+      .leftJoinAndSelect('c.categories', 'cat')
+      .leftJoinAndSelect('cat.parent', 'catParent');
   }
 
   private async aliasTargets(): Promise<string[]> {
