@@ -123,8 +123,6 @@ async function Topics() {
 }
 
 async function Collection({ query }: { query: string }) {
-  const { items } = await getCourses(
-    new URLSearchParams(`${query}&pageSize=3`),
-  );
+  const { items } = await getCourses(`${query}&pageSize=3`);
   return <CourseGrid courses={items} />;
 }
