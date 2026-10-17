@@ -2,24 +2,12 @@
 
 import type { PricePoint } from '@coursehub/contracts';
 import { useId, useState, type PointerEvent } from 'react';
-
-const uah = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 });
-const formatUah = (amount: number) => `${uah.format(Math.round(amount))} ₴`;
-const shortDate = new Intl.DateTimeFormat('uk-UA', {
-  day: 'numeric',
-  month: 'short',
-});
-const withTime = new Intl.DateTimeFormat('uk-UA', {
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-});
-const longDate = new Intl.DateTimeFormat('uk-UA', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
+import {
+  formatDate,
+  formatShortDate,
+  formatShortDateTime,
+  formatUah,
+} from '@/lib/format';
 
 const WIDTH = 600;
 const PAD = { top: 12, right: 12, bottom: 24, left: 64 };
@@ -67,7 +55,8 @@ export function PriceChart({
   const end = Math.max(until ? Date.parse(until) : lastChange, lastChange);
   // a lone point (or several at one moment) still needs a visible width
   const span = Math.max(end - start, 60_000);
-  const axisDate = span < 2 * 86_400_000 ? withTime : shortDate;
+  const axisDate =
+    span < 2 * 86_400_000 ? formatShortDateTime : formatShortDate;
   const prices = steps.map((s) => s.price);
   let low = Math.min(...prices);
   let high = Math.max(...prices);
@@ -181,7 +170,7 @@ export function PriceChart({
               y={height - 6}
               className="fill-muted text-[11px]"
             >
-              {axisDate.format(start)}
+              {axisDate(start)}
             </text>
             <text
               x={WIDTH - pad.right}
@@ -189,7 +178,7 @@ export function PriceChart({
               textAnchor="end"
               className="fill-muted text-[11px]"
             >
-              {axisDate.format(start + span)}
+              {axisDate(start + span)}
             </text>
           </>
         )}
@@ -200,7 +189,9 @@ export function PriceChart({
           style={{ left: `${(x(active.time) / WIDTH) * 100}%` }}
         >
           <div className="text-muted">
-            {(span < 2 * 86_400_000 ? withTime : longDate).format(active.time)}
+            {(span < 2 * 86_400_000 ? formatShortDateTime : formatDate)(
+              active.time,
+            )}
           </div>
           <div className="font-semibold">{formatUah(active.price)}</div>
           {active.point.currency && active.point.currency !== 'UAH' && (
@@ -224,7 +215,7 @@ export function PriceChart({
             <tbody>
               {steps.map((step) => (
                 <tr key={step.time} className="border-t border-border">
-                  <td className="py-1">{longDate.format(step.time)}</td>
+                  <td className="py-1">{formatDate(step.time)}</td>
                   <td className="py-1">{formatUah(step.price)}</td>
                   <td className="py-1 text-muted">
                     {step.point.priceOriginal !== null

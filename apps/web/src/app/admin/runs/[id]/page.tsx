@@ -1,18 +1,13 @@
-import type { ScrapeErrorEntry, ScrapeRunSummary } from '@coursehub/contracts';
+import type { ScrapeRunDetail } from '@coursehub/contracts';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { RunStatus } from '@/components/admin/run-status';
 import { requireAdmin } from '@/lib/admin';
+import { formatDateTime } from '@/lib/format';
 import { getAsViewer } from '@/lib/session';
 
 export const metadata: Metadata = { title: 'Запуск синхронізації' };
-
-const dateTime = new Intl.DateTimeFormat('uk-UA', {
-  dateStyle: 'medium',
-  timeStyle: 'medium',
-  timeZone: 'Europe/Kyiv',
-});
 
 export default function RunPage({ params }: PageProps<'/admin/runs/[id]'>) {
   return (
@@ -28,20 +23,15 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   await requireAdmin(`/admin/runs/${id}`);
   const data = /^[0-9a-f-]{36}$/.test(id)
-    ? await getAsViewer<{ run: ScrapeRunSummary; errors: ScrapeErrorEntry[] }>(
-        `/admin/runs/${id}`,
-      )
+    ? await getAsViewer<ScrapeRunDetail>(`/admin/runs/${id}`)
     : null;
   if (!data) notFound();
   const { run, errors } = data;
   const facts: Array<[string, string]> = [
     ['Джерело', run.platform.name],
     ['Запуск', run.trigger === 'cron' ? 'за розкладом' : 'вручну'],
-    ['Поставлено в чергу', dateTime.format(new Date(run.createdAt))],
-    [
-      'Завершено',
-      run.finishedAt ? dateTime.format(new Date(run.finishedAt)) : '—',
-    ],
+    ['Поставлено в чергу', formatDateTime(run.createdAt)],
+    ['Завершено', run.finishedAt ? formatDateTime(run.finishedAt) : '—'],
     ['Знайдено', String(run.found)],
     ['Нових / змінених', `${run.created} / ${run.updated}`],
     ['Помилок', String(run.errorsCount)],

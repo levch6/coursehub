@@ -15,10 +15,33 @@ const oneDecimal = new Intl.NumberFormat('uk-UA', {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
+/**
+ * Dates always in Kyiv time: the server renders in UTC, the browser in its own
+ * zone, and a different text on each side breaks hydration.
+ */
+const TIME_ZONE = 'Europe/Kyiv';
 const longDate = new Intl.DateTimeFormat('uk-UA', {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
+  timeZone: TIME_ZONE,
+});
+const shortDate = new Intl.DateTimeFormat('uk-UA', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: TIME_ZONE,
+});
+const shortDateTime = new Intl.DateTimeFormat('uk-UA', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: TIME_ZONE,
+});
+const fullDateTime = new Intl.DateTimeFormat('uk-UA', {
+  dateStyle: 'medium',
+  timeStyle: 'medium',
+  timeZone: TIME_ZONE,
 });
 const languageNames = new Intl.DisplayNames(['uk'], { type: 'language' });
 
@@ -29,7 +52,19 @@ export const formatCount = (count: number) => compact.format(count);
 
 export const formatRating = (rating: number) => oneDecimal.format(rating);
 
-export const formatDate = (iso: string) => longDate.format(new Date(iso));
+type DateInput = string | number | Date;
+
+export const formatDate = (value: DateInput) =>
+  longDate.format(new Date(value));
+
+export const formatShortDate = (value: DateInput) =>
+  shortDate.format(new Date(value));
+
+export const formatShortDateTime = (value: DateInput) =>
+  shortDateTime.format(new Date(value));
+
+export const formatDateTime = (value: DateInput) =>
+  fullDateTime.format(new Date(value));
 
 export function formatHours(hours: number): string {
   if (hours < 1) return `${Math.round(hours * 60)} хв`;
