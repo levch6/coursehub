@@ -88,6 +88,26 @@ pnpm sync coursera:errors edx        # два запуски паралельн�
 
 Адміністратором стає зареєстрований користувач: `pnpm user:admin <email>` (і повторний вхід).
 
+## Деплой
+
+Два стеки на двох серверах; між ними лише Redis через приватну мережу (Tailscale/WireGuard).
+
+**Основний сервер** (Ubuntu 22.04+, 2 vCPU / 4 ГБ RAM: Elasticsearch займає ~1 ГБ), Docker з compose:
+
+```bash
+git clone <repo> coursehub && cd coursehub
+cp .env.production.example .env      # домен, паролі, JWT-секрети (openssl rand -base64 48), SMTP
+docker compose -f docker-compose.prod.yml up -d --build
+# демо-дані (за потреби) і пошуковий індекс:
+docker compose -f docker-compose.prod.yml run --rm api node dist/database/seed.js
+docker compose -f docker-compose.prod.yml run --rm api node dist/cli/search-reindex.js
+docker compose -f docker-compose.prod.yml run --rm api node dist/cli/make-admin.js <email>
+```
+
+Caddy сам отримує TLS-сертифікат для `DOMAIN`. Міграції застосовує одноразовий сервіс `migrate` перед стартом `api` і `worker`. Щоночі `backup` робить `pg_dump` у `./backups` (зберігаються 7 днів). Моніторинг доступності: `https://<домен>/health` (наприклад, UptimeRobot). Оновлення: `git pull && docker compose -f docker-compose.prod.yml up -d --build`.
+
+**Сервер скрапера**: `REDIS_URL=redis://:<REDIS_PASSWORD>@<приватна IP основного сервера>:6379 docker compose -f docker-compose.scraper.yml up -d --build`. На основному сервері `REDIS_PUBLISH` має вказувати на приватну IP (не на публічний інтерфейс).
+
 ## Команди
 
 ```bash
