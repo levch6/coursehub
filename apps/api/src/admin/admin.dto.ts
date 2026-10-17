@@ -16,31 +16,26 @@ import {
 const trimToNull = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() || null : value;
 
-export class UpdatePlatformDto {
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  name?: string;
+const LIMIT_MESSAGE = { message: 'Ліміт курсів: ціле число від 1 до 100 000' };
+const NAME_MESSAGE = { message: 'Вкажіть назву джерела (до 100 символів)' };
+const URL_MESSAGE = { message: 'Вкажіть коректну адресу сайту' };
+const PARSE_TYPE_MESSAGE = {
+  message: `Тип джерела: ${PARSE_TYPES.join(', ')}`,
+};
 
-  @IsOptional()
-  @IsUrl({ require_tld: false }, { message: 'Вкажіть коректну адресу сайту' })
-  baseUrl?: string;
-
-  @IsOptional()
-  @IsIn(PARSE_TYPES)
-  parseType?: ParseType;
-
+/** Optional on create and update alike. */
+class PlatformSettingsDto {
   /** Cron in Kyiv time ("0 3 * * *"); empty = manual only. Checked by the service. */
   @IsOptional()
   @Transform(trimToNull)
   @IsString()
-  @MaxLength(100)
+  @MaxLength(100, { message: 'Розклад занадто довгий' })
   cronExpr?: string | null;
 
   @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Max(100_000)
+  @IsInt(LIMIT_MESSAGE)
+  @Min(1, LIMIT_MESSAGE)
+  @Max(100_000, LIMIT_MESSAGE)
   maxCourses?: number;
 
   @IsOptional()
@@ -48,21 +43,40 @@ export class UpdatePlatformDto {
   isActive?: boolean;
 }
 
-export class CreatePlatformDto extends UpdatePlatformDto {
+export class UpdatePlatformDto extends PlatformSettingsDto {
+  @IsOptional()
+  @IsString(NAME_MESSAGE)
+  @MaxLength(100, NAME_MESSAGE)
+  name?: string;
+
+  @IsOptional()
+  @IsUrl({ require_tld: false }, URL_MESSAGE)
+  baseUrl?: string;
+
+  @IsOptional()
+  @IsIn(PARSE_TYPES, PARSE_TYPE_MESSAGE)
+  parseType?: ParseType;
+}
+
+/**
+ * Not derived from UpdatePlatformDto: class-validator keeps a parent's
+ * @IsOptional() on a redeclared field, and the required ones would pass empty.
+ */
+export class CreatePlatformDto extends PlatformSettingsDto {
   @Matches(/^[a-z0-9-]{2,40}$/, {
     message: 'Код: 2–40 малих латинських літер, цифр або дефісів',
   })
   code: string;
 
-  @IsString()
-  @MaxLength(100)
-  declare name: string;
+  @IsString(NAME_MESSAGE)
+  @MaxLength(100, NAME_MESSAGE)
+  name: string;
 
-  @IsUrl({ require_tld: false }, { message: 'Вкажіть коректну адресу сайту' })
-  declare baseUrl: string;
+  @IsUrl({ require_tld: false }, URL_MESSAGE)
+  baseUrl: string;
 
-  @IsIn(PARSE_TYPES)
-  declare parseType: ParseType;
+  @IsIn(PARSE_TYPES, PARSE_TYPE_MESSAGE)
+  parseType: ParseType;
 }
 
 export class MapCategoryDto {
