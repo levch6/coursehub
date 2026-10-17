@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { AlertToggle } from '@/components/alert-toggle';
 import { CoursePrice } from '@/components/course-price';
+import { PriceChart } from '@/components/price-chart';
 import { PlatformBadge } from '@/components/platform-badge';
 import { WishlistButton } from '@/components/wishlist-button';
 import { formatDate, formatUah } from '@/lib/format';
@@ -97,6 +98,11 @@ async function Wishlist() {
                 enabled={entry.alertEnabled}
               />
             </div>
+            {entry.history.length > 1 && (
+              <div className="mt-2 max-w-sm">
+                <PriceChart points={entry.history} height={70} compact />
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-4 sm:flex-col sm:items-end">
             <CoursePrice course={entry.course} />

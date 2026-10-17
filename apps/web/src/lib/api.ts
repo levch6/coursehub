@@ -1,4 +1,5 @@
 import type {
+  PricePoint,
   CatalogFilters,
   CategoryNode,
   ComparedCourse,
@@ -40,3 +41,6 @@ export const getCompared = (ids: number[]) =>
   getOrThrow<ComparedCourse[]>(`/courses/compare?ids=${ids.join(',')}`);
 
 export const getCategories = () => getOrThrow<CategoryNode[]>('/categories');
+
+export const getPriceHistory = (id: number) =>
+  getOrThrow<PricePoint[]>(`/courses/${id}/prices`);

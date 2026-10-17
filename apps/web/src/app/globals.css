@@ -11,6 +11,9 @@
   --accent-soft: #eef0ff;
   --success: #15803d;
   --warning: #b45309;
+  /* charts: validated series color (dataviz validator, light surface #ffffff) */
+  --chart-series: #4f46e5;
+  --chart-grid: #ececf1;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -25,6 +28,9 @@
     --accent-soft: #1f1d47;
     --success: #4ade80;
     --warning: #fbbf24;
+    /* its own dark step, validated against the dark card surface #16161c */
+    --chart-series: #7c84f6;
+    --chart-grid: #26262e;
   }
 }
 
@@ -39,6 +45,8 @@
   --color-accent-soft: var(--accent-soft);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-chart-series: var(--chart-series);
+  --color-chart-grid: var(--chart-grid);
   --font-sans: var(--font-inter);
 }
 
