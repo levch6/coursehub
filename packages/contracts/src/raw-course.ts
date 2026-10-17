@@ -33,8 +33,10 @@ export interface RawCourse {
   hasCertificate?: boolean;
   /** The course content can be taken for free (incl. "free to audit"). */
   isFree?: boolean;
-  /** Current price; null when the platform shows no price (free, subscription-only). */
+  /** Current price; null when the platform shows no price. */
   price?: Money | null;
+  /** `price` is a monthly subscription fee rather than a one-time purchase. */
+  subscription?: boolean;
   /** Price before discount, when the platform shows one. */
   listPrice?: Money | null;
   /** Self-paced vs. cohort with a start date. */
