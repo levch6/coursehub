@@ -63,6 +63,12 @@ export interface ScrapeErrorEntry {
   createdAt: string;
 }
 
+/** GET /admin/runs/:id */
+export interface ScrapeRunDetail {
+  run: ScrapeRunSummary;
+  errors: ScrapeErrorEntry[];
+}
+
 export interface UnmappedCategory {
   platform: string;
   name: string;
