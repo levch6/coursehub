@@ -5,7 +5,13 @@
 export type AppRole = 'api' | 'worker' | 'all';
 
 const ROLES: readonly AppRole[] = ['api', 'worker', 'all'];
-const REQUIRED = ['DATABASE_URL', 'REDIS_URL', 'ELASTICSEARCH_URL'] as const;
+const REQUIRED = [
+  'DATABASE_URL',
+  'REDIS_URL',
+  'ELASTICSEARCH_URL',
+  'JWT_ACCESS_SECRET',
+  'JWT_REFRESH_SECRET',
+] as const;
 
 /**
  * Loads `.env` from the app directory, then from the monorepo root.

@@ -1,5 +1,6 @@
 import type {
   CatalogFilters,
+  ComparedCourse,
   CourseDetail,
   CourseLevel,
   CourseListResponse,
@@ -9,7 +10,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository, type SelectQueryBuilder } from 'typeorm';
 import { escapeLike } from '../common/sql.js';
-import { toCourseCard, toCourseDetail } from './course.mapper.js';
+import {
+  toComparedCourse,
+  toCourseCard,
+  toCourseDetail,
+} from './course.mapper.js';
 import type { ListCoursesQuery } from './dto/list-courses.query.js';
 import { Course } from './entities/course.entity.js';
 import { Platform } from './entities/platform.entity.js';
@@ -88,6 +93,18 @@ export class CatalogService {
             .getMany()
         : [];
     return toCourseDetail(course, similar);
+  }
+
+  /** Courses for the comparison matrix, in the requested order. */
+  async compare(ids: number[]): Promise<ComparedCourse[]> {
+    const courses = await this.withRelations()
+      .where('c.id IN (:...ids)', { ids })
+      .getMany();
+    const byId = new Map(courses.map((c) => [c.id, c]));
+    return ids.flatMap((id) => {
+      const course = byId.get(id);
+      return course ? [toComparedCourse(course)] : [];
+    });
   }
 
   async filters(): Promise<CatalogFilters> {

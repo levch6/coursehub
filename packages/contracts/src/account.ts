@@ -1,0 +1,41 @@
+import type { CourseCard, CourseDetail } from './catalog.js';
+
+export const USER_ROLES = ['user', 'admin'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+/** How often price alerts are emailed. */
+export const NOTIFICATION_FREQUENCIES = [
+  'instant',
+  'daily',
+  'weekly',
+  'never',
+] as const;
+export type NotificationFrequency = (typeof NOTIFICATION_FREQUENCIES)[number];
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  fullName: string | null;
+  role: UserRole;
+  notifFrequency: NotificationFrequency;
+  /** ISO 8601. */
+  createdAt: string;
+}
+
+export interface WishlistEntry {
+  course: CourseCard;
+  /** ISO 8601. */
+  addedAt: string;
+  /** Price when the course was added: price alerts compare against it. */
+  basePriceUah: number | null;
+  alertEnabled: boolean;
+}
+
+export interface WishlistResponse {
+  items: WishlistEntry[];
+}
+
+/** Courses side by side in the comparison matrix. */
+export const COMPARE_LIMIT = 4;
+
+export type ComparedCourse = Omit<CourseDetail, 'similar'>;
