@@ -8,6 +8,7 @@ import { PlatformCategoryMap } from '../catalog/entities/platform-category-map.e
 import { Platform } from '../catalog/entities/platform.entity.js';
 import { ExchangeRate } from '../rates/entities/exchange-rate.entity.js';
 import { ScrapeError } from '../sync/entities/scrape-error.entity.js';
+import { ScrapeRunItem } from '../sync/entities/scrape-run-item.entity.js';
 import { ScrapeRun } from '../sync/entities/scrape-run.entity.js';
 import { PasswordResetToken } from '../users/entities/password-reset-token.entity.js';
 import { User } from '../users/entities/user.entity.js';
@@ -28,6 +29,7 @@ export const ENTITIES = [
   WishlistItem,
   Notification,
   ScrapeRun,
+  ScrapeRunItem,
   ScrapeError,
 ];
 

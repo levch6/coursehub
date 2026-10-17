@@ -162,6 +162,10 @@ export class Course {
   @Column('timestamptz', { default: () => 'now()' })
   lastSeenAt: Date;
 
+  /** Successful syncs in a row that did not see the course. */
+  @Column('int', { default: 0 })
+  missedRuns: number;
+
   /** Not seen by the last syncs; hidden from the catalog, never deleted. */
   @Column('boolean', { default: false })
   isStale: boolean;
