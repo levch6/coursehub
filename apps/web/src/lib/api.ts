@@ -1,5 +1,6 @@
 import type {
   CatalogFilters,
+  ComparedCourse,
   CourseDetail,
   CourseListResponse,
   SearchResponse,
@@ -33,3 +34,6 @@ export const searchCourses = (query: URLSearchParams) =>
 export const getCourse = (id: number) => get<CourseDetail>(`/courses/${id}`);
 
 export const getFilters = () => getOrThrow<CatalogFilters>('/courses/filters');
+
+export const getCompared = (ids: number[]) =>
+  getOrThrow<ComparedCourse[]>(`/courses/compare?ids=${ids.join(',')}`);

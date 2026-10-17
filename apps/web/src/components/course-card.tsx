@@ -1,11 +1,22 @@
 import type { CourseCard as Course } from '@coursehub/contracts';
 import Link from 'next/link';
 import { formatHours, languageLabel, LEVEL_LABELS } from '@/lib/format';
+import { getViewer } from '@/lib/session';
+import { CompareToggle } from './compare';
 import { CoursePrice } from './course-price';
 import { PlatformBadge } from './platform-badge';
 import { Rating } from './rating';
+import { WishlistButton } from './wishlist-button';
 
-export function CourseCard({ course }: { course: Course }) {
+export function CourseCard({
+  course,
+  saved,
+  loggedIn,
+}: {
+  course: Course;
+  saved: boolean;
+  loggedIn: boolean;
+}) {
   const facts = [
     course.level && LEVEL_LABELS[course.level],
     course.durationHours !== null && formatHours(course.durationHours),
@@ -37,18 +48,33 @@ export function CourseCard({ course }: { course: Course }) {
       {facts.length > 0 && (
         <p className="mt-2 text-xs text-muted">{facts.join(' · ')}</p>
       )}
-      <div className="mt-auto pt-4">
+      <div className="mt-auto flex items-end justify-between gap-2 pt-4">
         <CoursePrice course={course} />
+        <div className="flex shrink-0 gap-1.5">
+          <CompareToggle courseId={course.id} />
+          <WishlistButton
+            courseId={course.id}
+            saved={saved}
+            loggedIn={loggedIn}
+          />
+        </div>
       </div>
     </article>
   );
 }
 
-export function CourseGrid({ courses }: { courses: Course[] }) {
+/** Knows the visitor (once per request) to mark saved courses. */
+export async function CourseGrid({ courses }: { courses: Course[] }) {
+  const { user, savedIds } = await getViewer();
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {courses.map((course) => (
-        <CourseCard key={course.id} course={course} />
+        <CourseCard
+          key={course.id}
+          course={course}
+          saved={savedIds.has(course.id)}
+          loggedIn={user !== null}
+        />
       ))}
     </div>
   );
