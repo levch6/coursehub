@@ -1,0 +1,145 @@
+import type { RawCourse } from '@coursehub/contracts';
+import type { ConfigService } from '@nestjs/config';
+import type { DataSource } from 'typeorm';
+import { commitCourses } from '../catalog/catalog-writer.js';
+import { Course } from '../catalog/entities/course.entity.js';
+import { Platform } from '../catalog/entities/platform.entity.js';
+import type { Mail, MailService } from '../mail/mail.service.js';
+import { normalizeCourse } from '../normalization/index.js';
+import { createTestDataSource, resetDatabase } from '../test/test-database.js';
+import { User } from '../users/entities/user.entity.js';
+import { Notification } from '../wishlist/entities/notification.entity.js';
+import { WishlistItem } from '../wishlist/entities/wishlist-item.entity.js';
+import { AlertsService } from './alerts.service.js';
+
+const course = (price: number): RawCourse => ({
+  externalId: 'python',
+  url: 'https://example.org/python',
+  title: 'Python Bootcamp',
+  price: { amount: price, currency: 'UAH' },
+  scrapedAt: '2026-10-17T00:00:00.000Z',
+  raw: {},
+});
+
+describe('price alerts (PostgreSQL)', () => {
+  let ds: DataSource;
+  let alerts: AlertsService;
+  let sent: Mail[];
+  let platformId: number;
+  let courseId: number;
+
+  beforeAll(async () => {
+    ds = await createTestDataSource();
+  });
+  afterAll(() => ds.destroy());
+
+  /** A sync of the platform with the given price; returns ids with a price change. */
+  const sync = async (price: number) =>
+    (
+      await ds.transaction((manager) =>
+        commitCourses(
+          manager,
+          platformId,
+          [normalizeCourse(course(price), {})],
+          {
+            seenAt: new Date(),
+            markMissing: false,
+          },
+        ),
+      )
+    ).priceChangedIds;
+
+  const subscribe = async (
+    email: string,
+    notifFrequency: User['notifFrequency'],
+    alertEnabled = true,
+  ) => {
+    const user = await ds
+      .getRepository(User)
+      .save({ email, passwordHash: 'x', notifFrequency });
+    await ds.getRepository(WishlistItem).save({
+      userId: user.id,
+      courseId,
+      basePriceUah: 1000,
+      alertEnabled,
+    });
+    return user;
+  };
+
+  beforeEach(async () => {
+    await resetDatabase(ds);
+    sent = [];
+    const mail = {
+      send: async (m: Mail) => {
+        sent.push(m);
+      },
+    } as unknown as MailService;
+    const config = {
+      get: () => 'http://localhost:3000',
+    } as unknown as ConfigService;
+    alerts = new AlertsService(ds, mail, config);
+    platformId = (
+      await ds.getRepository(Platform).save({
+        code: 'demo',
+        name: 'Demo',
+        baseUrl: 'https://example.org',
+        parseType: 'api',
+      })
+    ).id;
+    await sync(1000);
+    courseId = (await ds.getRepository(Course).findOneByOrFail({ platformId }))
+      .id;
+  });
+
+  it('control example: saved → price drops on sync → notification and email', async () => {
+    await subscribe('olena@example.com', 'instant');
+
+    const changed = await sync(700);
+    expect(changed).toEqual([courseId]);
+    expect(await alerts.checkPriceDrops(changed)).toBe(1);
+
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({
+      to: 'olena@example.com',
+      subject: 'Ціна знизилась: Python Bootcamp',
+    });
+    // Intl groups thousands with a narrow no-break space
+    expect(sent[0].text.replace(/\s/g, ' ')).toContain('1 000 ₴ → 700 ₴');
+    expect(sent[0].text).toContain('Курс з вашого обраного подешевшав');
+    expect(sent[0].text).toContain(`http://localhost:3000/courses/${courseId}`);
+    const notification = await ds
+      .getRepository(Notification)
+      .findOneByOrFail({});
+    expect(notification.sentAt).toBeInstanceOf(Date);
+  });
+
+  it('does not repeat an alert for the same price, but reports a further drop', async () => {
+    await subscribe('olena@example.com', 'instant');
+    await alerts.checkPriceDrops(await sync(700));
+    expect(await alerts.checkPriceDrops([courseId])).toBe(0);
+
+    await alerts.checkPriceDrops(await sync(500));
+    expect(sent.map((m) => m.subject)).toHaveLength(2);
+  });
+
+  it('ignores a price still above the price when saved, and disabled alerts', async () => {
+    await subscribe('quiet@example.com', 'instant', false);
+    await subscribe('olena@example.com', 'instant');
+    expect(await alerts.checkPriceDrops(await sync(1200))).toBe(0);
+    expect(await alerts.checkPriceDrops(await sync(900))).toBe(1);
+    expect(sent.map((m) => m.to)).toEqual(['olena@example.com']);
+  });
+
+  it('collects alerts for digest subscribers until their digest runs', async () => {
+    await subscribe('daily@example.com', 'daily');
+    await subscribe('never@example.com', 'never');
+    await alerts.checkPriceDrops(await sync(800));
+    expect(sent).toHaveLength(0);
+
+    expect(await alerts.sendDue('weekly')).toBe(0);
+    expect(await alerts.sendDue('daily')).toBe(1);
+    expect(sent[0].to).toBe('daily@example.com');
+    // the digest is sent once
+    expect(await alerts.sendDue('daily')).toBe(0);
+  });
+});

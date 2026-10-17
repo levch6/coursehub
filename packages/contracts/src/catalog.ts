@@ -107,6 +107,16 @@ export interface CourseDetail extends CourseInfo {
   alsoOn: CourseCard[];
 }
 
+/** A price snapshot: written whenever the platform changes the price. */
+export interface PricePoint {
+  /** ISO 8601. */
+  capturedAt: string;
+  /** UAH at the NBU rate of that day; 0 for a free course. */
+  priceUah: number | null;
+  priceOriginal: number | null;
+  currency: string | null;
+}
+
 export interface CourseListResponse {
   items: CourseCard[];
   total: number;

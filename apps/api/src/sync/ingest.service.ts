@@ -14,6 +14,7 @@ import {
   type NormalizedCourse,
 } from '../normalization/index.js';
 import { RatesService } from '../rates/rates.service.js';
+import { AlertsQueue } from '../alerts/alerts.queue.js';
 import { SearchIndexQueue } from '../search/search-index.queue.js';
 import { ScrapeError } from './entities/scrape-error.entity.js';
 import { ScrapeRunItem } from './entities/scrape-run-item.entity.js';
@@ -38,6 +39,7 @@ export class IngestService {
     private readonly dataSource: DataSource,
     private readonly rates: RatesService,
     private readonly searchIndex: SearchIndexQueue,
+    private readonly alerts: AlertsQueue,
   ) {}
 
   async handleBatch(batch: IngestBatch): Promise<IngestResult> {
@@ -133,29 +135,51 @@ export class IngestService {
       run.receivedBatches.length >= run.batchesTotal
     ) {
       const finished = await this.finalize(runId);
-      if (finished?.status === 'ok') await this.reindex(finished.platformId);
+      if (finished?.run.status === 'ok') {
+        await this.afterCommit(
+          finished.run.platformId,
+          finished.priceChangedIds,
+        );
+      }
     }
   }
 
-  /** Search catches up asynchronously; the catalog is already committed. */
-  private async reindex(platformId: number): Promise<void> {
-    try {
-      await this.searchIndex.reindexPlatform(platformId);
-    } catch (error) {
-      this.logger.error(
-        `search reindex of platform ${platformId} not scheduled: ${errorMessage(error)}`,
+  /**
+   * Search and price alerts catch up asynchronously; the catalog is already
+   * committed, so a failure to schedule them is logged, not fatal.
+   */
+  private async afterCommit(
+    platformId: number,
+    priceChangedIds: number[],
+  ): Promise<void> {
+    await this.searchIndex
+      .reindexPlatform(platformId)
+      .catch((error) =>
+        this.logger.error(
+          `search reindex of platform ${platformId} not scheduled: ${errorMessage(error)}`,
+        ),
       );
-    }
+    await this.alerts
+      .checkPrices(priceChangedIds)
+      .catch((error) =>
+        this.logger.error(
+          `price alert check not scheduled: ${errorMessage(error)}`,
+        ),
+      );
   }
 
   /** Writes the staged courses to the catalog if the run passes the checks. */
-  async finalize(runId: string): Promise<ScrapeRun | null> {
+  async finalize(
+    runId: string,
+  ): Promise<{ run: ScrapeRun; priceChangedIds: number[] } | null> {
     return this.dataSource.transaction(async (manager) => {
       const run = await manager.findOne(ScrapeRun, {
         where: { id: runId },
         lock: { mode: 'pessimistic_write' },
       });
-      if (run?.status !== 'running') return run;
+      if (!run) return null;
+      if (run.status !== 'running') return { run, priceChangedIds: [] };
+      let priceChangedIds: number[] = [];
 
       const staged = await manager.findBy(ScrapeRunItem, { runId });
       const activeBefore = await manager.countBy(Course, {
@@ -177,6 +201,7 @@ export class IngestService {
           staged.map((item) => item.data),
           { seenAt: finishedAt, markMissing: true },
         );
+        priceChangedIds = result.priceChangedIds;
         run.status = 'ok';
         run.created = result.created;
         run.updated = result.updated;
@@ -198,7 +223,7 @@ export class IngestService {
       run.finishedAt = finishedAt;
       await manager.save(run);
       await manager.delete(ScrapeRunItem, { runId });
-      return run;
+      return { run, priceChangedIds };
     });
   }
 }

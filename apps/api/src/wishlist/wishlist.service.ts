@@ -2,6 +2,7 @@ import type { WishlistEntry } from '@coursehub/contracts';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { toCourseCard } from '../catalog/course.mapper.js';
+import { priceHistories } from '../catalog/price-history.js';
 import { Course } from '../catalog/entities/course.entity.js';
 import { WishlistItem } from './entities/wishlist-item.entity.js';
 
@@ -19,11 +20,16 @@ export class WishlistService {
       relations: { course: { platform: true, institution: true } },
       order: { addedAt: 'DESC' },
     });
+    const histories = await priceHistories(
+      this.dataSource,
+      items.map((item) => item.courseId),
+    );
     return items.map((item) => ({
       course: toCourseCard(item.course),
       addedAt: item.addedAt.toISOString(),
       basePriceUah: item.basePriceUah,
       alertEnabled: item.alertEnabled,
+      history: histories.get(item.courseId) ?? [],
     }));
   }
 

@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { AlertsModule } from '../alerts/alerts.module.js';
+import { AlertsProcessor } from '../alerts/alerts.processor.js';
 import { QueuesModule } from '../queues/queues.module.js';
 import { RatesModule } from '../rates/rates.module.js';
 import { RatesProcessor } from '../rates/rates.processor.js';
@@ -10,12 +12,19 @@ import { ScrapeEventsListener } from './scrape-events.listener.js';
 
 /** Queue consumers: loaded by the `worker` role only. */
 @Module({
-  imports: [QueuesModule, RatesModule, SyncModule, SearchIndexModule],
+  imports: [
+    QueuesModule,
+    RatesModule,
+    SyncModule,
+    SearchIndexModule,
+    AlertsModule,
+  ],
   providers: [
     IngestProcessor,
     ScrapeEventsListener,
     RatesProcessor,
     SearchProcessor,
+    AlertsProcessor,
   ],
 })
 export class WorkerModule {}
