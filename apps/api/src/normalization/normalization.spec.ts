@@ -204,6 +204,25 @@ describe('normalizeCourse', () => {
     expect(course).toMatchObject({ rating: 4.56, priceOriginal: 20 });
   });
 
+  it('rejects a price in a currency without an NBU rate', () => {
+    expect(() =>
+      normalizeCourse(
+        { ...raw, price: { amount: 10, currency: 'GBP' } },
+        rates,
+      ),
+    ).toThrow('немає курсу НБУ для GBP');
+    // UAH needs no rate
+    expect(
+      normalizeCourse({ ...raw, price: { amount: 300, currency: 'uah' } }, {}),
+    ).toMatchObject({ priceUah: 300, currency: 'UAH' });
+  });
+
+  it('rounds the number of ratings to a whole one', () => {
+    expect(
+      normalizeCourse({ ...raw, ratingsCount: 8921.6 }, rates).ratingsCount,
+    ).toBe(8922);
+  });
+
   it('rejects a currency that is not a three-letter code', () => {
     expect(() =>
       normalizeCourse(
