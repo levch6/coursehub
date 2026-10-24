@@ -135,7 +135,9 @@ services:
     restart: unless-stopped
     logging: *logging
     mem_limit: 256m
-    command: redis-server --appendonly yes --maxmemory-policy noeviction --requirepass ${REDIS_PASSWORD}
+    # maxmemory below the container limit: when full, BullMQ gets an error on
+    # write instead of the kernel killing Redis (an AOF rewrite forks the process)
+    command: redis-server --appendonly yes --maxmemory 192mb --maxmemory-policy noeviction --requirepass ${REDIS_PASSWORD}
     ports:
       # private address only: the scraper node reaches the queues through it
       - '${REDIS_PUBLISH:-127.0.0.1:6379}:6379'
@@ -161,8 +163,9 @@ services:
     environment:
       discovery.type: single-node
       xpack.security.enabled: 'false'
-      # Elasticsearch wants a fixed heap (Xms = Xmx)
-      ES_JAVA_OPTS: -Xms1g -Xmx1g
+      # a fixed heap (Xms = Xmx) of half the container limit: the other half is
+      # direct memory (heap/2 by default), metaspace and thread stacks
+      ES_JAVA_OPTS: -Xms768m -Xmx768m
       # indices are created by the app only: a write to a missing alias must fail,
       # not create an index with a guessed mapping under the alias name
       action.auto_create_index: 'false'

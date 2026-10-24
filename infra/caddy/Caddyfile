@@ -11,9 +11,10 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		-Server
 	}
-	# HSTS only for a real domain: on localhost it would pin https for every port
+	# HSTS only for a real domain: on localhost it would pin https for every port.
+	# ">" replaces the header after the response: helmet on /api sends its own
 	@public not host localhost
-	header @public Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	header @public >Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
 	handle /api/* {
 		reverse_proxy api:4000
