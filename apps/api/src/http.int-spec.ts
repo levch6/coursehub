@@ -87,7 +87,7 @@ describe('HTTP API (AppModule, role api)', () => {
     const { message } = (await res.json()) as { message: string[] };
     expect(message).toEqual(
       expect.arrayContaining([
-        'property role should not exist',
+        'Невідоме поле «role»',
         'Пароль має містити щонайменше 8 символів',
       ]),
     );
