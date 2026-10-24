@@ -11,7 +11,7 @@
     "start": "nest start",
     "start:prod": "node dist/main",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "oxlint src/",
+    "lint": "oxlint src/ --deny-warnings",
     "test": "vitest run",
     "test:watch": "vitest"
   },
