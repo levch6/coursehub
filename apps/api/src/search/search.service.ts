@@ -46,7 +46,7 @@ const isUnavailable = (error: unknown) =>
       error.statusCode === 429 ||
       (error.statusCode ?? 0) >= 500));
 
-/** Any other 4xx means our request is wrong: a client error, not a 500. */
+/** Any other 4xx (checked after isUnavailable) means our request is wrong: a 400, not a 500. */
 const isBadRequest = (error: unknown) =>
   error instanceof errors.ResponseError &&
   (error.statusCode ?? 0) >= 400 &&
@@ -94,13 +94,16 @@ export class SearchService {
         categories,
       );
     } catch (error) {
+      // first: a missing index (404) or an overloaded node (429) is a 4xx too
+      if (isUnavailable(error)) {
+        this.logger.warn(`search falls back to SQL: ${String(error)}`);
+        return this.searchSql(query, selectedInstitutions, categories);
+      }
       if (isBadRequest(error)) {
         this.logger.error(`search request rejected by ES: ${String(error)}`);
         throw new BadRequestException('Некоректний пошуковий запит');
       }
-      if (!isUnavailable(error)) throw error;
-      this.logger.warn(`search falls back to SQL: ${String(error)}`);
-      return this.searchSql(query, selectedInstitutions, categories);
+      throw error;
     }
   }
 
