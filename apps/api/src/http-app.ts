@@ -1,7 +1,8 @@
-import { ValidationPipe } from '@nestjs/common';
+import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
+import { validationMessages } from './common/validation-messages.js';
 
 /** HTTP setup shared by main.ts and the HTTP tests: what the tests check is what runs. */
 export function configureHttpApp(app: NestExpressApplication): void {
@@ -15,6 +16,8 @@ export function configureHttpApp(app: NestExpressApplication): void {
       transform: true,
       whitelist: true,
       forbidNonWhitelisted: true,
+      exceptionFactory: (errors) =>
+        new BadRequestException(validationMessages(errors)),
     }),
   );
 }
