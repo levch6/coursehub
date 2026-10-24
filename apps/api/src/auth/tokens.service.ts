@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { UserRole } from '@coursehub/contracts';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -19,6 +20,10 @@ export interface RefreshPayload {
   /** users.token_version at issue time. */
   ver: number;
   remember: boolean;
+  /** Token id: the server remembers spent and revoked ones. */
+  jti: string;
+  /** Expiry (seconds since epoch), set by the JWT library. */
+  exp?: number;
 }
 
 export interface IssuedTokens {
@@ -49,6 +54,7 @@ export class TokensService {
           sub: user.id,
           ver: user.tokenVersion,
           remember,
+          jti: randomUUID(),
         } satisfies RefreshPayload,
         {
           secret: this.secret('JWT_REFRESH_SECRET'),

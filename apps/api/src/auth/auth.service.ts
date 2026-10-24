@@ -3,6 +3,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -17,18 +18,24 @@ import {
   timingSafeDummyCheck,
   verifyPassword,
 } from './password.js';
+import { RefreshTokenStore } from './refresh-token.store.js';
 import { TokensService, type IssuedTokens } from './tokens.service.js';
 
 const sha256 = (value: string) =>
   createHash('sha256').update(value).digest('hex');
 
+const SESSION_ENDED = 'Сесія завершилась, увійдіть знову';
+
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly dataSource: DataSource,
     private readonly tokens: TokensService,
     private readonly mail: MailService,
     private readonly config: ConfigService,
+    private readonly refreshTokens: RefreshTokenStore,
   ) {}
 
   private get users() {
@@ -69,17 +76,52 @@ export class AuthService {
     };
   }
 
-  /** Rotates the refresh token; tokens issued before a password change are rejected. */
+  /**
+   * Rotates the refresh token. Rejected: tokens issued before a password change,
+   * revoked by logging out, or spent earlier (after a short grace window). A
+   * spent token coming back means someone else holds a copy, so every session
+   * of the user ends (refresh token reuse detection, as in RFC 9700).
+   */
   async refresh(refreshToken: string | undefined): Promise<IssuedTokens> {
     if (!refreshToken) throw new UnauthorizedException('Потрібно увійти');
     const payload = await this.tokens
       .verifyRefresh(refreshToken)
       .catch(() => null);
     const user = payload && (await this.users.findOneBy({ id: payload.sub }));
-    if (!payload || !user || user.tokenVersion !== payload.ver) {
-      throw new UnauthorizedException('Сесія завершилась, увійдіть знову');
+    // tokens from before the jti existed cannot be tracked: sign in again
+    if (
+      !payload?.jti ||
+      !payload.exp ||
+      !user ||
+      user.tokenVersion !== payload.ver
+    ) {
+      throw new UnauthorizedException(SESSION_ENDED);
+    }
+    const use = await this.refreshTokens.use(payload.jti, payload.exp);
+    if (use === 'reused') {
+      await this.users.increment({ id: user.id }, 'tokenVersion', 1);
+      this.logger.warn(
+        `refresh token of user ${user.id} reused: all sessions ended`,
+      );
+    }
+    if (use === 'reused' || use === 'revoked') {
+      throw new UnauthorizedException(SESSION_ENDED);
     }
     return this.tokens.issue(user, payload.remember);
+  }
+
+  /** Revokes the refresh token of this session (other sessions stay signed in). */
+  async logout(refreshToken: string | undefined): Promise<void> {
+    const payload =
+      refreshToken &&
+      (await this.tokens.verifyRefresh(refreshToken).catch(() => null));
+    if (!payload || !payload.jti || !payload.exp) return;
+    // the cookies are cleared anyway: an outage must not keep the user signed in here
+    await this.refreshTokens
+      .revoke(payload.jti, payload.exp)
+      .catch((error: unknown) =>
+        this.logger.warn(`refresh token not revoked: ${String(error)}`),
+      );
   }
 
   /** Always succeeds from the outside: whether the email is registered is not revealed. */
