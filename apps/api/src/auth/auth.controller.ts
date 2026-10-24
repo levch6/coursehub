@@ -80,10 +80,16 @@ export class AuthController {
     }
   }
 
+  /** Revokes the refresh token on the server: a copy of the cookie stops working too. */
   @Post('logout')
   @HttpCode(204)
-  logout(@Res({ passthrough: true }) res: Response): void {
+  async logout(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const cookies = req.cookies as Record<string, string> | undefined;
     clearAuthCookies(res, this.secure);
+    await this.auth.logout(cookies?.[REFRESH_COOKIE]);
   }
 
   @Post('forgot-password')

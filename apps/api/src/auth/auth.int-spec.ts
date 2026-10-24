@@ -1,12 +1,15 @@
 import { UnauthorizedException } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import { Redis } from 'ioredis';
 import type { DataSource } from 'typeorm';
+import { loadEnvFiles } from '../config/env.js';
 import type { Mail, MailService } from '../mail/mail.service.js';
 import { createTestDataSource, resetDatabase } from '../test/test-database.js';
 import { PasswordResetToken } from '../users/entities/password-reset-token.entity.js';
 import { User } from '../users/entities/user.entity.js';
 import { AuthService } from './auth.service.js';
+import { RefreshTokenStore } from './refresh-token.store.js';
 import { TokensService } from './tokens.service.js';
 
 const config = {
@@ -15,27 +18,43 @@ const config = {
   getOrThrow: (key: string) => `test-${key}`,
 } as unknown as ConfigService;
 
-describe('auth (PostgreSQL)', () => {
+describe('auth (PostgreSQL + Redis)', () => {
   let ds: DataSource;
+  let redis: Redis;
   let auth: AuthService;
   let tokens: TokensService;
   let sent: Mail[];
+  let mail: MailService;
+  /** The same service with no grace window: any second use is a reuse. */
+  const strict = () =>
+    new AuthService(ds, tokens, mail, config, new RefreshTokenStore(redis, 0));
 
   beforeAll(async () => {
+    loadEnvFiles();
     ds = await createTestDataSource();
+    redis = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379');
   });
-  afterAll(() => ds.destroy());
+  afterAll(async () => {
+    await redis.quit();
+    await ds.destroy();
+  });
 
   beforeEach(async () => {
     await resetDatabase(ds);
     sent = [];
     tokens = new TokensService(new JwtService(), config);
-    const mail = {
+    mail = {
       send: async (m: Mail) => {
         sent.push(m);
       },
     } as unknown as MailService;
-    auth = new AuthService(ds, tokens, mail, config);
+    auth = new AuthService(
+      ds,
+      tokens,
+      mail,
+      config,
+      new RefreshTokenStore(redis),
+    );
   });
 
   const register = () =>
@@ -82,6 +101,44 @@ describe('auth (PostgreSQL)', () => {
     await expect(auth.refresh('garbage')).rejects.toBeInstanceOf(
       UnauthorizedException,
     );
+  });
+
+  it('lets parallel requests of one page refresh with the same token', async () => {
+    const { tokens: first } = await register();
+    await expect(auth.refresh(first.refresh)).resolves.toBeDefined();
+    await expect(auth.refresh(first.refresh)).resolves.toBeDefined();
+  });
+
+  it('ends every session when a spent refresh token comes back', async () => {
+    const { user, tokens: stolen } = await register();
+    const rotated = await strict().refresh(stolen.refresh);
+
+    // the copy is used after the owner's session has rotated it
+    await expect(strict().refresh(stolen.refresh)).rejects.toThrow(
+      'Сесія завершилась, увійдіть знову',
+    );
+    const after = await ds.getRepository(User).findOneByOrFail({ id: user.id });
+    expect(after.tokenVersion).toBe(1);
+    // the owner's fresh token is ended too: the thief may have rotated first
+    await expect(auth.refresh(rotated.refresh)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+  });
+
+  it('revokes the refresh token on logout, leaving other sessions alone', async () => {
+    const { user, tokens: here } = await register();
+    const { tokens: elsewhere } = await auth.login({
+      email: user.email,
+      password: 'secret123',
+    });
+
+    await auth.logout(here.refresh);
+    await expect(auth.refresh(here.refresh)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+    await expect(auth.refresh(elsewhere.refresh)).resolves.toBeDefined();
+    const after = await ds.getRepository(User).findOneByOrFail({ id: user.id });
+    expect(after.tokenVersion).toBe(0);
   });
 
   it('resets the password by an emailed one-time link and ends other sessions', async () => {
