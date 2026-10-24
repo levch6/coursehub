@@ -15,6 +15,7 @@ import { User } from './users/entities/user.entity.js';
 /**
  * The real API module graph over HTTP (test database, local Redis and
  * Elasticsearch): guards, cookies, validation and rate limits as deployed.
+ * Every case signs up its own user, so the cases do not depend on each other.
  */
 describe('HTTP API (AppModule, role api)', () => {
   let ds: DataSource;
@@ -41,12 +42,25 @@ describe('HTTP API (AppModule, role api)', () => {
     await ds.destroy();
   });
 
-  const call = (method: string, path: string, body?: object, cookie = '') =>
+  const call = (
+    method: string,
+    path: string,
+    {
+      body,
+      cookie,
+      headers,
+    }: {
+      body?: object;
+      cookie?: string;
+      headers?: Record<string, string>;
+    } = {},
+  ) =>
     fetch(`${base}${path}`, {
       method,
       headers: {
         ...(body && { 'content-type': 'application/json' }),
         ...(cookie && { cookie }),
+        ...headers,
       },
       body: body && JSON.stringify(body),
     });
@@ -56,32 +70,37 @@ describe('HTTP API (AppModule, role api)', () => {
       .getSetCookie()
       .map((c) => c.split(';')[0])
       .join('; ');
+  const setCookie = (res: Response, name: string) =>
+    res.headers.getSetCookie().find((c) => c.startsWith(`${name}=`))!;
+  const cookieValue = (res: Response, name: string) =>
+    setCookie(res, name)
+      .split(';')[0]
+      .slice(name.length + 1);
 
-  let userCookie = '';
-
-  it('signs up with httpOnly, SameSite=Lax session cookies', async () => {
+  let users = 0;
+  /** A new account, signed in: its email and session cookies. */
+  async function signUp() {
+    const email = `user${++users}@example.com`;
     const res = await call('POST', '/auth/register', {
-      email: 'olena@example.com',
-      password: 'secret123',
+      body: { email, password: 'secret123' },
     });
     expect(res.status).toBe(201);
-    const [access, refresh] = ['access_token', 'refresh_token'].map((name) =>
-      res.headers.getSetCookie().find((c) => c.startsWith(name))!,
-    );
-    for (const cookie of [access, refresh]) {
-      expect(cookie).toMatch(/HttpOnly/i);
-      expect(cookie).toMatch(/SameSite=Lax/i);
+    return { email, res, cookie: cookiesOf(res) };
+  }
+
+  it('signs up with httpOnly, SameSite=Lax session cookies', async () => {
+    const { res } = await signUp();
+    for (const name of ['access_token', 'refresh_token']) {
+      expect(setCookie(res, name)).toMatch(/HttpOnly/i);
+      expect(setCookie(res, name)).toMatch(/SameSite=Lax/i);
     }
     // without "remember me" the refresh token lives until the browser closes
-    expect(refresh).not.toMatch(/Max-Age|Expires/i);
-    userCookie = cookiesOf(res);
+    expect(setCookie(res, 'refresh_token')).not.toMatch(/Max-Age|Expires/i);
   });
 
   it('rejects unknown fields and answers validation errors in Ukrainian', async () => {
     const res = await call('POST', '/auth/register', {
-      email: 'x@example.com',
-      password: 'short',
-      role: 'admin',
+      body: { email: 'x@example.com', password: 'short', role: 'admin' },
     });
     expect(res.status).toBe(400);
     const { message } = (await res.json()) as { message: string[] };
@@ -94,56 +113,76 @@ describe('HTTP API (AppModule, role api)', () => {
   });
 
   it('asks to sign in without a session', async () => {
+    const { cookie } = await signUp();
     const res = await call('GET', '/me');
     expect(res.status).toBe(401);
     expect(await res.json()).toMatchObject({ message: 'Потрібно увійти' });
-    expect((await call('GET', '/me', undefined, userCookie)).status).toBe(200);
+    expect((await call('GET', '/me', { cookie })).status).toBe(200);
   });
 
   it('keeps the admin API closed to a regular user, open to an admin', async () => {
-    expect(
-      (await call('GET', '/admin/dashboard', undefined, userCookie)).status,
-    ).toBe(403);
+    const { email, cookie } = await signUp();
+    expect((await call('GET', '/admin/dashboard', { cookie })).status).toBe(
+      403,
+    );
     expect((await call('GET', '/admin/dashboard')).status).toBe(401);
 
-    await ds
-      .getRepository(User)
-      .update({ email: 'olena@example.com' }, { role: 'admin' });
+    await ds.getRepository(User).update({ email }, { role: 'admin' });
     // the role is in the token: it takes a new sign-in
     const login = await call('POST', '/auth/login', {
-      email: 'olena@example.com',
-      password: 'secret123',
+      body: { email, password: 'secret123' },
     });
-    const admin = cookiesOf(login);
     expect(
-      (await call('GET', '/admin/dashboard', undefined, admin)).status,
+      (await call('GET', '/admin/dashboard', { cookie: cookiesOf(login) }))
+        .status,
     ).toBe(200);
   });
 
   it('clears the cookies of a dead session on refresh', async () => {
-    const res = await call(
-      'POST',
-      '/auth/refresh',
-      undefined,
-      'refresh_token=forged',
-    );
+    const res = await call('POST', '/auth/refresh', {
+      cookie: 'refresh_token=forged',
+    });
     expect(res.status).toBe(401);
     expect(res.headers.getSetCookie().join()).toMatch(/refresh_token=;/);
   });
 
+  it('logs out on the server: a copy of the refresh cookie stops working', async () => {
+    const { res } = await signUp();
+    const refresh = `refresh_token=${cookieValue(res, 'refresh_token')}`;
+    expect(
+      (await call('POST', '/auth/logout', { cookie: refresh })).status,
+    ).toBe(204);
+    expect(
+      (await call('POST', '/auth/refresh', { cookie: refresh })).status,
+    ).toBe(401);
+  });
+
+  it('rejects a write sent by a page of another site', async () => {
+    const login = (headers: Record<string, string>) =>
+      call('POST', '/auth/login', {
+        body: { email: 'nobody@example.com', password: 'secret123' },
+        headers,
+      });
+    const crossSite = await login({ 'sec-fetch-site': 'cross-site' });
+    expect(crossSite.status).toBe(403);
+    expect(await crossSite.json()).toMatchObject({
+      message: 'Запит з іншого сайту відхилено',
+    });
+    expect((await login({ origin: 'https://evil.example' })).status).toBe(403);
+    // the same request from our own page reaches the route
+    expect((await login({ 'sec-fetch-site': 'same-origin' })).status).toBe(401);
+  });
+
   it('limits password change attempts per user', async () => {
+    const { cookie } = await signUp();
     const attempt = () =>
-      call(
-        'POST',
-        '/me/password',
-        { currentPassword: 'wrong-one1', newPassword: 'another123' },
-        userCookie,
-      );
+      call('POST', '/me/password', {
+        body: { currentPassword: 'wrong-one1', newPassword: 'another123' },
+        cookie,
+      });
     const statuses: number[] = [];
     for (let i = 0; i < 6; i++) statuses.push((await attempt()).status);
-    expect(statuses.slice(0, 5).every((s) => s === 400 || s === 401)).toBe(
-      true,
-    );
-    expect(statuses[5]).toBe(429);
+    // a wrong current password is a 400; the sixth attempt in a minute is refused
+    expect(statuses).toEqual([400, 400, 400, 400, 400, 429]);
   });
 });
