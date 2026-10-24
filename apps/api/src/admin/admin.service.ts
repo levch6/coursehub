@@ -2,7 +2,6 @@ import {
   SCRAPER_HEARTBEAT_KEY,
   type AdminDashboard,
   type AdminPlatform,
-  type ScrapeErrorEntry,
   type ScrapeRunDetail,
   type ScrapeRunSummary,
   type ScraperHeartbeat,
