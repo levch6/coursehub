@@ -28,5 +28,11 @@
   },
   "devDependencies": {
     "prettier": "^3.9.10"
+  },
+  "pnpm": {
+    "overrides": {
+      "body-parser": "^2.4.0",
+      "multer": "^2.5.0"
+    }
   }
 }
