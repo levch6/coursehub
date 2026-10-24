@@ -218,6 +218,19 @@ describe('search (PostgreSQL + Elasticsearch)', () => {
     }
   });
 
+  it('falls back to SQL while the index does not exist yet', async () => {
+    // the first start: the API answers before the worker has built the index
+    const noIndex = new SearchService(
+      es,
+      `${ALIAS}-missing`,
+      ds,
+      new CatalogService(ds.getRepository(Course), ds.getRepository(Platform)),
+    );
+    const result = await noIndex.search({ q: 'Python', page: 1, pageSize: 24 });
+    expect(result.degraded).toBe(true);
+    expect(result.total).toBe(2);
+  });
+
   it('drops stale courses from the index on a platform reindex', async () => {
     await ds
       .getRepository(Course)
