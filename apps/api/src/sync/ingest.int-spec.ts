@@ -225,6 +225,16 @@ describe('sync pipeline (PostgreSQL)', () => {
     expect(error.message).toMatch(/^Нормалізація: невідомий код валюти/);
   });
 
+  it('records a currency without an NBU rate as an error of that course', async () => {
+    const run = await sync([
+      ...courses(4),
+      course(5, { price: { amount: 5, currency: 'GBP' } }),
+    ]);
+    expect(run).toMatchObject({ status: 'ok', created: 4, errorsCount: 1 });
+    const [error] = await ds.getRepository(ScrapeError).find();
+    expect(error.message).toBe('Нормалізація: немає курсу НБУ для GBP');
+  });
+
   it('updates on a repeated run instead of duplicating', async () => {
     await sync(courses(5));
     const repeated = await sync(courses(5));

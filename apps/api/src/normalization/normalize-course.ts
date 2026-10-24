@@ -64,6 +64,11 @@ export function normalizeCourse(
   if (currency !== null && !/^[A-Z]{3}$/.test(currency)) {
     throw new Error(`невідомий код валюти "${raw.price!.currency}"`);
   }
+  // no rate means no price in UAH: saved now, the course would enter wishlists
+  // without a base price and its alerts would never fire
+  if (currency !== null && currency !== 'UAH' && !rates[currency]) {
+    throw new Error(`немає курсу НБУ для ${currency}`);
+  }
 
   const instructors = cleanList(raw.instructors);
   const accessType = accessTypeOf(raw);
@@ -85,7 +90,11 @@ export function normalizeCourse(
     durationHours: parseDurationHours(raw.durationText),
     durationText: clean(raw.durationText),
     rating,
-    ratingsCount: rating !== null ? (raw.ratingsCount ?? null) : null,
+    // an int column: a fractional count from a source would read back as a change
+    ratingsCount:
+      rating !== null && raw.ratingsCount !== undefined && raw.ratingsCount >= 0
+        ? Math.round(raw.ratingsCount)
+        : null,
     instructors,
     institution: clean(raw.institution),
     imageUrl: clean(raw.imageUrl),
