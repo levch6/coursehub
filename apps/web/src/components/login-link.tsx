@@ -8,7 +8,14 @@ export function LoginLink() {
   const pathname = usePathname();
   const params = useSearchParams();
   const here = params.size > 0 ? `${pathname}?${params}` : pathname;
-  const stay = ['/', '/login', '/register'].includes(pathname);
+  // no way back to the account pages: a reset link carries its token in the URL
+  const stay = [
+    '/',
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/reset-password',
+  ].includes(pathname);
   return (
     <Link
       href={stay ? '/login' : `/login?next=${encodeURIComponent(here)}`}

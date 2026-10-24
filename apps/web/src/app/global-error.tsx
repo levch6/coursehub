@@ -1,10 +1,25 @@
 'use client';
 
+import { useEffect } from 'react';
+
 /**
  * An error in the root layout itself: this page replaces the whole document,
  * without the app's styles, so it carries its own.
  */
-export default function GlobalError({ retry }: { retry: () => void }) {
+export default function GlobalError({
+  error,
+  retry,
+}: {
+  error: unknown;
+  retry: () => void;
+}) {
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+  // the server logs the error under this id
+  const digest =
+    error instanceof Error && 'digest' in error ? String(error.digest) : null;
+
   return (
     <html lang="uk">
       <body
@@ -41,6 +56,11 @@ export default function GlobalError({ retry }: { retry: () => void }) {
           >
             Спробувати ще раз
           </button>
+          {digest && (
+            <p style={{ marginTop: 16, fontSize: 12, color: '#6b6b76' }}>
+              Код помилки: {digest}
+            </p>
+          )}
         </main>
       </body>
     </html>
