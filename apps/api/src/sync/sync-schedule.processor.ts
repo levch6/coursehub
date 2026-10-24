@@ -31,10 +31,22 @@ export class SyncScheduleProcessor
     super();
   }
 
-  /** Brings the schedulers in line with the platforms table. */
+  /**
+   * Brings the schedulers in line with the platforms table. One bad cron
+   * expression (edited by hand in the database) skips that platform's schedule
+   * instead of stopping the worker.
+   */
   async onApplicationBootstrap(): Promise<void> {
     const platforms = await this.dataSource.getRepository(Platform).find();
-    for (const platform of platforms) await this.schedules.apply(platform);
+    for (const platform of platforms) {
+      try {
+        await this.schedules.apply(platform);
+      } catch (error) {
+        this.logger.error(
+          `schedule of ${platform.code} not applied ("${platform.cronExpr}"): ${String(error)}`,
+        );
+      }
+    }
   }
 
   async process(job: Job<ScheduledSyncJob>): Promise<string | null> {
