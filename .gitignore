@@ -39,5 +39,8 @@ CLAUDE.md
 # architecture notes: kept local for now
 /ARCHITECTURE.md
 
+# results of pnpm check:sources
+sources-*.json
+
 # database dumps (docker-compose.prod.yml backup service)
 backups/

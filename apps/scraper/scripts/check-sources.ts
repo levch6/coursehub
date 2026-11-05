@@ -11,6 +11,7 @@
  */
 import { writeFile } from 'node:fs/promises';
 import { hostname } from 'node:os';
+import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { constants, gunzipSync } from 'node:zlib';
 
@@ -57,6 +58,8 @@ interface Platform {
   site: string;
   /** Recognizes a course page among sitemap URLs. */
   coursePage: RegExp;
+  /** Picks the sitemap of courses out of a sitemap index. */
+  courseSitemap?: RegExp;
   /** Course pages to try when the sitemap does not give any. */
   knownPages: string[];
   apis: ApiCheck[];
@@ -293,7 +296,8 @@ export const PLATFORMS: Platform[] = [
   {
     code: 'prometheus',
     site: 'https://prometheus.org.ua',
-    coursePage: /^https:\/\/prometheus\.org\.ua\/courses?\/[^?#]+$/,
+    coursePage: /^https:\/\/(www\.)?prometheus\.org\.ua\/courses?\/[^?#]+$/,
+    courseSitemap: /\/courses?-sitemap\d*\.xml$/,
     knownPages: [],
     // the Open edX host is not documented: try the usual ones
     apis: [
@@ -304,7 +308,9 @@ export const PLATFORMS: Platform[] = [
   {
     code: 'edera',
     site: 'https://www.ed-era.com',
-    coursePage: /^https:\/\/www\.ed-era\.com\/courses?\/[^/?#]+\/?$/,
+    // the sitemap lists pages without www
+    coursePage: /^https?:\/\/(www\.)?ed-era\.com\/courses?\/[^/?#]+\/?$/,
+    courseSitemap: /\/courses?-sitemap\d*\.xml$/,
     knownPages: [],
     apis: [],
     catalog: 'https://www.ed-era.com/courses',
@@ -491,7 +497,10 @@ async function checkPlatform(platform: Platform): Promise<PlatformReport> {
       courses.slice(0, PAGES_PER_PLATFORM).forEach((page) => pages.add(page));
       break;
     }
-    sitemapUrl = locs.find((loc) => /course/i.test(loc)) ?? locs[0];
+    sitemapUrl =
+      locs.find((loc) => platform.courseSitemap?.test(loc)) ??
+      locs.find((loc) => /course|learn/i.test(loc)) ??
+      locs[0];
   }
   platform.knownPages.forEach((page) => pages.add(page));
 
@@ -581,7 +590,9 @@ async function main(): Promise<void> {
     reports.push(report);
   }
 
-  const out = arg('--out');
+  // pnpm runs package scripts in the package folder: resolve from where it was called
+  const outArg = arg('--out');
+  const out = outArg && resolve(process.env.INIT_CWD ?? process.cwd(), outArg);
   if (out) {
     await writeFile(
       out,
