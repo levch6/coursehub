@@ -24,7 +24,8 @@
     "db:migrate": "pnpm --filter @coursehub/api run db:migrate",
     "db:revert": "pnpm --filter @coursehub/api run db:revert",
     "db:seed": "pnpm --filter @coursehub/api run db:seed",
-    "db:check": "pnpm --filter @coursehub/api run db:check"
+    "db:check": "pnpm --filter @coursehub/api run db:check",
+    "check:sources": "pnpm --filter @coursehub/scraper run check:sources"
   },
   "devDependencies": {
     "prettier": "^3.9.10"
