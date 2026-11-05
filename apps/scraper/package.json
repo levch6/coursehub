@@ -11,8 +11,9 @@
     "start": "nest start",
     "start:prod": "node dist/main",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "oxlint src/ --deny-warnings",
+    "lint": "oxlint src/ scripts/ --deny-warnings",
     "test": "vitest run",
+    "check:sources": "node scripts/check-sources.ts",
     "test:watch": "vitest"
   },
   "dependencies": {
