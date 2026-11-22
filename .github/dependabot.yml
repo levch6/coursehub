@@ -18,6 +18,11 @@ updates:
       prefix: build
       include: scope
     open-pull-requests-limit: 5
+    ignore:
+      # TypeScript 7 (the native compiler) has no classic compiler API, which typescript-eslint and
+      # the Nest CLI build on; revisit once they support it.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
