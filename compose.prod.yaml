@@ -1,8 +1,8 @@
 # Production: the core stack on the main server (the scraper node runs elsewhere,
-# see docker-compose.scraper.yml). Only Caddy is public; Redis is published on a
+# see compose.scraper.yaml). Only Caddy is public; Redis is published on a
 # private address for the scraper node (REDIS_PUBLISH, e.g. the Tailscale IP).
 #
-#   docker compose -f docker-compose.prod.yml up -d --build
+#   docker compose -f compose.prod.yaml up -d --build
 name: coursehub-prod
 
 # a full disk turns the Elasticsearch index read-only: cap every container's log
@@ -178,7 +178,7 @@ services:
 
   # pg_dump every night at 03:00 UTC, 7 days kept in ./backups. A dump is written
   # to .tmp first, so a failed one never replaces a good one; failures show up in
-  # `docker compose -f docker-compose.prod.yml logs backup`
+  # `docker compose -f compose.prod.yaml logs backup`
   backup:
     image: postgres:18-alpine
     restart: unless-stopped

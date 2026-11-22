@@ -49,5 +49,5 @@ test-results/
 # results of pnpm check:sources
 sources-*.json
 
-# database dumps (docker-compose.prod.yml backup service)
+# database dumps (compose.prod.yaml backup service)
 backups/
