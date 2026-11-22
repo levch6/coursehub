@@ -5,12 +5,23 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Actions and service images are pinned to commit SHAs and digests (a tag can be moved);
+# Dependabot bumps the pin and the version comment together.
 jobs:
   check:
+    name: lint, test and build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
-        image: postgres:18-alpine
+        image: postgres:18.6-alpine3.24@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
         env:
           POSTGRES_USER: coursehub
           POSTGRES_PASSWORD: coursehub
@@ -24,7 +35,7 @@ jobs:
           --health-retries 20
       # queues for the HTTP tests of the whole API module graph
       redis:
-        image: redis:8.10-alpine
+        image: redis:8.10.3-alpine3.23@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3
         ports:
           - 6379:6379
         options: >-
@@ -33,7 +44,9 @@ jobs:
           --health-timeout 3s
           --health-retries 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # started early: it boots while dependencies install and linters run
       - name: Start Elasticsearch with the Ukrainian analyzer
         run: |
@@ -44,8 +57,8 @@ jobs:
             -e ES_JAVA_OPTS="-Xms512m -Xmx512m" \
             -e action.auto_create_index=false \
             coursehub/elasticsearch
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -71,10 +84,22 @@ jobs:
 
   # the production images must keep building (no push: deployment is manual)
   docker:
+    name: docker images
     runs-on: ubuntu-latest
     needs: check
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the Dockerfiles and compose files
+        run: |
+          docker buildx build --check .
+          docker buildx build --check infra/elasticsearch
+          docker compose config --quiet
+          cp .env.production.example .env
+          docker compose -f compose.prod.yaml config --quiet
+          REDIS_URL=redis://core:6379 docker compose -f compose.scraper.yaml config --quiet
       - run: docker build --target api -t coursehub/api .
       - run: docker build --target scraper -t coursehub/scraper .
       - run: docker build --target web -t coursehub/web .
