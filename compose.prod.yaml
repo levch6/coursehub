@@ -1,6 +1,6 @@
 # Production: the core stack on the main server (the scraper node runs elsewhere,
 # see compose.scraper.yaml). Only Caddy is public; Redis is published on a
-# private address for the scraper node (REDIS_PUBLISH, e.g. the Tailscale IP).
+# private address for the scraper node (REDIS_PUBLISH: the server's internal VPC IP).
 #
 #   docker compose -f compose.prod.yaml up -d --build
 name: coursehub-prod
@@ -10,7 +10,21 @@ x-logging: &logging
   driver: json-file
   options: { max-size: 10m, max-file: '3' }
 
+# no container may gain privileges (setuid binaries, file capabilities)
+x-no-new-privileges: &no-new-privileges
+  security_opt: ['no-new-privileges:true']
+
+# Node.js services: an init process as PID 1 forwards signals and reaps zombies; they need no
+# Linux capabilities and write only to /tmp, so the rest of the filesystem is read-only
+x-node: &node
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  <<: *no-new-privileges
+
 x-app: &app
+  <<: *node
   restart: unless-stopped
   env_file: .env
   logging: *logging
@@ -32,6 +46,7 @@ x-app: &app
 services:
   caddy:
     image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    <<: *no-new-privileges
     restart: unless-stopped
     logging: *logging
     mem_limit: 128m
@@ -48,6 +63,9 @@ services:
   web:
     image: coursehub/web
     build: { context: ., target: web }
+    <<: *node
+    # Next.js keeps its runtime cache (optimized images, fetch cache) in .next/cache
+    tmpfs: [/tmp, '/app/apps/web/.next/cache:uid=1000,gid=1000']
     restart: unless-stopped
     logging: *logging
     mem_limit: 512m
@@ -116,6 +134,7 @@ services:
 
   postgres:
     image: postgres:18.6-alpine3.24@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
+    <<: *no-new-privileges
     restart: unless-stopped
     logging: *logging
     mem_limit: 512m
@@ -132,6 +151,7 @@ services:
 
   redis:
     image: redis:8.10.3-alpine3.23@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3
+    <<: *no-new-privileges
     restart: unless-stopped
     logging: *logging
     mem_limit: 256m
@@ -157,6 +177,7 @@ services:
   elasticsearch:
     build: ./infra/elasticsearch
     image: coursehub/elasticsearch:9.5.5
+    <<: *no-new-privileges
     restart: unless-stopped
     logging: *logging
     mem_limit: 1536m
@@ -181,6 +202,7 @@ services:
   # `docker compose -f compose.prod.yaml logs backup`
   backup:
     image: postgres:18.6-alpine3.24@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
+    <<: *no-new-privileges
     restart: unless-stopped
     logging: *logging
     mem_limit: 256m
