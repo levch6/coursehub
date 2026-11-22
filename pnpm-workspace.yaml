@@ -6,6 +6,9 @@ packages:
 overrides:
   body-parser: ^2.4.0
   multer: ^2.5.0
+  # minimatch ReDoS (GHSA-g3hv-75wg-m249) in the web lint toolchain: typescript-eslint moves to ^11.0.1
+  # in 8.73; drop this override once that release is past the cooldown and installed.
+  '@typescript-eslint/typescript-estree>minimatch': ^11.0.1
 
 # Dependencies may not run install scripts unless listed here (strictDepBuilds fails on new ones).
 # Both only rebuild a native binary when the prebuilt one is missing; the prebuilt ones work.
