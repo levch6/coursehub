@@ -36,6 +36,6 @@
     "check:sources": "pnpm --filter @coursehub/scraper run check:sources"
   },
   "devDependencies": {
-    "prettier": "^3.9.10"
+    "prettier": "^3.10.1"
   }
 }
