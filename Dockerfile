@@ -5,7 +5,7 @@
 #   docker build --target api .      API, worker (APP_ROLE), migrations and CLI
 #   docker build --target scraper .  the scraper node
 #   docker build --target web .      Next.js
-FROM node:22-alpine AS base
+FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS base
 
 FROM base AS build
 # pnpm from its official image: a static binary, since Node no longer ships corepack.

@@ -22,3 +22,8 @@ trustPolicyIgnoreAfter: 43200
 # The lockfile keeps one YAML document (no pnpm boot section), so GitHub can still read the
 # dependency graph for security alerts. The pnpm version is pinned by packageManager instead.
 pmOnFail: ignore
+
+# TypeORM lists ioredis 5 as an optional peer for its Redis query cache, which is not used here.
+peerDependencyRules:
+  allowedVersions:
+    typeorm>ioredis: '6'
