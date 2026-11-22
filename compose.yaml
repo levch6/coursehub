@@ -34,8 +34,11 @@ services:
       retries: 20
 
   elasticsearch:
+    # the version lives in infra/elasticsearch/Dockerfile (Dependabot bumps it); building on
+    # every `up` is a cache hit until that file changes
     build: ./infra/elasticsearch
-    image: coursehub/elasticsearch:9.5.5
+    image: coursehub/elasticsearch
+    pull_policy: build
     environment:
       discovery.type: single-node
       xpack.security.enabled: 'false'
