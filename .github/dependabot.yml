@@ -1,0 +1,71 @@
+# Monthly dependency updates: one grouped PR per ecosystem for minor and patch versions, a
+# separate PR per major version. Releases younger than a week are skipped (cooldown), matching
+# minimumReleaseAge in pnpm-workspace.yaml. Security updates are not delayed.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        patterns: ['*']
+        update-types: [minor, patch]
+    commit-message:
+      prefix: build
+      include: scope
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
+
+  # Base images of the Dockerfiles (tags and digests). The pnpm image copied into the build stage
+  # follows packageManager in package.json and is bumped by hand together with it.
+  - package-ecosystem: docker
+    directories: [/, /infra/elasticsearch]
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      images:
+        patterns: ['*']
+    commit-message:
+      prefix: build
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      compose:
+        patterns: ['*']
+    commit-message:
+      prefix: build
+
+  # Hook revisions in .pre-commit-config.yaml (gitleaks, actionlint, zizmor).
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      hooks:
+        patterns: ['*']
+    commit-message:
+      prefix: build
