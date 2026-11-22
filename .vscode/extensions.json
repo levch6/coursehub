@@ -1,0 +1,14 @@
+{
+  // Editor support that matches the git hooks and CI: Prettier, oxlint, ESLint (web),
+  // EditorConfig, Tailwind, Vitest, Dockerfiles and compose files, GitHub Actions.
+  "recommendations": [
+    "esbenp.prettier-vscode",
+    "oxc.oxc-vscode",
+    "dbaeumer.vscode-eslint",
+    "editorconfig.editorconfig",
+    "bradlc.vscode-tailwindcss",
+    "vitest.explorer",
+    "docker.docker",
+    "github.vscode-github-actions"
+  ]
+}
