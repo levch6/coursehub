@@ -2,9 +2,16 @@
   "name": "coursehub",
   "private": true,
   "description": "CourseHub — online course aggregator",
-  "packageManager": "pnpm@9.15.9",
+  "packageManager": "pnpm@12.21.0",
   "engines": {
     "node": ">=22.18"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^12.21.0",
+      "onFail": "error"
+    }
   },
   "scripts": {
     "postinstall": "pnpm --filter @coursehub/contracts run build",
@@ -29,11 +36,5 @@
   },
   "devDependencies": {
     "prettier": "^3.9.10"
-  },
-  "pnpm": {
-    "overrides": {
-      "body-parser": "^2.4.0",
-      "multer": "^2.5.0"
-    }
   }
 }

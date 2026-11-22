@@ -1,3 +1,24 @@
 packages:
   - apps/*
   - packages/*
+
+# Security fixes in transitive dependencies (pnpm audit)
+overrides:
+  body-parser: ^2.4.0
+  multer: ^2.5.0
+
+# Dependencies may not run install scripts unless listed here (strictDepBuilds fails on new ones).
+# Both only rebuild a native binary when the prebuilt one is missing; the prebuilt ones work.
+allowBuilds:
+  msgpackr-extract: false
+  unrs-resolver: false
+
+# Supply chain: install only releases at least 7 days old (the Dependabot cooldown is the same),
+# and refuse a version published with weaker trust evidence than earlier ones.
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 43200
+
+# The lockfile keeps one YAML document (no pnpm boot section), so GitHub can still read the
+# dependency graph for security alerts. The pnpm version is pinned by packageManager instead.
+pmOnFail: ignore
