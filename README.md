@@ -22,11 +22,12 @@ compose.scraper.yaml        Сервер скрапера
 
 ## Запуск
 
-Потрібно: Node.js 22.18+, pnpm 9, Docker (виділити ≥ 4 ГБ RAM — Elasticsearch).
+Потрібно: Node.js 26 (LTS), pnpm 12, Docker (виділити ≥ 4 ГБ RAM — Elasticsearch), для git hooks — [prek](https://prek.j178.dev) і hadolint (`brew install prek hadolint`). npm у репозиторії відмовляється працювати (`devEngines`): лише pnpm.
 
 ```bash
 cp .env.example .env
 pnpm install
+prek install      # git hooks: форматування, лінт, typecheck, секрети, формат комітів
 pnpm infra:up      # PostgreSQL, Redis, Elasticsearch, Mailpit; чекає, поки всі стануть healthy
 pnpm db:migrate    # схема бази (міграції TypeORM)
 pnpm db:seed       # демо-дані: 5 платформ, 264 курси (повторний запуск не дублює їх і не скидає налаштувань джерел з адмінки)
@@ -96,9 +97,9 @@ pnpm sync coursera:errors edx        # два запуски (скрапер б�
 
 ## Деплой
 
-Два стеки на двох серверах; між ними лише Redis через приватну мережу (Tailscale/WireGuard).
+Два стеки на двох серверах; між ними лише Redis через приватну мережу (внутрішня мережа хмарного провайдера, Tailscale чи WireGuard). Контейнери застосунку працюють без root, без Linux capabilities і з файловою системою лише для читання.
 
-**Основний сервер** (Ubuntu 22.04+, 2 vCPU / 4 ГБ RAM: Elasticsearch займає до 1,5 ГБ, з них heap 768 МБ), Docker з compose:
+**Основний сервер** (Ubuntu LTS, 2 vCPU / 4 ГБ RAM: Elasticsearch займає до 1,5 ГБ, з них heap 768 МБ), Docker з compose:
 
 ```bash
 git clone <repo> coursehub && cd coursehub
@@ -121,6 +122,7 @@ Caddy сам отримує TLS-сертифікат для `DOMAIN` і дода
 ## Команди
 
 ```bash
+pnpm check         # те, що й git hooks та перший крок CI: format:check, lint, typecheck, test
 pnpm lint          # oxlint (api, scraper, contracts), eslint (web)
 pnpm typecheck
 pnpm test          # unit-тести (vitest: api, scraper, web)
@@ -136,4 +138,4 @@ pnpm --filter @coursehub/api db:generate src/database/migrations/<Name>  # мі�
 pnpm --filter @coursehub/api fixtures:generate        # перегенерувати демо-курси
 ```
 
-CI (GitHub Actions) запускає format:check, lint, typecheck, test, test:integration (PostgreSQL і Redis у service-контейнерах, Elasticsearch з українським аналізатором збирається з `infra/elasticsearch`), build, перевірку міграцій (`db:check`) і збирання трьох Docker-образів на кожен push у `main` та на pull request.
+CI (GitHub Actions) запускає format:check, lint, typecheck, test, test:integration (PostgreSQL і Redis у service-контейнерах, Elasticsearch з українським аналізатором збирається з `infra/elasticsearch`), build, перевірку міграцій (`db:check`), перевірку Dockerfile і compose-файлів та збирання трьох Docker-образів на кожен push у `main` та на pull request. Actions і образи закріплені за SHA та digest; Dependabot раз на місяць пропонує оновлення (не молодші за тиждень).
