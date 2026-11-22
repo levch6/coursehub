@@ -1,0 +1,10 @@
+# LF everywhere, even in a checkout with core.autocrlf: shell entrypoints and scripts in the
+# containers break on CRLF.
+* text=auto eol=lf
+
+*.ico binary
+*.png binary
+
+# Lockfile and generated demo data: collapsed in GitHub diffs, left out of language stats.
+pnpm-lock.yaml linguist-generated
+fixtures/courses/*.json linguist-generated
