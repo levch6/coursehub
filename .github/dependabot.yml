@@ -47,6 +47,9 @@ updates:
 
   - package-ecosystem: docker-compose
     directory: /
+    ignore:
+      # images built from this repository, not pulled from a registry
+      - dependency-name: 'coursehub/*'
     schedule:
       interval: monthly
     cooldown:

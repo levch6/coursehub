@@ -175,8 +175,11 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
 
   elasticsearch:
+    # the version lives in infra/elasticsearch/Dockerfile (Dependabot bumps it); building on
+    # every `up` is a cache hit until that file changes
     build: ./infra/elasticsearch
-    image: coursehub/elasticsearch:9.5.5
+    image: coursehub/elasticsearch
+    pull_policy: build
     <<: *no-new-privileges
     restart: unless-stopped
     logging: *logging
