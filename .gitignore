@@ -1,6 +1,8 @@
-# dependencies
+# dependencies (pnpm only: lockfiles of other package managers never belong here)
 node_modules/
 .pnpm-store/
+package-lock.json
+yarn.lock
 
 # builds
 dist/
@@ -32,12 +34,17 @@ pnpm-debug.log*
 # local scraper caches (raw HTML/JSON while developing adapters)
 .cache/
 
-# local-only: project docs and Claude Code files
+# local-only: project docs and coding agent files
 /docs/
-CLAUDE.md
-.claude/
-# architecture notes: kept local for now
-/ARCHITECTURE.md
+/AGENTS.md
+/CLAUDE.md
+/.agents/
+/.claude/
+
+# browser automation output (screenshots, traces)
+.playwright-mcp/
+playwright-report/
+test-results/
 
 # results of pnpm check:sources
 sources-*.json
