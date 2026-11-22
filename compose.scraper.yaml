@@ -2,7 +2,7 @@
 # (queues `scrape` and `ingest`) over the private network:
 #
 #   cp .env.scraper.example .env      # REDIS_URL with the core's private address
-#   docker compose -f docker-compose.scraper.yml up -d --build
+#   docker compose -f compose.scraper.yaml up -d --build
 name: coursehub-scraper
 
 services:

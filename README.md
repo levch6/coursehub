@@ -11,10 +11,10 @@ apps/web           Next.js (App Router) + Tailwind
 packages/contracts Спільні типи й константи: черги ядра й скрапера (ScrapeJob, IngestBatch, RawCourse), відповіді API (каталог, акаунт, адмінка), імена cookie сесії
 fixtures/          Демо-дані: платформи, курси НБУ, курси у форматі RawCourse (сіди й FixtureAdapter)
 infra/             Образ Elasticsearch з українським аналізатором, Caddyfile
-docker-compose.yml PostgreSQL, Redis, Elasticsearch, Mailpit для локальної розробки
+compose.yaml       PostgreSQL, Redis, Elasticsearch, Mailpit для локальної розробки
 Dockerfile         Образи api, scraper і web (один рецепт, різні --target)
-docker-compose.prod.yml     Основний сервер: Caddy, web, api, worker, PostgreSQL, Redis, Elasticsearch, бекап
-docker-compose.scraper.yml  Сервер скрапера
+compose.prod.yaml           Основний сервер: Caddy, web, api, worker, PostgreSQL, Redis, Elasticsearch, бекап
+compose.scraper.yaml        Сервер скрапера
 .env.example, .env.production.example, .env.scraper.example  Змінні середовища для розробки й обох серверів
 ```
 
@@ -105,18 +105,18 @@ git clone <repo> coursehub && cd coursehub
 cp .env.production.example .env      # домен, паролі, JWT-секрети, SMTP (як згенерувати — у файлі)
 # Elasticsearch потребує більше memory map areas, ніж дає Ubuntu за замовчуванням
 sudo sysctl -w vm.max_map_count=262144 && echo 'vm.max_map_count=262144' | sudo tee /etc/sysctl.d/99-elasticsearch.conf
-docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f compose.prod.yaml up -d --build
 # демо-дані (за потреби) і пошуковий індекс:
-docker compose -f docker-compose.prod.yml run --rm api node dist/database/seed.js
-docker compose -f docker-compose.prod.yml run --rm api node dist/cli/search-reindex.js
-docker compose -f docker-compose.prod.yml run --rm api node dist/cli/make-admin.js <email>
+docker compose -f compose.prod.yaml run --rm api node dist/database/seed.js
+docker compose -f compose.prod.yaml run --rm api node dist/cli/search-reindex.js
+docker compose -f compose.prod.yaml run --rm api node dist/cli/make-admin.js <email>
 ```
 
 Паролі PostgreSQL і Redis підставляються в URL підключень як є, тому генеруйте їх через `openssl rand -hex 32` (у base64 трапляється `/`, і URL не розбирається); API і скрапер на старті перевіряють URL, а в production відмовляються стартувати зі слабкими чи однаковими JWT-секретами. `APP_URL` виводиться з `DOMAIN`.
 
-Caddy сам отримує TLS-сертифікат для `DOMAIN` і додає HSTS та базові security-заголовки. Міграції застосовує одноразовий сервіс `migrate` перед стартом `api` і `worker`. Щоночі о 03:00 UTC `backup` робить `pg_dump` у `./backups` (зберігаються 7 днів; дамп спершу пишеться у `.tmp`, тож невдалий не затирає вдалий; збої видно в `docker compose -f docker-compose.prod.yml logs backup`). Бекапи лежать на тому ж диску, тож для справжнього сервера варто копіювати їх назовні. Логи контейнерів ротуються (3 × 10 МБ), памʼять кожного сервісу обмежена. Моніторинг доступності: `https://<домен>/health` (наприклад, UptimeRobot); `docker compose ps` показує стан healthcheck-ів api і web. Оновлення: `git pull && docker compose -f docker-compose.prod.yml up -d --build`; збірка образів займає 1–2 ГБ памʼяті, тож на сервері з 4 ГБ потрібен swap на 2–4 ГБ.
+Caddy сам отримує TLS-сертифікат для `DOMAIN` і додає HSTS та базові security-заголовки. Міграції застосовує одноразовий сервіс `migrate` перед стартом `api` і `worker`. Щоночі о 03:00 UTC `backup` робить `pg_dump` у `./backups` (зберігаються 7 днів; дамп спершу пишеться у `.tmp`, тож невдалий не затирає вдалий; збої видно в `docker compose -f compose.prod.yaml logs backup`). Бекапи лежать на тому ж диску, тож для справжнього сервера варто копіювати їх назовні. Логи контейнерів ротуються (3 × 10 МБ), памʼять кожного сервісу обмежена. Моніторинг доступності: `https://<домен>/health` (наприклад, UptimeRobot); `docker compose ps` показує стан healthcheck-ів api і web. Оновлення: `git pull && docker compose -f compose.prod.yaml up -d --build`; збірка образів займає 1–2 ГБ памʼяті, тож на сервері з 4 ГБ потрібен swap на 2–4 ГБ.
 
-**Сервер скрапера**: `cp .env.scraper.example .env` (у `REDIS_URL` — пароль Redis і приватна IP основного сервера), потім `docker compose -f docker-compose.scraper.yml up -d --build`. Поки що вузол працює з `FixtureAdapter` (демо-дані з `fixtures/courses`): живих адаптерів і HTTP-клієнта з лімітом запитів на хост ще немає. На основному сервері `REDIS_PUBLISH` має вказувати на приватну IP (не на публічний інтерфейс).
+**Сервер скрапера**: `cp .env.scraper.example .env` (у `REDIS_URL` — пароль Redis і приватна IP основного сервера), потім `docker compose -f compose.scraper.yaml up -d --build`. Поки що вузол працює з `FixtureAdapter` (демо-дані з `fixtures/courses`): живих адаптерів і HTTP-клієнта з лімітом запитів на хост ще немає. На основному сервері `REDIS_PUBLISH` має вказувати на приватну IP (не на публічний інтерфейс).
 
 ## Команди
 
