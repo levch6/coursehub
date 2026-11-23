@@ -1,0 +1,3 @@
+coursehub_core_smtp_host: localhost
+coursehub_core_smtp_port: 587
+coursehub_core_mail_from: 'CourseHub <no-reply@coursehub.local>'

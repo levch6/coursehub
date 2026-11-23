@@ -1,0 +1,1 @@
+coursehub_code_deploy_key: '/home/{{ admin_user }}/.ssh/coursehub_deploy'

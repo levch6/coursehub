@@ -1,6 +1,28 @@
-# The whole configuration of every server: ansible-playbook site.yml [--limit scraper]
+# The whole configuration of every server: ansible-playbook site.yml [--limit scraper|core]
+# [--tags code|app]; one-off jobs on the core: --tags seed, reindex, admin (see coursehub_core).
 - name: Base system and Docker
   hosts: all
   roles:
     - role: base
     - role: docker
+
+- name: Core server (site, API, worker, PostgreSQL, Redis, Elasticsearch)
+  hosts: core
+  vars_files:
+    - secrets/vault.yml
+  roles:
+    - role: coursehub_code
+      tags: [code]
+    - role: coursehub_core
+      tags: [app]
+
+# The scraper node talks to the core's Redis, so it is started after the core exists.
+- name: Scraper node
+  hosts: scraper
+  vars_files:
+    - secrets/vault.yml
+  roles:
+    - role: coursehub_code
+      tags: [code]
+    - role: coursehub_scraper
+      tags: [app]

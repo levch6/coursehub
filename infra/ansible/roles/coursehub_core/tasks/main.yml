@@ -1,0 +1,67 @@
+- name: Read the server's external IP (the site address until the domain exists)
+  ansible.builtin.uri:
+    url: http://metadata.google.internal/computeMetadata/v1/instance/network-interfaces/0/access-configs/0/external-ip
+    headers:
+      Metadata-Flavor: Google
+    return_content: true
+  register: coursehub_core_external_ip
+  when: coursehub_domain | length == 0
+
+- name: Choose the site address
+  ansible.builtin.set_fact:
+    coursehub_core_site_address: '{{ coursehub_domain if coursehub_domain | length > 0 else coursehub_core_external_ip.content | trim }}'
+
+- name: Write the production settings (secrets from the vault, readable by the admin only)
+  ansible.builtin.template:
+    src: env.j2
+    dest: '{{ coursehub_dir }}/.env'
+    owner: '{{ admin_user }}'
+    group: '{{ admin_user }}'
+    mode: '0600'
+  register: coursehub_core_env
+
+- name: Start the core stack (images are rebuilt when the code changed)
+  community.docker.docker_compose_v2:
+    project_src: '{{ coursehub_dir }}'
+    files: [compose.prod.yaml]
+    build: "{{ 'always' if coursehub_code_checkout is changed else 'policy' }}"
+    remove_orphans: true
+    wait: true
+    wait_timeout: 900
+  become: false
+
+- name: Load the demo catalog (only with --tags seed)
+  ansible.builtin.command: docker compose -f compose.prod.yaml run --rm api node dist/database/seed.js
+  args:
+    chdir: '{{ coursehub_dir }}'
+  become: false
+  changed_when: true
+  tags: [never, seed]
+
+- name: Rebuild the search index (only with --tags reindex)
+  ansible.builtin.command: docker compose -f compose.prod.yaml run --rm api node dist/cli/search-reindex.js
+  args:
+    chdir: '{{ coursehub_dir }}'
+  become: false
+  changed_when: true
+  tags: [never, reindex]
+
+- name: Make a registered user an admin (only with --tags admin -e coursehub_admin_email=...)
+  ansible.builtin.command:
+    argv:
+      [
+        docker,
+        compose,
+        -f,
+        compose.prod.yaml,
+        run,
+        --rm,
+        api,
+        node,
+        dist/cli/make-admin.js,
+        '{{ coursehub_admin_email }}',
+      ]
+    chdir: '{{ coursehub_dir }}'
+  become: false
+  changed_when: true
+  tags: [never, admin]

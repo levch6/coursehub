@@ -1,2 +1,12 @@
 # Settings shared by every CourseHub server.
 admin_user: ops
+
+# The application checkout (owned by the admin user, who runs docker compose)
+coursehub_dir: /opt/coursehub
+coursehub_repo: git@github.com:levch6/coursehub.git
+coursehub_github_repo: levch6/coursehub
+coursehub_version: main
+
+# Fixed private IP of the core server (infra/tofu/main.tf, local.core_private_ip): the scraper
+# node reaches the core's Redis there.
+coursehub_core_private_ip: 10.20.0.10

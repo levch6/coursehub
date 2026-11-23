@@ -1,3 +1,7 @@
 # Elasticsearch needs more memory map areas than Ubuntu's default.
 base_sysctl_extra:
   vm.max_map_count: 262144
+
+# The public domain of the site; empty until it exists, then the server's external IP is used
+# (Caddy serves it with a certificate from its own CA).
+coursehub_domain: ''

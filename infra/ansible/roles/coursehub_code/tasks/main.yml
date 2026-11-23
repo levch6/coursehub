@@ -1,0 +1,74 @@
+# Each server gets its own read-only deploy key: access to this one repository only, revocable
+# per server in GitHub (Settings, Deploy keys).
+- name: Create this server's deploy key
+  community.crypto.openssh_keypair:
+    path: '{{ coursehub_code_deploy_key }}'
+    type: ed25519
+    comment: 'coursehub-deploy@{{ inventory_hostname }}'
+    mode: '0600'
+  become: false
+  register: coursehub_code_key
+
+- name: List the repository's deploy keys
+  ansible.builtin.command: gh api "repos/{{ coursehub_github_repo }}/keys" --jq ".[].key"
+  delegate_to: localhost
+  become: false
+  register: coursehub_code_known_keys
+  changed_when: false
+
+- name: Register the deploy key on GitHub (read-only)
+  ansible.builtin.command:
+    argv:
+      - gh
+      - api
+      - -X
+      - POST
+      - 'repos/{{ coursehub_github_repo }}/keys'
+      - -f
+      - 'title={{ inventory_hostname }}'
+      - -f
+      - 'key={{ coursehub_code_key.public_key }}'
+      - -F
+      - read_only=true
+  delegate_to: localhost
+  become: false
+  when: coursehub_code_key.public_key not in coursehub_code_known_keys.stdout_lines
+  changed_when: true
+
+# GitHub's host keys come from its API over HTTPS instead of a first-use scan of the connection.
+- name: Fetch GitHub's published SSH host keys
+  ansible.builtin.uri:
+    url: https://api.github.com/meta
+    return_content: true
+  delegate_to: localhost
+  become: false
+  run_once: true
+  register: coursehub_code_github_meta
+
+- name: Trust GitHub's host keys
+  ansible.builtin.known_hosts:
+    path: '/home/{{ admin_user }}/.ssh/known_hosts'
+    name: github.com
+    key: 'github.com {{ item }}'
+    state: present
+  loop: '{{ coursehub_code_github_meta.json.ssh_keys }}'
+  loop_control:
+    label: "{{ item.split(' ')[0] }}"
+  become: false
+
+- name: Create the application directory
+  ansible.builtin.file:
+    path: '{{ coursehub_dir }}'
+    state: directory
+    owner: '{{ admin_user }}'
+    group: '{{ admin_user }}'
+    mode: '0750'
+
+- name: Check out the code
+  ansible.builtin.git:
+    repo: '{{ coursehub_repo }}'
+    dest: '{{ coursehub_dir }}'
+    version: '{{ coursehub_version }}'
+    key_file: '{{ coursehub_code_deploy_key }}'
+  become: false
+  register: coursehub_code_checkout
