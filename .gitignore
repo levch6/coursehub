@@ -55,6 +55,7 @@ backups/
 # infrastructure as code: local state, provider cache, plans, and files with project ids,
 # addresses and secrets (only the *.example files are tracked)
 .terraform/
+.terraform-validate/
 *.tfstate
 *.tfstate.*
 *.tfplan

@@ -1,6 +1,7 @@
 # Git hooks, run by prek (https://prek.j178.dev). Install once per clone: `prek install`.
 # Quick checks of the staged files only; `pnpm check` and CI still run the full suite.
-# Needs hadolint on PATH; prek builds gitleaks and actionlint itself on the first run.
+# Needs hadolint, tofu, trivy and ansible-lint on PATH; prek builds gitleaks and actionlint itself
+# on the first run.
 default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
 
@@ -44,6 +45,11 @@ repos:
         language: fail
         files: (^|/)\.env(\.[^/]+)?$
         exclude: \.example$
+      - id: no-local-iac-files
+        name: no local infrastructure files
+        entry: tfvars, backend.hcl, state, saved plans and the Ansible secrets stay local (commit only the .example files)
+        language: fail
+        files: (^infra/tofu/(terraform\.tfvars|backend\.hcl|.*\.auto\.tfvars)$|\.tfstate(\..*)?$|\.tfplan$|(^|/)tfplan$|^infra/ansible/secrets/)
       - id: pnpm-lockfile-only
         name: pnpm lockfile only
         entry: this repository uses pnpm; remove the lockfile of the other package manager
@@ -86,6 +92,31 @@ repos:
         entry: hadolint
         language: system
         types: [dockerfile]
+      - id: tofu-fmt
+        name: tofu fmt
+        entry: tofu fmt -check -diff -recursive infra/tofu
+        language: system
+        files: ^infra/tofu/.*\.tf$
+        pass_filenames: false
+      - id: tofu-validate
+        name: tofu validate
+        # a separate data dir: the real one holds the backend setup and must not be touched
+        entry: bash -c 'cd infra/tofu && export TF_DATA_DIR=.terraform-validate && tofu init -backend=false -input=false >/dev/null && tofu validate -no-color'
+        language: system
+        files: ^infra/tofu/
+        pass_filenames: false
+      - id: trivy-iac
+        name: trivy (infrastructure misconfigurations)
+        entry: trivy config --quiet --exit-code 1 --skip-dirs .terraform --skip-dirs .terraform-validate infra/tofu
+        language: system
+        files: ^infra/tofu/
+        pass_filenames: false
+      - id: ansible-lint
+        name: ansible-lint
+        entry: bash -c 'cd infra/ansible && ansible-lint'
+        language: system
+        files: ^infra/ansible/
+        pass_filenames: false
       - id: commit-msg
         name: commit message format
         entry: node scripts/check-commit-msg.mjs
