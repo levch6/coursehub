@@ -68,6 +68,25 @@ export interface ScrapeItemError {
   message: string;
 }
 
+/** What the scraper measured during a run; sent with the final batch. */
+export interface ScrapeRunStats {
+  requests: number;
+  /** Retried requests: transient errors and waits asked for by the site. */
+  retries: number;
+  /** Bytes of response bodies. */
+  bytes: number;
+  /** HTTP status, or "network" for a failed connection, to the number of responses. */
+  statuses: Record<string, number>;
+  avgLatencyMs: number;
+  durationMs: number;
+  /** Per host: requests made and the adaptive pause at the end of the run. */
+  hosts: Record<string, { requests: number; delayMs: number }>;
+  /** The most common errors, grouped by message. */
+  topErrors: { message: string; count: number }[];
+  /** Share (0 to 1) of the fetched courses that have each optional field. */
+  coverage: Record<string, number>;
+}
+
 /** Return value of a processed ingest job. */
 export interface IngestResult {
   runId: string;

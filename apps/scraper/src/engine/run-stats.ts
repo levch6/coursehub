@@ -1,0 +1,79 @@
+import type { ScrapeRunStats } from '@coursehub/contracts';
+
+const TOP_ERRORS = 5;
+
+/**
+ * Counters of one run (after Crawlee's Statistics and ErrorTracker): requests by
+ * status, retries, bytes, latency per host, and errors grouped by message, so
+ * a hundred "HTTP 404 for …" lines read as one line with a count.
+ */
+export class RunStats {
+  private requests = 0;
+  private retries = 0;
+  private bytes = 0;
+  private latencyTotal = 0;
+  private readonly statuses: Record<string, number> = {};
+  private readonly hosts = new Map<string, number>();
+  private readonly errors = new Map<string, number>();
+
+  constructor(private readonly startedAt: number) {}
+
+  recordResponse(
+    host: string,
+    status: number | 'network',
+    bytes: number,
+    latencyMs: number,
+  ): void {
+    this.requests++;
+    this.bytes += bytes;
+    this.latencyTotal += latencyMs;
+    this.statuses[String(status)] = (this.statuses[String(status)] ?? 0) + 1;
+    this.hosts.set(host, (this.hosts.get(host) ?? 0) + 1);
+  }
+
+  recordRetry(): void {
+    this.retries++;
+  }
+
+  recordError(error: unknown): void {
+    const key = groupKey(error);
+    this.errors.set(key, (this.errors.get(key) ?? 0) + 1);
+  }
+
+  snapshot(
+    now: number,
+    delayOf: (host: string) => number,
+    coverage: Record<string, number> = {},
+  ): ScrapeRunStats {
+    return {
+      requests: this.requests,
+      retries: this.retries,
+      bytes: this.bytes,
+      statuses: { ...this.statuses },
+      avgLatencyMs: this.requests
+        ? Math.round(this.latencyTotal / this.requests)
+        : 0,
+      durationMs: now - this.startedAt,
+      hosts: Object.fromEntries(
+        [...this.hosts].map(([host, requests]) => [
+          host,
+          { requests, delayMs: Math.round(delayOf(host)) },
+        ]),
+      ),
+      topErrors: [...this.errors]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, TOP_ERRORS)
+        .map(([message, count]) => ({ message, count })),
+      coverage,
+    };
+  }
+}
+
+/** URLs and long numbers (ids) differ between otherwise identical errors. */
+function groupKey(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  return message
+    .replace(/https?:\/\/\S+/g, '<url>')
+    .replace(/\b\d{4,}\b/g, '<n>')
+    .slice(0, 200);
+}
