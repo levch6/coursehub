@@ -56,6 +56,15 @@ const ENTITIES: Record<string, string> = {
   quot: '"',
   apos: "'",
   nbsp: ' ',
+  mdash: '—',
+  ndash: '–',
+  laquo: '«',
+  raquo: '»',
+  lsquo: '‘',
+  rsquo: '’',
+  ldquo: '“',
+  rdquo: '”',
+  hellip: '…',
 };
 
 /** Decodes the HTML entities that leak into JSON-LD strings ("&amp;", "&#39;"). */
@@ -98,4 +107,19 @@ export function metaContent(html: string, key: string): string | undefined {
     return text(content);
   }
   return undefined;
+}
+
+/** Plain text from a fragment of HTML: paragraphs and line breaks become new lines. */
+export function htmlToText(html: string | undefined): string | undefined {
+  if (!html) return undefined;
+  const plain = html
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
+    .replace(/<[^>]+>/g, '');
+  return text(
+    plain
+      .replace(/[ \t]+/g, ' ')
+      .replace(/ ?\n ?/g, '\n')
+      .replace(/\n{3,}/g, '\n\n'),
+  );
 }
