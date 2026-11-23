@@ -18,3 +18,7 @@ base_sysctl_extra: {}
 # nightly backup and syncs. Containers come back by their restart policy.
 base_auto_reboot: true
 base_auto_reboot_time: '04:30'
+
+# Reboot during this run if an update needs it (new kernel): for fresh servers and maintenance
+# runs, e.g. `ansible-playbook site.yml -e base_reboot_if_required=true`.
+base_reboot_if_required: false
