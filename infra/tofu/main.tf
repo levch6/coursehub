@@ -23,6 +23,10 @@ locals {
 
   # Google's range for SSH from the console (Identity-Aware Proxy)
   iap_ssh_range = "35.235.240.0/20"
+
+  # Fixed private IP of the core server: the scraper node reaches Redis there (Ansible uses the
+  # same value: coursehub_core_private_ip in infra/ansible/group_vars/all.yml).
+  core_private_ip = cidrhost(google_compute_subnetwork.coursehub.ip_cidr_range, 10)
 }
 
 # A static external IP per server: it survives VM recreation, so platforms can allow this address
@@ -40,6 +44,16 @@ resource "google_compute_address" "server" {
   }
 
   depends_on = [google_project_service.this]
+}
+
+resource "google_compute_address" "core_internal" {
+  count = var.core_enabled ? 1 : 0
+
+  name         = "coursehub-core-internal"
+  region       = var.region
+  address_type = "INTERNAL"
+  subnetwork   = google_compute_subnetwork.coursehub.id
+  address      = local.core_private_ip
 }
 
 resource "google_compute_instance" "server" {
@@ -66,6 +80,7 @@ resource "google_compute_instance" "server" {
 
   network_interface {
     subnetwork = google_compute_subnetwork.coursehub.id
+    network_ip = each.key == "core" ? google_compute_address.core_internal[0].address : null
 
     # A public IP by design: the core serves the site, the scraper reads the platforms from a
     # stable address; the firewall opens only SSH (admin, IAP) and the web ports on the core.
