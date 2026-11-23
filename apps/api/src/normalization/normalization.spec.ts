@@ -105,6 +105,7 @@ describe('accessTypeOf', () => {
   it.each([
     [{ isFree: true }, 'free'],
     [{ isFree: true, price: usd }, 'free_audit'],
+    [{ isFree: true, paidCertificate: true }, 'free_audit'],
     [{ price: usd }, 'paid'],
     [{ price: usd, subscription: true }, 'subscription'],
     [{}, 'paid'],

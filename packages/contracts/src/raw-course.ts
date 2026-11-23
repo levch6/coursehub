@@ -31,6 +31,8 @@ export interface RawCourse {
   /** Platform category/subject names, mapped to the internal tree by the core. */
   categories?: string[];
   hasCertificate?: boolean;
+  /** The course is free to take, the certificate costs money (even when the amount is unknown). */
+  paidCertificate?: boolean;
   /** The course content can be taken for free (incl. "free to audit"). */
   isFree?: boolean;
   /** Current price; null when the platform shows no price. */
