@@ -100,6 +100,12 @@ describe('HttpClient', () => {
       expect(calls).toHaveLength(1);
     });
 
+    it('asks for robots.txt in a way a strict server accepts (Diia answered 406 to text/plain alone)', async () => {
+      const { http, calls } = client({ '/a': [ok()] });
+      await http.getText('https://site.org/a');
+      expect(calls[0].headers.accept).toContain('*/*');
+    });
+
     it('treats a 4xx robots.txt as no rules', async () => {
       const { http } = client({ '/robots.txt': [status(404)], '/a': [ok()] });
       expect((await http.getText('https://site.org/a')).status).toBe(200);

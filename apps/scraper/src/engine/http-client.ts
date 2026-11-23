@@ -156,7 +156,7 @@ export class HttpClient {
     try {
       response = await this.request(
         robotsUrl,
-        { accept: 'text/plain' },
+        { accept: 'text/plain,*/*;q=0.8' },
         'robots',
       );
     } catch (error) {
