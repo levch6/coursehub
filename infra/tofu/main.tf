@@ -38,6 +38,8 @@ resource "google_compute_address" "server" {
   lifecycle {
     prevent_destroy = true
   }
+
+  depends_on = [google_project_service.this]
 }
 
 resource "google_compute_instance" "server" {
@@ -107,6 +109,8 @@ resource "google_compute_instance" "server" {
 resource "google_compute_resource_policy" "daily_snapshots" {
   name   = "coursehub-daily"
   region = var.region
+
+  depends_on = [google_project_service.this]
 
   snapshot_schedule_policy {
     schedule {

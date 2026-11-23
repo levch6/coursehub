@@ -5,6 +5,8 @@ resource "google_compute_network" "coursehub" {
   name                    = "coursehub"
   auto_create_subnetworks = false
   routing_mode            = "REGIONAL"
+
+  depends_on = [google_project_service.this]
 }
 
 resource "google_compute_subnetwork" "coursehub" {
