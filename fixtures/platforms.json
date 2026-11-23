@@ -46,5 +46,13 @@
     "parseType": "scraping",
     "cronExpr": "0 5 * * *",
     "maxCourses": 200
+  },
+  {
+    "code": "diia",
+    "name": "Дія.Освіта",
+    "baseUrl": "https://osvita.diia.gov.ua",
+    "parseType": "scraping",
+    "cronExpr": "30 5 * * *",
+    "maxCourses": 300
   }
 ]

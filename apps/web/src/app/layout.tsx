@@ -67,9 +67,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         </Suspense>
         <footer className="border-t border-border py-6 text-sm text-muted">
           <div className="mx-auto max-w-7xl px-4">
-            CourseHub збирає курси з Coursera, Udemy, edX, Prometheus, EdEra та
-            Projector. Ми не продаємо курси: кнопка «Перейти до курсу» веде на
-            сайт платформи.
+            CourseHub збирає курси з Coursera, Udemy, edX, Prometheus, EdEra,
+            Projector і Дія.Освіти. Ми не продаємо курси: кнопка «Перейти до
+            курсу» веде на сайт платформи.
           </div>
         </footer>
       </body>
