@@ -2,6 +2,7 @@ import type { ScrapeRunDetail } from '@coursehub/contracts';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { RunStats } from '@/components/admin/run-stats';
 import { RunStatus } from '@/components/admin/run-status';
 import { requireAdmin } from '@/lib/admin';
 import { formatDateTime } from '@/lib/format';
@@ -53,6 +54,7 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
           ))}
         </dl>
       </div>
+      {run.stats && <RunStats stats={run.stats} />}
       <section>
         <h2 className="mb-3 text-lg font-semibold">
           Помилки ({errors.length})

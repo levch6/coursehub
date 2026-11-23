@@ -1,11 +1,12 @@
 import type { PlatformRef } from './catalog.js';
-import type { ScrapeTrigger } from './queues.js';
+import type { ScrapeRunStats, ScrapeTrigger } from './queues.js';
 
 export const SCRAPE_RUN_STATUSES = [
   'queued',
   'running',
   'ok',
   'failed',
+  'blocked',
   'aborted',
 ] as const;
 export type ScrapeRunStatus = (typeof SCRAPE_RUN_STATUSES)[number];
@@ -24,6 +25,8 @@ export interface ScrapeRunSummary {
   updated: number;
   errorsCount: number;
   message: string | null;
+  /** Requests, statuses, pace and field coverage; null for runs without a final batch. */
+  stats: ScrapeRunStats | null;
 }
 
 export const PARSE_TYPES = ['api', 'scraping'] as const;

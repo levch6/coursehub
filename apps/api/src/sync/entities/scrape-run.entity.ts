@@ -1,3 +1,4 @@
+import type { ScrapeRunStats } from '@coursehub/contracts';
 import {
   Column,
   CreateDateColumn,
@@ -16,6 +17,7 @@ export const SCRAPE_STATUSES = [
   'running',
   'ok',
   'failed',
+  'blocked',
   'aborted',
 ] as const;
 export type ScrapeStatus = (typeof SCRAPE_STATUSES)[number];
@@ -75,6 +77,10 @@ export class ScrapeRun {
   /** Why the run failed or was aborted; shown to the admin. */
   @Column('text', { nullable: true })
   message: string | null;
+
+  /** What the scraper measured (requests, statuses, pace, field coverage); from the final batch. */
+  @Column('jsonb', { nullable: true })
+  stats: ScrapeRunStats | null;
 
   /** Known once the final batch arrives. */
   @Column('int', { nullable: true })

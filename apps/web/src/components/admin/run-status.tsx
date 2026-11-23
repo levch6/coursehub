@@ -11,6 +11,11 @@ const STATUS: Record<
     label: 'Помилка',
     className: 'bg-danger/10 text-danger',
   },
+  blocked: {
+    icon: '⊘',
+    label: 'Заблоковано',
+    className: 'bg-danger/10 text-danger',
+  },
   running: {
     icon: '◷',
     label: 'Триває',

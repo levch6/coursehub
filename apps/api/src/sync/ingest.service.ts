@@ -2,9 +2,11 @@ import type {
   IngestBatch,
   IngestResult,
   ScrapeItemError,
+  ScrapeStop,
+  ScrapeStopKind,
 } from '@coursehub/contracts';
 import { Injectable, Logger } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, In } from 'typeorm';
 import {
   commitCourses,
   STALE_AFTER_MISSED_RUNS,
@@ -26,6 +28,18 @@ import { evaluateRun } from './run-evaluation.js';
 import { isRunId, OPEN_RUN_STATUSES } from './sync.service.js';
 
 const STAGING_CHUNK = 500;
+
+/** How the admin panel explains a run the scraper stopped (ADR-0012). */
+const STOP_REASONS: Record<ScrapeStopKind, string> = {
+  blocked: 'Джерело заблокувало скрапер',
+  contract: 'Джерело змінило формат даних',
+  budget: 'Запуск перевищив бюджет запитів',
+  robots: 'robots.txt не дозволяє продовжити',
+  unavailable: 'Джерело недоступне',
+};
+
+export const stopMessage = (stop: ScrapeStop): string =>
+  `${STOP_REASONS[stop.kind]}: ${stop.message}. Каталог не змінено.`;
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
@@ -86,6 +100,7 @@ export class IngestService {
           ...(final && {
             batchesTotal: batchIndex + 1,
             found: batch.discovered ?? 0,
+            stats: () => ':stats',
           }),
         })
         .where('id = :runId')
@@ -96,6 +111,7 @@ export class IngestService {
           batchIndex,
           errors: errors.length,
           open: OPEN_RUN_STATUSES,
+          stats: batch.stats ? JSON.stringify(batch.stats) : null,
         })
         .execute();
       if (!claim.affected) return false;
@@ -128,8 +144,35 @@ export class IngestService {
       );
     }
 
-    await this.finalizeIfComplete(runId);
+    if (accepted && final && batch.stopped) {
+      await this.stopRun(runId, batch.stopped);
+    } else {
+      await this.finalizeIfComplete(runId);
+    }
     return { runId, batchIndex, received: accepted ? items.length : 0, final };
+  }
+
+  /**
+   * The scraper stopped the run (blocked, format changed, budget, robots.txt,
+   * host down): nothing of it reaches the catalog. A block gets its own status,
+   * so the admin never mistakes it for a broken parser.
+   */
+  private async stopRun(runId: string, stop: ScrapeStop): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const result = await manager.update(
+        ScrapeRun,
+        { id: runId, status: In(OPEN_RUN_STATUSES) },
+        {
+          status: stop.kind === 'blocked' ? 'blocked' : 'failed',
+          message: stopMessage(stop),
+          finishedAt: new Date(),
+        },
+      );
+      if (result.affected) await manager.delete(ScrapeRunItem, { runId });
+    });
+    this.logger.warn(
+      `run ${runId}: stopped by the scraper (${stop.kind}): ${stop.message}`,
+    );
   }
 
   private async finalizeIfComplete(runId: string): Promise<void> {

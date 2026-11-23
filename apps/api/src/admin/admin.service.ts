@@ -40,6 +40,7 @@ const toRunSummary = (run: ScrapeRun): ScrapeRunSummary => ({
   updated: run.updated,
   errorsCount: run.errorsCount,
   message: run.message,
+  stats: run.stats,
 });
 
 function checkCron(cronExpr: string | null | undefined): void {

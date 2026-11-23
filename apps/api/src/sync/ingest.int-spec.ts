@@ -289,6 +289,82 @@ describe('sync pipeline (PostgreSQL)', () => {
     expect(reindexed).toEqual([platformId]);
   });
 
+  const stats = {
+    mode: 'live' as const,
+    requests: 12,
+    retries: 1,
+    bytes: 4096,
+    statuses: { '200': 11, '503': 1 },
+    avgLatencyMs: 300,
+    durationMs: 15_000,
+    hosts: { 'example.org': { requests: 12, delayMs: 1000 } },
+    topErrors: [],
+    coverage: { description: 1, price: 0.5 },
+  };
+
+  it('keeps the statistics the scraper sends with the final batch', async () => {
+    const runId = await newRun();
+    const [batch] = batches(runId, courses(2), [], 10);
+    await ingest.handleBatch({ ...batch, stats });
+
+    const run = await ds
+      .getRepository(ScrapeRun)
+      .findOneByOrFail({ id: runId });
+    expect(run.status).toBe('ok');
+    expect(run.stats).toEqual(stats);
+  });
+
+  it('a run the scraper stopped on a block is blocked, and the catalog stays', async () => {
+    await sync(courses(4));
+    const before = await catalog();
+
+    const runId = await newRun();
+    const [first, last] = batches(
+      runId,
+      courses(4).map((c) => ({ ...c, title: 'changed' })),
+      [],
+      2,
+    );
+    await ingest.handleBatch(first);
+    await ingest.handleBatch({
+      ...last,
+      stats,
+      stopped: {
+        kind: 'blocked',
+        message: 'HTTP 403 Cloudflare block page from example.org',
+      },
+    });
+
+    const run = await ds
+      .getRepository(ScrapeRun)
+      .findOneByOrFail({ id: runId });
+    expect(run.status).toBe('blocked');
+    expect(run.message).toBe(
+      'Джерело заблокувало скрапер: HTTP 403 Cloudflare block page from example.org. Каталог не змінено.',
+    );
+    expect(run.stats).toEqual(stats);
+    expect(await catalog()).toEqual(before);
+    expect(await ds.getRepository(ScrapeRunItem).count()).toBe(0);
+  });
+
+  it('a run stopped for a changed format fails with the reason', async () => {
+    const runId = await newRun();
+    const [batch] = batches(runId, [], [], 2);
+    await ingest.handleBatch({
+      ...batch,
+      stopped: {
+        kind: 'contract',
+        message: '9 of 10 items do not match the schema',
+      },
+    });
+
+    const run = await ds
+      .getRepository(ScrapeRun)
+      .findOneByOrFail({ id: runId });
+    expect(run.status).toBe('failed');
+    expect(run.message).toMatch(/^Джерело змінило формат даних: 9 of 10/);
+  });
+
   it('rejects an empty discovery when the catalog has courses', async () => {
     await sync(courses(5));
 
