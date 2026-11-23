@@ -82,6 +82,33 @@ jobs:
         env:
           DATABASE_URL: postgresql://coursehub:coursehub@localhost:5432/coursehub_test
 
+  # infrastructure code: format, validity, misconfigurations and Ansible best practices; the tools
+  # run from their official images (pinned by digest) or PyPI (pinned version), no extra actions
+  infra:
+    name: infrastructure code
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: OpenTofu format and validate
+        run: |
+          docker run --rm -v "$PWD/infra/tofu:/w" -w /w -e TF_DATA_DIR=/tmp/tofu --entrypoint sh \
+            ghcr.io/opentofu/opentofu:1.13.9@sha256:f5aef7f2632b490e3c289a239d7974497d0583f3df6bfa35e8eb31a367ee5ec0 \
+            -c 'tofu fmt -check -diff -recursive && tofu init -backend=false -input=false >/dev/null && tofu validate -no-color'
+      - name: Misconfigurations (trivy)
+        run: |
+          docker run --rm -v "$PWD/infra/tofu:/w:ro" \
+            aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            config --quiet --exit-code 1 /w
+      - name: ansible-lint
+        working-directory: infra/ansible
+        # the vault password normally comes from the macOS keychain; no vault file is read here
+        run: |
+          printf 'ci-placeholder\n' > "$RUNNER_TEMP/vault-pass"
+          ANSIBLE_VAULT_PASSWORD_FILE="$RUNNER_TEMP/vault-pass" pipx run --spec 'ansible-lint==26.11.0' ansible-lint
+
   # the production images must keep building (no push: deployment is manual)
   docker:
     name: docker images
