@@ -58,6 +58,7 @@ backups/
 *.tfstate
 *.tfstate.*
 *.tfplan
+tfplan
 crash.log
 infra/tofu/terraform.tfvars
 infra/tofu/*.auto.tfvars
