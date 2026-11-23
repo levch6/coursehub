@@ -1,10 +1,10 @@
 # Інфраструктура
 
-| Папка                      | Що там                                                                                                                       |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `caddy/`, `elasticsearch/` | Конфіг Caddy і образ Elasticsearch з українським аналізатором (для compose-файлів у корені)                                  |
-| `tofu/`                    | [OpenTofu](https://opentofu.org): ресурси Google Cloud — мережа VPC, firewall, статичні IP, обидві VM, щоденні знімки дисків |
-| `ansible/`                 | [Ansible](https://docs.ansible.com): система всередині VM — оновлення, swap, параметри ядра, SSH, Docker                     |
+| Папка                      | Що там                                                                                                                                                |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `caddy/`, `elasticsearch/` | Конфіг Caddy і образ Elasticsearch з українським аналізатором (для compose-файлів у корені)                                                           |
+| `tofu/`                    | [OpenTofu](https://opentofu.org): ресурси Google Cloud — мережа VPC, firewall, статичні IP, обидві VM, щоденні знімки дисків                          |
+| `ansible/`                 | [Ansible](https://docs.ansible.com): система всередині VM (оновлення, swap, параметри ядра, SSH, Docker) і застосунок (код, `.env`, `docker compose`) |
 
 Зміни на серверах і в хмарі робляться лише через цей код: так сервер можна підняти з нуля, а кожна зміна видна в історії.
 
@@ -52,6 +52,20 @@ ansible-playbook site.yml --limit scraper                  # застосува�
 ```
 
 Повторний запуск безпечний: змінюється лише те, що відрізняється від описаного.
+
+| Роль                | Що робить                                                                                                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `base`              | Оновлення й автоматичні оновлення безпеки (перезавантаження о 04:30 UTC), swap, параметри ядра, посилений SSH; `-e base_reboot_if_required=true` перезавантажує одразу, якщо потрібно |
+| `docker`            | Docker Engine і compose з офіційного репозиторію, ліміт логів контейнерів                                                                                                             |
+| `coursehub_code`    | Окремий deploy key кожного сервера (лише читання, реєструється в GitHub через `gh`), ключі хоста GitHub з `api.github.com/meta`, код у `/opt/coursehub`                               |
+| `coursehub_core`    | `.env` з Vault (адреса сайту — домен або, поки його немає, зовнішня IP), `docker compose -f compose.prod.yaml up --wait`; разові дії тегами `seed`, `reindex`, `admin`                |
+| `coursehub_scraper` | `.env` з адресою Redis основного сервера в приватній мережі, `docker compose -f compose.scraper.yaml up`                                                                              |
+
+```bash
+ansible-playbook site.yml --limit core --tags code,app           # лише код і застосунок
+ansible-playbook site.yml --limit core --tags seed,reindex       # демо-дані й пошуковий індекс
+ansible-playbook site.yml --limit core --tags admin -e coursehub_admin_email=<email>
+```
 
 ### Секрети (Ansible Vault)
 
