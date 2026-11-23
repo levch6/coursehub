@@ -1,0 +1,88 @@
+{
+  "_class": "course",
+  "id": 567828,
+  "title": "The Complete Python Bootcamp From Zero to Hero in Python",
+  "url": "/course/complete-python-bootcamp/",
+  "is_paid": true,
+  "price_detail": {
+    "amount": 89.99,
+    "currency": "PLN",
+    "price_string": "zł89.99",
+    "currency_symbol": "zł"
+  },
+  "visible_instructors": [
+    {
+      "display_name": "Jose Portilla",
+      "job_title": "Head of Data Science at Pierian Training"
+    },
+    {
+      "display_name": "Pierian Training",
+      "job_title": "Data Science and Machine Learning Training"
+    }
+  ],
+  "image_480x270": "https://img-c.udemycdn.com/course/480x270/567828_67d0.jpg",
+  "locale": {
+    "_class": "locale",
+    "locale": "en_US",
+    "title": "English (US)",
+    "english_title": "English (US)",
+    "simple_english_title": "English"
+  },
+  "headline": "Learn Python like a Professional  Start from the basics and go all the way to creating your own applications and games",
+  "num_subscribers": 2210188,
+  "discount": {
+    "price_serve_tracking_id": "sample",
+    "price": {
+      "amount": 69.99,
+      "currency": "PLN",
+      "price_string": "zł69.99",
+      "currency_symbol": "zł"
+    },
+    "list_price": {
+      "amount": 89.99,
+      "currency": "PLN",
+      "price_string": "zł89.99",
+      "currency_symbol": "zł"
+    },
+    "saving_price": {
+      "amount": 20,
+      "currency": "PLN",
+      "price_string": "zł20.00",
+      "currency_symbol": "zł"
+    },
+    "has_discount_saving": true,
+    "discount_percent": 22,
+    "discount_percent_for_display": 22,
+    "buyable": {
+      "id": 567828,
+      "type": "course"
+    },
+    "campaign": {
+      "code": "CP261123G2",
+      "end_time": "2026-11-27T23:00:00Z",
+      "is_instructor_created": false,
+      "is_public": true,
+      "start_time": "2026-11-23T08:00:00Z",
+      "campaign_type": "deal",
+      "uses_remaining": null,
+      "maximum_uses": null,
+      "show_code": true
+    },
+    "code": "CP261123G2",
+    "is_public": true
+  },
+  "avg_rating": 4.608603,
+  "num_reviews": 568259,
+  "has_certificate": true,
+  "primary_category": {
+    "id": 288,
+    "title": "Development"
+  },
+  "primary_subcategory": {
+    "id": 12,
+    "title": "Programming Languages"
+  },
+  "instructional_level": "All Levels",
+  "content_info": "22.5 total hours",
+  "last_update_date": "2025-08-07"
+}

@@ -1,0 +1,84 @@
+{
+  "unit": {
+    "title": "Development courses",
+    "items": [
+      {
+        "_class": "course",
+        "id": 567828,
+        "title": "The Complete Python Bootcamp From Zero to Hero in Python",
+        "url": "/course/complete-python-bootcamp/",
+        "is_paid": true,
+        "headline": "Learn Python like a Professional  Start from the basics and go all the way to creating your own applications and games",
+        "locale": {
+          "locale": "en_US",
+          "simple_english_title": "English"
+        },
+        "avg_rating": 4.608603,
+        "num_reviews": 568259,
+        "num_subscribers": 2210046,
+        "instructional_level": "All Levels",
+        "content_info": "22.5 total hours",
+        "visible_instructors": [
+          {
+            "display_name": "Jose Portilla"
+          },
+          {
+            "display_name": "Pierian Training"
+          }
+        ],
+        "image_480x270": "https://img-c.udemycdn.com/course/480x270/567828_67d0.jpg"
+      },
+      {
+        "_class": "course",
+        "id": 1565838,
+        "title": "The Complete Full-Stack Web Development Bootcamp",
+        "url": "/course/the-complete-web-development-bootcamp/",
+        "is_paid": true,
+        "headline": "Become a Full-Stack Web Developer with just ONE course. HTML, CSS, Javascript, Node, React, PostgreSQL, Web3 and DApps",
+        "locale": {
+          "locale": "en_US",
+          "simple_english_title": "English"
+        },
+        "avg_rating": 4.677966,
+        "num_reviews": 476339,
+        "num_subscribers": 1597953,
+        "instructional_level": "All Levels",
+        "content_info": "62 total hours",
+        "visible_instructors": [
+          {
+            "display_name": "Dr. Angela Yu, Developer and Lead Instructor"
+          }
+        ],
+        "image_480x270": "https://img-c.udemycdn.com/course/480x270/1565838_e54e_18.jpg"
+      },
+      {
+        "_class": "course",
+        "id": 2776760,
+        "title": "100 Days of Code™: The Complete Python Pro Bootcamp",
+        "url": "/course/100-days-of-code/",
+        "is_paid": true,
+        "headline": "Master Python by building 100 projects in 100 days. Learn data science, automation, build websites, games and apps!",
+        "locale": {
+          "locale": "en_US",
+          "simple_english_title": "English"
+        },
+        "avg_rating": 4.6764107,
+        "num_reviews": 440545,
+        "num_subscribers": 1903816,
+        "instructional_level": "All Levels",
+        "content_info": "57 total hours",
+        "visible_instructors": [
+          {
+            "display_name": "Dr. Angela Yu, Developer and Lead Instructor"
+          }
+        ],
+        "image_480x270": "https://img-c.udemycdn.com/course/480x270/2776760_f176_10.jpg"
+      }
+    ],
+    "pagination": {
+      "current_page": 1,
+      "total_page": 167
+    },
+    "remaining_item_count": 9940
+  }
+}
