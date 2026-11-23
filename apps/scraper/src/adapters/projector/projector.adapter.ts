@@ -10,6 +10,7 @@ import {
   ORIGIN,
   parseCatalog,
   parseCoursePage,
+  parseMeta,
   toRawCourse,
   type Product,
 } from './projector.parse.js';
@@ -46,11 +47,14 @@ export class ProjectorAdapter implements SourceAdapter {
 
   async fetchDetails(ref: ExternalCourseRef): Promise<RawCourse> {
     const product = ref.listing as Product;
-    const page = parseCoursePage(
-      (await this.context.http.getText(ref.url)).body,
-    );
-    if (!page) throw this.pages.fail(`no course data on ${ref.url}`, ref.url);
+    const html = (await this.context.http.getText(ref.url)).body;
+    const page = parseCoursePage(html);
+    // videos and professium programs use an older template with Open Graph tags only
+    const meta = page ? undefined : parseMeta(html);
+    if (!page && !meta) {
+      throw this.pages.fail(`no course data on ${ref.url}`, ref.url);
+    }
     this.pages.ok();
-    return toRawCourse(product, page, new Date().toISOString());
+    return toRawCourse(product, page, new Date().toISOString(), meta);
   }
 }

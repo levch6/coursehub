@@ -7,6 +7,7 @@ import {
   categoriesOf,
   parseCatalog,
   parseCoursePage,
+  parseMeta,
   toRawCourse,
 } from './projector.parse.js';
 
@@ -77,6 +78,24 @@ describe('Projector parsing', () => {
   });
 });
 
+describe('Projector older template', () => {
+  it('takes the description and image from Open Graph tags', () => {
+    const [, , video] = parseCatalog(sample('catalog.html')).products;
+    const meta = parseMeta(sample('video-komiks-kultura.html'));
+    expect(
+      parseCoursePage(sample('video-komiks-kultura.html')),
+    ).toBeUndefined();
+    expect(toRawCourse(video, undefined, '', meta)).toMatchObject({
+      description:
+        'Курс, який допоможе зрозуміти, чим є комікси. Історія, теорія і супергерої.',
+      imageUrl:
+        'https://prjctr.online/assets/347/cover/60afa8faaf32c__artboard-nov.jpg',
+      isFree: true,
+    });
+    expect(parseMeta('<html></html>')).toBeUndefined();
+  });
+});
+
 describe('ProjectorAdapter', () => {
   const adapter = (pages: Record<string, string>) => {
     const fetch = (async (input: URL | string) => {
@@ -111,5 +130,17 @@ describe('ProjectorAdapter', () => {
     const course = await projector.fetchDetails(refs[0]);
     expect(course.price).toEqual({ amount: 36_000, currency: 'UAH' });
     await expect(projector.fetchDetails(refs[1])).rejects.toThrow('HTTP 404');
+  });
+
+  it('reads a page in the older template from its Open Graph tags', async () => {
+    const projector = adapter({
+      ...pages,
+      '/course/videoigri-istoriya-gejm-industriyi': sample(
+        'video-komiks-kultura.html',
+      ),
+    });
+    const refs = await projector.discover();
+    const course = await projector.fetchDetails(refs[2]);
+    expect(course.description).toMatch(/^Курс, який допоможе/);
   });
 });

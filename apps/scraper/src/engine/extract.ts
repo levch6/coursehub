@@ -88,3 +88,14 @@ export function sitemapLocations(xml: string): string[] {
     decodeEntities(url),
   );
 }
+
+/** The content of a `<meta property|name="…">` tag (Open Graph and the like), decoded. */
+export function metaContent(html: string, key: string): string | undefined {
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const name = /\b(?:property|name)=["']([^"']+)["']/i.exec(tag)?.[1];
+    if (name?.toLowerCase() !== key.toLowerCase()) continue;
+    const content = /\bcontent=["']([^"']*)["']/i.exec(tag)?.[1];
+    return text(content);
+  }
+  return undefined;
+}

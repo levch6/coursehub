@@ -1,6 +1,6 @@
 import type { RawCourse } from '@coursehub/contracts';
 import { z } from 'zod';
-import { findJsonLd, text } from '../../engine/extract.js';
+import { findJsonLd, metaContent, text } from '../../engine/extract.js';
 import { parseRecords, parseResponse } from '../../engine/validate.js';
 
 export const ORIGIN = 'https://prjctr.com';
@@ -103,6 +103,16 @@ export function parseCoursePage(
   };
 }
 
+/** Open Graph tags: what a page in Projector's older template (videos, professium programs) has. */
+export function parseMeta(
+  html: string,
+): { description?: string; image?: string } | undefined {
+  const description = metaContent(html, 'og:description');
+  return description
+    ? { description, image: metaContent(html, 'og:image') }
+    : undefined;
+}
+
 /** Faculties are the topics; "Black Friday" ones are promotions, not topics. */
 export function categoriesOf(product: Product): string[] {
   const names = [
@@ -118,12 +128,13 @@ export function toRawCourse(
   product: Product,
   page: { course: CoursePage; ld?: Record<string, unknown> } | undefined,
   scrapedAt: string,
+  meta?: { description?: string; image?: string },
 ): RawCourse {
   const translation = page?.course.translation;
   const tutors = (page?.course.tutors ?? [])
     .map((t) => [t.first_name, t.last_name].filter(Boolean).join(' ').trim())
     .filter(Boolean);
-  const image = page?.ld?.image;
+  const image = page?.ld?.image ?? meta?.image;
   const duration =
     product.duration_for_view && product.duration_type
       ? `${product.duration_for_view} ${product.duration_type}`
@@ -135,7 +146,8 @@ export function toRawCourse(
     description:
       text(translation?.og_description) ??
       text(translation?.meta_description) ??
-      text(page?.ld?.description),
+      text(page?.ld?.description) ??
+      meta?.description,
     language: product.course_language ?? undefined,
     durationText: duration,
     instructors: tutors.length ? [...new Set(tutors)] : undefined,
