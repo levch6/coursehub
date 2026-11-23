@@ -24,6 +24,12 @@ variable "core_enabled" {
   default     = false
 }
 
+variable "core_running" {
+  description = "Keep the core server running; false stops it between test rounds (the disk and IPs stay, compute is not billed)."
+  type        = bool
+  default     = true
+}
+
 variable "ssh_user" {
   description = "Admin user created on every VM by the guest agent, with passwordless sudo."
   type        = string

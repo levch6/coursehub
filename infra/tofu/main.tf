@@ -65,6 +65,7 @@ resource "google_compute_instance" "server" {
   tags                      = each.value.tags
   deletion_protection       = true
   allow_stopping_for_update = true
+  desired_status            = each.key == "core" && !var.core_running ? "TERMINATED" : "RUNNING"
 
   # Disks are encrypted at rest by Google; customer-supplied keys would add key handling for no gain here.
   #trivy:ignore:GCP-0033
