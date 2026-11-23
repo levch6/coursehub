@@ -1,0 +1,90 @@
+/** Helpers for data embedded in pages, shared by adapters (JSON-LD, ISO 8601 durations, entities). */
+
+type JsonObject = Record<string, unknown>;
+
+const isObject = (value: unknown): value is JsonObject =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** Every JSON-LD object of a page: arrays and `@graph` flattened, broken blocks skipped. */
+export function jsonLdObjects(html: string): JsonObject[] {
+  const objects: JsonObject[] = [];
+  const blocks = html.matchAll(
+    /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+  );
+  for (const [, text] of blocks) {
+    let value: unknown;
+    try {
+      value = JSON.parse(text);
+    } catch {
+      continue;
+    }
+    const queue = Array.isArray(value) ? [...value] : [value];
+    while (queue.length) {
+      const item = queue.shift();
+      if (!isObject(item)) continue;
+      objects.push(item);
+      if (Array.isArray(item['@graph'])) queue.push(...item['@graph']);
+    }
+  }
+  return objects;
+}
+
+/** The first JSON-LD object of a schema.org type (`@type` may be a list). */
+export function findJsonLd(html: string, type: string): JsonObject | undefined {
+  return jsonLdObjects(html).find((o) => {
+    const t = o['@type'];
+    return t === type || (Array.isArray(t) && t.includes(type));
+  });
+}
+
+/** ISO 8601 duration ("PT33H19M51S", "P2DT3H") in hours; null when it is not one. */
+export function isoDurationHours(value: unknown): number | null {
+  if (typeof value !== 'string') return null;
+  const match =
+    /^P(?:(\d+(?:\.\d+)?)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?$/.exec(
+      value.trim(),
+    );
+  if (!match || value.trim() === 'P' || value.trim() === 'PT') return null;
+  const [, days, hours, minutes, seconds] = match.map((v) => Number(v ?? 0));
+  return days * 24 + hours + minutes / 60 + seconds / 3600;
+}
+
+const ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+};
+
+/** Decodes the HTML entities that leak into JSON-LD strings ("&amp;", "&#39;"). */
+export function decodeEntities(text: string): string {
+  return text.replace(
+    /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,
+    (entity, code: string) => {
+      if (code[0] === '#') {
+        const n =
+          code[1].toLowerCase() === 'x'
+            ? parseInt(code.slice(2), 16)
+            : Number(code.slice(1));
+        return Number.isFinite(n) ? String.fromCodePoint(n) : entity;
+      }
+      return ENTITIES[code.toLowerCase()] ?? entity;
+    },
+  );
+}
+
+/** A text field of JSON-LD: decoded, trimmed, undefined when empty. */
+export function text(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const result = decodeEntities(value).replace(/\s+\n/g, '\n').trim();
+  return result || undefined;
+}
+
+/** `<loc>` URLs of a sitemap or sitemap index. */
+export function sitemapLocations(xml: string): string[] {
+  return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(([, url]) =>
+    decodeEntities(url),
+  );
+}
