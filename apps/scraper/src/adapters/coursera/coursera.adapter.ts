@@ -16,6 +16,12 @@ import {
   type Topic,
 } from './coursera.parse.js';
 
+/**
+ * The original English pages: with `accept-language: uk` Coursera serves a
+ * localized page without the schema.org Course.
+ */
+const HEADERS = { 'accept-language': 'en' };
+
 interface Listing {
   categories: string[];
 }
@@ -36,7 +42,7 @@ export class CourseraAdapter implements SourceAdapter {
 
   async discover(limit?: number): Promise<ExternalCourseRef[]> {
     const { http } = this.context;
-    const sitemap = await http.getText(BROWSE_SITEMAP);
+    const sitemap = await http.getText(BROWSE_SITEMAP, HEADERS);
     const urls = topicPages(sitemap.body);
     if (urls.length === 0) {
       throw new RunStopError(
@@ -50,7 +56,7 @@ export class CourseraAdapter implements SourceAdapter {
     const watch = new FormatWatch('topic pages without a course list', 5);
     for (const url of urls) {
       try {
-        const topic = parseTopicPage((await http.getText(url)).body);
+        const topic = parseTopicPage((await http.getText(url, HEADERS)).body);
         if (!topic) throw watch.fail(`no course list on ${url}`, url);
         watch.ok();
         topics.push(topic);
@@ -71,7 +77,7 @@ export class CourseraAdapter implements SourceAdapter {
   }
 
   async fetchDetails(ref: ExternalCourseRef): Promise<RawCourse> {
-    const page = await this.context.http.getText(ref.url);
+    const page = await this.context.http.getText(ref.url, HEADERS);
     const categories = (ref.listing as Listing | undefined)?.categories ?? [];
     const course = parseCoursePage(
       page.body,

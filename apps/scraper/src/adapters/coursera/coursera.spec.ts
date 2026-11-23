@@ -110,9 +110,13 @@ describe('Coursera parsing', () => {
 describe('CourseraAdapter', () => {
   const site = (pages: Record<string, string>) => {
     const requested: string[] = [];
-    const fetch = (async (input: URL | string) => {
+    const languages = new Set<string>();
+    const fetch = (async (input: URL | string, init?: RequestInit) => {
       const url = new URL(input);
       requested.push(url.pathname);
+      languages.add(
+        ((init?.headers ?? {}) as Record<string, string>)['accept-language'],
+      );
       const body = pages[url.pathname];
       return body === undefined
         ? new Response('missing', { status: 404 })
@@ -123,7 +127,7 @@ describe('CourseraAdapter', () => {
       clock: new FakeClock(),
       random: () => 0.5,
     });
-    return { adapter: new CourseraAdapter({ http }), requested };
+    return { adapter: new CourseraAdapter({ http }), requested, languages };
   };
   const pages = {
     '/robots.txt': 'User-agent: *\nDisallow: /api/\nDisallow: /search\n',
@@ -137,7 +141,7 @@ describe('CourseraAdapter', () => {
   };
 
   it('discovers popular courses across topics up to the limit', async () => {
-    const { adapter, requested } = site(pages);
+    const { adapter, requested, languages } = site(pages);
     const refs = await adapter.discover(3);
     expect(refs.map((r) => r.externalId)).toEqual([
       'inferential-statistics-intro',
@@ -150,6 +154,8 @@ describe('CourseraAdapter', () => {
       listing: { categories: ['Computer Science', 'Software Development'] },
     });
     expect(requested.some((path) => path.startsWith('/api/'))).toBe(false);
+    // robots.txt aside, every page is asked for in English (the localized ones lack the schema.org Course)
+    expect([...languages].filter((l) => l !== 'uk,en;q=0.8')).toEqual(['en']);
   });
 
   it('skips a missing topic page instead of failing the run', async () => {
