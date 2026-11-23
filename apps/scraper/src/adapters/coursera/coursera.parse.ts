@@ -115,6 +115,18 @@ const CourseLd = z.object({
     .optional(),
 });
 
+/** Coursera cuts JSON-LD descriptions at 500 characters, mid-word: mark the cut. */
+const DESCRIPTION_CUT = 500;
+function cutMarked(description: string | undefined): string | undefined {
+  if (
+    !description ||
+    description.length < DESCRIPTION_CUT - 5 ||
+    /[.!?…]$/.test(description)
+  )
+    return description;
+  return `${description.replace(/\s+\S*$/, '')}…`;
+}
+
 const first = <T>(value: T | T[] | undefined): T | undefined =>
   Array.isArray(value) ? value[0] : value;
 const list = <T>(value: T | T[] | undefined): T[] =>
@@ -153,7 +165,7 @@ export function parseCoursePage(
     externalId: ref.externalId,
     url: ld['@id'] ?? ref.url,
     title: ld.name.trim(),
-    description: text(ld.description),
+    description: cutMarked(text(ld.description)),
     syllabus: ld.syllabusSections
       ?.map((s) => text(s.name))
       .filter((s): s is string => !!s),
@@ -174,6 +186,8 @@ export function parseCoursePage(
     // "Partially Free": the course can be audited, the certificate is paid (Coursera shows no amount)
     isFree: offer === 'Free' || offer === 'Partially Free',
     paidCertificate: offer === 'Partially Free',
+    // Coursera sells paid courses through Coursera Plus or a monthly fee, not one by one
+    subscription: offer === 'Paid' ? true : undefined,
     price: null,
     scrapedAt,
     raw: {

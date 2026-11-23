@@ -109,6 +109,7 @@ describe('accessTypeOf', () => {
     [{ price: usd }, 'paid'],
     [{ price: usd, subscription: true }, 'subscription'],
     [{}, 'paid'],
+    [{ subscription: true }, 'subscription'],
   ] as const)('%o → %s', (fields, access) => {
     expect(accessTypeOf({ ...base, ...fields })).toBe(access);
   });

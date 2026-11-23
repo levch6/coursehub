@@ -94,6 +94,20 @@ describe('Coursera parsing', () => {
       offer: 'Partially Free',
       enrollments: 1274184,
     });
+    expect(course!.subscription).toBeUndefined();
+    const paid = parseCoursePage(
+      sample('course-machine-learning.html').replace(
+        '"category": "Partially Free"',
+        '"category": "Paid"',
+      ),
+      { externalId: 'x', url: 'u', categories: [] },
+      '',
+    );
+    expect(paid).toMatchObject({
+      isFree: false,
+      paidCertificate: false,
+      subscription: true,
+    });
   });
 
   it('returns nothing for a page without a schema.org Course', () => {

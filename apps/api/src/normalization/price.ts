@@ -21,7 +21,6 @@ export function toUah(
 export function accessTypeOf(raw: RawCourse): AccessType {
   if (raw.isFree)
     return raw.price || raw.paidCertificate ? 'free_audit' : 'free';
-  if (raw.price) return raw.subscription ? 'subscription' : 'paid';
-  // no price and not marked free: shown as "price on the platform"
-  return 'paid';
+  // without an amount the price shows as "price on the platform"
+  return raw.subscription ? 'subscription' : 'paid';
 }

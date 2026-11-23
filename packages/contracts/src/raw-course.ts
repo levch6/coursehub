@@ -37,7 +37,7 @@ export interface RawCourse {
   isFree?: boolean;
   /** Current price; null when the platform shows no price. */
   price?: Money | null;
-  /** `price` is a monthly subscription fee rather than a one-time purchase. */
+  /** Access is sold by subscription (`price`, when known, is the monthly fee) rather than a one-time purchase. */
   subscription?: boolean;
   /** Price before discount, when the platform shows one. */
   listPrice?: Money | null;
