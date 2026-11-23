@@ -1,0 +1,8 @@
+# Template of secrets/vault.yml (gitignored, encrypted with ansible-vault). Never put real values here.
+#   cp vault.example.yml secrets/vault.yml && ansible-vault encrypt secrets/vault.yml
+vault_postgres_password: change-me # openssl rand -hex 32
+vault_redis_password: change-me # openssl rand -hex 32
+vault_jwt_access_secret: change-me # openssl rand -base64 48
+vault_jwt_refresh_secret: change-me # openssl rand -base64 48
+vault_smtp_user: ''
+vault_smtp_pass: ''

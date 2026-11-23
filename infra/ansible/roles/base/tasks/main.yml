@@ -1,0 +1,82 @@
+- name: Update the package index and apply pending upgrades
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+    upgrade: dist
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name: '{{ base_packages }}'
+    state: present
+
+- name: Configure automatic security updates and their reboots
+  ansible.builtin.template:
+    src: 52-coursehub-unattended-upgrades.j2
+    dest: /etc/apt/apt.conf.d/52-coursehub-unattended-upgrades
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Enable the automatic update timers
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Create, format and enable the swap file (once)
+  ansible.builtin.shell: |
+    set -eu
+    fallocate -l {{ base_swap_size_mb }}M /swapfile
+    chmod 600 /swapfile
+    mkswap /swapfile
+    swapon /swapfile
+  args:
+    creates: /swapfile
+    executable: /bin/bash
+
+- name: Restrict the swap file to root (it can hold memory contents such as secrets)
+  ansible.builtin.file:
+    path: /swapfile
+    owner: root
+    group: root
+    mode: '0600'
+
+- name: Enable the swap at boot
+  ansible.posix.mount:
+    path: none
+    src: /swapfile
+    fstype: swap
+    opts: sw
+    state: present
+  notify: Reload systemd
+
+- name: Set kernel parameters
+  ansible.posix.sysctl:
+    name: '{{ item.key }}'
+    value: '{{ item.value }}'
+    sysctl_file: /etc/sysctl.d/90-coursehub.conf
+    reload: true
+  loop: '{{ base_sysctl | combine(base_sysctl_extra) | dict2items }}'
+  loop_control:
+    label: '{{ item.key }}'
+
+- name: Harden the SSH server (key-only, no root, no forwarding)
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/10-coursehub.conf
+    content: |
+      # Managed by Ansible (infra/ansible/roles/base)
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      X11Forwarding no
+      AllowAgentForwarding no
+      MaxAuthTries 3
+    owner: root
+    group: root
+    mode: '0644'
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Reload SSH

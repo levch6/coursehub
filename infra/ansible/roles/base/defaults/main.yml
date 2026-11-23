@@ -1,0 +1,20 @@
+base_packages:
+  - ca-certificates
+  - curl
+  - git
+  - htop
+  - jq
+  - netcat-openbsd
+  - tmux
+  - unattended-upgrades
+
+# Swap: a safety net for image builds and memory peaks, used only under pressure (swappiness 10).
+base_swap_size_mb: 2048
+base_sysctl:
+  vm.swappiness: 10
+base_sysctl_extra: {}
+
+# Security updates install themselves; a reboot they need happens at this time (UTC), after the
+# nightly backup and syncs. Containers come back by their restart policy.
+base_auto_reboot: true
+base_auto_reboot_time: '04:30'

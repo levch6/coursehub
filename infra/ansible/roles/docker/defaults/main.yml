@@ -1,0 +1,10 @@
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+
+# Container logs: compressed, at most 3 files of 10 MB per container (the default has no limit).
+docker_log_max_size: 10m
+docker_log_max_file: 3

@@ -1,0 +1,37 @@
+- name: Add Docker's apt repository, signed by Docker's key only
+  ansible.builtin.deb822_repository:
+    name: docker
+    types: [deb]
+    uris: https://download.docker.com/linux/ubuntu
+    suites: ["{{ ansible_facts['distribution_release'] }}"]
+    components: [stable]
+    signed_by: https://download.docker.com/linux/ubuntu/gpg
+    state: present
+  register: docker_repository
+
+- name: Install Docker Engine and the compose plugin
+  ansible.builtin.apt:
+    name: '{{ docker_packages }}'
+    state: present
+    update_cache: '{{ docker_repository is changed }}'
+
+- name: Limit container logs
+  ansible.builtin.template:
+    src: daemon.json.j2
+    dest: /etc/docker/daemon.json
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart Docker
+
+- name: Start Docker now and at boot
+  ansible.builtin.systemd_service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Let the admin user run docker without sudo (the docker group is root-equivalent)
+  ansible.builtin.user:
+    name: '{{ admin_user }}'
+    groups: docker
+    append: true

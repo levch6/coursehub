@@ -1,0 +1,3 @@
+# Elasticsearch needs more memory map areas than Ubuntu's default.
+base_sysctl_extra:
+  vm.max_map_count: 262144

@@ -1,0 +1,9 @@
+# Hosts are SSH aliases from ~/.ssh/config (address, user and key live there, not in the repo).
+all:
+  children:
+    scraper:
+      hosts:
+        coursehub-scraper:
+    core:
+      hosts:
+        coursehub-core:

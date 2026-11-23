@@ -1,0 +1,6 @@
+# The whole configuration of every server: ansible-playbook site.yml [--limit scraper]
+- name: Base system and Docker
+  hosts: all
+  roles:
+    - role: base
+    - role: docker
