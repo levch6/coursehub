@@ -17,3 +17,16 @@ CLAUDE.md
 backups
 .cache
 **/*.log
+# not used by any image: infrastructure code, compose files, docs and repository tooling. Keeping
+# them out of the context lets image layers stay cached when only these files change.
+infra
+compose*.yaml
+**/*.md
+scripts
+.pre-commit-config.yaml
+.gitattributes
+.editorconfig
+.prettierrc
+.prettierignore
+.vscode
+.nvmrc
