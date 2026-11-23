@@ -1,6 +1,12 @@
 # One domain for everything: /api and /health go to the API, the rest to Next.js.
 # DOMAIN=example.com gets a Let's Encrypt certificate automatically;
 # DOMAIN=localhost uses Caddy's local CA (for trying the stack on a laptop).
+{
+	# Clients that connect by IP address send no SNI: give them the site's certificate (needed
+	# while the site is reachable by IP only; with a domain the browser sends SNI anyway).
+	default_sni {$DOMAIN:localhost}
+}
+
 {$DOMAIN:localhost} {
 	encode zstd gzip
 

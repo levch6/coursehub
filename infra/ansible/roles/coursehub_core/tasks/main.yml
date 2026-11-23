@@ -30,6 +30,33 @@
     wait_timeout: 900
   become: false
 
+# Caddy reads its config from the checkout (a bind mount), so compose does not notice a change.
+- name: Find out whether this checkout changed the Caddy config
+  ansible.builtin.command:
+    argv:
+      [
+        git,
+        diff,
+        --name-only,
+        '{{ coursehub_code_checkout.before }}',
+        '{{ coursehub_code_checkout.after }}',
+        --,
+        infra/caddy/Caddyfile,
+      ]
+    chdir: '{{ coursehub_dir }}'
+  become: false
+  register: coursehub_core_caddy_diff
+  changed_when: false
+  when: coursehub_code_checkout is changed and coursehub_code_checkout.before is truthy
+
+- name: Reload Caddy with the new config (no downtime)
+  ansible.builtin.command: docker compose -f compose.prod.yaml exec -T caddy caddy reload --config /etc/caddy/Caddyfile
+  args:
+    chdir: '{{ coursehub_dir }}'
+  become: false
+  changed_when: true
+  when: coursehub_core_caddy_diff.stdout | default('') | length > 0
+
 - name: Load the demo catalog (only with --tags seed)
   ansible.builtin.command: docker compose -f compose.prod.yaml run --rm api node dist/database/seed.js
   args:
