@@ -13,3 +13,4 @@ core_enabled = false
 
 # false stops the core server between test rounds (disk and IPs stay)
 core_running = true
+scraper_running = true

@@ -30,6 +30,12 @@ variable "core_running" {
   default     = true
 }
 
+variable "scraper_running" {
+  description = "Keep the scraper node running; false stops it while the core is stopped (the disk and IP stay)."
+  type        = bool
+  default     = true
+}
+
 variable "ssh_user" {
   description = "Admin user created on every VM by the guest agent, with passwordless sudo."
   type        = string

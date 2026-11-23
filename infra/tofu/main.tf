@@ -21,6 +21,12 @@ locals {
 
   enabled_servers = { for name, server in local.servers : name => server if server.enabled }
 
+  # Stopped VMs keep their disks and IPs and are not billed for CPU and memory.
+  running = {
+    core    = var.core_running
+    scraper = var.scraper_running
+  }
+
   # Google's range for SSH from the console (Identity-Aware Proxy)
   iap_ssh_range = "35.235.240.0/20"
 
@@ -65,7 +71,7 @@ resource "google_compute_instance" "server" {
   tags                      = each.value.tags
   deletion_protection       = true
   allow_stopping_for_update = true
-  desired_status            = each.key == "core" && !var.core_running ? "TERMINATED" : "RUNNING"
+  desired_status            = local.running[each.key] ? "RUNNING" : "TERMINATED"
 
   # Disks are encrypted at rest by Google; customer-supplied keys would add key handling for no gain here.
   #trivy:ignore:GCP-0033
