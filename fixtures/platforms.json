@@ -38,5 +38,13 @@
     "parseType": "scraping",
     "cronExpr": "0 4 * * *",
     "maxCourses": 500
+  },
+  {
+    "code": "projector",
+    "name": "Projector",
+    "baseUrl": "https://prjctr.com",
+    "parseType": "scraping",
+    "cronExpr": "0 5 * * *",
+    "maxCourses": 200
   }
 ]

@@ -19,7 +19,34 @@
     "Arts and Humanities": "humanities",
     "History": "history",
     "Social Sciences": "humanities",
-    "Education": "education"
+    "Education": "education",
+    "Music and Art": "humanities",
+    "Philosophy": "humanities",
+    "Psychology": "humanities",
+    "Law": "humanities",
+    "Business Essentials": "business",
+    "Entrepreneurship": "business",
+    "Business Strategy": "management",
+    "Economics": "finance",
+    "Algorithms": "programming",
+    "Mobile and Web Development": "web-development",
+    "Computer Security and Networks": "cybersecurity",
+    "Networking": "it",
+    "Support and Operations": "it",
+    "Data Management": "data-analysis",
+    "Probability and Statistics": "statistics",
+    "Learning English": "languages",
+    "Other Languages": "languages",
+    "Physical Science and Engineering": "science",
+    "Basic Science": "science",
+    "Chemistry": "science",
+    "Electrical Engineering": "science",
+    "Environmental Science and Sustainability": "science",
+    "Mechanical Engineering": "science",
+    "Research": "science",
+    "Research Methods": "science",
+    "Physics and Astronomy": "physics",
+    "Governance and Society": "civic-education"
   },
   "edx": {
     "Computer Science": "programming",
@@ -82,5 +109,16 @@
     "Природничі науки": "science",
     "Гуманітарні науки": "humanities",
     "Для вчителів": "for-teachers"
+  },
+  "projector": {
+    "AI Lab": "data-science",
+    "Management": "management",
+    "С-level": "management",
+    "Interface Design": "ux-ui",
+    "Marketing": "marketing",
+    "Graphics": "graphic-design",
+    "Visual arts": "design",
+    "MilTech": "it",
+    "Humanitarium": "humanities"
   }
 }

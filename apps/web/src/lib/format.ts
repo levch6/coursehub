@@ -122,6 +122,7 @@ export const PLATFORM_COLORS: Record<string, string> = {
   edx: '#d23228',
   prometheus: '#f05a28',
   edera: '#16a34a',
+  projector: '#0f766e',
 };
 
 export const FREQUENCY_LABELS: Record<NotificationFrequency, string> = {

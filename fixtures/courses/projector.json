@@ -1,0 +1,104 @@
+[
+  {
+    "externalId": "9001",
+    "url": "https://prjctr.com/courses",
+    "title": "UX-дизайн: від дослідження до прототипу",
+    "description": "Демонстраційний курс у стилі Projector: «UX-дизайн: від дослідження до прототипу». Практичні заняття, домашні завдання з фідбеком і фінальний проєкт.",
+    "language": "uk",
+    "durationText": "3 months",
+    "instructors": [
+      "Олена Коваль"
+    ],
+    "institution": "Projector",
+    "categories": [
+      "Interface Design"
+    ],
+    "hasCertificate": true,
+    "isFree": false,
+    "price": {
+      "amount": 30000,
+      "currency": "UAH"
+    },
+    "startDate": "2026-12-08",
+    "scrapedAt": "2026-11-23T12:00:00.000Z",
+    "raw": {
+      "demo": true
+    }
+  },
+  {
+    "externalId": "9002",
+    "url": "https://prjctr.com/courses",
+    "title": "Product Management для початківців",
+    "description": "Демонстраційний курс у стилі Projector: «Product Management для початківців». Практичні заняття, домашні завдання з фідбеком і фінальний проєкт.",
+    "language": "uk",
+    "durationText": "3 months",
+    "instructors": [
+      "Андрій Мельник",
+      "Ірина Бондар"
+    ],
+    "institution": "Projector",
+    "categories": [
+      "Management"
+    ],
+    "hasCertificate": true,
+    "isFree": false,
+    "price": {
+      "amount": 27000,
+      "currency": "UAH"
+    },
+    "startDate": "2026-12-15",
+    "scrapedAt": "2026-11-23T12:00:00.000Z",
+    "raw": {
+      "demo": true
+    }
+  },
+  {
+    "externalId": "9003",
+    "url": "https://prjctr.com/courses",
+    "title": "AI в маркетингу",
+    "description": "Демонстраційний курс у стилі Projector: «AI в маркетингу». Практичні заняття, домашні завдання з фідбеком і фінальний проєкт.",
+    "language": "uk",
+    "durationText": "4 weeks",
+    "instructors": [
+      "Марія Шевчук"
+    ],
+    "institution": "Projector",
+    "categories": [
+      "Marketing"
+    ],
+    "hasCertificate": true,
+    "isFree": false,
+    "price": {
+      "amount": 13500,
+      "currency": "UAH"
+    },
+    "startDate": "2026-12-01",
+    "scrapedAt": "2026-11-23T12:00:00.000Z",
+    "raw": {
+      "demo": true
+    }
+  },
+  {
+    "externalId": "9004",
+    "url": "https://prjctr.com/courses",
+    "title": "Історія дизайну (відео)",
+    "description": "Демонстраційний курс у стилі Projector: «Історія дизайну (відео)». Практичні заняття, домашні завдання з фідбеком і фінальний проєкт.",
+    "language": "uk",
+    "durationText": "2 hours",
+    "instructors": [
+      "Тарас Литвин"
+    ],
+    "institution": "Projector",
+    "categories": [
+      "Humanitarium"
+    ],
+    "hasCertificate": false,
+    "isFree": true,
+    "price": null,
+    "selfPaced": true,
+    "scrapedAt": "2026-11-23T12:00:00.000Z",
+    "raw": {
+      "demo": true
+    }
+  }
+]
