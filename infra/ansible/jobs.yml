@@ -1,0 +1,44 @@
+# One-off jobs on the core server, each run only when its tag is asked for:
+#   ansible-playbook jobs.yml --tags seed       load the demo catalog (repeat-safe)
+#   ansible-playbook jobs.yml --tags reindex    rebuild the search index
+#   ansible-playbook jobs.yml --tags admin -e coursehub_admin_email=<email>   make a user an admin
+# They live outside the roles: a role tag (site.yml --tags app) would select them too.
+- name: One-off jobs on the core server
+  hosts: core
+  gather_facts: false
+  tasks:
+    - name: Load the demo catalog
+      ansible.builtin.command: docker compose -f compose.prod.yaml run --rm api node dist/database/seed.js
+      args:
+        chdir: '{{ coursehub_dir }}'
+      become: false
+      changed_when: true
+      tags: [never, seed]
+
+    - name: Rebuild the search index
+      ansible.builtin.command: docker compose -f compose.prod.yaml run --rm api node dist/cli/search-reindex.js
+      args:
+        chdir: '{{ coursehub_dir }}'
+      become: false
+      changed_when: true
+      tags: [never, reindex]
+
+    - name: Make a registered user an admin
+      ansible.builtin.command:
+        argv:
+          [
+            docker,
+            compose,
+            -f,
+            compose.prod.yaml,
+            run,
+            --rm,
+            api,
+            node,
+            dist/cli/make-admin.js,
+            '{{ coursehub_admin_email }}',
+          ]
+        chdir: '{{ coursehub_dir }}'
+      become: false
+      changed_when: true
+      tags: [never, admin]

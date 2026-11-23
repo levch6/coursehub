@@ -58,14 +58,16 @@ ansible-playbook site.yml --limit scraper                  # застосува�
 | `base`              | Оновлення й автоматичні оновлення безпеки (перезавантаження о 04:30 UTC), swap, параметри ядра, посилений SSH; `-e base_reboot_if_required=true` перезавантажує одразу, якщо потрібно |
 | `docker`            | Docker Engine і compose з офіційного репозиторію, ліміт логів контейнерів                                                                                                             |
 | `coursehub_code`    | Окремий deploy key кожного сервера (лише читання, реєструється в GitHub через `gh`), ключі хоста GitHub з `api.github.com/meta`, код у `/opt/coursehub`                               |
-| `coursehub_core`    | `.env` з Vault (адреса сайту — домен або, поки його немає, зовнішня IP), `docker compose -f compose.prod.yaml up --wait`; разові дії тегами `seed`, `reindex`, `admin`                |
+| `coursehub_core`    | `.env` з Vault (адреса сайту — домен або, поки його немає, зовнішня IP), `docker compose -f compose.prod.yaml up --wait`                                                              |
 | `coursehub_scraper` | `.env` з адресою Redis основного сервера в приватній мережі, `docker compose -f compose.scraper.yaml up`                                                                              |
 
 ```bash
 ansible-playbook site.yml --limit core --tags code,app           # лише код і застосунок
-ansible-playbook site.yml --limit core --tags seed,reindex       # демо-дані й пошуковий індекс
-ansible-playbook site.yml --limit core --tags admin -e coursehub_admin_email=<email>
+ansible-playbook jobs.yml --tags seed,reindex                     # разові дії: демо-дані, пошуковий індекс
+ansible-playbook jobs.yml --tags admin -e coursehub_admin_email=<email>
 ```
+
+Разові дії винесено в `jobs.yml`: у ролі тег `app` вибрав би їх разом з усією роллю.
 
 ### Секрети (Ansible Vault)
 

@@ -10,6 +10,6 @@
   community.docker.docker_compose_v2:
     project_src: '{{ coursehub_dir }}'
     files: [compose.scraper.yaml]
-    build: "{{ 'always' if coursehub_code_checkout is changed else 'policy' }}"
+    build: "{{ 'always' if coursehub_code_checkout | default({}) is changed else 'policy' }}"
     remove_orphans: true
   become: false

@@ -1,5 +1,5 @@
 # The whole configuration of every server: ansible-playbook site.yml [--limit scraper|core]
-# [--tags code|app]; one-off jobs on the core: --tags seed, reindex, admin (see coursehub_core).
+# [--tags code|app]; one-off jobs (demo data, search index, admin) are in jobs.yml.
 - name: Base system and Docker
   hosts: all
   roles:
