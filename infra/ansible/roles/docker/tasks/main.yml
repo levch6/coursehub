@@ -35,3 +35,8 @@
     name: '{{ admin_user }}'
     groups: docker
     append: true
+
+# A new group applies to new logins only: reconnect, so later tasks (docker compose as the admin
+# user) already run with the docker group.
+- name: Reconnect so the docker group applies to the admin user
+  ansible.builtin.meta: reset_connection
