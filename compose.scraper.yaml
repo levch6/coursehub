@@ -21,6 +21,7 @@ services:
       NODE_ENV: production
       REDIS_URL: ${REDIS_URL:?set REDIS_URL in .env (see .env.scraper.example)}
       SCRAPER_BATCH_SIZE: ${SCRAPER_BATCH_SIZE:-50}
+      SCRAPER_MODE: ${SCRAPER_MODE:-live}
     logging:
       driver: json-file
       options: { max-size: 10m, max-file: '3' }
