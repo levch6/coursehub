@@ -13,8 +13,8 @@ import { AdapterRegistry } from './adapters/adapter-registry.js';
 import { runScrape } from './scrape-run.js';
 
 /**
- * One scrape job at a time on this node keeps request rates predictable;
- * per-host rate limiting arrives with the live adapters.
+ * One scrape job at a time on this node; within a run the HTTP client paces
+ * each host (ADR-0012).
  *
  * A job whose node died is not retried (maxStalledCount 0): a second attempt
  * would number its batches from 0 again and mix them with the first one's.
@@ -41,10 +41,20 @@ export class ScrapeProcessor extends WorkerHost {
 
   async process(job: Job<ScrapeJob>): Promise<{ batches: number }> {
     const { runId, platform, fixtureScenario } = job.data;
-    const adapter = await this.adapters.get(platform, fixtureScenario);
+    const { adapter, http } = await this.adapters.prepare(job.data);
     let batches = 0;
     try {
-      for await (const batch of runScrape(adapter, job.data, this.batchSize)) {
+      for await (const batch of runScrape(
+        adapter,
+        job.data,
+        this.batchSize,
+        http,
+      )) {
+        if (batch.stopped) {
+          this.logger.warn(
+            `run ${runId} [${platform}] stopped (${batch.stopped.kind}): ${batch.stopped.message}`,
+          );
+        }
         await this.ingest.add('batch', batch, {
           jobId: ingestJobId(runId, batch.batchIndex),
           // the core retries a batch that failed on a transient DB error
@@ -57,7 +67,7 @@ export class ScrapeProcessor extends WorkerHost {
       await adapter.close?.();
     }
     this.logger.log(
-      `run ${runId} [${platform}${fixtureScenario ? `, scenario ${fixtureScenario}` : ''}]: sent ${batches} batch(es)`,
+      `run ${runId} [${platform}, ${http ? 'live' : 'fixture'}${fixtureScenario ? `, scenario ${fixtureScenario}` : ''}]: sent ${batches} batch(es)${http ? `, ${http.requestCount} request(s)` : ''}`,
     );
     return { batches };
   }

@@ -3,34 +3,125 @@ import type {
   RawCourse,
   ScrapeItemError,
   ScrapeJob,
+  ScrapeRunStats,
+  ScrapeStop,
 } from '@coursehub/contracts';
 import type { SourceAdapter } from './adapters/source-adapter.js';
+import { systemClock, type Clock } from './engine/clock.js';
+import { RunStopError } from './engine/errors.js';
+import type { HttpClient } from './engine/http-client.js';
+import { RunStats } from './engine/run-stats.js';
+
+/** Requests allowed for discovery, before the run knows how many courses it has. */
+export const DISCOVERY_BUDGET = 1000;
+
+/** Optional RawCourse fields whose share across a run is reported (after Spidermon's field coverage). */
+export const COVERAGE_FIELDS = [
+  'description',
+  'syllabus',
+  'language',
+  'level',
+  'durationText',
+  'rating',
+  'ratingsCount',
+  'instructors',
+  'institution',
+  'imageUrl',
+  'categories',
+  'hasCertificate',
+  'isFree',
+  'price',
+  'listPrice',
+  'startDate',
+] as const satisfies readonly (keyof RawCourse)[];
 
 /**
  * Runs one adapter for a scrape job and yields ingest batches.
+ *
  * A failing course is reported in `errors` and does not stop the run; the core
- * decides whether the run as a whole is healthy (stop-loss). Discovery that
+ * decides whether the run as a whole is healthy (stop-loss). A `RunStopError`
+ * (blocked, format changed, budget, robots.txt, host down) ends the run at once:
+ * the final batch carries `stopped` and the core fails the run. Discovery that
  * finds nothing still yields one empty final batch, so the core can close the run.
+ * The final batch carries the run's statistics and field coverage.
  */
 export async function* runScrape(
   adapter: SourceAdapter,
   job: ScrapeJob,
   batchSize: number,
+  http?: HttpClient,
+  clock: Clock = systemClock,
 ): AsyncGenerator<IngestBatch> {
+  const fixtureStats = http ? undefined : new RunStats(clock.now());
+  const coverage = new Coverage();
+  let batchIndex = 0;
+  const batch = (
+    items: RawCourse[],
+    errors: ScrapeItemError[],
+    final: boolean,
+    extra: Partial<IngestBatch> = {},
+  ): IngestBatch => ({
+    runId: job.runId,
+    platform: job.platform,
+    batchIndex: batchIndex++,
+    items,
+    errors,
+    final,
+    ...(final && { stats: stats() }),
+    ...extra,
+  });
+  const stats = (): ScrapeRunStats => ({
+    ...(http
+      ? http.stats.snapshot(
+          clock.now(),
+          (host) => http.delayOf(host),
+          coverage.shares(),
+        )
+      : fixtureStats!.snapshot(clock.now(), () => 0, coverage.shares())),
+    mode: http ? 'live' : 'fixture',
+  });
+  const stop = (error: RunStopError): ScrapeStop => ({
+    kind: error.kind,
+    message: error.message,
+    ...(error.url && { url: error.url }),
+  });
+
+  http?.limitRequests(DISCOVERY_BUDGET);
+  let discovered;
+  try {
+    discovered = await adapter.discover(job.maxCourses);
+  } catch (error) {
+    if (!(error instanceof RunStopError)) throw error;
+    yield batch([], [], true, { discovered: 0, stopped: stop(error) });
+    return;
+  }
+
   // the cap and unique ids are checked here, not trusted to every adapter
-  const discovered = await adapter.discover(job.maxCourses);
   const refs = [
     ...new Map(discovered.map((ref) => [ref.externalId, ref])).values(),
   ].slice(0, job.maxCourses);
+  http?.limitRequests(
+    Math.ceil(refs.length * (adapter.requestsPerCourse ?? 1) * 1.25) + 50,
+  );
   const chunks = chunk(refs, batchSize);
 
-  for (const [batchIndex, refsChunk] of chunks.entries()) {
+  for (const [index, refsChunk] of chunks.entries()) {
     const items: RawCourse[] = [];
     const errors: ScrapeItemError[] = [];
     for (const ref of refsChunk) {
       try {
-        items.push(await adapter.fetchDetails(ref));
+        const course = await adapter.fetchDetails(ref);
+        items.push(course);
+        coverage.add(course);
       } catch (error) {
+        if (error instanceof RunStopError) {
+          yield batch(items, errors, true, {
+            discovered: refs.length,
+            stopped: stop(error),
+          });
+          return;
+        }
+        (http?.stats ?? fixtureStats!).recordError(error);
         errors.push({
           externalId: ref.externalId,
           url: ref.url,
@@ -38,16 +129,37 @@ export async function* runScrape(
         });
       }
     }
-    const final = batchIndex === chunks.length - 1;
-    yield {
-      runId: job.runId,
-      platform: job.platform,
-      batchIndex,
-      items,
-      errors,
-      final,
-      ...(final && { discovered: refs.length }),
-    };
+    const final = index === chunks.length - 1;
+    yield batch(items, errors, final, final ? { discovered: refs.length } : {});
+  }
+}
+
+/** Counts, per optional field, how many courses have it filled. */
+class Coverage {
+  private total = 0;
+  private readonly filled = new Map<string, number>();
+
+  add(course: RawCourse): void {
+    this.total++;
+    for (const field of COVERAGE_FIELDS) {
+      const value = course[field];
+      const present = Array.isArray(value)
+        ? value.length > 0
+        : typeof value === 'string'
+          ? value.trim() !== ''
+          : value !== undefined && value !== null;
+      if (present) this.filled.set(field, (this.filled.get(field) ?? 0) + 1);
+    }
+  }
+
+  shares(): Record<string, number> {
+    if (this.total === 0) return {};
+    return Object.fromEntries(
+      COVERAGE_FIELDS.map((field) => [
+        field,
+        Math.round(((this.filled.get(field) ?? 0) / this.total) * 1000) / 1000,
+      ]),
+    );
   }
 }
 

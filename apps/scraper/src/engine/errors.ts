@@ -1,23 +1,9 @@
-/**
- * Why a whole run stops (ADR-0012). The core shows the kind in the admin panel,
- * so "the site refused us" never looks like "the parser broke".
- */
-export type StopKind =
-  /** 401/403, a challenge or block page, or a repeated 429: the same IP will not get through. */
-  | 'blocked'
-  /** The response no longer matches what the adapter expects: the site changed its format. */
-  | 'contract'
-  /** The run made more requests than planned: a paging loop or a runaway adapter. */
-  | 'budget'
-  /** robots.txt is unreachable (RFC 9309: assume everything is disallowed) or asks for too long a delay. */
-  | 'robots'
-  /** Too many network errors in a row: the host is down or unreachable from here. */
-  | 'unavailable';
+import type { ScrapeStopKind } from '@coursehub/contracts';
 
 /** Ends the run: moving on to the next course cannot help. */
 export class RunStopError extends Error {
   constructor(
-    readonly kind: StopKind,
+    readonly kind: ScrapeStopKind,
     message: string,
     readonly url?: string,
   ) {

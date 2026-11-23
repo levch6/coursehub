@@ -1,1 +1,3 @@
 coursehub_scraper_batch_size: 50
+# fixture: replay the saved demo data; live: platforms with a live adapter go to the network
+coursehub_scraper_mode: live

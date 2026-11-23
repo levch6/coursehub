@@ -12,6 +12,10 @@ export function loadEnvFiles(paths = ['.env', '../../.env']): void {
   }
 }
 
+export const SCRAPER_MODES = ['fixture', 'live'] as const;
+/** fixture: replay saved demo data (local); live: real adapters go to the network (the scraper server). */
+export type ScraperMode = (typeof SCRAPER_MODES)[number];
+
 export function validateEnv(
   config: Record<string, unknown>,
 ): Record<string, unknown> {
@@ -32,5 +36,11 @@ export function validateEnv(
       `SCRAPER_BATCH_SIZE must be a positive integer, got "${String(config.SCRAPER_BATCH_SIZE)}"`,
     );
   }
-  return { ...config, SCRAPER_BATCH_SIZE: batchSize };
+  const mode = String(config.SCRAPER_MODE || 'fixture');
+  if (!(SCRAPER_MODES as readonly string[]).includes(mode)) {
+    throw new Error(
+      `SCRAPER_MODE must be ${SCRAPER_MODES.join(' or ')}, got "${mode}"`,
+    );
+  }
+  return { ...config, SCRAPER_BATCH_SIZE: batchSize, SCRAPER_MODE: mode };
 }

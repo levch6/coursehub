@@ -44,7 +44,7 @@ export class RunStats {
     now: number,
     delayOf: (host: string) => number,
     coverage: Record<string, number> = {},
-  ): ScrapeRunStats {
+  ): Omit<ScrapeRunStats, 'mode'> {
     return {
       requests: this.requests,
       retries: this.retries,

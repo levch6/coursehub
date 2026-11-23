@@ -21,9 +21,11 @@ export class HeartbeatService
 {
   private readonly logger = new Logger(HeartbeatService.name);
   private readonly redis: Redis;
+  private readonly mode: string;
   private timer?: NodeJS.Timeout;
 
   constructor(config: ConfigService) {
+    this.mode = config.getOrThrow<string>('SCRAPER_MODE');
     this.redis = new Redis(config.getOrThrow<string>('REDIS_URL'), {
       maxRetriesPerRequest: 1,
     });
@@ -43,8 +45,7 @@ export class HeartbeatService
   private async beat(): Promise<void> {
     const heartbeat: ScraperHeartbeat = {
       at: new Date().toISOString(),
-      // live adapters arrive with the scraper server
-      mode: 'fixture',
+      mode: this.mode,
     };
     try {
       await this.redis.set(

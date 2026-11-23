@@ -1,5 +1,8 @@
 import type { IngestBatch, RawCourse, ScrapeJob } from '@coursehub/contracts';
 import { FixtureAdapter } from './adapters/fixture.adapter.js';
+import { RunStopError } from './engine/errors.js';
+import { HttpClient } from './engine/http-client.js';
+import { FakeClock } from './engine/testing.js';
 import { runScrape } from './scrape-run.js';
 
 const course = (n: number): RawCourse => ({
@@ -95,16 +98,107 @@ describe('runScrape', () => {
   it('yields one empty final batch when discovery finds nothing', async () => {
     const batches = await collect(new FixtureAdapter('demo', []));
 
-    expect(batches).toEqual([
+    expect(batches).toHaveLength(1);
+    expect(batches[0]).toMatchObject({
+      runId: 'run-1',
+      platform: 'demo',
+      batchIndex: 0,
+      items: [],
+      errors: [],
+      final: true,
+      discovered: 0,
+    });
+    expect(batches[0].stopped).toBeUndefined();
+  });
+
+  it('puts the statistics and field coverage on the final batch only', async () => {
+    const adapter = new FixtureAdapter('demo', [
       {
-        runId: 'run-1',
-        platform: 'demo',
-        batchIndex: 0,
-        items: [],
-        errors: [],
-        final: true,
-        discovered: 0,
+        ...course(1),
+        description: 'About',
+        price: { amount: 10, currency: 'USD' },
       },
+      { ...course(2), description: ' ', price: null },
+      { ...course(3), instructors: [] },
+      { ...course(4), instructors: ['A. Teacher'] },
     ]);
+
+    const batches = await collect(adapter);
+
+    expect(batches[0].stats).toBeUndefined();
+    const stats = batches.at(-1)!.stats!;
+    expect(stats.mode).toBe('fixture');
+    expect(stats.requests).toBe(0);
+    expect(stats.coverage).toMatchObject({
+      description: 0.25,
+      price: 0.25,
+      instructors: 0.25,
+      rating: 0,
+    });
+  });
+
+  it('reports a live run with the HTTP client statistics', async () => {
+    const http = new HttpClient({
+      clock: new FakeClock(),
+      fetch: () => Promise.reject(new Error('no network in tests')),
+    });
+    const batches: IngestBatch[] = [];
+    for await (const batch of runScrape(
+      new FixtureAdapter('demo', [course(1)]),
+      job,
+      2,
+      http,
+    ))
+      batches.push(batch);
+
+    expect(batches.at(-1)!.stats).toMatchObject({ mode: 'live', requests: 0 });
+  });
+
+  it('stops the run when a course hits a block, sending what it has', async () => {
+    const adapter = new FixtureAdapter('demo', [1, 2, 3, 4, 5].map(course));
+    const fetchDetails = adapter.fetchDetails.bind(adapter);
+    adapter.fetchDetails = (ref) =>
+      ref.externalId === 'c4'
+        ? Promise.reject(
+            new RunStopError('blocked', 'HTTP 403 from example.org', ref.url),
+          )
+        : fetchDetails(ref);
+
+    const batches = await collect(adapter);
+
+    expect(batches.map((b) => [b.batchIndex, b.items.length, b.final])).toEqual(
+      [
+        [0, 2, false],
+        [1, 1, true],
+      ],
+    );
+    expect(batches[1].stopped).toEqual({
+      kind: 'blocked',
+      message: 'HTTP 403 from example.org',
+      url: 'https://example.org/courses/c4',
+    });
+    expect(batches[1].discovered).toBe(5);
+  });
+
+  it('stops the run when discovery hits a block', async () => {
+    const adapter = new FixtureAdapter('demo', [course(1)]);
+    adapter.discover = () =>
+      Promise.reject(new RunStopError('robots', 'robots.txt unreachable'));
+
+    const batches = await collect(adapter);
+
+    expect(batches).toHaveLength(1);
+    expect(batches[0]).toMatchObject({
+      final: true,
+      discovered: 0,
+      stopped: { kind: 'robots' },
+    });
+  });
+
+  it('lets any other discovery error fail the job', async () => {
+    const adapter = new FixtureAdapter('demo', [course(1)]);
+    adapter.discover = () => Promise.reject(new Error('bug'));
+
+    await expect(collect(adapter)).rejects.toThrow('bug');
   });
 });

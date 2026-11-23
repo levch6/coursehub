@@ -60,6 +60,31 @@ export interface IngestBatch {
   final: boolean;
   /** Total refs found by discovery; set on the final batch. */
   discovered?: number;
+  /** What the scraper measured; set on the final batch. */
+  stats?: ScrapeRunStats;
+  /** The scraper stopped the run early; the core fails it and keeps the catalog as it was. */
+  stopped?: ScrapeStop;
+}
+
+export const SCRAPE_STOP_KINDS = [
+  'blocked',
+  'contract',
+  'budget',
+  'robots',
+  'unavailable',
+] as const;
+/**
+ * Why the scraper stopped a run (ADR-0012): blocked by the site, the response
+ * format changed, the request budget ran out, robots.txt is unreachable or asks
+ * for too long a delay, the host is unreachable.
+ */
+export type ScrapeStopKind = (typeof SCRAPE_STOP_KINDS)[number];
+
+export interface ScrapeStop {
+  kind: ScrapeStopKind;
+  /** Technical detail (English), e.g. "HTTP 403 Cloudflare block page from www.example.org". */
+  message: string;
+  url?: string;
 }
 
 export interface ScrapeItemError {
@@ -70,6 +95,8 @@ export interface ScrapeItemError {
 
 /** What the scraper measured during a run; sent with the final batch. */
 export interface ScrapeRunStats {
+  /** live: a real adapter went to the network; fixture: saved demo data. */
+  mode: 'live' | 'fixture';
   requests: number;
   /** Retried requests: transient errors and waits asked for by the site. */
   retries: number;
