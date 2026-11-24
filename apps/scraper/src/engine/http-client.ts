@@ -47,6 +47,12 @@ export interface HttpClientOptions {
   refusalWaitMs?: number;
   /** A longer `Crawl-delay` stops the source (Nutch skips above 30 s, Heritrix honours up to 300 s). */
   maxCrawlDelaySeconds?: number;
+  /**
+   * The pace in seconds for a host instead of its robots.txt `Crawl-delay`: an
+   * owner's decision per source, recorded in the source notes. The adaptive
+   * pace and the source minimum still apply.
+   */
+  crawlDelayOverrides?: Record<string, number>;
   /** Network errors in a row that make a host unavailable (Nutch: 5 per queue). */
   maxNetworkErrorsInRow?: number;
   /** Every response body, for the raw archive. */
@@ -77,7 +83,12 @@ export class HttpClient {
   private readonly opts: Required<
     Omit<
       HttpClientOptions,
-      'fetch' | 'clock' | 'random' | 'policy' | 'onResponse'
+      | 'fetch'
+      | 'clock'
+      | 'random'
+      | 'policy'
+      | 'onResponse'
+      | 'crawlDelayOverrides'
     >
   >;
 
@@ -171,7 +182,8 @@ export class HttpClient {
     // RFC 9309, 2.3.1.3: 4xx means there are no rules
     if (response.status >= 400) return ALLOW_ALL;
     const robots = parseRobotsTxt(response.body, this.opts.productToken);
-    const delay = robots.crawlDelaySeconds;
+    const delay =
+      this.options.crawlDelayOverrides?.[url.host] ?? robots.crawlDelaySeconds;
     if (delay !== undefined) {
       if (delay > this.opts.maxCrawlDelaySeconds) {
         throw new RunStopError(

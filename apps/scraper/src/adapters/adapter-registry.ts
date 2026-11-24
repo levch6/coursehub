@@ -6,7 +6,7 @@ import type { ScraperMode } from '../config/env.js';
 import { HttpClient } from '../engine/http-client.js';
 import { RawArchive } from '../engine/raw-archive.js';
 import { FixtureAdapter } from './fixture.adapter.js';
-import { LIVE_ADAPTERS } from './live-adapters.js';
+import { LIVE_ADAPTERS, LIVE_HTTP_OPTIONS } from './live-adapters.js';
 import type { SourceAdapter } from './source-adapter.js';
 
 /** fixtures/courses at the repo root (same depth from src/ and dist/); FIXTURES_DIR in containers. */
@@ -54,6 +54,7 @@ export class AdapterRegistry {
         ? new RawArchive(this.rawDir, platform, job.runId)
         : undefined;
       const http = new HttpClient({
+        ...LIVE_HTTP_OPTIONS[platform],
         ...(archive && { onResponse: (response) => archive.save(response) }),
       });
       return { adapter: live({ http, baseUrl }), http, archive };

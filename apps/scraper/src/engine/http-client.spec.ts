@@ -126,6 +126,20 @@ describe('HttpClient', () => {
       expect(clock.sleeps).toContain(10_000);
     });
 
+    it("paces a host by the owner's override instead of its Crawl-delay", async () => {
+      const { http, clock } = client(
+        {
+          '/robots.txt': robots('User-agent: *\nCrawl-delay: 10\n'),
+          '/a': [ok()],
+        },
+        { crawlDelayOverrides: { 'site.org': 1 } },
+      );
+      await http.getText('https://site.org/a');
+      await http.getText('https://site.org/a');
+      expect(clock.sleeps).not.toContain(10_000);
+      expect(http.delayOf('site.org')).toBe(1000);
+    });
+
     it('stops the source when the Crawl-delay is too long', async () => {
       const { http } = client({
         '/robots.txt': robots('User-agent: *\nCrawl-delay: 120\n'),
