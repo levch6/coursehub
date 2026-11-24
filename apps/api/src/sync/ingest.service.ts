@@ -11,6 +11,7 @@ import {
   commitCourses,
   STALE_AFTER_MISSED_RUNS,
 } from '../catalog/catalog-writer.js';
+import { deleteDemoCourses } from '../catalog/demo-data.js';
 import { Course } from '../catalog/entities/course.entity.js';
 import { coursesCount, pluralUk } from '../common/plural.js';
 import { Platform } from '../catalog/entities/platform.entity.js';
@@ -252,6 +253,15 @@ export class IngestService {
 
       const finishedAt = new Date();
       if (verdict.ok) {
+        // a platform read live needs no demo courses next to the real ones
+        if (run.stats?.mode === 'live') {
+          const demo = await deleteDemoCourses(manager, [run.platformId]);
+          for (const [code, count] of demo) {
+            this.logger.log(
+              `run ${runId}: ${count} demo course(s) of ${code} removed`,
+            );
+          }
+        }
         const result = await commitCourses(
           manager,
           run.platformId,

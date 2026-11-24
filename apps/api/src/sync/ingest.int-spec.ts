@@ -426,6 +426,26 @@ describe('sync pipeline (PostgreSQL)', () => {
     expect((await catalog()).every((c) => c.missedRuns === 0)).toBe(true);
   });
 
+  it('a live run removes the demo courses of its platform, a demo run keeps them', async () => {
+    await sync(courses(2).map((c) => ({ ...c, raw: { source: 'seed' } })));
+    const runId = await newRun();
+    const [batch] = batches(runId, [course(7)], [], 10);
+    await ingest.handleBatch({
+      ...batch,
+      stats: { ...stats, mode: 'fixture' },
+    });
+    expect((await catalog()).map((c) => c.externalId).sort()).toEqual([
+      'c1',
+      'c2',
+      'c7',
+    ]);
+
+    const liveRunId = await newRun();
+    const [liveBatch] = batches(liveRunId, [course(7)], [], 10);
+    await ingest.handleBatch({ ...liveBatch, stats });
+    expect((await catalog()).map((c) => c.externalId)).toEqual(['c7']);
+  });
+
   it('rejects an empty discovery when the catalog has courses', async () => {
     await sync(courses(5));
 

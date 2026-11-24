@@ -1,7 +1,9 @@
 /**
  * Removes the demo courses of platforms the scraper already reads live, so the
- * catalog shows only real courses there. Platforms still on demo data keep
- * theirs. Run the search reindex afterwards (`jobs.yml --tags prune-demo` does).
+ * catalog shows only real courses there. Each live run does this for its own
+ * platform; this command catches up at once (after seeding an old database).
+ * Platforms still on demo data keep theirs. Run the search reindex afterwards
+ * (`jobs.yml --tags prune-demo` does).
  *
  * Usage: pnpm demo:prune
  */
