@@ -13,7 +13,7 @@
     "baseUrl": "https://www.edx.org",
     "parseType": "scraping",
     "cronExpr": "30 2 * * *",
-    "maxCourses": 1500
+    "maxCourses": 300
   },
   {
     "code": "udemy",
