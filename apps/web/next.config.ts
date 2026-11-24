@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { COVER_SOURCES } from './src/lib/covers';
 
 const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
 
@@ -14,6 +15,13 @@ const nextConfig: NextConfig = {
         as: '*.css',
       },
     },
+  },
+  // course covers are fetched from the platforms' CDNs, resized and served as WebP by
+  // our server; the cache is on tmpfs, so it is bounded and covers rarely change
+  images: {
+    remotePatterns: COVER_SOURCES.map((source) => new URL(source)),
+    minimumCacheTTL: 7 * 24 * 60 * 60,
+    maximumDiskCacheSize: 200_000_000,
   },
   // the browser calls the API on the same origin (search suggestions); in production
   // the reverse proxy routes /api to the API before it reaches Next.js

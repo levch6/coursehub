@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { formatHours, languageLabel, LEVEL_LABELS } from '@/lib/format';
 import { getViewer } from '@/lib/session';
 import { CompareToggle } from './compare';
+import { CourseCover } from './course-cover';
 import { CoursePrice } from './course-price';
 import { PlatformBadge } from './platform-badge';
 import { Rating } from './rating';
@@ -25,6 +26,14 @@ export function CourseCard({
 
   return (
     <article className="relative flex flex-col rounded-xl border border-border bg-card p-4 transition hover:border-accent/60 hover:shadow-sm">
+      <CourseCover
+        src={course.imageUrl}
+        platform={course.platform}
+        // the grid: one column on phones, two from sm, three from xl
+        sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw"
+        // flush with the card's border; 11px = the card's 12px radius minus the border
+        className="-mx-4 -mt-4 mb-3 rounded-t-[11px]"
+      />
       <div className="flex items-center justify-between gap-2">
         <PlatformBadge platform={course.platform} />
         {course.hasCertificate && (
@@ -89,8 +98,11 @@ export function CourseGridSkeleton({ count = 6 }: { count?: number }) {
       {Array.from({ length: count }, (_, i) => (
         <div
           key={i}
-          className="h-52 animate-pulse rounded-xl border border-border bg-card"
-        />
+          className="animate-pulse rounded-xl border border-border bg-card"
+        >
+          <div className="aspect-video rounded-t-[11px] bg-border/40" />
+          <div className="h-48" />
+        </div>
       ))}
     </div>
   );

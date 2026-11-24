@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
 import { CourseGrid } from '@/components/course-card';
 import { CompareToggle } from '@/components/compare';
+import { CourseCover } from '@/components/course-cover';
 import { CoursePrice } from '@/components/course-price';
 import { PriceChart } from '@/components/price-chart';
 import { PlatformBadge } from '@/components/platform-badge';
@@ -31,7 +32,12 @@ export async function generateMetadata({
 }: PageProps<'/courses/[id]'>): Promise<Metadata> {
   const course = await loadCourse(params);
   return course
-    ? { title: course.title, description: course.description ?? undefined }
+    ? {
+        title: course.title,
+        description: course.description ?? undefined,
+        // link previews in messengers show the cover
+        ...(course.imageUrl && { openGraph: { images: [course.imageUrl] } }),
+      }
     : { title: 'Курс не знайдено' };
 }
 
@@ -157,6 +163,13 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
         </article>
 
         <aside>
+          <CourseCover
+            src={course.imageUrl}
+            platform={course.platform}
+            sizes="(min-width: 1024px) 340px, 100vw"
+            preload
+            className="mb-4 rounded-xl border border-border"
+          />
           <Sidebar course={course} viewer={await getViewer()} />
         </aside>
       </div>
