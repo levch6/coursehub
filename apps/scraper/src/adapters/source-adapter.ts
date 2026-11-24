@@ -20,6 +20,11 @@ export interface SourceAdapter {
    * sets the run's request budget. Fixture adapters leave it out.
    */
   readonly requestsPerCourse?: number;
+  /**
+   * Re-read a known course's details about every this many runs instead of
+   * every run (prices that change daily need every run: leave it out).
+   */
+  readonly refreshDays?: number;
   /** Lists courses to fetch, at most `limit` when given. */
   discover(limit?: number): Promise<ExternalCourseRef[]>;
   fetchDetails(ref: ExternalCourseRef): Promise<RawCourse>;

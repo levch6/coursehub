@@ -23,6 +23,8 @@ import {
 export class DiiaAdapter implements SourceAdapter {
   readonly platform = 'diia';
   readonly requestsPerCourse = 1;
+  /** Ratings, programs and descriptions change slowly: re-read each course weekly. */
+  readonly refreshDays = 7;
   private readonly pages = new FormatWatch('course pages without course data');
 
   constructor(private readonly context: AdapterContext) {}

@@ -6,7 +6,10 @@ import type {
   ScrapeRunStats,
   ScrapeStop,
 } from '@coursehub/contracts';
-import type { SourceAdapter } from './adapters/source-adapter.js';
+import type {
+  ExternalCourseRef,
+  SourceAdapter,
+} from './adapters/source-adapter.js';
 import { systemClock, type Clock } from './engine/clock.js';
 import { RunStopError } from './engine/errors.js';
 import type { HttpClient } from './engine/http-client.js';
@@ -70,6 +73,7 @@ export async function* runScrape(
     ...(final && { stats: stats() }),
     ...extra,
   });
+  let reused = 0;
   const stats = (): ScrapeRunStats => ({
     ...(http
       ? http.stats.snapshot(
@@ -79,6 +83,7 @@ export async function* runScrape(
         )
       : fixtureStats!.snapshot(clock.now(), () => 0, coverage.shares())),
     mode: http ? 'live' : 'fixture',
+    ...(reused > 0 && { reused }),
   });
   const stop = (error: RunStopError): ScrapeStop => ({
     kind: error.kind,
@@ -100,10 +105,14 @@ export async function* runScrape(
   const refs = [
     ...new Map(discovered.map((ref) => [ref.externalId, ref])).values(),
   ].slice(0, job.maxCourses);
+  const { fetch, seen } = planRefresh(refs, job.known, adapter.refreshDays);
+  reused = seen.length;
   http?.limitRequests(
-    Math.ceil(refs.length * (adapter.requestsPerCourse ?? 1) * 1.25) + 50,
+    Math.ceil(fetch.length * (adapter.requestsPerCourse ?? 1) * 1.25) + 50,
   );
-  const chunks = chunk(refs, batchSize);
+  const chunks = chunk(fetch, batchSize);
+  // the final batch: how many were listed, and which were kept without re-reading
+  const closing = { discovered: refs.length, ...(seen.length > 0 && { seen }) };
 
   for (const [index, refsChunk] of chunks.entries()) {
     const items: RawCourse[] = [];
@@ -116,7 +125,7 @@ export async function* runScrape(
       } catch (error) {
         if (error instanceof RunStopError) {
           yield batch(items, errors, true, {
-            discovered: refs.length,
+            ...closing,
             stopped: stop(error),
           });
           return;
@@ -130,8 +139,32 @@ export async function* runScrape(
       }
     }
     const final = index === chunks.length - 1;
-    yield batch(items, errors, final, final ? { discovered: refs.length } : {});
+    yield batch(items, errors, final, final ? closing : {});
   }
+}
+
+/**
+ * Which listed courses to read again (ADR-0012, incremental refresh). Without
+ * `refreshDays` or without what the catalog knows, every course is read. With
+ * them: every new course, plus the 1/refreshDays share of known courses read
+ * longest ago, so each is re-read about every `refreshDays` runs and a nightly
+ * run stays small; the rest are only reported as seen.
+ */
+export function planRefresh(
+  refs: ExternalCourseRef[],
+  known: Record<string, string> | undefined,
+  refreshDays: number | undefined,
+): { fetch: ExternalCourseRef[]; seen: string[] } {
+  if (!refreshDays || !known) return { fetch: refs, seen: [] };
+  const fresh = refs.filter((ref) => known[ref.externalId] === undefined);
+  const old = refs
+    .filter((ref) => known[ref.externalId] !== undefined)
+    .sort((a, b) => known[a.externalId].localeCompare(known[b.externalId]));
+  const due = Math.ceil(old.length / refreshDays);
+  return {
+    fetch: [...fresh, ...old.slice(0, due)],
+    seen: old.slice(due).map((ref) => ref.externalId),
+  };
 }
 
 /** Counts, per optional field, how many courses have it filled. */

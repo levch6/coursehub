@@ -34,6 +34,8 @@ interface Listing {
 export class CourseraAdapter implements SourceAdapter {
   readonly platform = 'coursera';
   readonly requestsPerCourse = 1;
+  /** Ratings, programs and descriptions change slowly: re-read each course weekly. */
+  readonly refreshDays = 7;
   private readonly pages = new FormatWatch(
     'course pages without a schema.org Course',
   );

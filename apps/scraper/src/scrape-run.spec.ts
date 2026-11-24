@@ -3,7 +3,7 @@ import { FixtureAdapter } from './adapters/fixture.adapter.js';
 import { RunStopError } from './engine/errors.js';
 import { HttpClient } from './engine/http-client.js';
 import { FakeClock } from './engine/testing.js';
-import { runScrape } from './scrape-run.js';
+import { planRefresh, runScrape } from './scrape-run.js';
 
 const course = (n: number): RawCourse => ({
   externalId: `c${n}`,
@@ -200,5 +200,71 @@ describe('runScrape', () => {
     adapter.discover = () => Promise.reject(new Error('bug'));
 
     await expect(collect(adapter)).rejects.toThrow('bug');
+  });
+
+  describe('incremental refresh', () => {
+    const refs = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'new'].map((id) => ({
+      externalId: id,
+      url: `https://example.org/${id}`,
+    }));
+    // read on different days: g longest ago, a most recently
+    const known = Object.fromEntries(
+      ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id, i) => [
+        id,
+        `2026-11-${String(20 - i).padStart(2, '0')}T00:00:00.000Z`,
+      ]),
+    );
+
+    it('reads every course without refreshDays or without what the catalog knows', () => {
+      expect(planRefresh(refs, known, undefined).fetch).toHaveLength(8);
+      expect(planRefresh(refs, undefined, 7).seen).toEqual([]);
+    });
+
+    it('reads new courses and the share of known ones read longest ago', () => {
+      const { fetch, seen } = planRefresh(refs, known, 7);
+      expect(fetch.map((r) => r.externalId)).toEqual(['new', 'g']);
+      expect(seen).toEqual(['f', 'e', 'd', 'c', 'b', 'a']);
+      expect(
+        planRefresh(refs, known, 3).fetch.map((r) => r.externalId),
+      ).toEqual(['new', 'g', 'f', 'e']);
+    });
+
+    it('reports the courses it did not re-read on the final batch', async () => {
+      const adapter = new FixtureAdapter('demo', [1, 2, 3, 4, 5].map(course));
+      Object.assign(adapter, { refreshDays: 2 });
+      const batches = await collect(adapter, {
+        ...job,
+        known: {
+          c1: '2026-11-01T00:00:00.000Z',
+          c2: '2026-11-02T00:00:00.000Z',
+          c3: '2026-11-03T00:00:00.000Z',
+          c4: '2026-11-04T00:00:00.000Z',
+        },
+      });
+
+      expect(batches.flatMap((b) => b.items.map((c) => c.externalId))).toEqual([
+        'c5',
+        'c1',
+        'c2',
+      ]);
+      const last = batches.at(-1)!;
+      expect(last).toMatchObject({ discovered: 5, seen: ['c3', 'c4'] });
+      expect(last.stats!.reused).toBe(2);
+      expect(batches.slice(0, -1).every((b) => b.seen === undefined)).toBe(
+        true,
+      );
+    });
+
+    it('re-reads at least one known course a run, so a small catalog still refreshes', async () => {
+      const adapter = new FixtureAdapter('demo', [course(1)]);
+      Object.assign(adapter, { refreshDays: 7 });
+      const batches = await collect(adapter, {
+        ...job,
+        known: { c1: '2026-11-20T00:00:00.000Z' },
+      });
+
+      expect(batches.map((b) => b.items.length)).toEqual([1]);
+      expect(batches[0]).toMatchObject({ final: true, discovered: 1 });
+    });
   });
 });
