@@ -29,8 +29,8 @@ export function CourseCard({
       <CourseCover
         src={course.imageUrl}
         platform={course.platform}
-        // the grid: one column on phones, two from sm, three from xl
-        sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw"
+        // the grid: one column on phones, two from sm, three (about 300–420 px) from xl
+        sizes="(min-width: 1280px) 384px, (min-width: 640px) 50vw, 100vw"
         // flush with the card's border; 11px = the card's 12px radius minus the border
         className="-mx-4 -mt-4 mb-3 rounded-t-[11px]"
       />
