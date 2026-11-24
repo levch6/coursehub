@@ -37,8 +37,14 @@ export class AdapterRegistry {
     if (!/^[a-z0-9-]+$/.test(platform)) {
       throw new Error(`invalid platform code "${platform}"`);
     }
-    const live = LIVE_ADAPTERS[platform];
-    if (this.mode === 'live' && live && !fixtureScenario) {
+    const live = this.mode === 'live' ? LIVE_ADAPTERS[platform] : undefined;
+    if (live && fixtureScenario) {
+      // demo data would replace the live catalog of this source
+      throw new Error(
+        `demo scenario "${fixtureScenario}" is for sources on demo data; ${platform} is read live`,
+      );
+    }
+    if (live) {
       const http = new HttpClient();
       return { adapter: live({ http, baseUrl }), http };
     }

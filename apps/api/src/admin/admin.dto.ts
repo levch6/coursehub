@@ -1,4 +1,9 @@
-import { PARSE_TYPES, type ParseType } from '@coursehub/contracts';
+import {
+  FIXTURE_SCENARIOS,
+  PARSE_TYPES,
+  type FixtureScenario,
+  type ParseType,
+} from '@coursehub/contracts';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
@@ -91,4 +96,13 @@ export class MapCategoryDto {
   @IsString()
   @MaxLength(60)
   categorySlug: string;
+}
+
+/** "Run now", optionally with a demo scenario (sources on demo data only). */
+export class RunNowDto {
+  @IsOptional()
+  @IsIn(FIXTURE_SCENARIOS, {
+    message: `Сценарій: ${FIXTURE_SCENARIOS.join(', ')}`,
+  })
+  scenario?: FixtureScenario;
 }

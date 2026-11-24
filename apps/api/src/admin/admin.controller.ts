@@ -23,6 +23,7 @@ import { SyncService } from '../sync/sync.service.js';
 import {
   CreatePlatformDto,
   MapCategoryDto,
+  RunNowDto,
   UpdatePlatformDto,
 } from './admin.dto.js';
 import { AdminService } from './admin.service.js';
@@ -58,10 +59,17 @@ export class AdminController {
     return this.admin.updatePlatform(id, dto);
   }
 
-  /** "Run Now": the same job the schedule starts. */
+  /**
+   * "Run Now": the same job the schedule starts. A demo scenario (price drop,
+   * failing pages, empty or shrunk listing) replays the source's demo data
+   * misbehaving; the scraper node refuses it for sources it reads live.
+   */
   @Post('platforms/:code/sync')
-  async runNow(@Param('code') code: string): Promise<{ runId: string }> {
-    const run = await this.sync.start(code, 'manual');
+  async runNow(
+    @Param('code') code: string,
+    @Body() dto: RunNowDto,
+  ): Promise<{ runId: string }> {
+    const run = await this.sync.start(code, 'manual', dto.scenario);
     return { runId: run.id };
   }
 
