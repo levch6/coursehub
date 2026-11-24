@@ -25,7 +25,8 @@
     "db:seed": "nest build && node dist/database/seed.js",
     "sync": "nest build && node dist/cli/sync.js",
     "search:reindex": "nest build && node dist/cli/search-reindex.js",
-    "user:admin": "nest build && node dist/cli/make-admin.js"
+    "user:admin": "nest build && node dist/cli/make-admin.js",
+    "demo:prune": "nest build && node dist/cli/prune-demo.js"
   },
   "dependencies": {
     "@coursehub/contracts": "workspace:*",

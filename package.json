@@ -33,7 +33,8 @@
     "db:revert": "pnpm --filter @coursehub/api run db:revert",
     "db:seed": "pnpm --filter @coursehub/api run db:seed",
     "db:check": "pnpm --filter @coursehub/api run db:check",
-    "check:sources": "pnpm --filter @coursehub/scraper run check:sources"
+    "check:sources": "pnpm --filter @coursehub/scraper run check:sources",
+    "demo:prune": "pnpm --filter @coursehub/api run demo:prune"
   },
   "devDependencies": {
     "prettier": "^3.10.1"

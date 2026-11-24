@@ -10,6 +10,7 @@ import { basename, resolve } from 'node:path';
 import type { RawCourse } from '@coursehub/contracts';
 import { IsNull, type EntityManager } from 'typeorm';
 import { commitCourses } from '../catalog/catalog-writer.js';
+import { livePlatformIds } from '../catalog/demo-data.js';
 import { Category } from '../catalog/entities/category.entity.js';
 import { PlatformCategoryMap } from '../catalog/entities/platform-category-map.entity.js';
 import {
@@ -133,12 +134,18 @@ async function seed(manager: EntityManager): Promise<void> {
   );
   console.log(`exchange rates: ${Object.keys(rates).join(', ')} on ${date}`);
 
+  // demo courses would sit next to the real ones of a platform read live
+  const live = await livePlatformIds(manager);
   const files = await readdir(resolve(FIXTURES_DIR, 'courses'));
   for (const file of files.filter((f) => f.endsWith('.json')).sort()) {
     const code = basename(file, '.json');
     const platformId = platformIds.get(code);
     if (!platformId) {
       console.warn(`skipped ${file}: no platform "${code}" in platforms.json`);
+      continue;
+    }
+    if (live.has(platformId)) {
+      console.log(`${code}: demo courses skipped, the platform is read live`);
       continue;
     }
     const raws = await readJson<RawCourse[]>('courses', file);

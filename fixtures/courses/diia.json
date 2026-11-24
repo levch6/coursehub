@@ -23,7 +23,7 @@
     "selfPaced": true,
     "scrapedAt": "2026-11-23T12:00:00.000Z",
     "raw": {
-      "demo": true,
+      "source": "seed",
       "ects": 1.5
     }
   },
@@ -52,7 +52,7 @@
     "selfPaced": true,
     "scrapedAt": "2026-11-23T12:00:00.000Z",
     "raw": {
-      "demo": true,
+      "source": "seed",
       "ects": 0.5
     }
   },
@@ -80,7 +80,7 @@
     "selfPaced": true,
     "scrapedAt": "2026-11-23T12:00:00.000Z",
     "raw": {
-      "demo": true,
+      "source": "seed",
       "ects": 1
     }
   }
