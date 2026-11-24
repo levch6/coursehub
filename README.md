@@ -155,6 +155,7 @@ pnpm infra:down    # зупинити контейнери (дані лишаю�
 pnpm db:revert                                        # відкотити останню міграцію
 pnpm db:check                                         # сутності й міграції збігаються (після pnpm build)
 pnpm check:sources -- --label vm --out sources.json  # що дозволяють платформи з цієї IP: API, robots.txt, sitemap, JSON-LD, захист від ботів
+pnpm raw:pull <platform> [--failed]    # сирі відповіді останнього живого запуску (або ті, що зламали розбір) з вузла скрапера в .cache/raw/
 pnpm --filter @coursehub/api db:generate src/database/migrations/<Name>  # міграція зі змін у сутностях
 pnpm --filter @coursehub/api fixtures:generate        # перегенерувати демо-курси
 pnpm demo:prune    # прибрати демо-курси платформ, які вже читаються наживо
