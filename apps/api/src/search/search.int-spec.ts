@@ -242,6 +242,22 @@ describe('search (PostgreSQL + Elasticsearch)', () => {
     expect((await query({ platform: ['udemy'] })).total).toBe(2);
   });
 
+  it('drops courses deleted from the database on a platform reindex', async () => {
+    // demo courses deleted by a platform's first live run leave no row behind
+    const before = (await query({ platform: ['udemy'] })).total;
+    const [course] = await ds.getRepository(Course).find({
+      where: { platformId: platforms.udemy, isStale: false },
+      take: 1,
+    });
+    await ds.getRepository(Course).delete(course.id);
+
+    const { removed } = await indexer.reindexPlatform(platforms.udemy);
+    await es.indices.refresh({ index: ALIAS });
+
+    expect(removed).toBeGreaterThanOrEqual(1);
+    expect((await query({ platform: ['udemy'] })).total).toBe(before - 1);
+  });
+
   it('rebuilds into a new index and swaps the alias', async () => {
     const before = Object.keys(await es.indices.getAlias({ name: ALIAS }));
     const { index } = await indexer.rebuild();

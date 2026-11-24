@@ -98,7 +98,9 @@ export class SearchIndexer {
 
   /**
    * After a sync or a platform change: visible courses of the platform indexed,
-   * stale ones (all of them, if the platform is switched off) removed.
+   * stale ones (all of them, if the platform is switched off) removed, and so
+   * are documents of courses no longer in the database (demo courses deleted
+   * by the platform's first live run).
    * Without the alias there is nothing to update: the index is built instead.
    */
   async reindexPlatform(
@@ -117,7 +119,27 @@ export class SearchIndexer {
       ...visible.map((course) => ({ index: course })),
       ...hidden.map((course) => ({ delete: course.id })),
     ]);
-    return { indexed: visible.length, removed: hidden.length };
+    const [platform] = await this.dataSource.query<{ code: string }[]>(
+      'SELECT code FROM platforms WHERE id = $1',
+      [platformId],
+    );
+    let gone = 0;
+    if (platform) {
+      const result = await this.es.deleteByQuery({
+        index: this.alias,
+        conflicts: 'proceed',
+        query: {
+          bool: {
+            filter: [{ term: { platform: platform.code } }],
+            must_not: [
+              { ids: { values: courses.map((course) => String(course.id)) } },
+            ],
+          },
+        },
+      });
+      gone = result.deleted ?? 0;
+    }
+    return { indexed: visible.length, removed: hidden.length + gone };
   }
 
   private courses(): SelectQueryBuilder<Course> {
