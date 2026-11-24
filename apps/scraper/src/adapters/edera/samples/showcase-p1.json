@@ -1,0 +1,37 @@
+[
+  {
+    "id": 10459,
+    "title": {
+      "rendered": "Голос доступності"
+    },
+    "category_courses": [45, 124]
+  },
+  {
+    "id": 9124,
+    "title": {
+      "rendered": "Ukraine: The (Un)finished Second World War"
+    },
+    "category_courses": [41]
+  },
+  {
+    "id": 1044,
+    "title": {
+      "rendered": "Опанувати ChatGPT: з нуля до спеціаліста"
+    },
+    "category_courses": [47, 32, 36, 42]
+  },
+  {
+    "id": 935,
+    "title": {
+      "rendered": "Навчайся. Грай. Працюй"
+    },
+    "category_courses": [32, 36]
+  },
+  {
+    "id": 925,
+    "title": {
+      "rendered": "Діалоги без тривоги"
+    },
+    "category_courses": [37]
+  }
+]

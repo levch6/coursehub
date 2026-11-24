@@ -201,7 +201,21 @@
     "Soft skills": "soft-skills",
     "Природничі науки": "science",
     "Гуманітарні науки": "humanities",
-    "Для вчителів": "for-teachers"
+    "Для вчителів": "for-teachers",
+    "Антикорупція": "civic-education",
+    "Безбарʼєрність": "civic-education",
+    "Громадянська освіта": "civic-education",
+    "Для освітян": "for-teachers",
+    "Екологія": "science",
+    "Інклюзивність": "civic-education",
+    "Історія": "history",
+    "Культура": "humanities",
+    "Медіаграмотність": "civic-education",
+    "Підготовка до НМТ": "education",
+    "Початкові класи": "for-teachers",
+    "Психологія та медицина": "personal-development",
+    "Техосвіта та ІТ": "it",
+    "Фінанси та економіка": "finance"
   },
   "projector": {
     "AI Lab": "data-science",

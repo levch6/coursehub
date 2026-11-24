@@ -1,0 +1,142 @@
+{
+  "enrichment": {
+    "260": {
+      "enrollCount": 6425,
+      "inactiveCount": 147
+    },
+    "6873": {
+      "enrollCount": 104,
+      "inactiveCount": 9
+    },
+    "7279": {
+      "enrollCount": 638,
+      "inactiveCount": 238
+    },
+    "440": {
+      "enrollCount": 89,
+      "inactiveCount": 0
+    },
+    "2988": {
+      "enrollCount": 272,
+      "inactiveCount": 0
+    }
+  },
+  "content": [
+    {
+      "id": 260,
+      "name": "Навчайся. Грай. Працюй",
+      "description": "<p>онлайн-курс про створення комп'ютерних ігор</p>",
+      "durationMinutes": 60,
+      "tags": [
+        {
+          "id": 32,
+          "name": "gamedevelopment"
+        },
+        {
+          "id": 33,
+          "name": "ubisoft"
+        }
+      ],
+      "wideCoverUrl": null,
+      "videoUrl": "",
+      "certifiable": true,
+      "paymentInformation": null,
+      "published": true,
+      "deleted": false,
+      "archived": null,
+      "availableFromTime": 1600646400000,
+      "availableUntilTime": null,
+      "updateTime": 1601455456000,
+      "lectureSize": 5
+    },
+    {
+      "id": 6873,
+      "name": "Management 3.0: як розвивати в учнів відповідальність&nbsp;<br>та мотивацію до навчання&nbsp;",
+      "description": "",
+      "durationMinutes": 60,
+      "tags": [],
+      "wideCoverUrl": "https://assets.theworkademy.com/workspace-assets/10/files/471e686a-12a2-4384-92ac-94d70e5be1a4.png",
+      "videoUrl": "https://assets.theworkademy.com/workspace-assets/10/files/9a73db4c-7666-49df-9c5b-29014a617cca.png",
+      "certifiable": true,
+      "paymentInformation": {
+        "@type": "DEFAULT",
+        "amount": 12900,
+        "currency": "UAH",
+        "paymentType": "MONOBANK",
+        "exemptGroupIds": [781]
+      },
+      "published": true,
+      "deleted": false,
+      "archived": false,
+      "availableFromTime": null,
+      "availableUntilTime": null,
+      "updateTime": 1759264436000,
+      "lectureSize": 7
+    },
+    {
+      "id": 7279,
+      "name": "Інклюзивний онлайн-курс «Голос доступності»&nbsp;",
+      "description": "<p>Ваша громада може стати доступнішою — і ви здатні на це вплинути.&nbsp;</p><p>Цей курс покаже, як саме: ви навчитеся виявляти бар’єри, формувати рішення, а також підсилювати свої дії через роботу з документами, планування та співпрацю з партнерами.&nbsp;</p><p>Тут ви отримаєте практичні інструменти й рекомендації, щоб почати втілювати зміни одразу після навчання.</p>",
+      "durationMinutes": 0,
+      "tags": [],
+      "wideCoverUrl": "https://assets.theworkademy.com/workspace-assets/10/files/6bfe13cc-3095-448a-a3da-52d137007b0c.png",
+      "videoUrl": "https://assets.theworkademy.com/workspace-assets/10/files/144410c4-cab0-4365-b4ad-7cb3a7cd8925.png",
+      "certifiable": true,
+      "paymentInformation": null,
+      "published": true,
+      "deleted": false,
+      "archived": false,
+      "availableFromTime": null,
+      "availableUntilTime": null,
+      "updateTime": 1777442939000,
+      "lectureSize": 24
+    },
+    {
+      "id": 440,
+      "name": null,
+      "description": null,
+      "durationMinutes": null,
+      "tags": [],
+      "wideCoverUrl": null,
+      "videoUrl": null,
+      "certifiable": false,
+      "paymentInformation": null,
+      "published": true,
+      "deleted": false,
+      "archived": null,
+      "availableFromTime": null,
+      "availableUntilTime": null,
+      "updateTime": 1621501115000,
+      "lectureSize": 0
+    },
+    {
+      "id": 2988,
+      "name": "Опанувати ChatGPT: з нуля до спеціаліста",
+      "description": "<br /><span style=\"font-size:20px;\">ChatGPT: як використовувати ШІ на повну</span></p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p><p><span style=\"font-size:20px;\"></span>Практичний онлайн-тренінг</p><p><br /><span style=\"font-size:20px;\"></span>",
+      "durationMinutes": 10,
+      "tags": [],
+      "wideCoverUrl": null,
+      "videoUrl": "https://assets.theworkademy.com/workspace-assets/10/files/c50fac1b-846e-4152-b792-b38a1256a5c4.png",
+      "certifiable": true,
+      "paymentInformation": {
+        "@type": "DEFAULT",
+        "amount": 2000,
+        "currency": "EUR",
+        "paymentType": "STRIPE",
+        "exemptGroupIds": []
+      },
+      "published": true,
+      "deleted": false,
+      "archived": null,
+      "availableFromTime": null,
+      "availableUntilTime": null,
+      "updateTime": 1708612378000,
+      "lectureSize": 10
+    }
+  ],
+  "last": false,
+  "totalPages": 2,
+  "totalElements": 7,
+  "size": 100,
+  "number": 0
+}

@@ -1,0 +1,70 @@
+{
+  "enrichment": {
+    "264": {
+      "enrollCount": 704,
+      "inactiveCount": 1
+    },
+    "4060": {
+      "enrollCount": 541,
+      "inactiveCount": 29
+    }
+  },
+  "content": [
+    {
+      "id": 264,
+      "name": "Диалоги без тревоги",
+      "description": "<p>Вы часто тревожитесь? Это мешает вам полноценно работать и отдыхать? Как вы справляетесь с тревогой?<br><br>В этом курсе&nbsp;вы узнаете о разных способах снижения тревожности. В его основе — реальные вопросы разных людей. Им отвечает профессиональная психотерапевтка <a data-cke-saved-href=\"https://www.facebook.com/olgasemenova11\" target=\"_blank\" href=\"https://www.facebook.com/olgasemenova11\">О</p>",
+      "durationMinutes": 20,
+      "tags": [
+        {
+          "id": 29,
+          "name": "самопочуття"
+        },
+        {
+          "id": 31,
+          "name": "самопоміч"
+        }
+      ],
+      "wideCoverUrl": null,
+      "videoUrl": "https://assets.theworkademy.com/workspace-assets/10/files/d57e7f3c-3190-4bfa-8aca-f53ec874878b-1024px.png",
+      "certifiable": true,
+      "paymentInformation": null,
+      "published": true,
+      "deleted": false,
+      "archived": null,
+      "availableFromTime": null,
+      "availableUntilTime": null,
+      "updateTime": 1634421324000,
+      "lectureSize": 13
+    },
+    {
+      "id": 4060,
+      "name": "Опанувати ChatGPT: з нуля до спеціаліста",
+      "description": "<p><br />\n<span style=\"font-size:20px;\">ChatGPT: як використовувати ШІ на повну</span></p>\n\n<p><span style=\"font-size:20px;\"></span>Практичний онлайн-тренінг<br />\n<span style=\"font-size:20px;\"></span></p>\n",
+      "durationMinutes": 10,
+      "tags": [],
+      "wideCoverUrl": "https://assets.theworkademy.com/workspace-assets/10/files/c50fac1b-846e-4152-b792-b38a1256a5c4.png",
+      "videoUrl": "https://assets.theworkademy.com/workspace-assets/10/files/c50fac1b-846e-4152-b792-b38a1256a5c4.png",
+      "certifiable": true,
+      "paymentInformation": {
+        "@type": "DEFAULT",
+        "amount": 84900,
+        "currency": "UAH",
+        "paymentType": "MONOBANK",
+        "exemptGroupIds": []
+      },
+      "published": true,
+      "deleted": false,
+      "archived": false,
+      "availableFromTime": null,
+      "availableUntilTime": null,
+      "updateTime": 1725457686000,
+      "lectureSize": 11
+    }
+  ],
+  "last": true,
+  "totalPages": 2,
+  "totalElements": 7,
+  "size": 100,
+  "number": 1
+}
