@@ -1,6 +1,6 @@
 import type { IngestBatch, RawCourse, ScrapeJob } from '@coursehub/contracts';
 import { FixtureAdapter } from './adapters/fixture.adapter.js';
-import { RunStopError } from './engine/errors.js';
+import { HttpStatusError, RunStopError } from './engine/errors.js';
 import { HttpClient } from './engine/http-client.js';
 import { FakeClock } from './engine/testing.js';
 import { planRefresh, runScrape } from './scrape-run.js';
@@ -178,6 +178,37 @@ describe('runScrape', () => {
       url: 'https://example.org/courses/c4',
     });
     expect(batches[1].discovered).toBe(5);
+  });
+
+  it('keeps the responses behind a parse failure, not behind a network error or a 404', async () => {
+    const adapter = new FixtureAdapter('demo', [1, 2, 3, 4].map(course));
+    const fetchDetails = adapter.fetchDetails.bind(adapter);
+    adapter.fetchDetails = (ref) => {
+      if (ref.externalId === 'c2')
+        return Promise.reject(new Error('no Course JSON-LD'));
+      if (ref.externalId === 'c3')
+        return Promise.reject(new HttpStatusError(404, ref.url));
+      if (ref.externalId === 'c4')
+        return Promise.reject(
+          new RunStopError('contract', 'the format changed'),
+        );
+      return fetchDetails(ref);
+    };
+    const kept: string[] = [];
+    const archive = {
+      mark: vi.fn(),
+      keepFailed: (reason: string) => kept.push(reason),
+    };
+
+    const batches: IngestBatch[] = [];
+    for await (const batch of runScrape(adapter, job, 10, undefined, {
+      archive,
+    }))
+      batches.push(batch);
+
+    expect(archive.mark).toHaveBeenCalledTimes(5); // discovery and every course
+    expect(kept).toEqual(['no Course JSON-LD', 'the format changed']);
+    expect(batches.at(-1)!.stopped?.kind).toBe('contract');
   });
 
   it('stops the run when discovery hits a block', async () => {

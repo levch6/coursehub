@@ -34,6 +34,7 @@
     "db:seed": "pnpm --filter @coursehub/api run db:seed",
     "db:check": "pnpm --filter @coursehub/api run db:check",
     "check:sources": "pnpm --filter @coursehub/scraper run check:sources",
+    "raw:pull": "pnpm --filter @coursehub/scraper run raw:pull",
     "demo:prune": "pnpm --filter @coursehub/api run demo:prune"
   },
   "devDependencies": {

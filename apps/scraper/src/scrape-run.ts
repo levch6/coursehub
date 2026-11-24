@@ -11,8 +11,14 @@ import type {
   SourceAdapter,
 } from './adapters/source-adapter.js';
 import { systemClock, type Clock } from './engine/clock.js';
-import { RunStopError } from './engine/errors.js';
+import {
+  DisallowedError,
+  HttpStatusError,
+  RunStopError,
+  TransientError,
+} from './engine/errors.js';
 import type { HttpClient } from './engine/http-client.js';
+import type { RawArchive } from './engine/raw-archive.js';
 import { RunStats } from './engine/run-stats.js';
 
 /** Requests allowed for discovery, before the run knows how many courses it has. */
@@ -46,14 +52,31 @@ export const COVERAGE_FIELDS = [
  * (blocked, format changed, budget, robots.txt, host down) ends the run at once:
  * the final batch carries `stopped` and the core fails the run. Discovery that
  * finds nothing still yields one empty final batch, so the core can close the run.
- * The final batch carries the run's statistics and field coverage.
+ * The final batch carries the run's statistics and field coverage. With an
+ * archive, the responses behind a parse failure are kept beyond its rotation.
  */
+export interface RunOptions {
+  clock?: Clock;
+  archive?: Pick<RawArchive, 'mark' | 'keepFailed'>;
+}
+
+/** A failure caused by what the site sent, not by the network or a refusal. */
+function brokeParsing(error: unknown): boolean {
+  if (error instanceof RunStopError)
+    return error.kind === 'contract' || error.kind === 'blocked';
+  return !(
+    error instanceof TransientError ||
+    error instanceof HttpStatusError ||
+    error instanceof DisallowedError
+  );
+}
+
 export async function* runScrape(
   adapter: SourceAdapter,
   job: ScrapeJob,
   batchSize: number,
   http?: HttpClient,
-  clock: Clock = systemClock,
+  { clock = systemClock, archive }: RunOptions = {},
 ): AsyncGenerator<IngestBatch> {
   const fixtureStats = http ? undefined : new RunStats(clock.now());
   const coverage = new Coverage();
@@ -85,6 +108,12 @@ export async function* runScrape(
     mode: http ? 'live' : 'fixture',
     ...(reused > 0 && { reused }),
   });
+  const keepFailed = (error: unknown): void => {
+    if (archive && brokeParsing(error))
+      archive.keepFailed(
+        error instanceof Error ? error.message : String(error),
+      );
+  };
   const stop = (error: RunStopError): ScrapeStop => ({
     kind: error.kind,
     message: error.message,
@@ -92,10 +121,12 @@ export async function* runScrape(
   });
 
   http?.limitRequests(DISCOVERY_BUDGET);
+  archive?.mark();
   let discovered;
   try {
     discovered = await adapter.discover(job.maxCourses);
   } catch (error) {
+    keepFailed(error);
     if (!(error instanceof RunStopError)) throw error;
     yield batch([], [], true, { discovered: 0, stopped: stop(error) });
     return;
@@ -118,11 +149,13 @@ export async function* runScrape(
     const items: RawCourse[] = [];
     const errors: ScrapeItemError[] = [];
     for (const ref of refsChunk) {
+      archive?.mark();
       try {
         const course = await adapter.fetchDetails(ref);
         items.push(course);
         coverage.add(course);
       } catch (error) {
+        keepFailed(error);
         if (error instanceof RunStopError) {
           yield batch(items, errors, true, {
             ...closing,

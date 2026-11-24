@@ -74,6 +74,45 @@ describe('RawArchive', () => {
     ]);
   });
 
+  it('keeps the responses of a failed item outside the rotation', () => {
+    const run = (day: number) =>
+      new RawArchive(
+        root,
+        'coursera',
+        `run-${day}`,
+        new Date(`2026-11-2${day}T00:00:00Z`),
+      );
+    const first = run(1);
+    first.save(
+      response('https://www.coursera.org/browse/data-science', 'list'),
+    );
+    first.mark();
+    first.keepFailed('nothing fetched since the mark');
+    first.save(response('https://www.coursera.org/learn/ml', 'no json-ld'));
+    first.keepFailed('no Course JSON-LD');
+    for (const day of [2, 3])
+      run(day).save(response('https://www.coursera.org/', 'x'));
+    run(4).prune();
+
+    const failed = join(root, 'coursera', 'failed');
+    // run 1 rotated out, its failed response stays
+    expect(readdirSync(join(root, 'coursera')).sort()).toEqual([
+      '20261122T000000Z-run-2',
+      '20261123T000000Z-run-3',
+      'failed',
+    ]);
+    expect(readdirSync(failed).sort()).toEqual([
+      '20261121T000000Z-run-1-00002-200-www.coursera.org_learn_ml.gz',
+      'index.jsonl',
+    ]);
+    expect(
+      JSON.parse(readFileSync(join(failed, 'index.jsonl'), 'utf8')),
+    ).toMatchObject({
+      run: '20261121T000000Z-run-1',
+      reason: 'no Course JSON-LD',
+    });
+  });
+
   it('never fails the run when it cannot write', () => {
     const archive = new RawArchive('/proc/forbidden', 'edx', 'run');
     expect(() =>

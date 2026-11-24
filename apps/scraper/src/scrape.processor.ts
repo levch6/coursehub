@@ -49,6 +49,7 @@ export class ScrapeProcessor extends WorkerHost {
         job.data,
         this.batchSize,
         http,
+        { archive },
       )) {
         if (batch.stopped) {
           this.logger.warn(

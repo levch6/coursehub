@@ -14,6 +14,7 @@
     "lint": "oxlint src/ scripts/ --deny-warnings",
     "test": "vitest run",
     "check:sources": "node scripts/check-sources.ts",
+    "raw:pull": "node scripts/pull-raw.ts",
     "test:watch": "vitest"
   },
   "dependencies": {
