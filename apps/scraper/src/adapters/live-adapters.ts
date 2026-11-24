@@ -1,5 +1,6 @@
 import { CourseraAdapter } from './coursera/coursera.adapter.js';
 import { DiiaAdapter } from './diia/diia.adapter.js';
+import { EdxAdapter } from './edx/edx.adapter.js';
 import { ProjectorAdapter } from './projector/projector.adapter.js';
 import { UdemyAdapter } from './udemy/udemy.adapter.js';
 import type { AdapterContext, SourceAdapter } from './source-adapter.js';
@@ -11,6 +12,7 @@ export const LIVE_ADAPTERS: Record<
 > = {
   coursera: (context) => new CourseraAdapter(context),
   diia: (context) => new DiiaAdapter(context),
+  edx: (context) => new EdxAdapter(context),
   projector: (context) => new ProjectorAdapter(context),
   udemy: (context) => new UdemyAdapter(context),
 };

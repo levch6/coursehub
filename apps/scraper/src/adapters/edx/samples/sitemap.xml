@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- trimmed from edx.org/sitemap.xml for tests -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.edx.org/learn</loc></url>
+  <url><loc>https://www.edx.org/es/learn/computer-science/curso-en-espanol</loc></url>
+  <url><loc>https://www.edx.org/certificates/professional-certificate/harvardx-computer-science-for-python-programming</loc></url>
+  <url><loc>https://www.edx.org/learn/python</loc></url>
+  <url><loc>https://www.edx.org/learn/computer-science/harvard-university-cs50-s-introduction-to-computer-science</loc></url>
+  <url><loc>https://www.edx.org/learn/business-management/wharton-leadership</loc></url>
+  <url><loc>https://www.edx.org/learn/computer-science/mitx-introduction-to-computer-science</loc></url>
+  <url><loc>https://www.edx.org/learn/python/harvard-university-cs50-s-introduction-to-programming-with-python</loc></url>
+  <url><loc>https://www.edx.org/learn/business-management/imd-strategy</loc></url>
+  <url><loc>https://www.edx.org/learn/computer-science/stanford-algorithms</loc></url>
+</urlset>
