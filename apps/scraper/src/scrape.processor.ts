@@ -41,7 +41,7 @@ export class ScrapeProcessor extends WorkerHost {
 
   async process(job: Job<ScrapeJob>): Promise<{ batches: number }> {
     const { runId, platform, fixtureScenario } = job.data;
-    const { adapter, http } = await this.adapters.prepare(job.data);
+    const { adapter, http, archive } = await this.adapters.prepare(job.data);
     let batches = 0;
     try {
       for await (const batch of runScrape(
@@ -65,6 +65,7 @@ export class ScrapeProcessor extends WorkerHost {
       }
     } finally {
       await adapter.close?.();
+      archive?.prune();
     }
     this.logger.log(
       `run ${runId} [${platform}, ${http ? 'live' : 'fixture'}${fixtureScenario ? `, scenario ${fixtureScenario}` : ''}]: sent ${batches} batch(es)${http ? `, ${http.requestCount} request(s)` : ''}`,

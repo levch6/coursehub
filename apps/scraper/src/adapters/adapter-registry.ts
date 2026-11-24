@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { ScraperMode } from '../config/env.js';
 import { HttpClient } from '../engine/http-client.js';
+import { RawArchive } from '../engine/raw-archive.js';
 import { FixtureAdapter } from './fixture.adapter.js';
 import { LIVE_ADAPTERS } from './live-adapters.js';
 import type { SourceAdapter } from './source-adapter.js';
@@ -17,14 +18,18 @@ export interface PreparedRun {
   adapter: SourceAdapter;
   /** Set for a live adapter: the run's own HTTP client, pace and statistics. */
   http?: HttpClient;
+  /** Set when `SCRAPER_RAW_DIR` is: every response of the live run, gzipped. */
+  archive?: RawArchive;
 }
 
 @Injectable()
 export class AdapterRegistry {
   readonly mode: ScraperMode;
+  private readonly rawDir?: string;
 
   constructor(config: ConfigService) {
     this.mode = config.getOrThrow<ScraperMode>('SCRAPER_MODE');
+    this.rawDir = config.get<string>('SCRAPER_RAW_DIR') || undefined;
   }
 
   /**
@@ -45,8 +50,13 @@ export class AdapterRegistry {
       );
     }
     if (live) {
-      const http = new HttpClient();
-      return { adapter: live({ http, baseUrl }), http };
+      const archive = this.rawDir
+        ? new RawArchive(this.rawDir, platform, job.runId)
+        : undefined;
+      const http = new HttpClient({
+        ...(archive && { onResponse: (response) => archive.save(response) }),
+      });
+      return { adapter: live({ http, baseUrl }), http, archive };
     }
     const file = resolve(FIXTURES_DIR, `${platform}.json`);
     try {

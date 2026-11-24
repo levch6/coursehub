@@ -22,6 +22,13 @@ services:
       REDIS_URL: ${REDIS_URL:?set REDIS_URL in .env (see .env.scraper.example)}
       SCRAPER_BATCH_SIZE: ${SCRAPER_BATCH_SIZE:-50}
       SCRAPER_MODE: ${SCRAPER_MODE:-live}
+      # raw responses of the last two runs per platform, for debugging and test samples
+      SCRAPER_RAW_DIR: /var/lib/coursehub/raw
+    volumes:
+      - raw:/var/lib/coursehub/raw
     logging:
       driver: json-file
       options: { max-size: 10m, max-file: '3' }
+
+volumes:
+  raw:

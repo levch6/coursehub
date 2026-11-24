@@ -4,8 +4,11 @@ import { AdapterRegistry } from './adapter-registry.js';
 import { CourseraAdapter } from './coursera/coursera.adapter.js';
 import { FixtureAdapter } from './fixture.adapter.js';
 
-const registry = (mode: 'live' | 'fixture') =>
-  new AdapterRegistry({ getOrThrow: () => mode } as unknown as ConfigService);
+const registry = (mode: 'live' | 'fixture', rawDir?: string) =>
+  new AdapterRegistry({
+    getOrThrow: () => mode,
+    get: () => rawDir,
+  } as unknown as ConfigService);
 const job = (
   platform: string,
   fixtureScenario?: ScrapeJob['fixtureScenario'],
@@ -21,6 +24,19 @@ describe('AdapterRegistry', () => {
     const { adapter, http } = await registry('live').prepare(job('coursera'));
     expect(adapter).toBeInstanceOf(CourseraAdapter);
     expect(http).toBeDefined();
+  });
+
+  it('archives the responses of a live run when a directory is set', async () => {
+    expect(
+      (await registry('live').prepare(job('coursera'))).archive,
+    ).toBeUndefined();
+    const { archive } = await registry(
+      'live',
+      '/var/lib/coursehub/raw',
+    ).prepare(job('coursera'));
+    expect(archive?.dir).toMatch(
+      /^\/var\/lib\/coursehub\/raw\/coursera\/\d{8}T\d{6}Z-run$/,
+    );
   });
 
   it('replays demo data for a source without a live adapter, scenarios included', async () => {

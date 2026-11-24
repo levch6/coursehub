@@ -50,6 +50,8 @@ ENV NODE_ENV=production FIXTURES_DIR=/app/fixtures
 COPY --from=build-scraper /out/scraper ./
 COPY --from=build-scraper /repo/apps/scraper/dist ./dist
 COPY --from=build-scraper /repo/fixtures ./fixtures
+# the raw archive volume takes this owner on first use (the root filesystem is read-only)
+RUN mkdir -p /var/lib/coursehub/raw && chown 1000:1000 /var/lib/coursehub/raw
 USER 1000:1000
 CMD ["node", "dist/main"]
 
