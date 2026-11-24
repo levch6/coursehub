@@ -36,9 +36,9 @@ repos:
     hooks:
       - id: local-only-paths
         name: nothing local-only
-        entry: docs/, AGENTS.md, CLAUDE.md, .agents/ and .claude/ stay on this machine and are never committed
+        entry: docs/, AGENTS.md, CLAUDE.md, DESIGN.md, PRODUCT.md, .agents/ and .claude/ stay on this machine and are never committed
         language: fail
-        files: ^(docs/|AGENTS\.md$|CLAUDE\.md$|\.agents/|\.claude/)
+        files: (^(docs/|AGENTS\.md$|CLAUDE\.md$|\.agents/|\.claude/)|(^|/)(DESIGN|PRODUCT)\.md$)
       - id: no-env-files
         name: no .env files
         entry: .env files hold secrets; commit only the .example files
