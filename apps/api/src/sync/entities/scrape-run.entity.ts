@@ -82,6 +82,10 @@ export class ScrapeRun {
   @Column('jsonb', { nullable: true })
   stats: ScrapeRunStats | null;
 
+  /** Listed courses the scraper did not re-read (still fresh); from the final batch. */
+  @Column('text', { array: true, default: () => "'{}'" })
+  seenExternalIds: string[];
+
   /** Known once the final batch arrives. */
   @Column('int', { nullable: true })
   batchesTotal: number | null;

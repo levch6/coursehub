@@ -101,6 +101,7 @@ export class IngestService {
             batchesTotal: batchIndex + 1,
             found: batch.discovered ?? 0,
             stats: () => ':stats',
+            seenExternalIds: () => ':seen',
           }),
         })
         .where('id = :runId')
@@ -112,6 +113,7 @@ export class IngestService {
           errors: errors.length,
           open: OPEN_RUN_STATUSES,
           stats: batch.stats ? JSON.stringify(batch.stats) : null,
+          seen: batch.seen ?? [],
         })
         .execute();
       if (!claim.affected) return false;
@@ -239,9 +241,10 @@ export class IngestService {
       const { maxCourses } = await manager.findOneByOrFail(Platform, {
         id: run.platformId,
       });
+      // courses only seen in the listing count as present: their details stay as they were
       const verdict = evaluateRun({
         discovered: run.found,
-        staged: staged.length,
+        staged: staged.length + run.seenExternalIds.length,
         errors: run.errorsCount,
         activeBefore,
         cap: maxCourses,
@@ -253,7 +256,11 @@ export class IngestService {
           manager,
           run.platformId,
           staged.map((item) => item.data),
-          { seenAt: finishedAt, markMissing: true },
+          {
+            seenAt: finishedAt,
+            markMissing: true,
+            alsoSeen: run.seenExternalIds,
+          },
         );
         priceChangedIds = result.priceChangedIds;
         run.status = 'ok';
@@ -270,7 +277,7 @@ export class IngestService {
           lastRunAt: finishedAt,
         });
         this.logger.log(
-          `run ${runId}: ok, ${result.created} new, ${result.updated} changed, ${result.unchanged} unchanged, ${result.priceChangedIds.length} price changes, ${result.staled} stale`,
+          `run ${runId}: ok, ${result.created} new, ${result.updated} changed, ${result.unchanged} unchanged, ${run.seenExternalIds.length} kept without re-reading, ${result.priceChangedIds.length} price changes, ${result.staled} stale`,
         );
       } else {
         run.status = 'failed';

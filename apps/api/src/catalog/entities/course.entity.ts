@@ -162,6 +162,10 @@ export class Course {
   @Column('timestamptz', { default: () => 'now()' })
   lastSeenAt: Date;
 
+  /** When the course's details were last read (a run may only see it listed, ADR-0012). */
+  @Column('timestamptz', { default: () => 'now()' })
+  fetchedAt: Date;
+
   /** Successful syncs in a row that did not see the course. */
   @Column('int', { default: 0 })
   missedRuns: number;

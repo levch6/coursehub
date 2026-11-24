@@ -29,6 +29,12 @@ export interface ScrapeJob {
    * (price changes, failures, a broken listing). Live adapters ignore it.
    */
   fixtureScenario?: FixtureScenario;
+  /**
+   * Courses the catalog already has (external id → ISO time their details were
+   * last read). An adapter that refreshes details every few days re-reads only
+   * new courses and the oldest share of these; the rest come back in `seen`.
+   */
+  known?: Record<string, string>;
 }
 
 export const FIXTURE_SCENARIOS = [
@@ -64,6 +70,11 @@ export interface IngestBatch {
   stats?: ScrapeRunStats;
   /** The scraper stopped the run early; the core fails it and keeps the catalog as it was. */
   stopped?: ScrapeStop;
+  /**
+   * Final batch: listed courses whose details were not re-read this run (still
+   * fresh). The core keeps their data and does not count them as missing.
+   */
+  seen?: string[];
 }
 
 export const SCRAPE_STOP_KINDS = [
@@ -112,6 +123,8 @@ export interface ScrapeRunStats {
   topErrors: { message: string; count: number }[];
   /** Share (0 to 1) of the fetched courses that have each optional field. */
   coverage: Record<string, number>;
+  /** Listed courses whose details were kept from an earlier run instead of re-read. */
+  reused?: number;
 }
 
 /** Return value of a processed ingest job. */

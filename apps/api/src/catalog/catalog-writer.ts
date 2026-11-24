@@ -28,6 +28,11 @@ export interface CommitOptions {
   seenAt: Date;
   /** A full sync of the platform: courses it did not see move towards stale. */
   markMissing: boolean;
+  /**
+   * Listed but not re-read this run (ADR-0012, incremental refresh): their
+   * data stays, they are not missing, and their last sighting moves on.
+   */
+  alsoSeen?: string[];
 }
 
 function chunks<T>(list: T[]): T[][] {
@@ -82,7 +87,7 @@ export async function commitCourses(
   manager: EntityManager,
   platformId: number,
   courses: NormalizedCourse[],
-  { seenAt, markMissing }: CommitOptions,
+  { seenAt, markMissing, alsoSeen = [] }: CommitOptions,
 ): Promise<CommitResult> {
   const institutions = await institutionIds(manager, courses);
   const existing = new Map(
@@ -99,6 +104,7 @@ export async function commitCourses(
       ? (institutions.get(stableSlug(institution)) ?? null)
       : null,
     lastSeenAt: seenAt,
+    fetchedAt: seenAt,
     missedRuns: 0,
     isStale: false,
   }));
@@ -153,6 +159,14 @@ export async function commitCourses(
 
   await assignCategories(manager, platformId);
 
+  for (const chunk of chunks(alsoSeen)) {
+    await manager.query(
+      `UPDATE courses SET last_seen_at = $3, missed_runs = 0, is_stale = false
+       WHERE platform_id = $1 AND external_id = ANY($2)`,
+      [platformId, chunk, seenAt],
+    );
+  }
+
   if (markMissing) {
     const missed = await updateReturning<{ became_stale: boolean }>(
       manager,
@@ -161,7 +175,11 @@ export async function commitCourses(
            is_stale = missed_runs + 1 >= $3
        WHERE platform_id = $1 AND NOT (external_id = ANY($2))
        RETURNING missed_runs = $3 AS became_stale`,
-      [platformId, rows.map((r) => r.externalId), STALE_AFTER_MISSED_RUNS],
+      [
+        platformId,
+        [...rows.map((r) => r.externalId), ...alsoSeen],
+        STALE_AFTER_MISSED_RUNS,
+      ],
     );
     result.staled = missed.filter((r) => r.became_stale).length;
   }

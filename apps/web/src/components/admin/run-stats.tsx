@@ -59,6 +59,14 @@ export function RunStats({ stats }: { stats: ScrapeRunStats }) {
     ['Відповіді', statuses || '—'],
     ['Середній час відповіді', `${number.format(stats.avgLatencyMs)} мс`],
     ['Обсяг', size(stats.bytes)],
+    ...(stats.reused
+      ? ([
+          [
+            'Без перечитування',
+            `${number.format(stats.reused)} (дані з попередніх запусків)`,
+          ],
+        ] as Array<[string, string]>)
+      : []),
   ];
   const hosts = Object.entries(stats.hosts);
   const coverage = Object.entries(stats.coverage);

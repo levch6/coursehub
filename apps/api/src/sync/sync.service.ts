@@ -67,6 +67,7 @@ export class SyncService {
     }
 
     try {
+      const known = await this.knownCourses(platform.id);
       await this.scrape.add(
         'sync',
         {
@@ -76,6 +77,7 @@ export class SyncService {
           trigger,
           maxCourses: platform.maxCourses,
           ...(fixtureScenario && { fixtureScenario }),
+          ...(Object.keys(known).length > 0 && { known }),
         },
         { jobId: run.id },
       );
@@ -87,6 +89,23 @@ export class SyncService {
       throw error;
     }
     return run;
+  }
+
+  /**
+   * Visible courses of the platform and when their details were last read: an
+   * adapter that refreshes weekly re-reads only new and the oldest courses.
+   */
+  private async knownCourses(
+    platformId: number,
+  ): Promise<Record<string, string>> {
+    const rows: { external_id: string; fetched_at: Date }[] =
+      await this.dataSource.query(
+        `SELECT external_id, fetched_at FROM courses WHERE platform_id = $1 AND NOT is_stale`,
+        [platformId],
+      );
+    return Object.fromEntries(
+      rows.map((r) => [r.external_id, new Date(r.fetched_at).toISOString()]),
+    );
   }
 
   /** Closes an open run as failed; staged courses are discarded. Idempotent. */

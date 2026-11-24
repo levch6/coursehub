@@ -365,6 +365,67 @@ describe('sync pipeline (PostgreSQL)', () => {
     expect(run.message).toMatch(/^Джерело змінило формат даних: 9 of 10/);
   });
 
+  it('incremental refresh: courses only seen in the listing keep their data and stay present', async () => {
+    await sync(courses(4));
+    const before = await catalog();
+    const fetchedBefore = before.find((c) => c.externalId === 'c2')!.fetchedAt;
+
+    const runId = await newRun();
+    // c1 re-read with a new title, c2 and c3 listed but not re-read, c4 gone
+    await ingest.handleBatch({
+      runId,
+      platform: 'demo',
+      batchIndex: 0,
+      items: [course(1, { title: 'Course 1, new edition' })],
+      errors: [],
+      final: true,
+      discovered: 3,
+      seen: ['c2', 'c3'],
+    });
+
+    const run = await ds
+      .getRepository(ScrapeRun)
+      .findOneByOrFail({ id: runId });
+    expect(run).toMatchObject({
+      status: 'ok',
+      updated: 1,
+      seenExternalIds: ['c2', 'c3'],
+    });
+    const after = new Map((await catalog()).map((c) => [c.externalId, c]));
+    expect(after.get('c1')!.title).toBe('Course 1, new edition');
+    expect(after.get('c2')).toMatchObject({
+      title: 'Course 2',
+      missedRuns: 0,
+      isStale: false,
+    });
+    expect(after.get('c2')!.fetchedAt).toEqual(fetchedBefore);
+    expect(after.get('c2')!.lastSeenAt.getTime()).toBeGreaterThan(
+      before.find((c) => c.externalId === 'c2')!.lastSeenAt.getTime(),
+    );
+    expect(after.get('c4')!.missedRuns).toBe(1);
+  });
+
+  it('a run that only saw known courses is still a successful run', async () => {
+    await sync(courses(2));
+    const runId = await newRun();
+    await ingest.handleBatch({
+      runId,
+      platform: 'demo',
+      batchIndex: 0,
+      items: [],
+      errors: [],
+      final: true,
+      discovered: 2,
+      seen: ['c1', 'c2'],
+    });
+
+    const run = await ds
+      .getRepository(ScrapeRun)
+      .findOneByOrFail({ id: runId });
+    expect(run.status).toBe('ok');
+    expect((await catalog()).every((c) => c.missedRuns === 0)).toBe(true);
+  });
+
   it('rejects an empty discovery when the catalog has courses', async () => {
     await sync(courses(5));
 
