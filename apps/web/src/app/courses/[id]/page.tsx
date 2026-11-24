@@ -11,6 +11,7 @@ import { PlatformBadge } from '@/components/platform-badge';
 import { Rating } from '@/components/rating';
 import { WishlistButton } from '@/components/wishlist-button';
 import { getCourse, getPriceHistory } from '@/lib/api';
+import { courseJsonLd, jsonLdScript } from '@/lib/course-json-ld';
 import { getViewer } from '@/lib/session';
 import {
   ACCESS_LABELS,
@@ -70,6 +71,10 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
         </Link>
       </nav>
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(courseJsonLd(course)) }}
+      />
       <div className="mt-4 grid gap-8 lg:grid-cols-[1fr_340px]">
         <article>
           <PlatformBadge platform={course.platform} />
