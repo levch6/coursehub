@@ -122,6 +122,24 @@ describe('price alerts (PostgreSQL)', () => {
     expect(sent.map((m) => m.subject)).toHaveLength(2);
   });
 
+  it('starts over when the course is removed and saved again', async () => {
+    const user = await subscribe('olena@example.com', 'instant');
+    await alerts.checkPriceDrops(await sync(700));
+    expect(await alerts.checkPriceDrops([courseId])).toBe(0);
+
+    // the demo again: saved anew at the old price, the same drop is news
+    await ds.getRepository(WishlistItem).delete({ userId: user.id, courseId });
+    await ds.getRepository(WishlistItem).save({
+      userId: user.id,
+      courseId,
+      basePriceUah: 1000,
+      alertEnabled: true,
+      addedAt: new Date(Date.now() + 1000),
+    });
+    expect(await alerts.checkPriceDrops([courseId])).toBe(1);
+    expect(sent).toHaveLength(2);
+  });
+
   it('ignores a price still above the price when saved, and disabled alerts', async () => {
     await subscribe('quiet@example.com', 'instant', false);
     await subscribe('olena@example.com', 'instant');

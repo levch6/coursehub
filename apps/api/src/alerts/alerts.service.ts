@@ -47,7 +47,7 @@ export class AlertsService {
   /**
    * After a sync changed prices: a notification for every saved course that is now
    * cheaper than when it was added, unless this price (or a lower one) was already
-   * reported. Instant subscribers get their email right away.
+   * reported since then. Instant subscribers get their email right away.
    */
   async checkPriceDrops(courseIds: number[]): Promise<number> {
     if (courseIds.length === 0) return 0;
@@ -68,6 +68,8 @@ export class AlertsService {
          AND NOT EXISTS (
            SELECT 1 FROM notifications n
            WHERE n.user_id = w.user_id AND n.course_id = c.id AND n.type = 'price_drop'
+             -- a course removed and saved again starts over from its new reference price
+             AND n.created_at >= w.added_at
              AND (n.payload->>'newPriceUah')::numeric <= c.price_uah)
        RETURNING id`,
       [courseIds],
