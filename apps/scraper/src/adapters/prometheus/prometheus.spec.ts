@@ -84,6 +84,14 @@ describe('Prometheus parsing', () => {
     );
   });
 
+  it('takes site sections in the breadcrumb for what they are, not topics', () => {
+    const page = parseCoursePage(
+      '<ul class="breadcrumb"><li><a href="https://prometheus.org.ua/courses-catalog/plus">Prometheus+</a></li>' +
+        '<li><a href="https://prometheus.org.ua/courses-catalog/it">ІТ</a></li></ul><h1>Курс</h1>',
+    );
+    expect(page?.topics).toEqual(['ІТ']);
+  });
+
   it('gives up on a page that is not a course page', () => {
     expect(
       parseCoursePage('<html><body><p>Вхід</p></body></html>'),

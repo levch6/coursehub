@@ -194,7 +194,18 @@
     "Для освітян": "for-teachers",
     "AI та робота з даними": "data-science",
     "Англійська мова": "languages",
-    "Військова служба": "civic-education"
+    "Військова служба": "civic-education",
+    "ІТ": "it",
+    "Державна служба": "civic-education",
+    "Держслужба": "civic-education",
+    "Civil service": "civic-education",
+    "Освітянам": "for-teachers",
+    "Фінанси та інвестиції": "finance",
+    "Військовий": "civic-education",
+    "Громадянське суспільство": "civic-education",
+    "Менеджмент": "management",
+    "Особистий розвиток": "personal-development",
+    "Психологія": "personal-development"
   },
   "edera": {
     "IT": "it",

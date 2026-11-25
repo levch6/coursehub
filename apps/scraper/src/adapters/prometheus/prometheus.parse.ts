@@ -152,6 +152,9 @@ export function parseStore(
 /** Page addresses compared without the trailing slash. */
 export const normalizeUrl = (url: string): string => url.replace(/\/+$/, '');
 
+/** Breadcrumb links that are sections of the site, not topics. */
+const NOT_TOPICS = new Set(['Курси', 'Prometheus+']);
+
 export interface CoursePage {
   /** Catalog topics from the breadcrumb ("IT", "Для освітян"). */
   topics: string[];
@@ -184,7 +187,7 @@ export function parseCoursePage(html: string): CoursePage | undefined {
     ),
   ]
     .map(([, name]) => text(name))
-    .filter((name): name is string => !!name);
+    .filter((name): name is string => !!name && !NOT_TOPICS.has(name));
 
   // free courses: "Курс триває 80 годин", "Мова курсу українська"
   const hero = [
