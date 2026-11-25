@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { SimulatePriceDrop } from '@/components/admin/simulate-price-drop';
 import { CompareToggle } from '@/components/compare';
 import { CourseCover } from '@/components/course-cover';
 import { CourseResults } from '@/components/course-card';
@@ -388,6 +389,9 @@ function Sidebar({
         <p className="mt-3 text-sm text-muted">
           Дані оновлено {formatDate(course.lastSeenAt)}
         </p>
+        {viewer.user?.role === 'admin' && (course.priceUah ?? 0) > 0 && (
+          <SimulatePriceDrop courseId={course.id} />
+        )}
       </div>
     </div>
   );

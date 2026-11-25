@@ -244,6 +244,9 @@ export function PriceChart({
           <div className="font-bold tabular-nums">
             {formatUah(active.price)}
           </div>
+          {active.point.simulated && (
+            <div className="text-muted">імітація адміністратора</div>
+          )}
           {active.point.currency &&
             active.point.currency !== 'UAH' &&
             active.point.priceOriginal !== null && (
@@ -270,7 +273,12 @@ export function PriceChart({
               {steps.map((step) => (
                 <tr key={step.time} className="border-t border-border">
                   <td className="py-1">{formatDate(step.time)}</td>
-                  <td className="py-1">{formatUah(step.price)}</td>
+                  <td className="py-1">
+                    {formatUah(step.price)}
+                    {step.point.simulated && (
+                      <span className="text-muted"> (імітація)</span>
+                    )}
+                  </td>
                   <td className="py-1 text-muted">
                     {step.point.priceOriginal !== null && step.point.currency
                       ? formatMoney(
