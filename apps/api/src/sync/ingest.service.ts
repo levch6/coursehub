@@ -287,7 +287,7 @@ export class IngestService {
           lastRunAt: finishedAt,
         });
         this.logger.log(
-          `run ${runId}: ok, ${result.created} new, ${result.updated} changed, ${result.unchanged} unchanged, ${run.seenExternalIds.length} kept without re-reading, ${result.priceChangedIds.length} price changes, ${result.staled} stale`,
+          `run ${runId}: ok, ${result.created} new, ${result.updated} changed, ${result.unchanged} unchanged, ${run.seenExternalIds.length} kept without re-reading, ${result.priceChangedIds.length} price changes, ${result.rebased} rebased to another currency, ${result.staled} stale`,
         );
       } else {
         run.status = 'failed';

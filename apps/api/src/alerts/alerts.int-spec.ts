@@ -145,6 +145,45 @@ describe('price alerts (PostgreSQL)', () => {
     ]);
   });
 
+  it('takes a price in another currency as a new basis: no alert, history restarts, the next drop counts', async () => {
+    await subscribe('olena@example.com', 'instant');
+    await alerts.checkPriceDrops(await sync(700));
+    expect(sent).toHaveLength(1);
+
+    // the same course read from another region: dollars instead of hryvnias
+    const inDollars = (amount: number) =>
+      ds.transaction((manager) =>
+        commitCourses(
+          manager,
+          platformId,
+          [
+            normalizeCourse(
+              { ...course(0), price: { amount, currency: 'USD' } },
+              { USD: 45 },
+            ),
+          ],
+          { seenAt: new Date(), markMissing: false },
+        ),
+      );
+    const rebase = await inDollars(20); // 900 ₴, below the saved 1 000 ₴
+    expect(rebase).toMatchObject({ rebased: 1, priceChangedIds: [] });
+    const history = await ds.getRepository(CoursePrice).findBy({ courseId });
+    expect(history.map((p) => [p.priceUah, p.currency])).toEqual([
+      [900, 'USD'],
+    ]);
+    const item = await ds
+      .getRepository(WishlistItem)
+      .findOneByOrFail({ courseId });
+    expect(item.basePriceUah).toBe(900);
+
+    // a real drop in the new currency alerts again
+    expect(
+      await alerts.checkPriceDrops((await inDollars(18)).priceChangedIds),
+    ).toBe(1);
+    expect(sent).toHaveLength(2);
+    expect(sent[1].text.replace(/\s/g, ' ')).toContain('900 ₴ → 810 ₴');
+  });
+
   it('refuses to simulate a drop for a free course', async () => {
     await sync(0);
     await expect(

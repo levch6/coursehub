@@ -22,6 +22,12 @@ export interface CommitResult {
   changedIds: number[];
   /** Existing courses whose price changed (to check price alerts). */
   priceChangedIds: number[];
+  /**
+   * Existing courses whose price came in another currency: a new price basis
+   * (another region, as when Udemy is read from Ukraine instead of Poland), not
+   * a price change. Their history starts over and no price alert follows.
+   */
+  rebased: number;
 }
 
 export interface CommitOptions {
@@ -128,7 +134,9 @@ export async function commitCourses(
     staled: 0,
     changedIds: [],
     priceChangedIds: [],
+    rebased: 0,
   };
+  const rebasedIds: number[] = [];
   const snapshots: Partial<CoursePrice>[] = [];
   for (const row of rows) {
     const id = ids.get(row.externalId)!;
@@ -150,12 +158,33 @@ export async function commitCourses(
         priceUah: row.priceUah,
         capturedAt: seenAt,
       });
-      if (before) result.priceChangedIds.push(id);
+      const rebased =
+        before?.currency && row.currency && before.currency !== row.currency;
+      if (rebased) rebasedIds.push(id);
+      else if (before) result.priceChangedIds.push(id);
     }
+  }
+  // a new price basis: amounts in another currency are not comparable with the old ones
+  for (const chunk of chunks(rebasedIds)) {
+    await manager.query('DELETE FROM course_prices WHERE course_id = ANY($1)', [
+      chunk,
+    ]);
+    await manager.query(
+      `DELETE FROM notifications WHERE type = 'price_drop' AND course_id = ANY($1)`,
+      [chunk],
+    );
   }
   for (const chunk of chunks(snapshots)) {
     await manager.insert(CoursePrice, chunk);
   }
+  for (const chunk of chunks(rebasedIds)) {
+    await manager.query(
+      `UPDATE wishlist_items w SET base_price_uah = c.price_uah
+       FROM courses c WHERE c.id = w.course_id AND w.course_id = ANY($1)`,
+      [chunk],
+    );
+  }
+  result.rebased = rebasedIds.length;
 
   await assignCategories(manager, platformId);
 
