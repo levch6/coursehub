@@ -95,7 +95,7 @@ export function HeaderSearch() {
         name="q"
         placeholder="Знайти курс"
         aria-label="Пошук курсів"
-        className="h-10 w-full rounded-lg border border-shell-foreground/30 bg-black/15 pr-3 pl-10 text-shell-foreground outline-none transition-colors placeholder:text-shell-muted focus:border-shell-foreground/70"
+        className="h-10 w-full rounded-lg border border-shell-foreground/30 bg-black/15 pr-3 pl-10 text-shell-foreground transition-colors placeholder:text-shell-muted focus:border-shell-foreground/70"
       />
     </Form>
   );

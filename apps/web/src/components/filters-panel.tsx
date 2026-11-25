@@ -190,7 +190,7 @@ export function FiltersPanel({
             placeholder="від 0"
             defaultValue={priceMin}
             aria-label="Ціна від, гривень"
-            className="h-10 w-full min-w-0 rounded-lg border border-border-strong bg-card px-3 tabular-nums outline-none focus:border-accent"
+            className="h-10 w-full min-w-0 rounded-lg border border-border-strong bg-card px-3 tabular-nums focus:border-accent"
           />
           <span aria-hidden className="text-muted">
             –
@@ -203,7 +203,7 @@ export function FiltersPanel({
             placeholder={`до ${formatAmount(Math.ceil(facets.priceUah.max))}`}
             defaultValue={priceMax}
             aria-label="Ціна до, гривень"
-            className="h-10 w-full min-w-0 rounded-lg border border-border-strong bg-card px-3 tabular-nums outline-none focus:border-accent"
+            className="h-10 w-full min-w-0 rounded-lg border border-border-strong bg-card px-3 tabular-nums focus:border-accent"
           />
         </div>
         <Option

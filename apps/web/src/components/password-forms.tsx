@@ -6,13 +6,13 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { api } from '@/lib/client-api';
 
 const input =
-  'h-12 w-full rounded-lg border border-border-strong bg-card px-3 outline-none transition-colors focus:border-accent';
+  'h-12 w-full rounded-lg border border-border-strong bg-card px-3 transition-colors focus:border-accent';
 const button =
   'h-12 w-full rounded-lg bg-accent font-bold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60';
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.35)] sm:p-8">
+    <div className="note-frame mx-auto w-full max-w-md bg-card p-6 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.35)] sm:p-8">
       <h1 className="mb-5 text-[1.75rem] font-bold tracking-tight">{title}</h1>
       {children}
     </div>

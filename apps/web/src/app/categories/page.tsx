@@ -41,7 +41,7 @@ async function Tree() {
         return (
           <li
             key={section.slug}
-            className="rounded-xl border border-border bg-card p-5"
+            className="rounded-[4px] border border-border-strong bg-card p-5"
           >
             <h2 className="text-lg leading-snug font-bold">
               <Link

@@ -87,6 +87,12 @@
   --font-sans: var(--font-arsenal), system-ui, sans-serif;
 }
 
+/* state changes settle quickly and softly (an exponential ease-out) */
+@theme {
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @layer base {
   body {
     background: var(--background);

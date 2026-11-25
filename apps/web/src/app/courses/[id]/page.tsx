@@ -290,7 +290,7 @@ async function History({
             Ціна в гривнях за курсом НБУ на день зміни; нова точка зʼявляється,
             коли платформа змінює ціну.
           </p>
-          <div className="rounded-xl border border-border bg-card p-4">
+          <div className="note-frame bg-card p-4">
             <PriceChart
               points={points}
               until={course.lastSeenAt}

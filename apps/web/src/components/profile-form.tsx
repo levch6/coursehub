@@ -11,7 +11,7 @@ import { api } from '@/lib/client-api';
 import { FREQUENCY_LABELS } from '@/lib/format';
 
 const input =
-  'h-12 w-full rounded-lg border border-border-strong bg-card px-3 outline-none transition-colors focus:border-accent';
+  'h-12 w-full rounded-lg border border-border-strong bg-card px-3 transition-colors focus:border-accent';
 
 export function ProfileForm({ user }: { user: UserProfile }) {
   const router = useRouter();

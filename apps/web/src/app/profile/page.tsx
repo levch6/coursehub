@@ -27,10 +27,10 @@ async function Profile() {
   if (!user) redirect('/login?next=/profile');
   return (
     <div className="mt-6 space-y-6">
-      <section className="rounded-xl border border-border bg-card p-6">
+      <section className="note-frame bg-card p-6">
         <ProfileForm user={user} />
       </section>
-      <section className="rounded-xl border border-border bg-card p-6">
+      <section className="note-frame bg-card p-6">
         <h2 className="mb-4 font-bold">Зміна пароля</h2>
         <ChangePasswordForm />
       </section>

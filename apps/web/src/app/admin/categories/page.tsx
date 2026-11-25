@@ -41,7 +41,7 @@ async function Unmapped() {
           {items.map((item) => (
             <li
               key={`${item.platform}/${item.name}`}
-              className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-2 rounded-[4px] border border-border-strong bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
                 <div className="font-bold">{item.name}</div>

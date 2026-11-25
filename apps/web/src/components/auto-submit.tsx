@@ -81,7 +81,7 @@ export function SortSelect({
         form={form}
         defaultValue={value}
         onChange={(event) => event.currentTarget.form?.requestSubmit()}
-        className="h-10 rounded-lg border border-border-strong bg-card px-3 font-bold outline-none focus:border-accent"
+        className="h-10 rounded-lg border border-border-strong bg-card px-3 font-bold focus:border-accent"
       >
         {COURSE_SORTS.filter(
           (sort) => withRelevance || sort !== 'relevance',

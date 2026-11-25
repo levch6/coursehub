@@ -8,7 +8,7 @@ import { api } from '@/lib/client-api';
 export type AuthMode = 'login' | 'register';
 
 const input =
-  'h-12 w-full rounded-lg border border-border-strong bg-card px-3 outline-none transition-colors focus:border-accent';
+  'h-12 w-full rounded-lg border border-border-strong bg-card px-3 transition-colors focus:border-accent';
 
 /** Login or registration; the session arrives as httpOnly cookies set by the API. */
 export function AuthForm({

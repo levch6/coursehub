@@ -39,7 +39,7 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
   ];
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-border bg-card p-6">
+      <div className="note-frame bg-card p-6">
         <div className="flex items-center gap-3">
           <h2 className="text-2xl font-bold">Запуск {run.platform.name}</h2>
           <RunStatus status={run.status} />
@@ -60,7 +60,7 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
         {errors.length === 0 ? (
           <p className="text-sm text-muted">Помилок немає.</p>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <div className="overflow-x-auto note-frame bg-card">
             <table className="w-full min-w-[640px] text-sm">
               <thead className="text-left text-muted">
                 <tr className="border-b border-border">

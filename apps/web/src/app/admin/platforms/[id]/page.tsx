@@ -33,7 +33,7 @@ async function Platform({ params }: { params: Promise<{ id: string }> }) {
   if (id !== 'new' && !platform) notFound();
   return (
     <>
-      <div className="max-w-xl rounded-xl border border-border bg-card p-6">
+      <div className="max-w-xl note-frame bg-card p-6">
         <h2 className="mb-4 text-2xl font-bold">
           {platform ? `Джерело: ${platform.name}` : 'Нове джерело даних'}
         </h2>

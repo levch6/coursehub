@@ -61,7 +61,7 @@ export function ScenarioPanel({ code, live }: { code: string; live: boolean }) {
   }
 
   return (
-    <section className="mt-6 max-w-xl rounded-xl border border-border bg-card p-6">
+    <section className="mt-6 max-w-xl note-frame bg-card p-6">
       <h2 className="text-lg font-bold">Контрольні сценарії</h2>
       <p className="mt-1 text-sm text-muted">
         Запуск на демо-даних джерела, ніби платформа поводиться інакше. Він

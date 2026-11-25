@@ -6,7 +6,7 @@ import { useState, type FormEvent } from 'react';
 import { api } from '@/lib/client-api';
 
 const input =
-  'h-10 w-full rounded-lg border border-border bg-card px-3 text-sm outline-none focus:border-accent';
+  'h-10 w-full rounded-lg border border-border bg-card px-3 text-sm focus:border-accent';
 
 /** Create a data source or edit one: URL, parsing type, cron schedule, cap, active. */
 export function PlatformForm({ platform }: { platform?: AdminPlatform }) {

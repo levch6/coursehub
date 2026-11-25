@@ -112,7 +112,7 @@ export function SearchBox({
             placeholder="Python, дизайн, Coursera, КПІ…"
             aria-label="Пошук курсів"
             aria-describedby={statusId}
-            className={`${height} w-full rounded-lg border-[1.5px] border-border-strong bg-card pr-3 ${size === 'lg' ? 'pl-12' : 'pl-11'} shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition-colors focus:border-accent`}
+            className={`${height} w-full rounded-lg border-[1.5px] border-border-strong bg-card pr-3 ${size === 'lg' ? 'pl-12' : 'pl-11'} shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors focus:border-accent`}
           />
         </div>
         <button
