@@ -32,6 +32,7 @@ const course: CourseDetail = {
   categories: [],
   similar: [],
   alsoOn: [],
+  descriptionTranslation: null,
 };
 
 describe('courseJsonLd', () => {

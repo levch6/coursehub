@@ -22,6 +22,7 @@ import { numeric } from '../../database/transformers.js';
 import { Category } from './category.entity.js';
 import { Institution } from './institution.entity.js';
 import { Platform } from './platform.entity.js';
+import type { CourseTranslation } from '../../translation/translation.entities.js';
 
 @Entity('courses')
 @Unique('uq_courses_platform_external_id', ['platformId', 'externalId'])
@@ -188,4 +189,7 @@ export class Course {
 
   @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
+
+  /** The Ukrainian translation, when a query joins it (search indexing); not a column. */
+  translation?: CourseTranslation;
 }

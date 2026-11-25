@@ -110,6 +110,12 @@ export interface CourseDetail extends CourseInfo {
   similar: CourseCard[];
   /** The same course published on other platforms (exact title + instructors). */
   alsoOn: CourseCard[];
+  /** A machine translation of the description into the site's language, made from the current text. */
+  descriptionTranslation: {
+    lang: string;
+    text: string;
+    provider: string;
+  } | null;
 }
 
 /** A price snapshot: written whenever the platform changes the price. */

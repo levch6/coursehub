@@ -48,12 +48,18 @@ export function toComparedCourse(course: Course): ComparedCourse {
 
 export function toCourseDetail(
   course: Course,
-  related: { categories: CategoryRef[]; similar: Course[]; alsoOn: Course[] },
+  related: {
+    categories: CategoryRef[];
+    similar: Course[];
+    alsoOn: Course[];
+    translation?: CourseDetail['descriptionTranslation'];
+  },
 ): CourseDetail {
   return {
     ...toComparedCourse(course),
     categories: related.categories,
     similar: related.similar.map(toCourseCard),
     alsoOn: related.alsoOn.map(toCourseCard),
+    descriptionTranslation: related.translation ?? null,
   };
 }

@@ -51,6 +51,7 @@ const TEXT_FIELDS = [
   'description',
   'description.en',
   'description.uk',
+  'descriptionUk',
 ];
 
 /**

@@ -7,6 +7,7 @@ import { SearchIndexModule } from '../search/search-index.module.js';
 import { IngestService } from './ingest.service.js';
 import { SyncSchedules } from './sync-schedules.js';
 import { SyncService } from './sync.service.js';
+import { TranslationModule } from '../translation/translation.module.js';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { SyncService } from './sync.service.js';
     RedisModule,
     SearchIndexModule,
     AlertsModule,
+    TranslationModule,
   ],
   providers: [SyncService, IngestService, SyncSchedules],
   exports: [SyncService, IngestService, SyncSchedules],

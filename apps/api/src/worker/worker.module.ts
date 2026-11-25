@@ -8,6 +8,8 @@ import { SearchIndexModule } from '../search/search-index.module.js';
 import { SearchProcessor } from '../search/search.processor.js';
 import { SyncScheduleProcessor } from '../sync/sync-schedule.processor.js';
 import { SyncModule } from '../sync/sync.module.js';
+import { TranslationModule } from '../translation/translation.module.js';
+import { TranslationProcessor } from '../translation/translation.processor.js';
 import { IngestProcessor } from './ingest.processor.js';
 import { ScrapeEventsListener } from './scrape-events.listener.js';
 
@@ -19,6 +21,7 @@ import { ScrapeEventsListener } from './scrape-events.listener.js';
     SyncModule,
     SearchIndexModule,
     AlertsModule,
+    TranslationModule,
   ],
   providers: [
     IngestProcessor,
@@ -27,6 +30,7 @@ import { ScrapeEventsListener } from './scrape-events.listener.js';
     SearchProcessor,
     AlertsProcessor,
     SyncScheduleProcessor,
+    TranslationProcessor,
   ],
 })
 export class WorkerModule {}

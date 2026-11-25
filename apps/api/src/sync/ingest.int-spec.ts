@@ -18,6 +18,7 @@ import { ScrapeError } from './entities/scrape-error.entity.js';
 import { ScrapeRunItem } from './entities/scrape-run-item.entity.js';
 import { ScrapeRun } from './entities/scrape-run.entity.js';
 import { IngestService } from './ingest.service.js';
+import type { TranslationQueue } from '../translation/translation.queue.js';
 
 const rates = {
   latest: async () => ({ USD: 40, EUR: 45 }),
@@ -98,6 +99,7 @@ describe('sync pipeline (PostgreSQL)', () => {
           priceChecks.push(ids);
         },
       } as unknown as AlertsQueue,
+      { request: async () => {} } as unknown as TranslationQueue,
     );
   });
 

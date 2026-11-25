@@ -1,0 +1,52 @@
+/** Translates texts; one implementation per provider. */
+export interface Translator {
+  readonly provider: string;
+  translate(texts: string[], from: string, to: string): Promise<string[]>;
+}
+
+const ENDPOINT = 'https://translation.googleapis.com/language/translate/v2';
+
+/**
+ * Google Cloud Translation (Basic, NMT). The key is restricted to the core
+ * server's IP and to this API; it travels in a header, never in a URL.
+ */
+export class GoogleTranslator implements Translator {
+  readonly provider = 'google';
+
+  constructor(
+    private readonly apiKey: string,
+    private readonly fetchImpl: typeof fetch = fetch,
+  ) {}
+
+  async translate(
+    texts: string[],
+    from: string,
+    to: string,
+  ): Promise<string[]> {
+    const response = await this.fetchImpl(ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-goog-api-key': this.apiKey,
+      },
+      body: JSON.stringify({
+        q: texts,
+        source: from,
+        target: to,
+        format: 'text',
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    const body = (await response.json().catch(() => null)) as {
+      data?: { translations?: { translatedText: string }[] };
+      error?: { message?: string };
+    } | null;
+    const translations = body?.data?.translations;
+    if (!response.ok || !translations || translations.length !== texts.length) {
+      throw new Error(
+        `translation failed: HTTP ${response.status}${body?.error?.message ? ` (${body.error.message})` : ''}`,
+      );
+    }
+    return translations.map((t) => t.translatedText);
+  }
+}

@@ -7,6 +7,7 @@ import {
   QUEUE_RATES,
   QUEUE_SEARCH,
   QUEUE_SYNC_SCHEDULE,
+  QUEUE_TRANSLATE,
 } from './queue-names.js';
 
 /** BullMQ connection, the queues shared with the scraper node and core-internal ones. */
@@ -26,6 +27,7 @@ import {
       { name: QUEUE_SEARCH },
       { name: QUEUE_ALERTS },
       { name: QUEUE_SYNC_SCHEDULE },
+      { name: QUEUE_TRANSLATE },
     ),
   ],
   exports: [BullModule],

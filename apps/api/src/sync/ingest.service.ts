@@ -27,6 +27,7 @@ import { ScrapeRunItem } from './entities/scrape-run-item.entity.js';
 import { ScrapeRun } from './entities/scrape-run.entity.js';
 import { evaluateRun } from './run-evaluation.js';
 import { isRunId, OPEN_RUN_STATUSES } from './sync.service.js';
+import { TranslationQueue } from '../translation/translation.queue.js';
 
 const STAGING_CHUNK = 500;
 
@@ -58,6 +59,7 @@ export class IngestService {
     private readonly rates: RatesService,
     private readonly searchIndex: SearchIndexQueue,
     private readonly alerts: AlertsQueue,
+    private readonly translations: TranslationQueue,
   ) {}
 
   async handleBatch(batch: IngestBatch): Promise<IngestResult> {
@@ -217,6 +219,14 @@ export class IngestService {
       .catch((error) =>
         this.logger.error(
           `price alert check not scheduled: ${errorMessage(error)}`,
+        ),
+      );
+    // new or changed English descriptions get their Ukrainian translation
+    await this.translations
+      .request()
+      .catch((error) =>
+        this.logger.error(
+          `translation pass not scheduled: ${errorMessage(error)}`,
         ),
       );
   }

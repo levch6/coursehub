@@ -9,6 +9,8 @@ import {
   toSearchDocument,
   type SearchDocument,
 } from './search-index.js';
+import { CourseTranslation } from '../translation/translation.entities.js';
+import { TARGET_LANG } from '../translation/translation.service.js';
 
 /** Name of the alias searches go through (`courses`; a separate one in tests). */
 export const SEARCH_ALIAS = Symbol('SEARCH_ALIAS');
@@ -149,7 +151,14 @@ export class SearchIndexer {
       .innerJoinAndSelect('c.platform', 'p')
       .leftJoinAndSelect('c.institution', 'i')
       .leftJoinAndSelect('c.categories', 'cat')
-      .leftJoinAndSelect('cat.parent', 'catParent');
+      .leftJoinAndSelect('cat.parent', 'catParent')
+      .leftJoinAndMapOne(
+        'c.translation',
+        CourseTranslation,
+        'tr',
+        'tr.courseId = c.id AND tr.lang = :trLang',
+        { trLang: TARGET_LANG },
+      );
   }
 
   private async aliasTargets(): Promise<string[]> {

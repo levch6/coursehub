@@ -1,6 +1,7 @@
 import type { estypes } from '@elastic/elasticsearch';
 import { toCourseCard } from '../catalog/course.mapper.js';
 import type { Course } from '../catalog/entities/course.entity.js';
+import { sha256 } from '../translation/translation.service.js';
 
 /** Searches go through an alias; a full rebuild fills a new index and swaps the alias. */
 export const COURSES_ALIAS = 'courses';
@@ -34,7 +35,7 @@ const multilingual = (extra: Record<string, estypes.MappingProperty> = {}) =>
   }) satisfies estypes.MappingProperty;
 
 /** Bump on any mapping change: the worker then rebuilds the index on start. */
-export const COURSES_MAPPING_VERSION = 3;
+export const COURSES_MAPPING_VERSION = 4;
 
 export const COURSES_MAPPINGS: estypes.MappingTypeMapping = {
   dynamic: 'strict',
@@ -45,6 +46,8 @@ export const COURSES_MAPPINGS: estypes.MappingTypeMapping = {
       suggest: { type: 'search_as_you_type', analyzer: 'folded' },
     }),
     description: multilingual(),
+    // the machine translation of an English description: Ukrainian queries find the course
+    descriptionUk: { type: 'text', analyzer: 'ukrainian' },
     instructors: { type: 'text', analyzer: 'folded' },
     sourceCategories: {
       type: 'text',
@@ -81,12 +84,23 @@ export const COURSES_MAPPINGS: estypes.MappingTypeMapping = {
   },
 };
 
+/** The joined Ukrainian translation, if it was made from the current description. */
+function currentTranslation(course: Course): string | null {
+  const translation = course.translation;
+  return translation &&
+    course.description &&
+    translation.sourceHash === sha256(course.description)
+    ? translation.description
+    : null;
+}
+
 /** Expects `platform`, `institution` and `categories.parent` to be loaded. */
 export function toSearchDocument(course: Course) {
   return {
     id: course.id,
     title: course.title,
     description: course.description,
+    descriptionUk: currentTranslation(course),
     instructors: course.instructors,
     sourceCategories: course.sourceCategories,
     platform: course.platform.code,

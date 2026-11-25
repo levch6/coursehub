@@ -21,6 +21,7 @@ import {
 import type { ListCoursesQuery } from './dto/list-courses.query.js';
 import { Course } from './entities/course.entity.js';
 import { Platform } from './entities/platform.entity.js';
+import { TARGET_LANG } from '../translation/translation.service.js';
 
 type Order = [column: string, direction: 'ASC' | 'DESC'];
 
@@ -120,10 +121,20 @@ export class CatalogService {
           })
           .getMany()
       : [];
+    // a translation of an older text is not shown: the original is the truth
+    const [translation]: { text: string; provider: string }[] =
+      await this.courses.query(
+        `SELECT t.description AS text, t.provider
+         FROM course_translations t JOIN courses c ON c.id = t.course_id
+         WHERE t.course_id = $1 AND t.lang = $2
+           AND t.source_hash = encode(sha256(convert_to(c.description, 'UTF8')), 'hex')`,
+        [id, TARGET_LANG],
+      );
     return toCourseDetail(course, {
       categories: categories.map(({ slug, name }) => ({ slug, name })),
       similar,
       alsoOn,
+      translation: translation && { lang: TARGET_LANG, ...translation },
     });
   }
 

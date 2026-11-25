@@ -10,6 +10,10 @@ import { ExchangeRate } from '../rates/entities/exchange-rate.entity.js';
 import { ScrapeError } from '../sync/entities/scrape-error.entity.js';
 import { ScrapeRunItem } from '../sync/entities/scrape-run-item.entity.js';
 import { ScrapeRun } from '../sync/entities/scrape-run.entity.js';
+import {
+  CourseTranslation,
+  TranslationUsage,
+} from '../translation/translation.entities.js';
 import { PasswordResetToken } from '../users/entities/password-reset-token.entity.js';
 import { User } from '../users/entities/user.entity.js';
 import { Notification } from '../wishlist/entities/notification.entity.js';
@@ -31,6 +35,8 @@ export const ENTITIES = [
   ScrapeRun,
   ScrapeRunItem,
   ScrapeError,
+  CourseTranslation,
+  TranslationUsage,
 ];
 
 /** Shared by the Nest app and the TypeORM CLI (migrations, seed). */
