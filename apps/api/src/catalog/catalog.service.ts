@@ -97,7 +97,13 @@ export class CatalogService {
             .andWhere('(c.dedupKey IS NULL OR c.dedupKey != :dedupKey)', {
               dedupKey: course.dedupKey ?? '',
             })
-            .orderBy('c.rating', 'DESC', 'NULLS LAST')
+            // a course in the visitor's language of choice first, then the best rated
+            .orderBy(
+              'CASE WHEN c.language = :language THEN 0 ELSE 1 END',
+              'ASC',
+            )
+            .setParameter('language', course.language ?? '')
+            .addOrderBy('c.rating', 'DESC', 'NULLS LAST')
             .addOrderBy('c.ratingsCount', 'DESC', 'NULLS LAST')
             .limit(SIMILAR_LIMIT)
             .getMany()

@@ -161,4 +161,38 @@ describe('categories and cross-platform duplicates (PostgreSQL)', () => {
       { slug: 'cybersecurity', name: 'Кібербезпека' },
     ]);
   });
+
+  it('suggests similar courses in the same language first', async () => {
+    const languages = await ds
+      .getRepository(Category)
+      .save({ slug: 'languages', name: 'Мови' });
+    await ds.getRepository(PlatformCategoryMap).save({
+      platformId: udemy,
+      externalName: 'Language Learning',
+      categoryId: languages.id,
+    });
+    const course = (externalId: string, language: string, rating: number) => ({
+      ...raw(externalId, `Course ${externalId}`, ['Language Learning']),
+      language,
+      rating,
+      ratingsCount: 100,
+    });
+    await ds.transaction((manager) =>
+      commitCourses(
+        manager,
+        udemy,
+        [
+          course('lang-base', 'en', 4),
+          course('lang-id', 'id', 4.9),
+          course('lang-en', 'en', 4.1),
+        ].map((c) => normalizeCourse(c, {})),
+        { seenAt: new Date(), markMissing: false },
+      ),
+    );
+    const base = await ds
+      .getRepository(Course)
+      .findOneByOrFail({ externalId: 'lang-base' });
+    const detail = await catalog.detail(base.id);
+    expect(detail.similar.map((c) => c.language)).toEqual(['en', 'id']);
+  });
 });
