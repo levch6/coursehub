@@ -125,6 +125,8 @@ export interface ScrapeRunStats {
   coverage: Record<string, number>;
   /** Listed courses whose details were kept from an earlier run instead of re-read. */
   reused?: number;
+  /** The run went through the platform's outbound proxy (an owner decision per source). */
+  viaProxy?: boolean;
 }
 
 /** Return value of a processed ingest job. */

@@ -10,6 +10,7 @@ import {
   HostThrottle,
   type HostPolicy,
 } from './host-throttle.js';
+import { proxiedFetch } from './proxy.js';
 import { ALLOW_ALL, parseRobotsTxt, type Robots } from './robots.js';
 import { RunStats } from './run-stats.js';
 
@@ -57,6 +58,8 @@ export interface HttpClientOptions {
   maxNetworkErrorsInRow?: number;
   /** Every response body, for the raw archive. */
   onResponse?: (response: FetchedResponse) => void;
+  /** An outbound HTTP(S) proxy for every request of this client (`proxiedFetch`). */
+  proxy?: string;
 }
 
 type Mode = 'page' | 'robots';
@@ -71,6 +74,8 @@ type Mode = 'page' | 'robots';
  */
 export class HttpClient {
   readonly stats: RunStats;
+  /** Requests go through an outbound proxy (shown in the run statistics). */
+  readonly viaProxy: boolean;
   private readonly throttle: HostThrottle;
   private readonly clock: Clock;
   private readonly random: Random;
@@ -89,13 +94,16 @@ export class HttpClient {
       | 'policy'
       | 'onResponse'
       | 'crawlDelayOverrides'
+      | 'proxy'
     >
   >;
 
   constructor(private readonly options: HttpClientOptions = {}) {
     this.clock = options.clock ?? systemClock;
     this.random = options.random ?? Math.random;
-    this.fetchImpl = options.fetch ?? fetch;
+    this.fetchImpl =
+      options.fetch ?? (options.proxy ? proxiedFetch(options.proxy) : fetch);
+    this.viaProxy = options.proxy !== undefined;
     this.throttle = new HostThrottle(this.clock, this.random, {
       ...DEFAULT_HOST_POLICY,
       ...options.policy,

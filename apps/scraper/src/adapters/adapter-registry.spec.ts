@@ -4,10 +4,14 @@ import { AdapterRegistry } from './adapter-registry.js';
 import { CourseraAdapter } from './coursera/coursera.adapter.js';
 import { FixtureAdapter } from './fixture.adapter.js';
 
-const registry = (mode: 'live' | 'fixture', rawDir?: string) =>
+const registry = (
+  mode: 'live' | 'fixture',
+  rawDir?: string,
+  env: Record<string, string> = {},
+) =>
   new AdapterRegistry({
     getOrThrow: () => mode,
-    get: () => rawDir,
+    get: (key: string) => (key === 'SCRAPER_RAW_DIR' ? rawDir : env[key]),
   } as unknown as ConfigService);
 const job = (
   platform: string,
@@ -37,6 +41,16 @@ describe('AdapterRegistry', () => {
     expect(archive?.dir).toMatch(
       /^\/var\/lib\/coursehub\/raw\/coursera\/\d{8}T\d{6}Z-run$/,
     );
+  });
+
+  it("sends a platform's requests through its own proxy, and only that platform's", async () => {
+    const env = { SCRAPER_PROXY_COURSERA: 'http://user:pass@127.0.0.1:8080' };
+    const proxied = await registry('live', undefined, env).prepare(
+      job('coursera'),
+    );
+    expect(proxied.http?.viaProxy).toBe(true);
+    const direct = await registry('live', undefined, env).prepare(job('udemy'));
+    expect(direct.http?.viaProxy).toBe(false);
   });
 
   it('replays demo data for a source without a live adapter, scenarios included', async () => {

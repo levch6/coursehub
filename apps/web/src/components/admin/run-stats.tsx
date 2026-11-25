@@ -49,7 +49,9 @@ export function RunStats({ stats }: { stats: ScrapeRunStats }) {
   const facts: Array<[string, string]> = [
     [
       'Дані',
-      stats.mode === 'live' ? 'живі, з платформи' : 'збережені демо-дані',
+      stats.mode === 'live'
+        ? `живі, з платформи${stats.viaProxy ? ', через проксі' : ''}`
+        : 'збережені демо-дані',
     ],
     ['Тривалість', duration(stats.durationMs)],
     [

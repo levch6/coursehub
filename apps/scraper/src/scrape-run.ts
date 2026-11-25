@@ -107,6 +107,7 @@ export async function* runScrape(
       : fixtureStats!.snapshot(clock.now(), () => 0, coverage.shares())),
     mode: http ? 'live' : 'fixture',
     ...(reused > 0 && { reused }),
+    ...(http?.viaProxy && { viaProxy: true }),
   });
   const keepFailed = (error: unknown): void => {
     if (archive && brokeParsing(error))

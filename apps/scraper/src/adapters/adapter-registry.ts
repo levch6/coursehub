@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { ScraperMode } from '../config/env.js';
 import { HttpClient } from '../engine/http-client.js';
+import { proxyVariable } from '../engine/proxy.js';
 import { RawArchive } from '../engine/raw-archive.js';
 import { FixtureAdapter } from './fixture.adapter.js';
 import { LIVE_ADAPTERS, LIVE_HTTP_OPTIONS } from './live-adapters.js';
@@ -27,7 +28,7 @@ export class AdapterRegistry {
   readonly mode: ScraperMode;
   private readonly rawDir?: string;
 
-  constructor(config: ConfigService) {
+  constructor(private readonly config: ConfigService) {
     this.mode = config.getOrThrow<ScraperMode>('SCRAPER_MODE');
     this.rawDir = config.get<string>('SCRAPER_RAW_DIR') || undefined;
   }
@@ -53,8 +54,12 @@ export class AdapterRegistry {
       const archive = this.rawDir
         ? new RawArchive(this.rawDir, platform, job.runId)
         : undefined;
+      // a platform that refuses datacenter IPs may have its own proxy (owner's decision)
+      const proxy =
+        this.config.get<string>(proxyVariable(platform)) || undefined;
       const http = new HttpClient({
         ...LIVE_HTTP_OPTIONS[platform],
+        ...(proxy && { proxy }),
         ...(archive && { onResponse: (response) => archive.save(response) }),
       });
       return { adapter: live({ http, baseUrl }), http, archive };

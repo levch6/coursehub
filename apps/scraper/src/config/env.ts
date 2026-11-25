@@ -42,5 +42,16 @@ export function validateEnv(
       `SCRAPER_MODE must be ${SCRAPER_MODES.join(' or ')}, got "${mode}"`,
     );
   }
+  for (const [key, value] of Object.entries(config)) {
+    // the message names the variable, never its value: it holds a password
+    if (key.startsWith('SCRAPER_PROXY_') && value) {
+      const url = URL.canParse(String(value)) ? new URL(String(value)) : null;
+      if (!url || !['http:', 'https:'].includes(url.protocol)) {
+        throw new Error(
+          `${key} must be an http(s) proxy URL: percent-encode special characters in the password`,
+        );
+      }
+    }
+  }
   return { ...config, SCRAPER_BATCH_SIZE: batchSize, SCRAPER_MODE: mode };
 }
