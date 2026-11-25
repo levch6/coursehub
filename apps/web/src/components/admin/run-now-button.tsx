@@ -30,12 +30,12 @@ export function RunNowButton({
             setState({ pending: false, error: (e as Error).message });
           }
         }}
-        className="rounded-lg bg-accent px-3 py-1 text-xs font-medium text-accent-foreground hover:opacity-90 disabled:opacity-50"
+        className="h-9 rounded-lg border border-border-strong bg-card px-3 text-sm font-bold whitespace-nowrap transition-colors hover:border-foreground disabled:opacity-50"
       >
         {state.pending ? 'Запуск…' : 'Запустити зараз'}
       </button>
       {state.error && (
-        <span role="alert" className="mt-1 text-xs text-danger">
+        <span role="alert" className="mt-1 text-sm text-danger">
           {state.error}
         </span>
       )}

@@ -36,7 +36,7 @@ async function Tree() {
         >
           <Link
             href={`/courses?category=${section.slug}`}
-            className="font-semibold hover:text-accent"
+            className="font-bold hover:text-accent"
           >
             {section.name}
           </Link>

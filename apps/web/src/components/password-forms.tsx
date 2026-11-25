@@ -6,14 +6,14 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { api } from '@/lib/client-api';
 
 const input =
-  'h-10 w-full rounded-lg border border-border bg-card px-3 text-sm outline-none focus:border-accent';
+  'h-12 w-full rounded-lg border border-border-strong bg-card px-3 outline-none transition-colors focus:border-accent';
 const button =
-  'h-10 w-full rounded-lg bg-accent font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60';
+  'h-12 w-full rounded-lg bg-accent font-bold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60';
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-sm rounded-xl border border-border bg-card p-6">
-      <h1 className="mb-4 text-xl font-semibold">{title}</h1>
+    <div className="mx-auto w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.35)] sm:p-8">
+      <h1 className="mb-5 text-[1.75rem] font-bold tracking-tight">{title}</h1>
       {children}
     </div>
   );
@@ -67,7 +67,7 @@ export function ForgotPasswordForm() {
       ) : (
         <form onSubmit={submit} className="space-y-3">
           <label className="block text-sm">
-            <span className="mb-1 block text-muted">Email акаунта</span>
+            <span className="mb-1.5 block font-bold">Email акаунта</span>
             <input
               name="email"
               type="email"
@@ -135,7 +135,7 @@ export function ResetPasswordForm() {
       ) : (
         <form onSubmit={submit} className="space-y-3">
           <label className="block text-sm">
-            <span className="mb-1 block text-muted">Новий пароль</span>
+            <span className="mb-1.5 block font-bold">Новий пароль</span>
             <input
               name="password"
               type="password"
@@ -147,7 +147,7 @@ export function ResetPasswordForm() {
             />
           </label>
           <label className="block text-sm">
-            <span className="mb-1 block text-muted">Ще раз</span>
+            <span className="mb-1.5 block font-bold">Ще раз</span>
             <input
               name="confirm"
               type="password"
@@ -196,7 +196,7 @@ export function ChangePasswordForm() {
   return (
     <form onSubmit={submit} className="space-y-3">
       <label className="block text-sm">
-        <span className="mb-1 block text-muted">Поточний пароль</span>
+        <span className="mb-1.5 block font-bold">Поточний пароль</span>
         <input
           name="currentPassword"
           type="password"
@@ -206,7 +206,7 @@ export function ChangePasswordForm() {
         />
       </label>
       <label className="block text-sm">
-        <span className="mb-1 block text-muted">Новий пароль</span>
+        <span className="mb-1.5 block font-bold">Новий пароль</span>
         <input
           name="newPassword"
           type="password"

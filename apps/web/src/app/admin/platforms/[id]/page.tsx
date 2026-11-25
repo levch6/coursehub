@@ -34,9 +34,9 @@ async function Platform({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <div className="max-w-xl rounded-xl border border-border bg-card p-6">
-        <h1 className="mb-4 text-xl font-semibold">
+        <h2 className="mb-4 text-2xl font-bold">
           {platform ? `Джерело: ${platform.name}` : 'Нове джерело даних'}
-        </h1>
+        </h2>
         <PlatformForm platform={platform} />
       </div>
       {platform && (

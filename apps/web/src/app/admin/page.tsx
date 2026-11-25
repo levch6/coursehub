@@ -34,8 +34,10 @@ function Tile({
   return (
     <div className="rounded-xl border border-border bg-card p-4">
       <div className="text-sm text-muted">{label}</div>
-      <div className="mt-1 text-2xl font-semibold">{value}</div>
-      {hint && <div className="mt-1 text-xs text-muted">{hint}</div>}
+      <div className="mt-1 text-[1.75rem] leading-tight font-bold tabular-nums">
+        {value}
+      </div>
+      {hint && <div className="mt-1 text-sm text-muted">{hint}</div>}
     </div>
   );
 }
@@ -80,7 +82,10 @@ async function Dashboard() {
             <span
               className={`inline-flex items-center gap-2 text-lg ${scraper.online ? 'text-success' : 'text-danger'}`}
             >
-              <span aria-hidden>{scraper.online ? '●' : '○'}</span>
+              <span
+                aria-hidden
+                className={`size-2.5 rounded-full ${scraper.online ? 'bg-current' : 'border-2 border-current'}`}
+              />
               {scraper.online ? 'Онлайн' : 'Офлайн'}
             </span>
           }
@@ -93,10 +98,10 @@ async function Dashboard() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Джерела даних</h2>
+        <h2 className="mb-3 text-xl font-bold">Джерела даних</h2>
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full min-w-[820px] text-sm">
-            <thead className="text-left text-muted">
+            <thead className="bg-background/60 text-left text-muted">
               <tr className="border-b border-border">
                 <th className="p-3 font-normal">Джерело</th>
                 <th className="p-3 font-normal">Тип</th>
@@ -113,8 +118,8 @@ async function Dashboard() {
                   className="border-b border-border last:border-0 align-top"
                 >
                   <td className="p-3">
-                    <div className="font-medium">{p.name}</div>
-                    <div className="text-xs text-muted">
+                    <div className="font-bold">{p.name}</div>
+                    <div className="text-sm text-muted">
                       {p.isActive ? p.baseUrl : 'вимкнене'}
                     </div>
                   </td>
@@ -122,16 +127,18 @@ async function Dashboard() {
                     {p.parseType === 'api' ? 'API' : 'Скрапінг'}
                   </td>
                   <td className="p-3">
-                    <code className="text-xs">{p.cronExpr ?? 'вручну'}</code>
+                    <code className="rounded bg-background px-1.5 py-0.5 text-sm">
+                      {p.cronExpr ?? 'вручну'}
+                    </code>
                     {p.nextRunAt && (
-                      <div className="text-xs text-muted">
+                      <div className="text-sm text-muted">
                         далі {when(p.nextRunAt)}
                       </div>
                     )}
                   </td>
                   <td className="p-3">
                     {p.courses}
-                    <div className="text-xs text-muted">
+                    <div className="text-sm text-muted">
                       ліміт {p.maxCourses}
                     </div>
                   </td>
@@ -139,10 +146,10 @@ async function Dashboard() {
                     {p.lastRun ? (
                       <Link
                         href={`/admin/runs/${p.lastRun.id}`}
-                        className="flex flex-col gap-1 hover:underline"
+                        className="flex flex-col items-start gap-1 hover:underline"
                       >
                         <RunStatus status={p.lastRun.status} />
-                        <span className="text-xs text-muted">
+                        <span className="text-sm text-muted">
                           {when(p.lastRun.createdAt)}
                         </span>
                       </Link>
@@ -155,7 +162,7 @@ async function Dashboard() {
                       <RunNowButton code={p.code} disabled={!p.isActive} />
                       <Link
                         href={`/admin/platforms/${p.id}`}
-                        className="text-xs text-accent hover:underline"
+                        className="flex h-9 items-center text-sm font-bold text-accent underline underline-offset-4"
                       >
                         Змінити
                       </Link>
@@ -169,10 +176,10 @@ async function Dashboard() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Останні запуски</h2>
+        <h2 className="mb-3 text-xl font-bold">Останні запуски</h2>
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full min-w-[820px] text-sm">
-            <thead className="text-left text-muted">
+            <thead className="bg-background/60 text-left text-muted">
               <tr className="border-b border-border">
                 <th className="p-3 font-normal">Коли</th>
                 <th className="p-3 font-normal">Джерело</th>
@@ -209,7 +216,7 @@ async function Dashboard() {
                     {run.found} / {run.created} / {run.updated} /{' '}
                     {run.errorsCount}
                   </td>
-                  <td className="p-3 text-xs text-muted">{run.message}</td>
+                  <td className="p-3 text-sm text-muted">{run.message}</td>
                 </tr>
               ))}
             </tbody>

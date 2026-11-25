@@ -4,6 +4,7 @@ import type { PricePoint } from '@coursehub/contracts';
 import { useId, useState, type PointerEvent } from 'react';
 import {
   formatDate,
+  formatMoney,
   formatShortDate,
   formatShortDateTime,
   formatUah,
@@ -20,23 +21,29 @@ interface Step {
 
 /**
  * Price history as a step line: a price holds until the platform changes it.
- * Single series, so no legend (the heading names it); hover snaps a crosshair to
- * the nearest change; the same data is available as a table.
+ * Drawn like an engraving: the line in the platform's ink, the area under it hatched
+ * with fine lines instead of a flat fill. Single series, so no legend (the heading
+ * names it); hover snaps a crosshair to the nearest change; the same data is
+ * available as a table.
  */
 export function PriceChart({
   points,
   until,
   height = 180,
   compact = false,
+  ink = 'var(--foreground)',
 }: {
   points: PricePoint[];
   /** The last price is known to hold until this moment (the last sync that saw the course). */
   until?: string;
   height?: number;
   compact?: boolean;
+  /** The platform's ink. */
+  ink?: string;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const titleId = useId();
+  const hatchId = `${useId()}-hatch`;
   const steps: Step[] = points
     .filter((p) => p.priceUah !== null)
     .map((p) => ({
@@ -49,7 +56,9 @@ export function PriceChart({
     return <p className="text-sm text-muted">Даних про ціну ще немає.</p>;
   }
 
-  const pad = compact ? { top: 8, right: 8, bottom: 8, left: 8 } : PAD;
+  // a compact chart sits in a narrow column: a smaller canvas keeps its labels readable
+  const width = compact ? 320 : WIDTH;
+  const pad = compact ? { top: 10, right: 60, bottom: 10, left: 60 } : PAD;
   const start = steps[0].time;
   const lastChange = steps.at(-1)!.time;
   const end = Math.max(until ? Date.parse(until) : lastChange, lastChange);
@@ -63,9 +72,14 @@ export function PriceChart({
   if (low === high) {
     low = Math.max(0, low * 0.8);
     high = high * 1.2 || 1;
+  } else {
+    // breathing room: the lowest price should not sit on the frame
+    const margin = (high - low) * 0.2;
+    low = Math.max(0, low - margin);
+    high += margin * 0.5;
   }
   const x = (time: number) =>
-    pad.left + ((time - start) / span) * (WIDTH - pad.left - pad.right);
+    pad.left + ((time - start) / span) * (width - pad.left - pad.right);
   const y = (price: number) =>
     pad.top +
     (1 - (price - low) / (high - low)) * (height - pad.top - pad.bottom);
@@ -82,7 +96,7 @@ export function PriceChart({
 
   const onMove = (event: PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
-    const pointerX = ((event.clientX - box.left) / box.width) * WIDTH;
+    const pointerX = ((event.clientX - box.left) / box.width) * width;
     let nearest = 0;
     steps.forEach((step, i) => {
       if (
@@ -103,7 +117,7 @@ export function PriceChart({
   return (
     <figure className="relative">
       <svg
-        viewBox={`0 0 ${WIDTH} ${height}`}
+        viewBox={`0 0 ${width} ${height}`}
         className="h-auto w-full touch-none"
         role="img"
         aria-labelledby={titleId}
@@ -111,33 +125,45 @@ export function PriceChart({
         onPointerLeave={() => setHover(null)}
       >
         <title id={titleId}>{summary}</title>
+        <defs>
+          <pattern
+            id={hatchId}
+            width="5"
+            height="5"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <line x1="0" y1="0" x2="0" y2="5" stroke={ink} strokeWidth="0.8" />
+          </pattern>
+        </defs>
         {!compact &&
           ticks.map((tick) => (
             <g key={tick}>
               <line
                 x1={pad.left}
-                x2={WIDTH - pad.right}
+                x2={width - pad.right}
                 y1={y(tick)}
                 y2={y(tick)}
                 stroke="var(--chart-grid)"
                 strokeWidth={1}
+                strokeDasharray="2 4"
               />
               <text
                 x={pad.left - 8}
                 y={y(tick)}
                 textAnchor="end"
                 dominantBaseline="middle"
-                className="fill-muted text-[11px]"
+                className="fill-muted text-[12px] tabular-nums"
               >
                 {formatUah(tick)}
               </text>
             </g>
           ))}
-        <path d={area} fill="var(--chart-series)" opacity={0.1} />
+        <path d={area} fill={`url(#${hatchId})`} opacity={0.35} />
         <path
           d={line}
           fill="none"
-          stroke="var(--chart-series)"
+          stroke={ink}
           strokeWidth={2}
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -147,12 +173,34 @@ export function PriceChart({
             key={step.time}
             cx={x(step.time)}
             cy={y(step.price)}
-            r={i === hover ? 5 : 4}
-            fill="var(--chart-series)"
-            stroke="var(--card)"
+            r={i === hover ? 5 : 3.5}
+            fill="var(--card)"
+            stroke={ink}
             strokeWidth={2}
           />
         ))}
+        {compact && (
+          <>
+            <text
+              x={pad.left - 8}
+              y={y(steps[0].price)}
+              textAnchor="end"
+              dominantBaseline="middle"
+              className="fill-muted text-[13px] tabular-nums"
+            >
+              {formatUah(steps[0].price)}
+            </text>
+            <text
+              x={width - pad.right + 8}
+              y={y(steps.at(-1)!.price)}
+              dominantBaseline="middle"
+              className="text-[13px] font-bold tabular-nums"
+              style={{ fill: ink }}
+            >
+              {formatUah(steps.at(-1)!.price)}
+            </text>
+          </>
+        )}
         {active && (
           <line
             x1={x(active.time)}
@@ -168,15 +216,15 @@ export function PriceChart({
             <text
               x={pad.left}
               y={height - 6}
-              className="fill-muted text-[11px]"
+              className="fill-muted text-[12px]"
             >
               {axisDate(start)}
             </text>
             <text
-              x={WIDTH - pad.right}
+              x={width - pad.right}
               y={height - 6}
               textAnchor="end"
-              className="fill-muted text-[11px]"
+              className="fill-muted text-[12px]"
             >
               {axisDate(start + span)}
             </text>
@@ -185,25 +233,31 @@ export function PriceChart({
       </svg>
       {active && (
         <div
-          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-md"
-          style={{ left: `${(x(active.time) / WIDTH) * 100}%` }}
+          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-border bg-card px-3 py-2 text-sm shadow-[0_8px_20px_-8px_rgb(0_0_0/0.3)]"
+          style={{ left: `${(x(active.time) / width) * 100}%` }}
         >
           <div className="text-muted">
             {(span < 2 * 86_400_000 ? formatShortDateTime : formatDate)(
               active.time,
             )}
           </div>
-          <div className="font-semibold">{formatUah(active.price)}</div>
-          {active.point.currency && active.point.currency !== 'UAH' && (
-            <div className="text-muted">
-              {active.point.priceOriginal} {active.point.currency}
-            </div>
-          )}
+          <div className="font-bold tabular-nums">
+            {formatUah(active.price)}
+          </div>
+          {active.point.currency &&
+            active.point.currency !== 'UAH' &&
+            active.point.priceOriginal !== null && (
+              <div className="text-muted">
+                {formatMoney(active.point.priceOriginal, active.point.currency)}
+              </div>
+            )}
         </div>
       )}
       {!compact && (
         <details className="mt-2 text-sm">
-          <summary className="cursor-pointer text-muted">Таблиця цін</summary>
+          <summary className="cursor-pointer text-muted underline underline-offset-4 hover:text-foreground">
+            Таблиця цін
+          </summary>
           <table className="mt-2 w-full text-left">
             <thead>
               <tr className="text-muted">
@@ -218,8 +272,11 @@ export function PriceChart({
                   <td className="py-1">{formatDate(step.time)}</td>
                   <td className="py-1">{formatUah(step.price)}</td>
                   <td className="py-1 text-muted">
-                    {step.point.priceOriginal !== null
-                      ? `${step.point.priceOriginal} ${step.point.currency}`
+                    {step.point.priceOriginal !== null && step.point.currency
+                      ? formatMoney(
+                          step.point.priceOriginal,
+                          step.point.currency,
+                        )
                       : '—'}
                   </td>
                 </tr>

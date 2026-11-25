@@ -1,5 +1,6 @@
 import type { CourseCard as Course } from '@coursehub/contracts';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { formatHours, languageLabel, LEVEL_LABELS } from '@/lib/format';
 import { getViewer } from '@/lib/session';
 import { CompareToggle } from './compare';
@@ -15,6 +16,8 @@ interface ItemProps {
   course: Course;
   saved: boolean;
   loggedIn: boolean;
+  /** A line about this course in this list (e.g. when its price dropped). */
+  note?: ReactNode;
 }
 
 const facts = (course: Course) =>
@@ -58,7 +61,7 @@ function Actions({ course, saved, loggedIn }: ItemProps) {
 }
 
 /** A catalog row: a stamp-size cover, the facts, and the price as a denomination. */
-export function CourseRow({ course, saved, loggedIn }: ItemProps) {
+export function CourseRow({ course, saved, loggedIn, note }: ItemProps) {
   return (
     <article className="relative grid grid-cols-[88px_1fr_auto] gap-x-4 gap-y-3 rounded-[inherit] px-4 py-4 transition-colors duration-150 hover:bg-accent-soft/50 sm:grid-cols-[120px_1fr_12.5rem_auto] sm:items-center sm:gap-x-5 sm:px-5">
       <CourseCover
@@ -81,6 +84,7 @@ export function CourseRow({ course, saved, loggedIn }: ItemProps) {
           <Rating rating={course.rating} count={course.ratingsCount} />
           {facts(course).length > 0 && ` · ${facts(course).join(' · ')}`}
         </p>
+        {note && <p className="mt-1.5 text-sm font-bold text-serial">{note}</p>}
       </div>
       <PriceDenomination
         course={course}
@@ -140,9 +144,12 @@ export function CourseCard({ course, saved, loggedIn }: ItemProps) {
 export async function CourseResults({
   courses,
   view = 'grid',
+  notes,
 }: {
   courses: Course[];
   view?: ResultsView;
+  /** Per course id: a line shown in its row. */
+  notes?: Map<number, ReactNode>;
 }) {
   const { user, savedIds } = await getViewer();
   const loggedIn = user !== null;
@@ -155,6 +162,7 @@ export async function CourseResults({
               course={course}
               saved={savedIds.has(course.id)}
               loggedIn={loggedIn}
+              note={notes?.get(course.id)}
             />
           </li>
         ))}

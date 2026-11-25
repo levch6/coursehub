@@ -48,6 +48,15 @@ const languageNames = new Intl.DisplayNames(['uk'], { type: 'language' });
 export const formatUah = (amount: number) =>
   `${uah.format(Math.round(amount))} ₴`;
 
+const money = new Intl.NumberFormat('uk-UA', {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
+/** A price in the platform's own currency: «39,99 PLN». */
+export const formatMoney = (amount: number, currency: string) =>
+  `${money.format(amount)} ${currency}`;
+
 /** The number alone, for layouts that set the hryvnia sign apart. */
 export const formatAmount = (amount: number) => uah.format(Math.round(amount));
 

@@ -26,7 +26,7 @@ async function Unmapped() {
   ]);
   return (
     <div>
-      <h1 className="text-xl font-semibold">Незіставлені категорії</h1>
+      <h2 className="text-2xl font-bold">Незіставлені категорії</h2>
       <p className="mt-1 mb-4 text-sm text-muted">
         Назви категорій платформ, яких немає в таблиці відповідностей. Курси
         лише з такими категоріями потрапляють в «Інше». Після зіставлення курси
@@ -44,8 +44,8 @@ async function Unmapped() {
               className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
-                <div className="font-medium">{item.name}</div>
-                <div className="text-xs text-muted">
+                <div className="font-bold">{item.name}</div>
+                <div className="text-sm text-muted">
                   {item.platform}, курсів: {item.courses}
                 </div>
               </div>

@@ -5,47 +5,66 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SearchIcon } from './icons';
 
-const isCurrent = (pathname: string, href: string) =>
-  pathname === href || pathname.startsWith(`${href}/`);
+type Item = { href: string; label: string };
+/** shell: on the olive header; page: on the paper ground. */
+type Tone = 'shell' | 'page';
+
+const TONES: Record<Tone, { current: string; other: string }> = {
+  shell: {
+    current: 'bg-shell-foreground/12 font-bold text-shell-foreground',
+    other: 'text-shell-muted hover:text-shell-foreground',
+  },
+  page: {
+    current: 'bg-accent-soft font-bold text-accent',
+    other: 'text-muted hover:text-foreground',
+  },
+};
 
 export function NavLinks({
   items,
+  tone = 'shell',
+  exact = false,
   static: isStatic = false,
 }: {
-  items: Array<{ href: string; label: string }>;
+  items: Item[];
+  tone?: Tone;
+  /** Only the exact path is current (sections whose paths nest). */
+  exact?: boolean;
   /** The streaming fallback: the same links without the current page. */
   static?: boolean;
 }) {
   return isStatic ? (
-    <Links items={items} pathname="" />
+    <Links items={items} tone={tone} exact={exact} pathname="" />
   ) : (
-    <CurrentLinks items={items} />
+    <CurrentLinks items={items} tone={tone} exact={exact} />
   );
 }
 
-function CurrentLinks({
-  items,
-}: {
-  items: Array<{ href: string; label: string }>;
-}) {
-  return <Links items={items} pathname={usePathname()} />;
+function CurrentLinks(props: { items: Item[]; tone: Tone; exact: boolean }) {
+  return <Links {...props} pathname={usePathname()} />;
 }
 
 function Links({
   items,
+  tone,
+  exact,
   pathname,
 }: {
-  items: Array<{ href: string; label: string }>;
+  items: Item[];
+  tone: Tone;
+  exact: boolean;
   pathname: string;
 }) {
   return items.map((item) => {
-    const current = isCurrent(pathname, item.href);
+    const current = exact
+      ? pathname === item.href
+      : pathname === item.href || pathname.startsWith(`${item.href}/`);
     return (
       <Link
         key={item.href}
         href={item.href}
         aria-current={current ? 'page' : undefined}
-        className={`flex h-10 items-center rounded-lg px-3 transition-colors duration-150 ${current ? 'bg-shell-foreground/12 font-bold text-shell-foreground' : 'text-shell-muted hover:text-shell-foreground'}`}
+        className={`flex h-10 items-center rounded-lg px-3 transition-colors duration-150 ${current ? TONES[tone].current : TONES[tone].other}`}
       >
         {item.label}
       </Link>
@@ -74,7 +93,7 @@ export function HeaderSearch() {
         name="q"
         placeholder="Знайти курс"
         aria-label="Пошук курсів"
-        className="h-10 w-full rounded-lg border border-shell-foreground/25 bg-shell-foreground/10 pr-3 pl-10 text-shell-foreground outline-none transition-colors placeholder:text-shell-muted focus:border-shell-foreground/70 focus:bg-shell-foreground/15"
+        className="h-10 w-full rounded-lg border border-shell-foreground/30 bg-black/15 pr-3 pl-10 text-shell-foreground outline-none transition-colors placeholder:text-shell-muted focus:border-shell-foreground/70"
       />
     </Form>
   );

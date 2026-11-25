@@ -50,7 +50,7 @@ export function CategoryMapper({
             setStatus((e as Error).message);
           }
         }}
-        className="h-9 rounded-lg bg-accent px-3 text-sm font-medium text-accent-foreground disabled:opacity-50"
+        className="h-9 rounded-lg bg-accent px-3 text-sm font-bold text-accent-foreground disabled:opacity-50"
       >
         Зіставити
       </button>

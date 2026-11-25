@@ -30,10 +30,6 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="flex min-h-full flex-col">
         <SiteHeader />
         <div className="flex-1">{children}</div>
-        {/* reads the pathname: a dynamic API, so it streams in its own boundary */}
-        <Suspense fallback={null}>
-          <CompareBar />
-        </Suspense>
         <footer className="mt-16 border-t border-border bg-card text-sm text-muted">
           <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-[1.4fr_1fr_auto]">
             <p className="max-w-prose">
@@ -61,6 +57,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             </nav>
           </div>
         </footer>
+        {/* reads the pathname: a dynamic API, so it streams in its own boundary */}
+        <Suspense fallback={null}>
+          <CompareBar />
+        </Suspense>
       </body>
     </html>
   );

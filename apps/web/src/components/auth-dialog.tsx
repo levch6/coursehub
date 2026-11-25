@@ -3,6 +3,7 @@
 import type { UserProfile } from '@coursehub/contracts';
 import { useEffect, useRef, useState } from 'react';
 import { AuthForm, type AuthMode } from './auth-form';
+import { CloseIcon } from './icons';
 
 /**
  * "Lazy registration": the sign-in dialog appears only at the moment of an action
@@ -38,22 +39,22 @@ export function AuthDialog({
       ref={dialog}
       onClose={onClose}
       onClick={(event) => event.target === dialog.current && onClose()}
-      className="m-auto w-full max-w-sm rounded-xl border border-border bg-card p-6 text-foreground backdrop:bg-black/40"
+      className="m-auto w-full max-w-md rounded-xl border border-border bg-card p-6 text-foreground shadow-[0_24px_60px_-20px_rgb(0_0_0/0.5)] backdrop:bg-black/45 sm:p-8"
     >
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold">
+          <h2 className="text-2xl font-bold tracking-tight">
             {mode === 'login' ? 'Вхід' : 'Реєстрація'}
           </h2>
-          <p className="mt-1 text-sm text-muted">{reason}</p>
+          <p className="mt-1 text-muted">{reason}</p>
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Закрити"
-          className="text-muted hover:text-foreground"
+          className="-mt-1 -mr-2 grid size-11 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:text-foreground"
         >
-          ✕
+          <CloseIcon size={22} />
         </button>
       </div>
       <AuthForm mode={mode} onModeChange={setMode} onSuccess={onSuccess} />

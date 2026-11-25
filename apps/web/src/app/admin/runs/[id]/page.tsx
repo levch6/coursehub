@@ -41,7 +41,7 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
     <div className="space-y-6">
       <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold">Запуск {run.platform.name}</h1>
+          <h2 className="text-2xl font-bold">Запуск {run.platform.name}</h2>
           <RunStatus status={run.status} />
         </div>
         {run.message && <p className="mt-2 text-sm">{run.message}</p>}
@@ -56,9 +56,7 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
       </div>
       {run.stats && <RunStats stats={run.stats} />}
       <section>
-        <h2 className="mb-3 text-lg font-semibold">
-          Помилки ({errors.length})
-        </h2>
+        <h2 className="mb-3 text-lg font-bold">Помилки ({errors.length})</h2>
         {errors.length === 0 ? (
           <p className="text-sm text-muted">Помилок немає.</p>
         ) : (

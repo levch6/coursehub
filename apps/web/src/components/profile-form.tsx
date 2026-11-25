@@ -11,7 +11,7 @@ import { api } from '@/lib/client-api';
 import { FREQUENCY_LABELS } from '@/lib/format';
 
 const input =
-  'h-10 w-full rounded-lg border border-border bg-card px-3 text-sm outline-none focus:border-accent';
+  'h-12 w-full rounded-lg border border-border-strong bg-card px-3 outline-none transition-colors focus:border-accent';
 
 export function ProfileForm({ user }: { user: UserProfile }) {
   const router = useRouter();
@@ -40,11 +40,11 @@ export function ProfileForm({ user }: { user: UserProfile }) {
   return (
     <form onSubmit={submit} className="space-y-4">
       <label className="block text-sm">
-        <span className="mb-1 block text-muted">Email</span>
+        <span className="mb-1.5 block font-bold">Email</span>
         <input value={user.email} disabled className={`${input} opacity-70`} />
       </label>
       <label className="block text-sm">
-        <span className="mb-1 block text-muted">Імʼя</span>
+        <span className="mb-1.5 block font-bold">Імʼя</span>
         <input
           name="fullName"
           defaultValue={user.fullName ?? ''}
@@ -63,7 +63,7 @@ export function ProfileForm({ user }: { user: UserProfile }) {
                 name="notifFrequency"
                 value={frequency}
                 defaultChecked={user.notifFrequency === frequency}
-                className="size-4 accent-accent"
+                className="size-[1.125rem]"
               />
               {FREQUENCY_LABELS[frequency]}
             </label>
@@ -74,7 +74,7 @@ export function ProfileForm({ user }: { user: UserProfile }) {
         <button
           type="submit"
           disabled={pending}
-          className="h-10 rounded-lg bg-accent px-5 font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
+          className="h-12 rounded-lg bg-accent px-6 font-bold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           Зберегти
         </button>

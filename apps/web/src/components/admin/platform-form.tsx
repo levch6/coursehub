@@ -97,7 +97,7 @@ export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
           placeholder="0 3 * * *"
           className={`${input} font-mono`}
         />
-        <span className="mt-1 block text-xs text-muted">
+        <span className="mt-1 block text-sm text-muted">
           «0 3 * * *» — щодня о 3:00; «30 2 * * 1-5» — у будні о 2:30
         </span>
       </label>
@@ -133,7 +133,7 @@ export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
       <button
         type="submit"
         disabled={pending}
-        className="h-10 rounded-lg bg-accent px-5 font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
+        className="h-10 rounded-lg bg-accent px-5 font-bold text-accent-foreground hover:opacity-90 disabled:opacity-60"
       >
         {platform ? 'Зберегти' : 'Додати джерело'}
       </button>

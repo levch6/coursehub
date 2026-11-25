@@ -18,7 +18,7 @@ const MIN_LENGTH = 2;
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="py-1">
-      <div className="px-2 pb-1 text-xs font-bold tracking-wider text-muted uppercase">
+      <div className="px-2 pb-1 text-[0.8125rem] font-bold tracking-wider text-muted uppercase">
         {title}
       </div>
       {children}

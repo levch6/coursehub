@@ -31,7 +31,7 @@ async function Profile() {
         <ProfileForm user={user} />
       </section>
       <section className="rounded-xl border border-border bg-card p-6">
-        <h2 className="mb-4 font-semibold">Зміна пароля</h2>
+        <h2 className="mb-4 font-bold">Зміна пароля</h2>
         <ChangePasswordForm />
       </section>
     </div>

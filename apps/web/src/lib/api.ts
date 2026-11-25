@@ -5,6 +5,7 @@ import type {
   ComparedCourse,
   CourseDetail,
   CourseListResponse,
+  DealsResponse,
   SearchResponse,
 } from '@coursehub/contracts';
 import { cache } from 'react';
@@ -63,4 +64,9 @@ export const getCategories = cache(() =>
 
 export const getPriceHistory = cache((id: number) =>
   getOrThrow<PricePoint[]>(`/courses/${id}/prices`),
+);
+
+/** Recent price drops and the deepest current discounts (the home page's proof). */
+export const getDeals = cache(() =>
+  getOrThrow<DealsResponse>('/courses/deals?limit=4'),
 );

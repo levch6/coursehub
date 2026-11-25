@@ -8,7 +8,7 @@ import { api } from '@/lib/client-api';
 export type AuthMode = 'login' | 'register';
 
 const input =
-  'h-10 w-full rounded-lg border border-border bg-card px-3 text-sm outline-none focus:border-accent';
+  'h-12 w-full rounded-lg border border-border-strong bg-card px-3 outline-none transition-colors focus:border-accent';
 
 /** Login or registration; the session arrives as httpOnly cookies set by the API. */
 export function AuthForm({
@@ -48,7 +48,7 @@ export function AuthForm({
     <form onSubmit={submit} className="space-y-3">
       {register && (
         <label className="block text-sm">
-          <span className="mb-1 block text-muted">Імʼя (необовʼязково)</span>
+          <span className="mb-1.5 block font-bold">Імʼя (необовʼязково)</span>
           <input
             name="fullName"
             autoComplete="name"
@@ -58,7 +58,7 @@ export function AuthForm({
         </label>
       )}
       <label className="block text-sm">
-        <span className="mb-1 block text-muted">Email</span>
+        <span className="mb-1.5 block font-bold">Email</span>
         <input
           name="email"
           type="email"
@@ -68,7 +68,7 @@ export function AuthForm({
         />
       </label>
       <label className="block text-sm">
-        <span className="mb-1 block text-muted">Пароль</span>
+        <span className="mb-1.5 block font-bold">Пароль</span>
         <input
           name="password"
           type="password"
@@ -79,24 +79,20 @@ export function AuthForm({
           className={input}
         />
         {register && (
-          <span className="mt-1 block text-xs text-muted">
+          <span className="mt-1 block text-sm text-muted">
             Щонайменше 8 символів, літери й цифри
           </span>
         )}
       </label>
       <label className="flex items-center gap-2 text-sm">
-        <input
-          name="remember"
-          type="checkbox"
-          className="size-4 accent-accent"
-        />
+        <input name="remember" type="checkbox" className="size-[1.125rem]" />
         Запамʼятати мене
       </label>
 
       {error && (
         <p
           role="alert"
-          className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger"
+          className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-danger"
         >
           {error}
         </p>
@@ -105,7 +101,7 @@ export function AuthForm({
       <button
         type="submit"
         disabled={pending}
-        className="h-10 w-full rounded-lg bg-accent font-medium text-accent-foreground hover:opacity-90 disabled:opacity-60"
+        className="h-12 w-full rounded-lg bg-accent font-bold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
       >
         {pending ? 'Зачекайте…' : register ? 'Зареєструватися' : 'Увійти'}
       </button>
@@ -115,7 +111,7 @@ export function AuthForm({
           <button
             type="button"
             onClick={() => onModeChange?.('login')}
-            className="text-accent hover:underline"
+            className="text-accent underline underline-offset-4"
           >
             Вже є акаунт? Увійти
           </button>
@@ -124,7 +120,7 @@ export function AuthForm({
             <button
               type="button"
               onClick={() => onModeChange?.('register')}
-              className="text-accent hover:underline"
+              className="text-accent underline underline-offset-4"
             >
               Зареєструватися
             </button>

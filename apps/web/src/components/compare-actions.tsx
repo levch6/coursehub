@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { getCompareIds, setCompareIds } from '@/lib/compare-store';
+import { CloseIcon } from './icons';
 
 const href = (ids: number[]) =>
   ids.length ? `/compare?ids=${ids.join(',')}` : '/compare';
@@ -39,9 +40,10 @@ export function RemoveFromComparison({
         setCompareIds(rest);
         router.replace(href(rest));
       }}
-      className="text-xs text-muted hover:text-foreground"
+      className="flex h-9 items-center gap-1 text-sm text-muted transition-colors hover:text-foreground"
     >
-      ✕ Прибрати
+      <CloseIcon size={16} />
+      Прибрати
     </button>
   );
 }

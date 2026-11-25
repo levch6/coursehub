@@ -62,7 +62,7 @@ export function ScenarioPanel({ code, live }: { code: string; live: boolean }) {
 
   return (
     <section className="mt-6 max-w-xl rounded-xl border border-border bg-card p-6">
-      <h2 className="text-lg font-semibold">Контрольні сценарії</h2>
+      <h2 className="text-lg font-bold">Контрольні сценарії</h2>
       <p className="mt-1 text-sm text-muted">
         Запуск на демо-даних джерела, ніби платформа поводиться інакше. Він
         змінює каталог як звичайний запуск, тож після показу запустіть джерело
@@ -81,14 +81,14 @@ export function ScenarioPanel({ code, live }: { code: string; live: boolean }) {
               className="flex items-start justify-between gap-4 text-sm"
             >
               <span>
-                <span className="font-medium">{label}</span>
+                <span className="font-bold">{label}</span>
                 <span className="block text-muted">{effect}</span>
               </span>
               <button
                 type="button"
                 disabled={state.pending !== undefined}
                 onClick={() => run(scenario)}
-                className="shrink-0 rounded-lg border border-border px-3 py-1 text-xs font-medium hover:bg-foreground/5 disabled:opacity-50"
+                className="shrink-0 h-9 rounded-lg border border-border-strong px-3 text-sm font-bold transition-colors hover:border-foreground disabled:opacity-50"
               >
                 {state.pending === scenario ? 'Запуск…' : 'Запустити'}
               </button>

@@ -73,7 +73,7 @@ export function RunStats({ stats }: { stats: ScrapeRunStats }) {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-semibold">Статистика скрапера</h2>
+      <h2 className="text-lg font-bold">Статистика скрапера</h2>
       <dl className="grid gap-x-8 gap-y-2 rounded-xl border border-border bg-card p-6 text-sm sm:grid-cols-2">
         {facts.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4">
@@ -86,7 +86,7 @@ export function RunStats({ stats }: { stats: ScrapeRunStats }) {
       {hosts.length > 0 && (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-sm">
-            <caption className="p-3 text-left font-medium">Сайти</caption>
+            <caption className="p-3 text-left font-bold">Сайти</caption>
             <thead className="text-left text-muted">
               <tr className="border-y border-border">
                 <th className="p-3 font-normal">Хост</th>
@@ -113,7 +113,7 @@ export function RunStats({ stats }: { stats: ScrapeRunStats }) {
 
       {stats.topErrors.length > 0 && (
         <div className="rounded-xl border border-border bg-card p-6 text-sm">
-          <h3 className="mb-2 font-medium">Найчастіші помилки</h3>
+          <h3 className="mb-2 font-bold">Найчастіші помилки</h3>
           <ul className="space-y-1">
             {stats.topErrors.map((e) => (
               <li key={e.message} className="flex justify-between gap-4">
@@ -129,7 +129,7 @@ export function RunStats({ stats }: { stats: ScrapeRunStats }) {
 
       {coverage.length > 0 && (
         <div className="rounded-xl border border-border bg-card p-6 text-sm">
-          <h3 className="mb-1 font-medium">Заповненість полів</h3>
+          <h3 className="mb-1 font-bold">Заповненість полів</h3>
           <p className="mb-3 text-muted">
             Частка отриманих курсів, у яких платформа віддала поле. Різке
             падіння означає, що змінився формат даних.

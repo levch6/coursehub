@@ -1,26 +1,33 @@
-import type { CourseDetail } from '@coursehub/contracts';
+import type { CourseDetail, PricePoint } from '@coursehub/contracts';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
-import { CourseResults } from '@/components/course-card';
 import { CompareToggle } from '@/components/compare';
 import { CourseCover } from '@/components/course-cover';
-import { CoursePrice } from '@/components/course-price';
-import { PriceChart } from '@/components/price-chart';
+import { CourseResults } from '@/components/course-card';
+import { AlertIcon, ExternalIcon } from '@/components/icons';
 import { PlatformBadge } from '@/components/platform-badge';
+import { PriceChart } from '@/components/price-chart';
+import { PriceDenomination } from '@/components/price-denomination';
 import { Rating } from '@/components/rating';
 import { WishlistButton } from '@/components/wishlist-button';
 import { getCourse, getPriceHistory } from '@/lib/api';
 import { courseJsonLd, jsonLdScript } from '@/lib/course-json-ld';
-import { getViewer } from '@/lib/session';
 import {
   ACCESS_LABELS,
   formatDate,
   formatHours,
+  formatMoney,
+  formatUah,
   languageLabel,
   LEVEL_LABELS,
+  platformInk,
 } from '@/lib/format';
+import { getViewer } from '@/lib/session';
+
+/** Descriptions longer than this fold behind «Читати далі». */
+const LONG_DESCRIPTION = 520;
 
 async function loadCourse(params: Promise<{ id: string }>) {
   const { id } = await params;
@@ -43,10 +50,8 @@ export async function generateMetadata({
 
 export default function CoursePage({ params }: PageProps<'/courses/[id]'>) {
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8">
-      <Suspense
-        fallback={<div className="h-96 animate-pulse rounded-xl bg-card" />}
-      >
+    <main className="mx-auto max-w-7xl px-4 pt-6 pb-4">
+      <Suspense fallback={<CourseSkeleton />}>
         <Course params={params} />
       </Suspense>
     </main>
@@ -61,138 +66,236 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
     : Promise.resolve([]);
   const course = await loadCourse(params);
   if (!course) notFound();
+  const facts = [
+    course.level && LEVEL_LABELS[course.level],
+    course.durationHours !== null && formatHours(course.durationHours),
+    course.language && languageLabel(course.language),
+  ].filter(Boolean);
 
   return (
     <>
-      <nav className="text-sm text-muted">
-        <Link href="/courses" className="hover:text-foreground">
-          Каталог
-        </Link>
-        {' / '}
-        <Link
-          href={`/courses?platform=${course.platform.code}`}
-          className="hover:text-foreground"
-        >
-          {course.platform.name}
-        </Link>
-      </nav>
-
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(courseJsonLd(course)) }}
       />
-      <div className="mt-4 grid gap-8 lg:grid-cols-[1fr_340px]">
-        <article>
+      <nav aria-label="Навігаційний ланцюжок" className="text-sm text-muted">
+        <ol className="flex flex-wrap items-center gap-1.5">
+          <li>
+            <Link
+              href="/courses"
+              className="hover:text-foreground hover:underline"
+            >
+              Каталог
+            </Link>
+          </li>
+          <li aria-hidden>/</li>
+          <li>
+            <Link
+              href={`/courses?platform=${course.platform.code}`}
+              className="hover:text-foreground hover:underline"
+            >
+              {course.platform.name}
+            </Link>
+          </li>
+        </ol>
+      </nav>
+
+      <div className="mt-5 grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_22rem]">
+        <article className="min-w-0">
           <PlatformBadge platform={course.platform} />
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">
+          <h1 className="mt-2 text-[2rem] leading-tight font-bold tracking-tight sm:text-[2.5rem]">
             {course.title}
           </h1>
           {course.institution && (
-            <p className="mt-2 text-muted">{course.institution.name}</p>
+            <p className="mt-2 text-lg">
+              <Link
+                href={`/courses?institution=${course.institution.slug}`}
+                className="underline decoration-border-strong hover:decoration-foreground"
+              >
+                {course.institution.name}
+              </Link>
+            </p>
           )}
-          <div className="mt-3">
+          <p className="mt-3 text-muted">
             <Rating rating={course.rating} count={course.ratingsCount} />
-          </div>
+            {facts.length > 0 && ` · ${facts.join(' · ')}`}
+          </p>
           {course.stale && (
-            <p className="mt-4 rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning">
-              Курс давно не трапляється в синхронізаціях {course.platform.name}{' '}
-              (востаннє {formatDate(course.lastSeenAt)}), тому його немає в
-              каталозі. Ціна й опис можуть бути неактуальними: перевірте їх на
-              сайті платформи.
+            <p className="mt-5 flex gap-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3">
+              <AlertIcon size={20} className="mt-0.5 shrink-0 text-warning" />
+              <span>
+                Курс давно не трапляється в синхронізаціях{' '}
+                {course.platform.name} (востаннє {formatDate(course.lastSeenAt)}
+                ), тому його немає в каталозі. Ціна й опис можуть бути
+                неактуальними: перевірте їх на сайті платформи.
+              </span>
             </p>
           )}
 
           {course.description && (
-            <section className="mt-8">
-              <h2 className="text-lg font-semibold">Про курс</h2>
-              <p className="mt-2 leading-relaxed">{course.description}</p>
-            </section>
+            <Section title="Про курс">
+              <Description text={course.description} />
+            </Section>
           )}
 
-          <section className="mt-8">
-            <h2 className="text-lg font-semibold">Історія ціни</h2>
-            <p className="mt-1 mb-3 text-sm text-muted">
-              Ціна в гривнях за курсом НБУ на день зміни; нова точка
-              зʼявляється, коли платформа змінює ціну.
-            </p>
-            <PriceChart points={await history} until={course.lastSeenAt} />
-          </section>
+          <History course={course} history={history} />
 
           {course.syllabus.length > 0 && (
-            <section className="mt-8">
-              <h2 className="text-lg font-semibold">Програма курсу</h2>
-              <ol className="mt-3 space-y-2">
+            <Section title="Програма курсу">
+              <ol className="divide-y divide-border border-y border-border">
                 {course.syllabus.map((module, i) => (
-                  <li
-                    key={module}
-                    className="flex gap-3 rounded-lg border border-border bg-card px-4 py-3"
-                  >
-                    <span className="text-muted">{i + 1}.</span>
+                  <li key={module} className="flex gap-4 py-3">
+                    <span
+                      className="w-6 shrink-0 text-right font-bold tabular-nums"
+                      style={{ color: platformInk(course.platform.code) }}
+                    >
+                      {i + 1}
+                    </span>
                     {module}
                   </li>
                 ))}
               </ol>
-            </section>
+            </Section>
           )}
 
           {course.instructors.length > 0 && (
-            <section className="mt-8">
-              <h2 className="text-lg font-semibold">Викладачі</h2>
-              <p className="mt-2">{course.instructors.join(', ')}</p>
-            </section>
+            <Section title="Викладачі">
+              <p>{course.instructors.join(', ')}</p>
+            </Section>
           )}
 
           {course.categories.length > 0 && (
-            <div className="mt-8 flex flex-wrap gap-2">
-              {course.categories.map((category) => (
-                <Link
-                  key={category.slug}
-                  href={`/courses?category=${category.slug}`}
-                  className="rounded-full bg-accent-soft px-3 py-1 text-xs hover:underline"
-                >
-                  {category.name}
-                </Link>
-              ))}
-            </div>
-          )}
-          {course.sourceCategories.length > 0 && (
-            <p className="mt-2 text-xs text-muted">
-              На {course.platform.name}: {course.sourceCategories.join(', ')}
-            </p>
+            <Section title="Теми">
+              <ul className="flex flex-wrap gap-2">
+                {course.categories.map((category) => (
+                  <li key={category.slug}>
+                    <Link
+                      href={`/courses?category=${category.slug}`}
+                      className="flex h-9 items-center rounded-lg border border-border-strong bg-card px-3 text-sm transition-colors hover:border-foreground"
+                    >
+                      {category.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {course.sourceCategories.length > 0 && (
+                <p className="mt-2 text-sm text-muted">
+                  На {course.platform.name}:{' '}
+                  {course.sourceCategories.join(', ')}
+                </p>
+              )}
+            </Section>
           )}
         </article>
 
-        <aside>
-          <CourseCover
-            src={course.imageUrl}
-            platform={course.platform}
-            sizes="(min-width: 1024px) 340px, 100vw"
-            preload
-            className="mb-4 rounded-xl border border-border"
-          />
+        <aside className="lg:row-span-2">
           <Sidebar course={course} viewer={await getViewer()} />
         </aside>
       </div>
 
       {course.alsoOn.length > 0 && (
-        <section className="mt-12">
-          <h2 className="text-xl font-semibold">
+        <section className="mt-14">
+          <h2 className="text-2xl font-bold tracking-tight">
             Цей курс є й на інших платформах
           </h2>
-          <p className="mt-1 mb-4 text-sm text-muted">
+          <p className="mt-1 mb-4 text-muted">
             Та сама назва й викладачі: порівняйте умови та ціну.
           </p>
-          <CourseResults courses={course.alsoOn} />
+          <CourseResults courses={course.alsoOn} view="list" />
         </section>
       )}
 
       {course.similar.length > 0 && (
-        <section className="mt-12">
-          <h2 className="mb-4 text-xl font-semibold">Схожі курси</h2>
-          <CourseResults courses={course.similar} />
+        <section className="mt-14">
+          <h2 className="mb-4 text-2xl font-bold tracking-tight">
+            Схожі курси
+          </h2>
+          <CourseResults courses={course.similar} view="list" />
         </section>
       )}
     </>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-10">
+      <h2 className="mb-3 text-xl font-bold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** A long description folds; the disclosure opens it without JavaScript. */
+function Description({ text }: { text: string }) {
+  if (text.length <= LONG_DESCRIPTION) {
+    return (
+      <p className="max-w-[70ch] text-[1.0625rem] leading-relaxed">{text}</p>
+    );
+  }
+  return (
+    <div className="max-w-[70ch] [&:has(details[open])_p]:line-clamp-none">
+      <p className="line-clamp-6 text-[1.0625rem] leading-relaxed">{text}</p>
+      <details className="group mt-2">
+        <summary className="cursor-pointer list-none font-bold text-accent underline underline-offset-4 [&::-webkit-details-marker]:hidden">
+          <span className="group-open:hidden">Читати далі</span>
+          <span className="hidden group-open:inline">Згорнути</span>
+        </summary>
+      </details>
+    </div>
+  );
+}
+
+/**
+ * The price history, honest about how much of it exists: a chart from two points,
+ * one sentence for a price that has not moved, nothing for a course without a price.
+ */
+async function History({
+  course,
+  history,
+}: {
+  course: CourseDetail;
+  history: Promise<PricePoint[]>;
+}) {
+  const points = (await history).filter((p) => p.priceUah !== null);
+  if (points.length === 0) return null;
+  return (
+    <Section title="Історія ціни">
+      {points.length === 1 ? (
+        <p className="max-w-[70ch] rounded-lg border border-border bg-card px-4 py-3">
+          {points[0].currency &&
+          points[0].currency !== 'UAH' &&
+          points[0].priceOriginal !== null ? (
+            <>
+              {course.platform.name} тримає ціну{' '}
+              <b>{formatMoney(points[0].priceOriginal, points[0].currency)}</b>{' '}
+              з {formatDate(points[0].capturedAt)}; у гривнях вона змінюється
+              лише разом із курсом НБУ.
+            </>
+          ) : (
+            <>
+              Ціна <b>{formatUah(points[0].priceUah!)}</b> не змінювалась з{' '}
+              {formatDate(points[0].capturedAt)}.
+            </>
+          )}{' '}
+          Нова точка зʼявиться, коли платформа змінить ціну.
+        </p>
+      ) : (
+        <>
+          <p className="mb-3 text-muted">
+            Ціна в гривнях за курсом НБУ на день зміни; нова точка зʼявляється,
+            коли платформа змінює ціну.
+          </p>
+          <div className="rounded-xl border border-border bg-card p-4">
+            <PriceChart
+              points={points}
+              until={course.lastSeenAt}
+              ink={platformInk(course.platform.code)}
+            />
+          </div>
+        </>
+      )}
+    </Section>
   );
 }
 
@@ -203,36 +306,16 @@ function Sidebar({
   course: CourseDetail;
   viewer: Awaited<ReturnType<typeof getViewer>>;
 }) {
+  const saved = viewer.savedIds.has(course.id);
   const facts: Array<[string, ReactNode]> = [
-    ['Платформа', course.platform.name],
-    [
-      'Заклад',
-      course.institution && (
-        <Link
-          href={`/courses?institution=${course.institution.slug}`}
-          className="text-accent hover:underline"
-        >
-          {course.institution.name}
-        </Link>
-      ),
-    ],
+    ['Доступ', ACCESS_LABELS[course.accessType]],
+    ['Сертифікат', course.hasCertificate ? 'Так' : 'Ні'],
     ['Рівень', course.level && LEVEL_LABELS[course.level]],
     [
       'Тривалість',
-      (course.durationHours !== null || course.durationText) && (
-        <>
-          {course.durationHours !== null &&
-            `≈ ${formatHours(course.durationHours)}`}
-          {course.durationText && (
-            <span className="block text-xs text-muted">
-              {course.durationText}
-            </span>
-          )}
-        </>
-      ),
+      course.durationHours !== null && `≈ ${formatHours(course.durationHours)}`,
     ],
     ['Мова', course.language && languageLabel(course.language)],
-    ['Сертифікат', course.hasCertificate ? 'Так' : 'Ні'],
     [
       'Формат',
       course.nextStartDate
@@ -241,50 +324,80 @@ function Sidebar({
           ? 'У власному темпі'
           : null,
     ],
-    ['Доступ', ACCESS_LABELS[course.accessType]],
   ];
 
   return (
-    <div className="sticky top-6 rounded-xl border border-border bg-card p-5">
-      <CoursePrice course={course} size="lg" />
-      {course.priceOriginal !== null &&
-        course.currency &&
-        course.currency !== 'UAH' && (
-          <p className="mt-1 text-xs text-muted">
-            {course.priceOriginal} {course.currency} за курсом НБУ
-          </p>
-        )}
-      <a
-        href={course.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-4 flex h-11 items-center justify-center rounded-lg bg-accent font-medium text-accent-foreground hover:opacity-90"
-      >
-        Перейти до курсу на {course.platform.name} ↗
-      </a>
-      <div className="mt-2 grid gap-2">
-        <WishlistButton
-          key={`${course.id}:${viewer.savedIds.has(course.id)}`}
-          courseId={course.id}
-          saved={viewer.savedIds.has(course.id)}
-          loggedIn={viewer.user !== null}
-          variant="full"
+    <div className="sticky top-6 overflow-hidden rounded-xl border border-border bg-card">
+      <CourseCover
+        src={course.imageUrl}
+        platform={course.platform}
+        sizes="(min-width: 1024px) 352px, 100vw"
+        preload
+      />
+      <div className="p-5">
+        <PriceDenomination
+          course={course}
+          platform={course.platform}
+          size="hero"
         />
-        <CompareToggle courseId={course.id} variant="full" />
+        {course.priceOriginal !== null &&
+          course.currency &&
+          course.currency !== 'UAH' && (
+            <p className="mt-2 text-sm text-muted">
+              {formatMoney(course.priceOriginal, course.currency)} за курсом НБУ
+            </p>
+          )}
+        <a
+          href={course.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-5 flex h-12 items-center justify-center gap-2 rounded-lg bg-accent px-4 font-bold text-accent-foreground transition-opacity hover:opacity-90"
+        >
+          Перейти до курсу на {course.platform.name}
+          <ExternalIcon size={18} />
+          <span className="sr-only">(відкриється в новій вкладці)</span>
+        </a>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <WishlistButton
+            key={`${course.id}:${saved}`}
+            courseId={course.id}
+            saved={saved}
+            loggedIn={viewer.user !== null}
+            variant="full"
+          />
+          <CompareToggle courseId={course.id} variant="full" />
+        </div>
+        <p className="mt-2 text-sm text-muted">
+          Збережіть курс, і ми напишемо, коли він подешевшає.
+        </p>
+        <dl className="mt-5 divide-y divide-border border-t border-border">
+          {facts
+            .filter(([, value]) => value)
+            .map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-4 py-2.5">
+                <dt className="text-muted">{label}</dt>
+                <dd className="text-right font-bold">{value}</dd>
+              </div>
+            ))}
+        </dl>
+        <p className="mt-3 text-sm text-muted">
+          Дані оновлено {formatDate(course.lastSeenAt)}
+        </p>
       </div>
-      <dl className="mt-5 space-y-2.5 text-sm">
-        {facts
-          .filter(([, value]) => value)
-          .map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-4">
-              <dt className="text-muted">{label}</dt>
-              <dd className="text-right">{value}</dd>
-            </div>
-          ))}
-      </dl>
-      <p className="mt-5 text-xs text-muted">
-        Дані оновлено {formatDate(course.lastSeenAt)}
-      </p>
+    </div>
+  );
+}
+
+function CourseSkeleton() {
+  return (
+    <div className="mt-10 grid animate-pulse gap-12 lg:grid-cols-[1fr_22rem]">
+      <div className="space-y-4">
+        <div className="h-5 w-24 rounded bg-border/50" />
+        <div className="h-12 w-3/4 rounded bg-border/50" />
+        <div className="h-5 w-1/3 rounded bg-border/40" />
+        <div className="h-40 rounded bg-border/30" />
+      </div>
+      <div className="h-[32rem] rounded-xl bg-border/30" />
     </div>
   );
 }

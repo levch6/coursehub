@@ -26,12 +26,12 @@ export default function Error({
         type="button"
         // retry() fetches the page again; reset() would only re-render the failed result
         onClick={() => retry()}
-        className="mt-6 h-10 rounded-lg bg-accent px-5 font-medium text-accent-foreground hover:opacity-90"
+        className="mt-6 h-10 rounded-lg bg-accent px-5 font-bold text-accent-foreground hover:opacity-90"
       >
         Спробувати ще раз
       </button>
       {digest && (
-        <p className="mt-4 text-xs text-muted">Код помилки: {digest}</p>
+        <p className="mt-4 text-sm text-muted">Код помилки: {digest}</p>
       )}
     </main>
   );
