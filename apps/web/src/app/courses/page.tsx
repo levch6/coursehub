@@ -1,9 +1,9 @@
 import type { CourseSort, SearchFacets } from '@coursehub/contracts';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Fragment, Suspense } from 'react';
+import { Fragment } from 'react';
 import { SortSelect } from '@/components/auto-submit';
-import { CourseResults, CourseResultsSkeleton } from '@/components/course-card';
+import { CourseResults } from '@/components/course-card';
 import { FiltersDisclosure } from '@/components/filters-disclosure';
 import { FILTERS_FORM_ID, FiltersPanel } from '@/components/filters-panel';
 import { CloseIcon, GridIcon, ListIcon } from '@/components/icons';
@@ -30,12 +30,18 @@ import {
 
 export const metadata: Metadata = { title: 'Каталог курсів' };
 
+/**
+ * The catalog renders before the response starts instead of streaming into a static
+ * shell: a browser without JavaScript gets the results and the filter form in the HTML
+ * itself (streamed content needs a script to show). Opting out of the instant shell is
+ * what allows reading the URL outside <Suspense>.
+ */
+export const instant = false;
+
 export default function CoursesPage({ searchParams }: PageProps<'/courses'>) {
   return (
     <main className="mx-auto max-w-7xl px-4 pt-8 pb-4">
-      <Suspense fallback={<CatalogSkeleton />}>
-        <Catalog searchParams={searchParams} />
-      </Suspense>
+      <Catalog searchParams={searchParams} />
     </main>
   );
 }
@@ -313,20 +319,4 @@ function catalogTitle(params: SearchParams, facets: SearchFacets): string {
     if (found) return `Курси від ${found.name}`;
   }
   return 'Каталог курсів';
-}
-
-function CatalogSkeleton() {
-  return (
-    <>
-      <div className="h-9 w-64 animate-pulse rounded-lg bg-border/50" />
-      <div className="mt-2 h-5 w-24 animate-pulse rounded bg-border/40" />
-      <div className="mt-6 grid gap-4 lg:grid-cols-[15rem_1fr] lg:gap-x-10">
-        <div className="hidden h-96 animate-pulse rounded-[4px] bg-border/30 lg:block" />
-        <div>
-          <div className="mb-16 h-12 animate-pulse rounded-lg bg-card" />
-          <CourseResultsSkeleton view="list" />
-        </div>
-      </div>
-    </>
-  );
 }

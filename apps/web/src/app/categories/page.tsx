@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Suspense } from 'react';
+
 import { getCategories } from '@/lib/api';
 import { coursesCount } from '@/lib/format';
 
 export const metadata: Metadata = { title: 'Теми курсів' };
+
+/** Rendered whole before the response starts, so the topic links work without JavaScript. */
+export const instant = false;
 
 export default function CategoriesPage() {
   return (
@@ -14,20 +17,7 @@ export default function CategoriesPage() {
         Одне дерево тем для всіх платформ: категорії Coursera, Udemy, edX,
         Prometheus, EdEra, Projector і Дія.Освіти зведені до спільних розділів.
       </p>
-      <Suspense
-        fallback={
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }, (_, i) => (
-              <div
-                key={i}
-                className="h-48 animate-pulse rounded-[4px] bg-border/30"
-              />
-            ))}
-          </div>
-        }
-      >
-        <Tree />
-      </Suspense>
+      <Tree />
     </main>
   );
 }

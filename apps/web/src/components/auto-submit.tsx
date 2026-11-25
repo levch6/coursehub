@@ -91,6 +91,16 @@ export function SortSelect({
           </option>
         ))}
       </select>
+      {/* without JavaScript a select cannot submit itself */}
+      <noscript>
+        <button
+          type="submit"
+          form={form}
+          className="h-10 rounded-lg border border-border-strong bg-card px-3 font-bold"
+        >
+          Показати
+        </button>
+      </noscript>
     </label>
   );
 }

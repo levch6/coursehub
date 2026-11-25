@@ -2,7 +2,7 @@ import type { CourseDetail, PricePoint } from '@coursehub/contracts';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Suspense, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { CompareToggle } from '@/components/compare';
 import { CourseCover } from '@/components/course-cover';
 import { CourseResults } from '@/components/course-card';
@@ -48,12 +48,13 @@ export async function generateMetadata({
     : { title: 'Курс не знайдено' };
 }
 
+/** Rendered whole before the response starts, so the page works without JavaScript (see the catalog). */
+export const instant = false;
+
 export default function CoursePage({ params }: PageProps<'/courses/[id]'>) {
   return (
     <main className="mx-auto max-w-7xl px-4 pt-6 pb-4">
-      <Suspense fallback={<CourseSkeleton />}>
-        <Course params={params} />
-      </Suspense>
+      <Course params={params} />
     </main>
   );
 }
@@ -388,20 +389,6 @@ function Sidebar({
           Дані оновлено {formatDate(course.lastSeenAt)}
         </p>
       </div>
-    </div>
-  );
-}
-
-function CourseSkeleton() {
-  return (
-    <div className="mt-10 grid animate-pulse gap-12 lg:grid-cols-[1fr_22rem]">
-      <div className="space-y-4">
-        <div className="h-5 w-24 rounded bg-border/50" />
-        <div className="h-12 w-3/4 rounded bg-border/50" />
-        <div className="h-5 w-1/3 rounded bg-border/40" />
-        <div className="h-40 rounded bg-border/30" />
-      </div>
-      <div className="h-[32rem] rounded-[4px] bg-border/30" />
     </div>
   );
 }
