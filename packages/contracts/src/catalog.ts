@@ -120,6 +120,17 @@ export interface PricePoint {
   priceUah: number | null;
   priceOriginal: number | null;
   currency: string | null;
+  /** Written by the admin's price-drop simulation, not seen on the platform. */
+  simulated?: boolean;
+}
+
+/** The admin's price-drop simulation: the control example on live data. */
+export interface PriceDropSimulation {
+  courseId: number;
+  oldPriceUah: number;
+  newPriceUah: number;
+  /** Wishlists with the alert on, i.e. who may get the letter. */
+  watchers: number;
 }
 
 /** A course whose price the platform lowered recently: the last snapshot is below the one before. */

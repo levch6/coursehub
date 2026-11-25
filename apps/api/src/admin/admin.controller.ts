@@ -1,6 +1,7 @@
 import type {
   AdminDashboard,
   AdminPlatform,
+  PriceDropSimulation,
   ScrapeErrorEntry,
   ScrapeRunSummary,
 } from '@coursehub/contracts';
@@ -24,6 +25,7 @@ import {
   CreatePlatformDto,
   MapCategoryDto,
   RunNowDto,
+  SimulatePriceDropDto,
   UpdatePlatformDto,
 } from './admin.dto.js';
 import { AdminService } from './admin.service.js';
@@ -71,6 +73,20 @@ export class AdminController {
   ): Promise<{ runId: string }> {
     const run = await this.sync.start(code, 'manual', dto.scenario);
     return { runId: run.id };
+  }
+
+  /**
+   * The control example on live data: the course's price drops as if a sync
+   * had seen it, price alerts and their letters follow; the next sync of the
+   * platform writes the real price back.
+   */
+  @Post('courses/:id/price-drop')
+  @HttpCode(200)
+  simulatePriceDrop(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: SimulatePriceDropDto,
+  ): Promise<PriceDropSimulation> {
+    return this.admin.simulatePriceDrop(id, dto.percent ?? 20);
   }
 
   @Get('runs')

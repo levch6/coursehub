@@ -2,6 +2,8 @@ import type { RawCourse } from '@coursehub/contracts';
 import type { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 import { commitCourses } from '../catalog/catalog-writer.js';
+import { CoursePrice } from '../catalog/entities/course-price.entity.js';
+import { simulatePriceDrop } from '../catalog/price-simulation.js';
 import { Course } from '../catalog/entities/course.entity.js';
 import { Platform } from '../catalog/entities/platform.entity.js';
 import type { Mail, MailService } from '../mail/mail.service.js';
@@ -111,6 +113,43 @@ describe('price alerts (PostgreSQL)', () => {
       .getRepository(Notification)
       .findOneByOrFail({});
     expect(notification.sentAt).toBeInstanceOf(Date);
+  });
+
+  it('control example on live data: a simulated drop alerts the same way, marked in the history, undone by the next sync', async () => {
+    await subscribe('olena@example.com', 'instant');
+
+    const drop = await ds.transaction((manager) =>
+      simulatePriceDrop(manager, courseId, 20),
+    );
+    expect(drop).toMatchObject({
+      oldPriceUah: 1000,
+      newPriceUah: 800,
+      watchers: 1,
+    });
+    expect(await alerts.checkPriceDrops([courseId])).toBe(1);
+    expect(sent[0].text.replace(/\s/g, ' ')).toContain('1 000 ₴ → 800 ₴');
+    // re-read first on the next run, even where course pages are read weekly
+    const course = await ds
+      .getRepository(Course)
+      .findOneByOrFail({ id: courseId });
+    expect(course.fetchedAt.getTime()).toBe(0);
+
+    expect(await sync(1000)).toEqual([courseId]);
+    const history = await ds
+      .getRepository(CoursePrice)
+      .find({ where: { courseId }, order: { id: 'ASC' } });
+    expect(history.map((p) => [p.priceUah, p.simulated])).toEqual([
+      [1000, false],
+      [800, true],
+      [1000, false],
+    ]);
+  });
+
+  it('refuses to simulate a drop for a free course', async () => {
+    await sync(0);
+    await expect(
+      ds.transaction((manager) => simulatePriceDrop(manager, courseId, 20)),
+    ).rejects.toThrow('немає ціни');
   });
 
   it('does not repeat an alert for the same price, but reports a further drop', async () => {

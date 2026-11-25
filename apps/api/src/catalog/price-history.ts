@@ -21,6 +21,7 @@ export async function priceHistories(
       priceUah: row.priceUah,
       priceOriginal: row.priceOriginal,
       currency: row.currency,
+      ...(row.simulated && { simulated: true }),
     });
   }
   return histories;

@@ -45,4 +45,8 @@ export class CoursePrice {
 
   @Column('timestamptz', { default: () => 'now()' })
   capturedAt: Date;
+
+  /** Written by the admin's price-drop simulation, not seen on the platform. */
+  @Column('boolean', { default: false })
+  simulated: boolean;
 }

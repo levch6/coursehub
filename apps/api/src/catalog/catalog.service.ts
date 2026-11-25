@@ -197,11 +197,11 @@ export class CatalogService {
       dropped_at: Date;
     }> = await this.courses.query(
       `WITH ranked AS (
-         SELECT cp.course_id, cp.price_uah, cp.captured_at,
+         SELECT cp.course_id, cp.price_uah, cp.captured_at, cp.simulated,
                 LAG(cp.price_uah) OVER (PARTITION BY cp.course_id ORDER BY cp.captured_at) AS previous
          FROM course_prices cp
        ), latest AS (
-         SELECT DISTINCT ON (course_id) course_id, price_uah, previous, captured_at
+         SELECT DISTINCT ON (course_id) course_id, price_uah, previous, captured_at, simulated
          FROM ranked
          ORDER BY course_id, captured_at DESC
        )
@@ -209,7 +209,8 @@ export class CatalogService {
        FROM latest l
        JOIN courses c ON c.id = l.course_id AND NOT c.is_stale
        JOIN platforms p ON p.id = c.platform_id AND p.is_active
-       WHERE l.previous > 0 AND l.price_uah < l.previous
+       -- a simulated drop (the admin's control example) is not a deal
+       WHERE l.previous > 0 AND l.price_uah < l.previous AND NOT l.simulated
          AND l.captured_at > now() - make_interval(days => $1)
        ORDER BY (l.previous - l.price_uah) / l.previous DESC, l.captured_at DESC
        LIMIT $2`,

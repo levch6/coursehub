@@ -2,6 +2,7 @@ import {
   SCRAPER_HEARTBEAT_KEY,
   type AdminDashboard,
   type AdminPlatform,
+  type PriceDropSimulation,
   type ScrapeRunDetail,
   type ScrapeRunSummary,
   type ScraperHeartbeat,
@@ -11,15 +12,18 @@ import {
   ConflictException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { DataSource, MoreThan } from 'typeorm';
+import { AlertsQueue } from '../alerts/alerts.queue.js';
 import { assignCategories } from '../catalog/category-assignment.js';
 import { Category } from '../catalog/entities/category.entity.js';
 import { Course } from '../catalog/entities/course.entity.js';
 import { PlatformCategoryMap } from '../catalog/entities/platform-category-map.entity.js';
 import { Platform } from '../catalog/entities/platform.entity.js';
+import { simulatePriceDrop } from '../catalog/price-simulation.js';
 import { REDIS } from '../redis/redis.module.js';
 import { SearchIndexQueue } from '../search/search-index.queue.js';
 import { ScrapeError } from '../sync/entities/scrape-error.entity.js';
@@ -56,12 +60,36 @@ function checkCron(cronExpr: string | null | undefined): void {
 
 @Injectable()
 export class AdminService {
+  private readonly logger = new Logger(AdminService.name);
+
   constructor(
     private readonly dataSource: DataSource,
     private readonly schedules: SyncSchedules,
     private readonly searchIndex: SearchIndexQueue,
     @Inject(REDIS) private readonly redis: Redis,
+    private readonly alerts: AlertsQueue,
   ) {}
+
+  /** See `simulatePriceDrop`; alerts and the search index follow as after a sync. */
+  async simulatePriceDrop(
+    courseId: number,
+    percent: number,
+  ): Promise<PriceDropSimulation> {
+    const drop = await this.dataSource.transaction((manager) =>
+      simulatePriceDrop(manager, courseId, percent),
+    );
+    await this.alerts.checkPrices([courseId]);
+    await this.searchIndex.reindexPlatform(drop.platformId);
+    this.logger.log(
+      `simulated price drop of course ${courseId}: ${drop.oldPriceUah} → ${drop.newPriceUah} UAH, ${drop.watchers} watcher(s)`,
+    );
+    return {
+      courseId,
+      oldPriceUah: drop.oldPriceUah,
+      newPriceUah: drop.newPriceUah,
+      watchers: drop.watchers,
+    };
+  }
 
   async dashboard(): Promise<AdminDashboard> {
     const courses = this.dataSource.getRepository(Course);

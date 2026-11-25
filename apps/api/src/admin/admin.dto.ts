@@ -99,6 +99,14 @@ export class MapCategoryDto {
 }
 
 /** "Run now", optionally with a demo scenario (sources on demo data only). */
+export class SimulatePriceDropDto {
+  @IsOptional()
+  @IsInt({ message: 'Знижка: ціле число відсотків від 5 до 90' })
+  @Min(5, { message: 'Знижка: ціле число відсотків від 5 до 90' })
+  @Max(90, { message: 'Знижка: ціле число відсотків від 5 до 90' })
+  percent?: number;
+}
+
 export class RunNowDto {
   @IsOptional()
   @IsIn(FIXTURE_SCENARIOS, {
