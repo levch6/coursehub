@@ -108,6 +108,16 @@ describe('Coursera parsing', () => {
       paidCertificate: false,
       subscription: true,
     });
+    // most paid Coursera courses (701 of 1 163 on 2026-11-25) carry this category
+    const subscription = parseCoursePage(
+      sample('course-machine-learning.html').replace(
+        '"category": "Partially Free"',
+        '"category": "Subscription"',
+      ),
+      { externalId: 'x', url: 'u', categories: [] },
+      '',
+    );
+    expect(subscription).toMatchObject({ isFree: false, subscription: true });
   });
 
   it('returns nothing for a page without a schema.org Course', () => {

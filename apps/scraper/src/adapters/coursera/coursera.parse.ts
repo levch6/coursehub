@@ -186,8 +186,10 @@ export function parseCoursePage(
     // "Partially Free": the course can be audited, the certificate is paid (Coursera shows no amount)
     isFree: offer === 'Free' || offer === 'Partially Free',
     paidCertificate: offer === 'Partially Free',
-    // Coursera sells paid courses through Coursera Plus or a monthly fee, not one by one
-    subscription: offer === 'Paid' ? true : undefined,
+    // Coursera sells paid courses through Coursera Plus or a monthly fee, not one by one;
+    // its schema.org offer calls them "Subscription" (most) or "Paid"
+    subscription:
+      offer === 'Paid' || offer === 'Subscription' ? true : undefined,
     price: null,
     scrapedAt,
     raw: {
