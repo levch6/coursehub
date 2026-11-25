@@ -18,7 +18,9 @@ export default function Error({
 
   return (
     <main className="mx-auto max-w-xl px-4 py-24 text-center">
-      <h1 className="text-2xl font-bold">Не вдалося завантажити дані</h1>
+      <h1 className="text-[2rem] font-bold tracking-tight">
+        Не вдалося завантажити дані
+      </h1>
       <p className="mt-2 text-muted">
         Сервіс тимчасово недоступний. Спробуйте ще раз за хвилину.
       </p>
@@ -26,7 +28,7 @@ export default function Error({
         type="button"
         // retry() fetches the page again; reset() would only re-render the failed result
         onClick={() => retry()}
-        className="mt-6 h-10 rounded-lg bg-accent px-5 font-bold text-accent-foreground hover:opacity-90"
+        className="mt-8 h-12 rounded-lg bg-accent px-6 font-bold text-accent-foreground transition-opacity hover:opacity-90"
       >
         Спробувати ще раз
       </button>
