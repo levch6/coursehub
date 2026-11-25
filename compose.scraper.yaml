@@ -26,6 +26,7 @@ services:
       SCRAPER_RAW_DIR: /var/lib/coursehub/raw
       # an outbound proxy for one platform (SCRAPER_PROXY_<CODE>), only where the owner decided so
       SCRAPER_PROXY_PROMETHEUS: ${SCRAPER_PROXY_PROMETHEUS:-}
+      SCRAPER_PROXY_UDEMY: ${SCRAPER_PROXY_UDEMY:-}
     volumes:
       - raw:/var/lib/coursehub/raw
     logging:
