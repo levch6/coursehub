@@ -144,7 +144,27 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
         <article className="min-w-0 lg:col-start-1 [&>section:first-child]:mt-0">
           {course.description && (
             <Section title="Про курс">
-              <Description text={course.description} />
+              {course.descriptionTranslation ? (
+                <>
+                  <Description
+                    text={course.descriptionTranslation.text}
+                    lang={course.descriptionTranslation.lang}
+                  />
+                  <details className="mt-3 max-w-[70ch] text-sm">
+                    <summary className="cursor-pointer text-muted underline underline-offset-4 hover:text-foreground">
+                      Машинний переклад: Google. Показати оригінал
+                    </summary>
+                    <p
+                      lang={course.language ?? undefined}
+                      className="mt-2 leading-relaxed"
+                    >
+                      {course.description}
+                    </p>
+                  </details>
+                </>
+              ) : (
+                <Description text={course.description} />
+              )}
             </Section>
           )}
 
@@ -233,15 +253,19 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** A long description folds; the disclosure opens it without JavaScript. */
-function Description({ text }: { text: string }) {
+function Description({ text, lang }: { text: string; lang?: string }) {
   if (text.length <= LONG_DESCRIPTION) {
     return (
-      <p className="max-w-[70ch] text-[1.0625rem] leading-relaxed">{text}</p>
+      <p lang={lang} className="max-w-[70ch] text-[1.0625rem] leading-relaxed">
+        {text}
+      </p>
     );
   }
   return (
     <div className="max-w-[70ch] [&:has(details[open])_p]:line-clamp-none">
-      <p className="line-clamp-6 text-[1.0625rem] leading-relaxed">{text}</p>
+      <p lang={lang} className="line-clamp-6 text-[1.0625rem] leading-relaxed">
+        {text}
+      </p>
       <details className="group mt-2">
         <summary className="cursor-pointer list-none font-bold text-accent underline underline-offset-4 [&::-webkit-details-marker]:hidden">
           <span className="group-open:hidden">Читати далі</span>
