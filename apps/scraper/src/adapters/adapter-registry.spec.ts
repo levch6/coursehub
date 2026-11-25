@@ -53,6 +53,25 @@ describe('AdapterRegistry', () => {
     expect(direct.http?.viaProxy).toBe(false);
   });
 
+  it("checks a proxied source's proxy first and falls back by the source's rule", async () => {
+    const env = {
+      SCRAPER_PROXY_UDEMY: 'http://user:pass@127.0.0.1:8080',
+      SCRAPER_PROXY_PROMETHEUS: 'http://user:pass@127.0.0.1:8080',
+    };
+    const alive = registry('live', undefined, env);
+    alive.checkProxy = () => Promise.resolve(true);
+    const up = await alive.prepare(job('udemy'));
+    expect(up.http?.viaProxy).toBe(true);
+    expect(up.proxyDown).toBeUndefined();
+
+    const dead = registry('live', undefined, env);
+    dead.checkProxy = () => Promise.resolve(false);
+    const udemy = await dead.prepare(job('udemy'));
+    expect(udemy.proxyDown).toBe('list-only');
+    expect(udemy.http?.viaProxy).toBe(false);
+    expect((await dead.prepare(job('prometheus'))).proxyDown).toBe('stop');
+  });
+
   it('refuses a platform with neither a live adapter nor demo data', async () => {
     await expect(registry('live').prepare(job('nowhere'))).rejects.toThrow(
       'no adapter for platform',

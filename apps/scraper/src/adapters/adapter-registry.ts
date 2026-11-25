@@ -4,10 +4,16 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { ScraperMode } from '../config/env.js';
 import { HttpClient } from '../engine/http-client.js';
-import { proxyVariable } from '../engine/proxy.js';
+import { USER_AGENT } from '../engine/http-client.js';
+import { proxyAlive, proxyVariable } from '../engine/proxy.js';
 import { RawArchive } from '../engine/raw-archive.js';
 import { FixtureAdapter } from './fixture.adapter.js';
-import { LIVE_ADAPTERS, LIVE_HTTP_OPTIONS } from './live-adapters.js';
+import {
+  LIVE_ADAPTERS,
+  LIVE_HTTP_OPTIONS,
+  PROXIED_SOURCES,
+  type WhenProxyDown,
+} from './live-adapters.js';
 import type { SourceAdapter } from './source-adapter.js';
 
 /** fixtures/courses at the repo root (same depth from src/ and dist/); FIXTURES_DIR in containers. */
@@ -21,12 +27,17 @@ export interface PreparedRun {
   http?: HttpClient;
   /** Set when `SCRAPER_RAW_DIR` is: every response of the live run, gzipped. */
   archive?: RawArchive;
+  /** The platform's proxy did not answer: what the run does instead. */
+  proxyDown?: WhenProxyDown;
 }
 
 @Injectable()
 export class AdapterRegistry {
   readonly mode: ScraperMode;
   private readonly rawDir?: string;
+
+  /** How a proxy is checked before a run (replaced in tests). */
+  checkProxy: typeof proxyAlive = proxyAlive;
 
   constructor(private readonly config: ConfigService) {
     this.mode = config.getOrThrow<ScraperMode>('SCRAPER_MODE');
@@ -54,15 +65,30 @@ export class AdapterRegistry {
       const archive = this.rawDir
         ? new RawArchive(this.rawDir, platform, job.runId)
         : undefined;
-      // a platform that refuses datacenter IPs may have its own proxy (owner's decision)
-      const proxy =
-        this.config.get<string>(proxyVariable(platform)) || undefined;
+      // a platform that refuses datacenter IPs, or prices by region, may have
+      // its own proxy (owner's decision); a dead proxy is checked before the run
+      let proxy = this.config.get<string>(proxyVariable(platform)) || undefined;
+      let proxyDown: WhenProxyDown | undefined;
+      const source = PROXIED_SOURCES[platform];
+      if (
+        proxy &&
+        source &&
+        !(await this.checkProxy(proxy, source.probe, USER_AGENT))
+      ) {
+        proxyDown = source.whenDown;
+        proxy = undefined;
+      }
       const http = new HttpClient({
         ...LIVE_HTTP_OPTIONS[platform],
         ...(proxy && { proxy }),
         ...(archive && { onResponse: (response) => archive.save(response) }),
       });
-      return { adapter: live({ http, baseUrl }), http, archive };
+      return {
+        adapter: live({ http, baseUrl }),
+        http,
+        archive,
+        ...(proxyDown && { proxyDown }),
+      };
     }
     const file = resolve(FIXTURES_DIR, `${platform}.json`);
     try {

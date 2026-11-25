@@ -41,7 +41,14 @@ export class ScrapeProcessor extends WorkerHost {
 
   async process(job: Job<ScrapeJob>): Promise<{ batches: number }> {
     const { runId, platform, fixtureScenario } = job.data;
-    const { adapter, http, archive } = await this.adapters.prepare(job.data);
+    const { adapter, http, archive, proxyDown } = await this.adapters.prepare(
+      job.data,
+    );
+    if (proxyDown) {
+      this.logger.warn(
+        `run ${runId} [${platform}]: the platform's proxy does not answer (${proxyDown})`,
+      );
+    }
     let batches = 0;
     try {
       for await (const batch of runScrape(
@@ -49,7 +56,7 @@ export class ScrapeProcessor extends WorkerHost {
         job.data,
         this.batchSize,
         http,
-        { archive },
+        { archive, proxyDown },
       )) {
         if (batch.stopped) {
           this.logger.warn(

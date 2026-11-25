@@ -127,6 +127,12 @@ export interface ScrapeRunStats {
   reused?: number;
   /** The run went through the platform's outbound proxy (an owner decision per source). */
   viaProxy?: boolean;
+  /**
+   * The platform's proxy did not answer before the run: `stop` (the direct IP
+   * is refused) or `list-only` (only the listing was read directly; details and
+   * prices stay from the last run through the proxy).
+   */
+  proxyDown?: 'stop' | 'list-only';
 }
 
 /** Return value of a processed ingest job. */

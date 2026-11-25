@@ -27,3 +27,30 @@ export function proxiedFetch(proxyUrl: string): typeof fetch {
       dispatcher: agent,
     })) as unknown as typeof fetch;
 }
+
+/**
+ * Whether the proxy carries requests: any HTTP answer from `url` through it
+ * counts (even 403 or 404 comes from the site, so the tunnel works); a refused
+ * connection, a proxy error (407, 502) or silence does not. Two tries.
+ */
+export async function proxyAlive(
+  proxyUrl: string,
+  url: string,
+  userAgent: string,
+  { timeoutMs = 15_000, retryMs = 3_000 } = {},
+): Promise<boolean> {
+  const fetchVia = proxiedFetch(proxyUrl);
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const response = await fetchVia(url, {
+        headers: { 'user-agent': userAgent },
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      await response.body?.cancel();
+      return true;
+    } catch {
+      if (attempt === 1) await new Promise((r) => setTimeout(r, retryMs));
+    }
+  }
+  return false;
+}

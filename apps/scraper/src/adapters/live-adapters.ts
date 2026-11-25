@@ -34,3 +34,32 @@ export const LIVE_HTTP_OPTIONS: Record<
   // 1 s minimum (2026-11-25), still one request at a time and adaptive
   edx: { crawlDelayOverrides: { 'www.edx.org': 1 } },
 };
+
+/** What a run does when its platform's outbound proxy does not answer. */
+export type WhenProxyDown =
+  /** The direct IP is refused: stop with "unavailable", the catalog stays. */
+  | 'stop'
+  /**
+   * The direct IP works but sees another region's prices: list the courses
+   * directly and only confirm the known ones; their details and prices stay
+   * from the last run through the proxy, new courses wait for the next one.
+   */
+  | 'list-only';
+
+/**
+ * Sources read through their own proxy (`SCRAPER_PROXY_<CODE>`, owner decisions):
+ * the address that proves the proxy works, and the fallback when it does not.
+ * A proxied source without an entry stops, like `stop`.
+ */
+export const PROXIED_SOURCES: Record<
+  string,
+  { probe: string; whenDown: WhenProxyDown }
+> = {
+  // Cloudflare refuses datacenter IPs (2026-11-25)
+  prometheus: {
+    probe: 'https://prometheus.org.ua/robots.txt',
+    whenDown: 'stop',
+  },
+  // regional prices: Ukrainian visitors pay in USD, the server in Warsaw sees PLN (2026-11-26)
+  udemy: { probe: 'https://www.udemy.com/robots.txt', whenDown: 'list-only' },
+};

@@ -50,7 +50,11 @@ export function RunStats({ stats }: { stats: ScrapeRunStats }) {
     [
       'Дані',
       stats.mode === 'live'
-        ? `живі, з платформи${stats.viaProxy ? ', через проксі' : ''}`
+        ? stats.proxyDown === 'list-only'
+          ? 'проксі не відповів: список перевірено напряму, ціни й деталі з попереднього запуску'
+          : stats.proxyDown === 'stop'
+            ? 'проксі не відповів, а напряму платформа нас не пускає'
+            : `живі, з платформи${stats.viaProxy ? ', через проксі' : ''}`
         : 'збережені демо-дані',
     ],
     ['Тривалість', duration(stats.durationMs)],

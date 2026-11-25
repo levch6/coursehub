@@ -1,7 +1,7 @@
 import { once } from 'node:events';
 import { createServer, type IncomingHttpHeaders } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { proxiedFetch, proxyVariable } from './proxy.js';
+import { proxiedFetch, proxyAlive, proxyVariable } from './proxy.js';
 
 describe('proxiedFetch', () => {
   it('names the variable of a platform', () => {
@@ -60,5 +60,37 @@ describe('proxiedFetch', () => {
     } finally {
       proxy.close();
     }
+  });
+
+  it('tells a working proxy from a dead one', async () => {
+    const proxy = createServer((_req, res) => {
+      res.statusCode = 404; // the site's answer still proves the tunnel
+      res.end();
+    });
+    proxy.listen(0, '127.0.0.1');
+    await once(proxy, 'listening');
+    const { port } = proxy.address() as AddressInfo;
+    const options = { timeoutMs: 2000, retryMs: 10 };
+    try {
+      expect(
+        await proxyAlive(
+          `http://127.0.0.1:${port}`,
+          'http://example.org/robots.txt',
+          'test',
+          options,
+        ),
+      ).toBe(true);
+    } finally {
+      proxy.close();
+    }
+    await once(proxy, 'close');
+    expect(
+      await proxyAlive(
+        `http://127.0.0.1:${port}`,
+        'http://example.org/robots.txt',
+        'test',
+        options,
+      ),
+    ).toBe(false);
   });
 });

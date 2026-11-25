@@ -211,6 +211,48 @@ describe('runScrape', () => {
     expect(batches.at(-1)!.stopped?.kind).toBe('contract');
   });
 
+  it('stops at once when the proxy is down and the platform refuses the direct IP', async () => {
+    const adapter = new FixtureAdapter('demo', [course(1)]);
+    adapter.discover = () => Promise.reject(new Error('must not be called'));
+    const batches: IngestBatch[] = [];
+    for await (const batch of runScrape(adapter, job, 10, undefined, {
+      proxyDown: 'stop',
+    }))
+      batches.push(batch);
+    expect(batches).toHaveLength(1);
+    expect(batches[0]).toMatchObject({
+      final: true,
+      stopped: { kind: 'unavailable' },
+      stats: { proxyDown: 'stop' },
+    });
+  });
+
+  it('without the proxy confirms the known courses from the listing and reads no details', async () => {
+    const adapter = new FixtureAdapter('demo', [1, 2, 3].map(course));
+    adapter.fetchDetails = () =>
+      Promise.reject(new Error('must not be called'));
+    const known = { c1: '2026-11-20T00:00:00Z', c3: '2026-11-21T00:00:00Z' };
+    const batches: IngestBatch[] = [];
+    for await (const batch of runScrape(
+      adapter,
+      { ...job, known },
+      10,
+      undefined,
+      {
+        proxyDown: 'list-only',
+      },
+    ))
+      batches.push(batch);
+    expect(batches).toHaveLength(1);
+    expect(batches[0]).toMatchObject({
+      items: [],
+      final: true,
+      discovered: 3,
+      seen: ['c1', 'c3'],
+      stats: { proxyDown: 'list-only' },
+    });
+  });
+
   it('stops the run when discovery hits a block', async () => {
     const adapter = new FixtureAdapter('demo', [course(1)]);
     adapter.discover = () =>

@@ -58,6 +58,8 @@ export const COVERAGE_FIELDS = [
 export interface RunOptions {
   clock?: Clock;
   archive?: Pick<RawArchive, 'mark' | 'keepFailed'>;
+  /** The platform's proxy is down (see `PROXIED_SOURCES`). */
+  proxyDown?: 'stop' | 'list-only';
 }
 
 /** A failure caused by what the site sent, not by the network or a refusal. */
@@ -76,7 +78,7 @@ export async function* runScrape(
   job: ScrapeJob,
   batchSize: number,
   http?: HttpClient,
-  { clock = systemClock, archive }: RunOptions = {},
+  { clock = systemClock, archive, proxyDown }: RunOptions = {},
 ): AsyncGenerator<IngestBatch> {
   const fixtureStats = http ? undefined : new RunStats(clock.now());
   const coverage = new Coverage();
@@ -108,6 +110,7 @@ export async function* runScrape(
     mode: http ? 'live' : 'fixture',
     ...(reused > 0 && { reused }),
     ...(http?.viaProxy && { viaProxy: true }),
+    ...(proxyDown && { proxyDown }),
   });
   const keepFailed = (error: unknown): void => {
     if (archive && brokeParsing(error))
@@ -120,6 +123,18 @@ export async function* runScrape(
     message: error.message,
     ...(error.url && { url: error.url }),
   });
+
+  if (proxyDown === 'stop') {
+    yield batch([], [], true, {
+      discovered: 0,
+      stopped: {
+        kind: 'unavailable',
+        message:
+          "the platform's outbound proxy does not answer and the platform refuses the direct IP",
+      },
+    });
+    return;
+  }
 
   http?.limitRequests(DISCOVERY_BUDGET);
   archive?.mark();
@@ -137,7 +152,17 @@ export async function* runScrape(
   const refs = [
     ...new Map(discovered.map((ref) => [ref.externalId, ref])).values(),
   ].slice(0, job.maxCourses);
-  const { fetch, seen } = planRefresh(refs, job.known, adapter.refreshDays);
+  // without the proxy only the listing is trusted: known courses are confirmed,
+  // their region's prices stay; new ones wait for a run through the proxy
+  const { fetch, seen } =
+    proxyDown === 'list-only'
+      ? {
+          fetch: [],
+          seen: refs
+            .filter((ref) => job.known?.[ref.externalId] !== undefined)
+            .map((ref) => ref.externalId),
+        }
+      : planRefresh(refs, job.known, adapter.refreshDays);
   reused = seen.length;
   http?.limitRequests(
     Math.ceil(fetch.length * (adapter.requestsPerCourse ?? 1) * 1.25) + 50,
