@@ -240,7 +240,7 @@ async function Comparison({
           ))}
         </nav>
       </div>
-      <div className="mt-6 overflow-x-auto rounded-xl border border-border bg-card">
+      <div className="note-frame mt-6 overflow-x-auto bg-card">
         <SyncCompareIds ids={shownIds} />
         <table className="w-full min-w-[44rem] table-fixed border-collapse">
           <colgroup>
@@ -264,18 +264,18 @@ async function Comparison({
                     sizes="280px"
                     className="mb-3 rounded-md"
                   />
-                  <PlatformBadge platform={course.platform} />
                   <Link
                     href={`/courses/${course.id}`}
-                    className="mt-1 line-clamp-3 block text-[1.0625rem] leading-snug font-bold hover:underline"
+                    className="line-clamp-3 block min-h-[3lh] text-[1.0625rem] leading-snug font-bold hover:underline"
                   >
                     {course.title}
                   </Link>
+                  <PlatformBadge platform={course.platform} className="mt-1" />
                   <PriceDenomination
                     course={course}
                     platform={course.platform}
                     size="compact"
-                    className="mt-3"
+                    className="mt-3 min-h-[5.25rem]"
                   />
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
                     <a

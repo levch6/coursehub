@@ -10,8 +10,10 @@ type Item = { href: string; label: string };
 type Tone = 'shell' | 'page';
 
 const TONES: Record<Tone, { current: string; other: string }> = {
+  // the current page is underlined like an engraved rule, not filled
   shell: {
-    current: 'bg-shell-foreground/12 font-bold text-shell-foreground',
+    current:
+      'font-bold text-shell-foreground underline decoration-2 underline-offset-[10px]',
     other: 'text-shell-muted hover:text-shell-foreground',
   },
   page: {

@@ -150,6 +150,13 @@
       display: block;
     }
   }
+  /* a banknote's double rule: a firm line and a fine one a few pixels outside it */
+  .note-frame {
+    border: 1px solid var(--border-strong);
+    outline: 1px solid var(--border);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
   /* a rosette drawn in the current platform ink (--ink), used behind price numerals */
   .rosette {
     background: var(--ink, var(--foreground));

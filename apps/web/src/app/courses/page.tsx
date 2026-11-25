@@ -130,7 +130,16 @@ async function Catalog({
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <p className="w-full text-muted sm:mr-auto sm:w-auto">
               <b className="text-foreground">{coursesCount(result.total)}</b>
-              {q && !result.degraded && ' · пошук враховує помилки в словах'}
+              {result.correctedQuery ? (
+                <>
+                  {' '}
+                  за запитом{' '}
+                  <b className="text-foreground">«{result.correctedQuery}»</b>
+                  {' · '}ви ввели «{q}»
+                </>
+              ) : (
+                q && !result.degraded && ' · пошук враховує помилки в словах'
+              )}
             </p>
             <SortSelect
               key={formKey}

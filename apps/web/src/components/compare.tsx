@@ -46,7 +46,7 @@ export function CompareToggle({
       className={
         variant === 'icon'
           ? `relative z-10 grid size-11 place-items-center rounded-lg border transition-colors duration-150 disabled:opacity-40 ${selected ? 'border-accent bg-accent text-accent-foreground' : 'border-border bg-card text-muted hover:border-foreground hover:text-foreground'}`
-          : `flex h-12 w-full items-center justify-center gap-2 rounded-lg border font-bold transition-colors duration-150 disabled:opacity-40 ${selected ? 'border-accent bg-accent-soft text-accent' : 'border-border-strong hover:border-foreground'}`
+          : `flex h-12 w-full items-center justify-center gap-2 rounded-lg border px-3 font-bold transition-colors duration-150 disabled:opacity-40 ${selected ? 'border-accent bg-accent-soft text-accent' : 'border-border-strong hover:border-foreground'}`
       }
     >
       {selected ? <CheckIcon size={20} /> : <CompareIcon size={20} />}

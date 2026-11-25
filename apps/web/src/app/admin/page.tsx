@@ -32,7 +32,7 @@ function Tile({
   hint?: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="note-frame bg-card p-4">
       <div className="text-sm text-muted">{label}</div>
       <div className="mt-1 text-[1.75rem] leading-tight font-bold tabular-nums">
         {value}
@@ -99,7 +99,7 @@ async function Dashboard() {
 
       <section>
         <h2 className="mb-3 text-xl font-bold">Джерела даних</h2>
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <div className="note-frame overflow-x-auto bg-card">
           <table className="w-full min-w-[820px] text-sm">
             <thead className="bg-background/60 text-left text-muted">
               <tr className="border-b border-border">
@@ -177,7 +177,7 @@ async function Dashboard() {
 
       <section>
         <h2 className="mb-3 text-xl font-bold">Останні запуски</h2>
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <div className="note-frame overflow-x-auto bg-card">
           <table className="w-full min-w-[820px] text-sm">
             <thead className="bg-background/60 text-left text-muted">
               <tr className="border-b border-border">

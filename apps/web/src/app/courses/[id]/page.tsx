@@ -100,22 +100,24 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
         </ol>
       </nav>
 
+      {/* phones read top to bottom: the title, then the price and the way to the course,
+          then the details; wide screens keep the price panel beside the text */}
       <div className="mt-5 grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_22rem]">
-        <article className="min-w-0">
-          <PlatformBadge platform={course.platform} />
-          <h1 className="mt-2 text-[2rem] leading-tight font-bold tracking-tight sm:text-[2.5rem]">
+        <header className="min-w-0 lg:col-start-1">
+          <h1 className="text-[2rem] leading-tight font-bold tracking-tight sm:text-[2.5rem]">
             {course.title}
           </h1>
-          {course.institution && (
-            <p className="mt-2 text-lg">
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 text-lg">
+            <PlatformBadge platform={course.platform} className="text-base" />
+            {course.institution && (
               <Link
                 href={`/courses?institution=${course.institution.slug}`}
                 className="underline decoration-border-strong hover:decoration-foreground"
               >
                 {course.institution.name}
               </Link>
-            </p>
-          )}
+            )}
+          </p>
           <p className="mt-3 text-muted">
             <Rating rating={course.rating} count={course.ratingsCount} />
             {facts.length > 0 && ` · ${facts.join(' · ')}`}
@@ -131,7 +133,13 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
               </span>
             </p>
           )}
+        </header>
 
+        <aside className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <Sidebar course={course} viewer={await getViewer()} />
+        </aside>
+
+        <article className="min-w-0 lg:col-start-1 [&>section:first-child]:mt-0">
           {course.description && (
             <Section title="Про курс">
               <Description text={course.description} />
@@ -187,10 +195,6 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
             </Section>
           )}
         </article>
-
-        <aside className="lg:row-span-2">
-          <Sidebar course={course} viewer={await getViewer()} />
-        </aside>
       </div>
 
       {course.alsoOn.length > 0 && (
@@ -327,7 +331,7 @@ function Sidebar({
   ];
 
   return (
-    <div className="sticky top-6 overflow-hidden rounded-xl border border-border bg-card">
+    <div className="note-frame sticky top-6 overflow-hidden bg-card">
       <CourseCover
         src={course.imageUrl}
         platform={course.platform}

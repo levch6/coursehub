@@ -36,7 +36,7 @@ export function CourseCover({
           fill
           sizes={sizes}
           preload={preload}
-          className="object-cover"
+          className="object-cover saturate-[0.85]"
         />
       ) : (
         <span aria-hidden className="text-sm font-bold" style={{ color }}>

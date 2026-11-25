@@ -57,7 +57,7 @@ export function PriceDenomination({
     >
       <span
         aria-hidden
-        className={`rosette pointer-events-none absolute -z-10 opacity-[0.16] ${ROSETTE[size]} ${ALIGN[align].rosette}`}
+        className={`rosette pointer-events-none absolute -z-10 opacity-[0.24] ${ROSETTE[size]} ${ALIGN[align].rosette}`}
       />
       {view.kind === 'amount' && (
         <>

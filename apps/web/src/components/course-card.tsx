@@ -103,7 +103,7 @@ export function CourseRow({ course, saved, loggedIn, note }: ItemProps) {
 /** The grid alternative: a smaller cover, the same facts and price. */
 export function CourseCard({ course, saved, loggedIn }: ItemProps) {
   return (
-    <article className="relative flex w-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-[border-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-[0_6px_18px_-10px_rgb(0_0_0/0.35)]">
+    <article className="relative flex w-full flex-col overflow-hidden rounded-[4px] border border-border-strong bg-card transition-[border-color,box-shadow] duration-150 hover:border-foreground hover:shadow-[0_6px_18px_-10px_rgb(0_0_0/0.35)]">
       <CourseCover
         src={course.imageUrl}
         platform={course.platform}
@@ -111,15 +111,15 @@ export function CourseCard({ course, saved, loggedIn }: ItemProps) {
         sizes="(min-width: 1280px) 320px, (min-width: 640px) 50vw, 100vw"
       />
       <div className="flex flex-1 flex-col p-4">
-        <PlatformBadge platform={course.platform} />
-        <h3 className="mt-2 line-clamp-3 leading-snug font-bold">
+        <h3 className="line-clamp-3 leading-snug font-bold">
           <TitleLink course={course} className="hover:underline" />
         </h3>
-        {course.institution && (
-          <p className="mt-1 truncate text-sm text-muted">
-            {course.institution.name}
-          </p>
-        )}
+        <p className="mt-1 flex min-w-0 items-center gap-x-2 text-sm text-muted">
+          <PlatformBadge platform={course.platform} className="shrink-0" />
+          {course.institution && (
+            <span className="truncate">{course.institution.name}</span>
+          )}
+        </p>
         <p className="mt-2 text-sm text-muted">
           <Rating rating={course.rating} count={course.ratingsCount} />
           {course.durationHours !== null &&
@@ -155,9 +155,12 @@ export async function CourseResults({
   const loggedIn = user !== null;
   if (view === 'list') {
     return (
-      <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+      <ul className="note-frame divide-y divide-border bg-card">
         {courses.map((course) => (
-          <li key={course.id} className="first:rounded-t-xl last:rounded-b-xl">
+          <li
+            key={course.id}
+            className="first:rounded-t-[3px] last:rounded-b-[3px]"
+          >
             <CourseRow
               course={course}
               saved={savedIds.has(course.id)}
@@ -193,7 +196,7 @@ export function CourseResultsSkeleton({
 }) {
   if (view === 'list') {
     return (
-      <div className="divide-y divide-border rounded-xl border border-border bg-card">
+      <div className="note-frame divide-y divide-border bg-card">
         {Array.from({ length: count }, (_, i) => (
           <div key={i} className="flex animate-pulse gap-5 p-5">
             <div className="h-[68px] w-[120px] rounded-md bg-border/50" />
@@ -212,7 +215,7 @@ export function CourseResultsSkeleton({
       {Array.from({ length: count }, (_, i) => (
         <div
           key={i}
-          className="animate-pulse overflow-hidden rounded-xl border border-border bg-card"
+          className="animate-pulse overflow-hidden rounded-[4px] border border-border bg-card"
         >
           <div className="aspect-video bg-border/40" />
           <div className="h-44" />

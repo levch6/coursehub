@@ -78,7 +78,7 @@ async function Wishlist() {
   }
 
   return (
-    <ul className="mt-6 divide-y divide-border rounded-xl border border-border bg-card">
+    <ul className="note-frame mt-6 divide-y divide-border bg-card">
       {items.map((entry) => (
         <li
           key={entry.course.id}
@@ -91,8 +91,7 @@ async function Wishlist() {
             className="self-start rounded-md"
           />
           <div className="min-w-0">
-            <PlatformBadge platform={entry.course.platform} />
-            <h2 className="mt-1 text-[1.0625rem] leading-snug font-bold">
+            <h2 className="text-[1.0625rem] leading-snug font-bold">
               <Link
                 href={`/courses/${entry.course.id}`}
                 className="hover:underline"
@@ -100,6 +99,7 @@ async function Wishlist() {
                 {entry.course.title}
               </Link>
             </h2>
+            <PlatformBadge platform={entry.course.platform} className="mt-1" />
             <p className="mt-1 text-sm text-muted">
               Додано {formatDate(entry.addedAt)}
               {entry.basePriceUah !== null &&

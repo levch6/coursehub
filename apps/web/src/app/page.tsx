@@ -102,7 +102,9 @@ export default function Home() {
             <Heading href={`/courses?${collection.query}`} more="Усі курси">
               {collection.title}
             </Heading>
-            <Suspense fallback={<CourseResultsSkeleton count={3} />}>
+            <Suspense
+              fallback={<CourseResultsSkeleton count={3} view="list" />}
+            >
               <Collection query={collection.query} />
             </Suspense>
           </section>
@@ -157,33 +159,25 @@ async function Proof() {
   if (!course) return null;
   const history = drop ? await getPriceHistory(course.id).catch(() => []) : [];
   return (
-    <figure className="rounded-xl border border-border bg-card p-5 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.35)]">
-      <figcaption className="flex items-center justify-between gap-3 text-sm">
-        <span className="font-bold">
-          {drop ? 'Щойно подешевшав' : 'Найбільша знижка зараз'}
-        </span>
-        <span className="text-muted">
-          {drop ? formatDate(drop.droppedAt) : 'за даними платформи'}
-        </span>
-      </figcaption>
+    <figure className="note-frame bg-card p-5 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.35)]">
       <Link
         href={`/courses/${course.id}`}
-        className="mt-4 block text-lg leading-snug font-bold hover:underline"
+        className="block text-lg leading-snug font-bold hover:underline"
       >
         {course.title}
       </Link>
       <PlatformBadge platform={course.platform} className="mt-1" />
-      <div className="mt-4 flex items-end justify-between gap-4">
+      <div className="mt-5 flex items-end justify-between gap-4">
         <PriceDenomination
           // the story here is our own history, not the platform's list price
           course={drop ? { ...course, listPriceUah: null } : course}
           platform={course.platform}
-          size="card"
+          size="hero"
         />
         {drop && (
-          <p className="pb-1 text-right text-sm text-muted">
+          <p className="pb-2 text-right text-muted">
             було <s>{formatUah(drop.previousPriceUah)}</s>
-            <span className="block text-base font-bold text-serial">
+            <span className="block text-xl font-bold text-serial">
               −{dropPercent(drop.previousPriceUah, course.priceUah)}%
             </span>
           </p>
@@ -199,6 +193,14 @@ async function Proof() {
           />
         </div>
       )}
+      <figcaption className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3 text-sm">
+        <span className="font-bold">
+          {drop ? 'Подешевшав' : 'Найбільша знижка зараз'}
+        </span>
+        <span className="text-muted">
+          {drop ? formatDate(drop.droppedAt) : 'за даними платформи'}
+        </span>
+      </figcaption>
     </figure>
   );
 }
@@ -285,5 +287,5 @@ async function Topics() {
 
 async function Collection({ query }: { query: string }) {
   const { items } = await getCourses(`${query}&pageSize=3`);
-  return <CourseResults courses={items} />;
+  return <CourseResults courses={items} view="list" />;
 }
