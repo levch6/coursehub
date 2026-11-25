@@ -60,6 +60,8 @@ WORKDIR /app
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build-web --chown=1000:1000 /repo/apps/web/.next/standalone ./
 COPY --from=build-web --chown=1000:1000 /repo/apps/web/.next/static ./apps/web/.next/static
+# static files served as they are (guilloche line-work): the standalone server does not copy them
+COPY --from=build-web --chown=1000:1000 /repo/apps/web/public ./apps/web/public
 EXPOSE 3000
 USER 1000:1000
 CMD ["node", "apps/web/server.js"]
