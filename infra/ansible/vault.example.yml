@@ -6,3 +6,7 @@ vault_jwt_access_secret: change-me # openssl rand -base64 48
 vault_jwt_refresh_secret: change-me # openssl rand -base64 48
 vault_smtp_user: ''
 vault_smtp_pass: ''
+# Optional outbound proxies of the scraper node, by platform code (an owner decision per source);
+# percent-encode special characters of the password
+vault_scraper_proxies:
+  prometheus: 'http://user:change-me@203.0.113.10:8080'

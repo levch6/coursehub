@@ -24,6 +24,8 @@ services:
       SCRAPER_MODE: ${SCRAPER_MODE:-live}
       # raw responses of the last two runs per platform, for debugging and test samples
       SCRAPER_RAW_DIR: /var/lib/coursehub/raw
+      # an outbound proxy for one platform (SCRAPER_PROXY_<CODE>), only where the owner decided so
+      SCRAPER_PROXY_PROMETHEUS: ${SCRAPER_PROXY_PROMETHEUS:-}
     volumes:
       - raw:/var/lib/coursehub/raw
     logging:

@@ -5,6 +5,8 @@
     owner: '{{ admin_user }}'
     group: '{{ admin_user }}'
     mode: '0600'
+  # the file holds the Redis password and proxy credentials: --diff must not print it
+  diff: false
 
 - name: Start the scraper node (the image is rebuilt when the code changed)
   community.docker.docker_compose_v2:
