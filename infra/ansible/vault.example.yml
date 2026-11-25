@@ -10,3 +10,5 @@ vault_smtp_pass: ''
 # percent-encode special characters of the password
 vault_scraper_proxies:
   prometheus: 'http://user:change-me@203.0.113.10:8080'
+# Cloud Translation API key, restricted to the core VM's IP and to translate.googleapis.com
+vault_google_translate_key: ''

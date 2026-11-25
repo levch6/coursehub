@@ -18,6 +18,8 @@
     owner: '{{ admin_user }}'
     group: '{{ admin_user }}'
     mode: '0600'
+  # the file holds passwords and API keys: --diff must not print it
+  diff: false
   register: coursehub_core_env
 
 - name: Start the core stack (images are rebuilt when the code changed)
