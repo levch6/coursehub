@@ -2,6 +2,7 @@ import type { CourseCard } from '@coursehub/contracts';
 import type { estypes } from '@elastic/elasticsearch';
 import {
   buildSearchRequest,
+  correctionOf,
   effectiveSort,
   refineCategories,
   toSearchResponse,
@@ -227,5 +228,45 @@ describe('refineCategories', () => {
       refineCategories(['business', 'programming', 'web-development'], tree),
     ).toEqual(['business', 'web-development']);
     expect(refineCategories(undefined, tree)).toBeUndefined();
+  });
+
+  it('asks the term suggester for misspelled words only', () => {
+    const request = buildSearchRequest('courses', { ...base, q: ' pyton ' });
+    expect(request.suggest).toEqual({
+      correction: {
+        text: 'pyton',
+        term: expect.objectContaining({
+          field: 'title',
+          suggest_mode: 'missing',
+        }),
+      },
+    });
+    expect(buildSearchRequest('courses', base).suggest).toBeUndefined();
+  });
+
+  it('builds the corrected query from the suggestions, word by word', () => {
+    const entry = (text: string, offset: number, option?: string) => ({
+      text,
+      offset,
+      length: text.length,
+      options: option ? [{ text: option, score: 0.8, freq: 3 }] : [],
+    });
+    expect(
+      correctionOf(
+        {
+          suggest: {
+            correction: [
+              entry('machne', 0, 'machine'),
+              entry('lerning', 7, 'learning'),
+            ],
+          },
+        },
+        'machne lerning',
+      ),
+    ).toBe('machine learning');
+    expect(
+      correctionOf({ suggest: { correction: [entry('python', 0)] } }, 'python'),
+    ).toBeUndefined();
+    expect(correctionOf({}, 'python')).toBeUndefined();
   });
 });

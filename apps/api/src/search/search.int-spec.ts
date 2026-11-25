@@ -108,6 +108,11 @@ describe('search (PostgreSQL + Elasticsearch)', () => {
       'Програмування на Python',
     ]);
     expect(result.degraded).toBeUndefined();
+    expect(result.correctedQuery).toBe('python');
+  });
+
+  it('leaves a query of known words uncorrected', async () => {
+    expect((await query({ q: 'python' })).correctedQuery).toBeUndefined();
   });
 
   it('matches Ukrainian word forms and typos', async () => {

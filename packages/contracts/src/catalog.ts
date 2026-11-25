@@ -180,6 +180,11 @@ export interface SearchFacets {
 
 export interface SearchResponse extends CourseListResponse {
   facets: SearchFacets;
+  /**
+   * The query with misspelled words replaced by the closest indexed words (only words the
+   * index does not know are touched); absent when nothing needed fixing.
+   */
+  correctedQuery?: string;
   /** Elasticsearch is unavailable: plain SQL results, no typo tolerance, global counts. */
   degraded?: boolean;
 }

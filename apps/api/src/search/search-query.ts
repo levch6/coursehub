@@ -219,6 +219,20 @@ export function buildSearchRequest(
       },
     },
     post_filter: allBut(filters),
+    // what the visitor most likely meant, shown above the results ("pyton" → "python")
+    ...(text && {
+      suggest: {
+        correction: {
+          text,
+          term: {
+            field: 'title',
+            suggest_mode: 'missing',
+            min_word_length: 3,
+            max_edits: 2,
+          },
+        },
+      },
+    }),
     aggs: {
       platforms: facet('platform', {
         values: { terms: { field: 'platform', size: 50 } },
@@ -359,7 +373,9 @@ export function toSearchResponse(
     }
   }
 
+  const correctedQuery = correctionOf(response, query.q);
   return {
+    ...(correctedQuery && { correctedQuery }),
     items: response.hits.hits.flatMap((hit) =>
       hit._source ? [hit._source.card] : [],
     ),
@@ -391,4 +407,26 @@ export function toSearchResponse(
       },
     },
   };
+}
+
+/** The query with each misspelled word replaced by the term suggester's best option. */
+export function correctionOf(
+  response: Pick<estypes.SearchResponse, 'suggest'>,
+  q: string | undefined,
+): string | undefined {
+  const text = q?.trim();
+  const entries = response.suggest?.correction;
+  if (!text || !entries) return undefined;
+  let corrected = text;
+  // from the end, so earlier offsets stay valid while later words change length
+  for (const entry of [...entries].sort((a, b) => b.offset - a.offset)) {
+    const options = entry.options as estypes.SearchTermSuggestOption[];
+    const best = options[0]?.text;
+    if (!best) continue;
+    corrected =
+      corrected.slice(0, entry.offset) +
+      best +
+      corrected.slice(entry.offset + entry.length);
+  }
+  return corrected.toLowerCase() === text.toLowerCase() ? undefined : corrected;
 }
