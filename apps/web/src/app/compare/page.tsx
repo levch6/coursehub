@@ -264,13 +264,18 @@ async function Comparison({
                     sizes="280px"
                     className="mb-3 rounded-md"
                   />
-                  <Link
-                    href={`/courses/${course.id}`}
-                    className="line-clamp-3 block min-h-[3lh] text-[1.0625rem] leading-snug font-bold hover:underline"
-                  >
-                    {course.title}
-                  </Link>
-                  <PlatformBadge platform={course.platform} className="mt-1" />
+                  <div className="min-h-[6.5rem]">
+                    <Link
+                      href={`/courses/${course.id}`}
+                      className="line-clamp-3 block text-[1.0625rem] leading-snug font-bold hover:underline"
+                    >
+                      {course.title}
+                    </Link>
+                    <PlatformBadge
+                      platform={course.platform}
+                      className="mt-1"
+                    />
+                  </div>
                   <PriceDenomination
                     course={course}
                     platform={course.platform}

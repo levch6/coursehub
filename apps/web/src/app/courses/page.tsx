@@ -77,7 +77,11 @@ async function Catalog({
   return (
     <>
       <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight sm:text-[2rem]">
-        {q ? <>Курси за запитом «{q}»</> : catalogTitle(params, result.facets)}
+        {q ? (
+          <>Курси за запитом «{result.correctedQuery ?? q}»</>
+        ) : (
+          catalogTitle(params, result.facets)
+        )}
       </h1>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[15rem_1fr] lg:gap-x-10">
@@ -131,12 +135,7 @@ async function Catalog({
             <p className="w-full text-muted sm:mr-auto sm:w-auto">
               <b className="text-foreground">{coursesCount(result.total)}</b>
               {result.correctedQuery ? (
-                <>
-                  {' '}
-                  за запитом{' '}
-                  <b className="text-foreground">«{result.correctedQuery}»</b>
-                  {' · '}ви ввели «{q}»
-                </>
+                <> · ви ввели «{q}», ми виправили помилку</>
               ) : (
                 q && !result.degraded && ' · пошук враховує помилки в словах'
               )}

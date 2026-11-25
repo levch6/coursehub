@@ -102,7 +102,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
 
       {/* phones read top to bottom: the title, then the price and the way to the course,
           then the details; wide screens keep the price panel beside the text */}
-      <div className="mt-5 grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_22rem]">
+      <div className="mt-5 grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_22rem] lg:grid-rows-[auto_1fr]">
         <header className="min-w-0 lg:col-start-1">
           <h1 className="text-[2rem] leading-tight font-bold tracking-tight sm:text-[2.5rem]">
             {course.title}
