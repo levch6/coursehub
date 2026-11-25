@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'Запуск синхронізац�
 export default function RunPage({ params }: PageProps<'/admin/runs/[id]'>) {
   return (
     <Suspense
-      fallback={<div className="h-96 animate-pulse rounded-xl bg-card" />}
+      fallback={<div className="h-96 animate-pulse rounded-[4px] bg-card" />}
     >
       <Run params={params} />
     </Suspense>

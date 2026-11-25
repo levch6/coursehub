@@ -45,8 +45,8 @@ export function CompareToggle({
       }
       className={
         variant === 'icon'
-          ? `relative z-10 grid size-11 place-items-center rounded-lg border transition-colors duration-150 disabled:opacity-40 ${selected ? 'border-accent bg-accent text-accent-foreground' : 'border-border bg-card text-muted hover:border-foreground hover:text-foreground'}`
-          : `flex h-12 w-full items-center justify-center gap-2 rounded-lg border px-3 font-bold transition-colors duration-150 disabled:opacity-40 ${selected ? 'border-accent bg-accent-soft text-accent' : 'border-border-strong hover:border-foreground'}`
+          ? `relative z-10 grid size-11 place-items-center rounded-lg border transition-colors disabled:opacity-40 ${selected ? 'border-accent bg-accent text-accent-foreground' : 'border-border bg-card text-muted hover:border-foreground hover:text-foreground'}`
+          : `flex h-12 w-full items-center justify-center gap-2 rounded-lg border px-3 font-bold transition-colors disabled:opacity-40 ${selected ? 'border-accent bg-accent-soft text-accent' : 'border-border-strong hover:border-foreground'}`
       }
     >
       {selected ? <CheckIcon size={20} /> : <CompareIcon size={20} />}
@@ -65,7 +65,7 @@ export function CompareBar() {
       {/* keeps the footer and the last row out from under the bar */}
       <div aria-hidden className="h-20" />
       <div className="fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
-        <div className="flex items-center gap-2 rounded-xl bg-shell py-2 pr-2 pl-4 text-shell-foreground shadow-[0_8px_24px_-8px_rgb(0_0_0/0.45)]">
+        <div className="on-shell flex items-center gap-2 rounded-xl bg-shell py-2 pr-2 pl-4 text-shell-foreground shadow-[0_8px_24px_-8px_rgb(0_0_0/0.45)]">
           <span className="flex items-center gap-2 text-sm">
             <CompareIcon size={18} className="text-shell-muted" />
             <span>

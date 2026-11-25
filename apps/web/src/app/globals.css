@@ -163,6 +163,10 @@
     outline-offset: 3px;
     border-radius: 4px;
   }
+  /* on the olive shell the olive focus ring would vanish: it turns paper-light there */
+  .on-shell :focus-visible {
+    outline-color: var(--shell-foreground);
+  }
   /* a rosette drawn in the current platform ink (--ink), used behind price numerals */
   .rosette {
     background: var(--ink, var(--foreground));

@@ -13,7 +13,7 @@ export default function ProfilePage() {
       <h1 className="text-2xl font-bold tracking-tight">Профіль</h1>
       <Suspense
         fallback={
-          <div className="mt-6 h-80 animate-pulse rounded-xl bg-card" />
+          <div className="mt-6 h-80 animate-pulse rounded-[4px] bg-card" />
         }
       >
         <Profile />

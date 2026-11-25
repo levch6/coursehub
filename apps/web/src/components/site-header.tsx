@@ -24,7 +24,7 @@ function Seal() {
 
 export function SiteHeader() {
   return (
-    <header className="shell-band bg-shell text-shell-foreground">
+    <header className="shell-band on-shell bg-shell text-shell-foreground">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-1 px-4 py-2 sm:h-[4.5rem] sm:flex-nowrap sm:py-0">
         <Link
           href="/"

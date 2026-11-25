@@ -31,7 +31,7 @@ export function Pagination({
   const href = (n: number) =>
     catalogHref(params, { page: n > 1 ? String(n) : undefined });
   const cell =
-    'flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-3 tabular-nums transition-colors duration-150';
+    'flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-3 tabular-nums transition-colors';
 
   return (
     <nav

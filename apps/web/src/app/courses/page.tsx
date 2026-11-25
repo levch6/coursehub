@@ -165,7 +165,7 @@ async function Catalog({
               />
             </>
           ) : (
-            <div className="rounded-xl border border-dashed border-border-strong bg-card px-6 py-12 text-center">
+            <div className="rounded-[4px] border border-dashed border-border-strong bg-card px-6 py-12 text-center">
               <p className="text-lg font-bold">Нічого не знайдено</p>
               <p className="mx-auto mt-2 max-w-md text-muted">
                 {chips.length > 0
@@ -210,7 +210,7 @@ function ViewSwitch({
           key={value}
           href={catalogHref(params, {}, value)}
           aria-current={value === view ? 'true' : undefined}
-          className={`flex h-9 items-center gap-1.5 rounded-md px-3 text-sm transition-colors duration-150 ${value === view ? 'bg-accent font-bold text-accent-foreground' : 'text-muted hover:text-foreground'}`}
+          className={`flex h-9 items-center gap-1.5 rounded-md px-3 text-sm transition-colors ${value === view ? 'bg-accent font-bold text-accent-foreground' : 'text-muted hover:text-foreground'}`}
         >
           <Icon size={18} />
           {label}
@@ -321,7 +321,7 @@ function CatalogSkeleton() {
       <div className="h-9 w-64 animate-pulse rounded-lg bg-border/50" />
       <div className="mt-2 h-5 w-24 animate-pulse rounded bg-border/40" />
       <div className="mt-6 grid gap-4 lg:grid-cols-[15rem_1fr] lg:gap-x-10">
-        <div className="hidden h-96 animate-pulse rounded-xl bg-border/30 lg:block" />
+        <div className="hidden h-96 animate-pulse rounded-[4px] bg-border/30 lg:block" />
         <div>
           <div className="mb-16 h-12 animate-pulse rounded-lg bg-card" />
           <CourseResultsSkeleton view="list" />

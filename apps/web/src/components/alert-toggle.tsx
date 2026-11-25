@@ -31,7 +31,7 @@ export function AlertToggle({
             alertEnabled: next,
           }).catch(() => setEnabled(!next));
         }}
-        className="peer relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-border-strong transition-colors duration-150 before:absolute before:top-0.5 before:left-0.5 before:size-5 before:rounded-full before:bg-card before:shadow-[0_1px_2px_rgb(0_0_0/0.3)] before:transition-transform before:duration-150 checked:bg-accent checked:before:translate-x-4"
+        className="peer relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-border-strong transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-5 before:rounded-full before:bg-card before:shadow-[0_1px_2px_rgb(0_0_0/0.3)] before:transition-transform checked:bg-accent checked:before:translate-x-4"
       />
       <BellIcon size={18} className="text-muted peer-checked:text-accent" />
       <span>Лист, коли ціна знизиться</span>

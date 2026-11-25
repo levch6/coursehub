@@ -29,7 +29,7 @@ export default function WishlistPage() {
       </p>
       <Suspense
         fallback={
-          <div className="mt-6 h-64 animate-pulse rounded-xl bg-border/30" />
+          <div className="mt-6 h-64 animate-pulse rounded-[4px] bg-border/30" />
         }
       >
         <Wishlist />
@@ -63,7 +63,7 @@ async function Wishlist() {
 
   if (items.length === 0) {
     return (
-      <div className="mt-6 rounded-xl border border-dashed border-border-strong bg-card px-6 py-12 text-center">
+      <div className="mt-6 rounded-[4px] border border-dashed border-border-strong bg-card px-6 py-12 text-center">
         <HeartIcon size={28} className="mx-auto text-muted" />
         <p className="mt-3 text-lg font-bold">Поки що порожньо</p>
         <p className="mx-auto mt-1 max-w-md text-muted">

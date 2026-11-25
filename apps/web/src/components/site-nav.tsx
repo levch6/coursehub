@@ -66,7 +66,7 @@ function Links({
         key={item.href}
         href={item.href}
         aria-current={current ? 'page' : undefined}
-        className={`flex h-10 items-center rounded-lg px-3 transition-colors duration-150 ${current ? TONES[tone].current : TONES[tone].other}`}
+        className={`flex h-10 items-center rounded-lg px-3 transition-colors ${current ? TONES[tone].current : TONES[tone].other}`}
       >
         {item.label}
       </Link>

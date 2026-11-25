@@ -21,7 +21,7 @@ export function LoginLink() {
   return (
     <Link
       href={stay ? '/login' : `/login?next=${encodeURIComponent(here)}`}
-      className="flex h-10 items-center rounded-lg border border-shell-foreground/60 px-4 text-sm font-bold text-shell-foreground transition-colors duration-150 hover:bg-shell-foreground hover:text-shell"
+      className="flex h-10 items-center rounded-lg border border-shell-foreground/60 px-4 text-sm font-bold text-shell-foreground transition-colors hover:bg-shell-foreground hover:text-shell"
     >
       Увійти
     </Link>

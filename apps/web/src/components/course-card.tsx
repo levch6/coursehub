@@ -63,7 +63,7 @@ function Actions({ course, saved, loggedIn }: ItemProps) {
 /** A catalog row: a stamp-size cover, the facts, and the price as a denomination. */
 export function CourseRow({ course, saved, loggedIn, note }: ItemProps) {
   return (
-    <article className="relative grid grid-cols-[88px_1fr_auto] gap-x-4 gap-y-3 rounded-[inherit] px-4 py-4 transition-colors duration-150 hover:bg-accent-soft/50 sm:grid-cols-[120px_1fr_12.5rem_auto] sm:items-center sm:gap-x-5 sm:px-5">
+    <article className="relative grid grid-cols-[88px_1fr_auto] gap-x-4 gap-y-3 rounded-[inherit] px-4 py-4 transition-colors hover:bg-accent-soft/50 sm:grid-cols-[120px_1fr_12.5rem_auto] sm:items-center sm:gap-x-5 sm:px-5">
       <CourseCover
         src={course.imageUrl}
         platform={course.platform}
@@ -103,7 +103,7 @@ export function CourseRow({ course, saved, loggedIn, note }: ItemProps) {
 /** The grid alternative: a smaller cover, the same facts and price. */
 export function CourseCard({ course, saved, loggedIn }: ItemProps) {
   return (
-    <article className="relative flex w-full flex-col overflow-hidden rounded-[4px] border border-border-strong bg-card transition-[border-color,box-shadow] duration-150 hover:border-foreground hover:shadow-[0_6px_18px_-10px_rgb(0_0_0/0.35)]">
+    <article className="relative flex w-full flex-col overflow-hidden rounded-[4px] border border-border-strong bg-card transition-[border-color,box-shadow] hover:border-foreground hover:shadow-[0_6px_18px_-10px_rgb(0_0_0/0.35)]">
       <CourseCover
         src={course.imageUrl}
         platform={course.platform}

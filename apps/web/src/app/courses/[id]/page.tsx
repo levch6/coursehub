@@ -401,7 +401,7 @@ function CourseSkeleton() {
         <div className="h-5 w-1/3 rounded bg-border/40" />
         <div className="h-40 rounded bg-border/30" />
       </div>
-      <div className="h-[32rem] rounded-xl bg-border/30" />
+      <div className="h-[32rem] rounded-[4px] bg-border/30" />
     </div>
   );
 }

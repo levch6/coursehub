@@ -76,7 +76,7 @@ export default function Home() {
           </div>
           <Suspense
             fallback={
-              <div className="h-80 animate-pulse rounded-xl bg-border/30" />
+              <div className="h-80 animate-pulse rounded-[4px] bg-border/30" />
             }
           >
             <Proof />

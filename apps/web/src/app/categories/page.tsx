@@ -20,7 +20,7 @@ export default function CategoriesPage() {
             {Array.from({ length: 6 }, (_, i) => (
               <div
                 key={i}
-                className="h-48 animate-pulse rounded-xl bg-border/30"
+                className="h-48 animate-pulse rounded-[4px] bg-border/30"
               />
             ))}
           </div>

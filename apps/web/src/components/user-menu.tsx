@@ -5,7 +5,7 @@ import { LoginLink } from './login-link';
 import { LogoutButton } from './logout-button';
 
 const link =
-  'flex h-10 items-center gap-1.5 rounded-lg px-2 text-shell-muted transition-colors duration-150 hover:text-shell-foreground';
+  'flex h-10 items-center gap-1.5 rounded-lg px-2 text-shell-muted transition-colors hover:text-shell-foreground';
 
 export async function UserMenu() {
   const { user, savedIds } = await getViewer();

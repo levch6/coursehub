@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Незіставлені катег�
 export default function UnmappedPage() {
   return (
     <Suspense
-      fallback={<div className="h-96 animate-pulse rounded-xl bg-card" />}
+      fallback={<div className="h-96 animate-pulse rounded-[4px] bg-card" />}
     >
       <Unmapped />
     </Suspense>
@@ -33,7 +33,7 @@ async function Unmapped() {
         платформи перерозподіляються одразу, а пошук оновлюється у фоні.
       </p>
       {!items || items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted">
+        <p className="rounded-[4px] border border-dashed border-border p-8 text-center text-sm text-muted">
           Усі категорії зіставлено.
         </p>
       ) : (

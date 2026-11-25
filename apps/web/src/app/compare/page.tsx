@@ -36,7 +36,7 @@ export default function ComparePage({ searchParams }: PageProps<'/compare'>) {
             <h1 className="text-[2rem] font-bold tracking-tight">
               Порівняння курсів
             </h1>
-            <div className="mt-6 h-96 animate-pulse rounded-xl bg-border/30" />
+            <div className="mt-6 h-96 animate-pulse rounded-[4px] bg-border/30" />
           </>
         }
       >
@@ -140,7 +140,7 @@ function bestOf(row: Row, courses: ComparedCourse[]): Set<number> {
 
 function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="mt-6 rounded-xl border border-dashed border-border-strong bg-card px-6 py-12 text-center">
+    <div className="mt-6 rounded-[4px] border border-dashed border-border-strong bg-card px-6 py-12 text-center">
       {children}
     </div>
   );
