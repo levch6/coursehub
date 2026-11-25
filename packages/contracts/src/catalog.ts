@@ -122,6 +122,22 @@ export interface PricePoint {
   currency: string | null;
 }
 
+/** A course whose price the platform lowered recently: the last snapshot is below the one before. */
+export interface PriceDrop {
+  course: CourseCard;
+  /** The price before the drop, UAH at the NBU rate of that day. */
+  previousPriceUah: number;
+  /** ISO 8601: when the lower price was first seen. */
+  droppedAt: string;
+}
+
+/** The home page's proof that prices are tracked: recent drops, then the platforms' own discounts. */
+export interface DealsResponse {
+  drops: PriceDrop[];
+  /** Courses whose price is below the platform's list price right now, biggest discount first. */
+  discounts: CourseCard[];
+}
+
 export interface CourseListResponse {
   items: CourseCard[];
   total: number;

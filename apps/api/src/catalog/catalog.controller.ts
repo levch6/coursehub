@@ -4,11 +4,19 @@ import type {
   ComparedCourse,
   CourseDetail,
   CourseListResponse,
+  DealsResponse,
   PricePoint,
 } from '@coursehub/contracts';
 import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { Transform } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsInt } from 'class-validator';
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsInt,
+  IsOptional,
+  Max,
+  Min,
+} from 'class-validator';
 import { DataSource } from 'typeorm';
 import { CatalogService } from './catalog.service.js';
 import { priceHistories } from './price-history.js';
@@ -26,6 +34,15 @@ class CompareQuery {
   @ArrayMinSize(1)
   @ArrayMaxSize(COMPARE_LIMIT)
   ids: number[];
+}
+
+class DealsQuery {
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => Number(value))
+  @IsInt()
+  @Min(1)
+  @Max(12)
+  limit: number = 4;
 }
 
 @Controller('courses')
@@ -49,6 +66,12 @@ export class CatalogController {
   @Get('compare')
   compare(@Query() query: CompareQuery): Promise<ComparedCourse[]> {
     return this.catalog.compare(query.ids);
+  }
+
+  /** Recent price drops and the deepest current discounts, for the home page. */
+  @Get('deals')
+  deals(@Query() query: DealsQuery): Promise<DealsResponse> {
+    return this.catalog.deals(query.limit);
   }
 
   /** Price snapshots for the history chart, oldest first. */

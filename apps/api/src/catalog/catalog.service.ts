@@ -2,10 +2,12 @@ import type {
   CatalogFilters,
   CategoryNode,
   ComparedCourse,
+  CourseCard,
   CourseDetail,
   CourseLevel,
   CourseListResponse,
   CourseSort,
+  DealsResponse,
 } from '@coursehub/contracts';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -42,6 +44,8 @@ const SORTS: Record<CourseSort, Order[]> = {
 };
 
 const SIMILAR_LIMIT = 4;
+/** How recent a price drop must be to count as news on the home page. */
+const DROP_WINDOW_DAYS = 14;
 
 @Injectable()
 export class CatalogService {
@@ -180,6 +184,71 @@ export class CatalogService {
       const course = byId.get(id);
       return course ? [toComparedCourse(course)] : [];
     });
+  }
+
+  /**
+   * Recent price drops (the newest snapshot below the one before it, within the
+   * window), then the deepest current discounts against the platform's list price.
+   */
+  async deals(limit: number): Promise<DealsResponse> {
+    const drops: Array<{
+      course_id: number;
+      previous: string;
+      dropped_at: Date;
+    }> = await this.courses.query(
+      `WITH ranked AS (
+         SELECT cp.course_id, cp.price_uah, cp.captured_at,
+                LAG(cp.price_uah) OVER (PARTITION BY cp.course_id ORDER BY cp.captured_at) AS previous
+         FROM course_prices cp
+       ), latest AS (
+         SELECT DISTINCT ON (course_id) course_id, price_uah, previous, captured_at
+         FROM ranked
+         ORDER BY course_id, captured_at DESC
+       )
+       SELECT l.course_id, l.previous, l.captured_at AS dropped_at
+       FROM latest l
+       JOIN courses c ON c.id = l.course_id AND NOT c.is_stale
+       JOIN platforms p ON p.id = c.platform_id AND p.is_active
+       WHERE l.previous > 0 AND l.price_uah < l.previous
+         AND l.captured_at > now() - make_interval(days => $1)
+       ORDER BY (l.previous - l.price_uah) / l.previous DESC, l.captured_at DESC
+       LIMIT $2`,
+      [DROP_WINDOW_DAYS, limit],
+    );
+    const dropIds = drops.map((d) => d.course_id);
+    const dropCourses = dropIds.length
+      ? await this.visibleCourses()
+          .andWhere('c.id IN (:...dropIds)', { dropIds })
+          .getMany()
+      : [];
+    const byId = new Map(dropCourses.map((c) => [c.id, c]));
+
+    const discounts = await this.visibleCourses()
+      .andWhere('c.listPriceUah > c.priceUah')
+      .andWhere(dropIds.length ? 'c.id NOT IN (:...dropIds)' : 'TRUE', {
+        dropIds,
+      })
+      .orderBy('(c.listPriceUah - c.priceUah) / c.listPriceUah', 'DESC')
+      .addOrderBy('c.ratingsCount', 'DESC', 'NULLS LAST')
+      .addOrderBy('c.id', 'ASC')
+      .limit(limit)
+      .getMany();
+
+    return {
+      drops: drops.flatMap((d) => {
+        const course = byId.get(d.course_id);
+        return course
+          ? [
+              {
+                course: toCourseCard(course),
+                previousPriceUah: Number(d.previous),
+                droppedAt: new Date(d.dropped_at).toISOString(),
+              },
+            ]
+          : [];
+      }),
+      discounts: discounts.map((c): CourseCard => toCourseCard(c)),
+    };
   }
 
   async filters(): Promise<CatalogFilters> {

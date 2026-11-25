@@ -1,0 +1,98 @@
+import type { RawCourse } from '@coursehub/contracts';
+import type { DataSource } from 'typeorm';
+import { createTestDataSource, resetDatabase } from '../test/test-database.js';
+import { normalizeCourse } from '../normalization/index.js';
+import { CatalogService } from './catalog.service.js';
+import { commitCourses } from './catalog-writer.js';
+import { CoursePrice } from './entities/course-price.entity.js';
+import { Course } from './entities/course.entity.js';
+import { Platform } from './entities/platform.entity.js';
+
+const raw = (externalId: string): RawCourse => ({
+  externalId,
+  url: `https://example.org/${externalId}`,
+  title: `Course ${externalId}`,
+  categories: [],
+  instructors: [],
+  isFree: false,
+  scrapedAt: '2026-11-20T00:00:00.000Z',
+  raw: {},
+});
+
+const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
+
+describe('deals for the home page (PostgreSQL)', () => {
+  let ds: DataSource;
+  let catalog: CatalogService;
+  const ids: Record<string, number> = {};
+
+  beforeAll(async () => {
+    ds = await createTestDataSource();
+    await resetDatabase(ds);
+    catalog = new CatalogService(
+      ds.getRepository(Course),
+      ds.getRepository(Platform),
+    );
+    const platform = await ds.getRepository(Platform).save({
+      code: 'udemy',
+      name: 'Udemy',
+      baseUrl: 'https://www.udemy.com',
+      parseType: 'scraping',
+    });
+    await ds.transaction((manager) =>
+      commitCourses(
+        manager,
+        platform.id,
+        ['dropped', 'old-drop', 'risen', 'discounted', 'plain'].map((id) =>
+          normalizeCourse(raw(id), {}),
+        ),
+        { seenAt: new Date(), markMissing: false },
+      ),
+    );
+    for (const course of await ds.getRepository(Course).find()) {
+      ids[course.externalId] = course.id;
+    }
+    // current prices: one discounted against the platform's list price
+    await ds.query(
+      `UPDATE courses SET price_uah = 400, list_price_uah = CASE external_id
+         WHEN 'discounted' THEN 1000 ELSE NULL END`,
+    );
+    // fresh snapshots replace whatever the writer recorded
+    await ds.query('DELETE FROM course_prices');
+    const snapshot = (externalId: string, priceUah: number, at: Date) => ({
+      courseId: ids[externalId],
+      priceUah,
+      priceOriginal: null,
+      currency: null,
+      capturedAt: at,
+    });
+    await ds
+      .getRepository(CoursePrice)
+      .save([
+        snapshot('dropped', 800, daysAgo(20)),
+        snapshot('dropped', 400, daysAgo(2)),
+        snapshot('old-drop', 900, daysAgo(60)),
+        snapshot('old-drop', 400, daysAgo(30)),
+        snapshot('risen', 300, daysAgo(10)),
+        snapshot('risen', 400, daysAgo(1)),
+      ]);
+  });
+
+  afterAll(() => ds.destroy());
+
+  it('lists a recent drop with the price before it', async () => {
+    const { drops } = await catalog.deals(4);
+    expect(drops).toHaveLength(1);
+    expect(drops[0].course.id).toBe(ids.dropped);
+    expect(drops[0].previousPriceUah).toBe(800);
+    expect(Date.parse(drops[0].droppedAt)).toBeGreaterThan(
+      daysAgo(3).getTime(),
+    );
+  });
+
+  it('lists the platform discounts apart from the drops', async () => {
+    const { discounts } = await catalog.deals(4);
+    expect(discounts.map((c) => c.id)).toEqual([ids.discounted]);
+    expect(discounts[0].listPriceUah).toBe(1000);
+  });
+});

@@ -112,6 +112,13 @@ describe('HTTP API (AppModule, role api)', () => {
     );
   });
 
+  it('routes the home page deals before the course id and bounds the limit', async () => {
+    const res = await call('GET', '/courses/deals?limit=3');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ drops: [], discounts: [] });
+    expect((await call('GET', '/courses/deals?limit=50')).status).toBe(400);
+  });
+
   it('asks to sign in without a session', async () => {
     const { cookie } = await signUp();
     const res = await call('GET', '/me');
