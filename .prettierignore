@@ -9,3 +9,5 @@ fixtures/courses
 .ansible
 infra/ansible/.collections
 infra/ansible/secrets
+# responses as the sites sent them (trimmed), read by the adapter tests
+apps/scraper/src/adapters/*/samples
