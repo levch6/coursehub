@@ -189,7 +189,12 @@
     "Наука": "science",
     "Історія": "history",
     "Громадянська освіта": "civic-education",
-    "Освіта": "education"
+    "Освіта": "education",
+    "IT": "it",
+    "Для освітян": "for-teachers",
+    "AI та робота з даними": "data-science",
+    "Англійська мова": "languages",
+    "Військова служба": "civic-education"
   },
   "edera": {
     "IT": "it",

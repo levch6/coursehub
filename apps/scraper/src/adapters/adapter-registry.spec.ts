@@ -53,12 +53,10 @@ describe('AdapterRegistry', () => {
     expect(direct.http?.viaProxy).toBe(false);
   });
 
-  it('replays demo data for a source without a live adapter, scenarios included', async () => {
-    const { adapter, http } = await registry('live').prepare(
-      job('prometheus', 'price-drop'),
+  it('refuses a platform with neither a live adapter nor demo data', async () => {
+    await expect(registry('live').prepare(job('nowhere'))).rejects.toThrow(
+      'no adapter for platform',
     );
-    expect(adapter).toBeInstanceOf(FixtureAdapter);
-    expect(http).toBeUndefined();
   });
 
   it('refuses a demo scenario for a source read live: it would replace the live catalog', async () => {

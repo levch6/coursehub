@@ -1,0 +1,133 @@
+{
+ "pagination": {
+  "next": "https://courses.prometheus.org.ua/api/courses/v1/courses/?page=2&page_size=100",
+  "count": 1040,
+  "num_pages": 11
+ },
+ "results": [
+  {
+   "id": "course-v1:MON+AB101+2019_T2",
+   "name": "Протидія та попередження булінгу (цькуванню) в закладах освіти",
+   "short_description": "Мета курсу – навчити освітян розпізнавати ситуації булінгу (цькування)  та вчасно і правильно реагувати на його прояви в освітньому середовищі.",
+   "org": "MON",
+   "number": "AB101",
+   "start": "2019-04-02T03:00:00+03:00",
+   "end": null,
+   "enrollment_end": null,
+   "hidden": false,
+   "invitation_only": false,
+   "pacing": "instructor",
+   "effort": "80 годин",
+   "media": {
+    "banner_image": {
+     "uri": "/asset-v1:MON+AB101+2019_T2+type@asset+block@images_course_image.jpg",
+     "uri_absolute": "https://courses.prometheus.org.ua/asset-v1:MON+AB101+2019_T2+type@asset+block@images_course_image.jpg"
+    },
+    "course_image": {
+     "uri": "/asset-v1:MON+AB101+2019_T2+type@asset+block@5.png"
+    },
+    "course_video": {
+     "uri": "http://www.youtube.com/watch?v=ueoF56NLqw0"
+    },
+    "image": {
+     "raw": "https://courses.prometheus.org.ua/asset-v1:MON+AB101+2019_T2+type@asset+block@5.png",
+     "small": "https://courses.prometheus.org.ua/asset-v1:MON+AB101+2019_T2+type@asset+block@5.png",
+     "large": "https://courses.prometheus.org.ua/asset-v1:MON+AB101+2019_T2+type@asset+block@5.png"
+    }
+   }
+  },
+  {
+   "id": "course-v1:Prometheus+TAB101+2026_T4_5",
+   "name": "Google Таблиці та Excel для аналізу даних",
+   "short_description": "",
+   "org": "Prometheus",
+   "number": "TAB101",
+   "start": "2027-01-14T02:00:00+02:00",
+   "end": null,
+   "enrollment_end": null,
+   "hidden": false,
+   "invitation_only": false,
+   "pacing": "instructor",
+   "effort": null,
+   "media": {
+    "banner_image": {
+     "uri": "/asset-v1:Prometheus+TAB101+2026_T4_5+type@asset+block@images_course_image.jpg",
+     "uri_absolute": "https://courses.prometheus.org.ua/asset-v1:Prometheus+TAB101+2026_T4_5+type@asset+block@images_course_image.jpg"
+    },
+    "course_image": {
+     "uri": "/asset-v1:Prometheus+TAB101+2026_T4_5+type@asset+block@exel-2024.jpg"
+    },
+    "course_video": {
+     "uri": null
+    },
+    "image": {
+     "raw": "https://courses.prometheus.org.ua/asset-v1:Prometheus+TAB101+2026_T4_5+type@asset+block@exel-2024.jpg",
+     "small": "https://courses.prometheus.org.ua/asset-v1:Prometheus+TAB101+2026_T4_5+type@asset+block@exel-2024.jpg",
+     "large": "https://courses.prometheus.org.ua/asset-v1:Prometheus+TAB101+2026_T4_5+type@asset+block@exel-2024.jpg"
+    }
+   }
+  },
+  {
+   "id": "course-v1:GlobalLogic+CPLUSPLUS101+2026_T3_6",
+   "name": "C++ розробник",
+   "short_description": "",
+   "org": "GlobalLogic",
+   "number": "CPLUSPLUS101",
+   "start": "2027-01-21T03:00:00+02:00",
+   "end": null,
+   "enrollment_end": null,
+   "hidden": false,
+   "invitation_only": false,
+   "pacing": "instructor",
+   "effort": null,
+   "media": {
+    "banner_image": {
+     "uri": "/asset-v1:GlobalLogic+CPLUSPLUS101+2026_T3_6+type@asset+block@images_course_image.jpg",
+     "uri_absolute": "https://courses.prometheus.org.ua/asset-v1:GlobalLogic+CPLUSPLUS101+2026_T3_6+type@asset+block@images_course_image.jpg"
+    },
+    "course_image": {
+     "uri": "/asset-v1:GlobalLogic+CPLUSPLUS101+2026_T3_6+type@asset+block@C_main.png"
+    },
+    "course_video": {
+     "uri": null
+    },
+    "image": {
+     "raw": "https://courses.prometheus.org.ua/asset-v1:GlobalLogic+CPLUSPLUS101+2026_T3_6+type@asset+block@C_main.png",
+     "small": "https://courses.prometheus.org.ua/asset-v1:GlobalLogic+CPLUSPLUS101+2026_T3_6+type@asset+block@C_main.png",
+     "large": "https://courses.prometheus.org.ua/asset-v1:GlobalLogic+CPLUSPLUS101+2026_T3_6+type@asset+block@C_main.png"
+    }
+   }
+  },
+  {
+   "id": "course-v1:AC+SMS101+2018_T2",
+   "name": "СМС – Система Менеджменту Ситуацій",
+   "short_description": "Курс пропонує слухачам конкретний метод прийняття надефективних рішень.",
+   "org": "Apple Consulting",
+   "number": "SMS101",
+   "start": "2018-05-17T09:00:00+03:00",
+   "end": null,
+   "enrollment_end": null,
+   "hidden": false,
+   "invitation_only": false,
+   "pacing": "instructor",
+   "effort": null,
+   "media": {
+    "banner_image": {
+     "uri": "/asset-v1:AC+SMS101+2018_T2+type@asset+block@images_course_image.jpg",
+     "uri_absolute": "https://courses.prometheus.org.ua/asset-v1:AC+SMS101+2018_T2+type@asset+block@images_course_image.jpg"
+    },
+    "course_image": {
+     "uri": "/asset-v1:AC+SMS101+2018_T2+type@asset+block@CMC_icon.png"
+    },
+    "course_video": {
+     "uri": null
+    },
+    "image": {
+     "raw": "https://courses.prometheus.org.ua/asset-v1:AC+SMS101+2018_T2+type@asset+block@CMC_icon.png",
+     "small": "https://courses.prometheus.org.ua/asset-v1:AC+SMS101+2018_T2+type@asset+block@CMC_icon.png",
+     "large": "https://courses.prometheus.org.ua/asset-v1:AC+SMS101+2018_T2+type@asset+block@CMC_icon.png"
+    }
+   }
+  }
+ ]
+}

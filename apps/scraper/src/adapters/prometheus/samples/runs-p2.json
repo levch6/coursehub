@@ -1,0 +1,71 @@
+{
+ "pagination": {
+  "next": null,
+  "count": 1040,
+  "num_pages": 11
+ },
+ "results": [
+  {
+   "id": "course-v1:GlobalLogic+DEVOPS101+2025_T2_4",
+   "name": "DevOps та Kubernetes. Практичний інтенсив+ (неактивний)",
+   "short_description": "",
+   "org": "GlobalLogic",
+   "number": "DEVOPS101",
+   "start": "2025-03-18T02:00:00+02:00",
+   "end": "2025-03-19T02:00:00+02:00",
+   "enrollment_end": "2025-03-19T02:00:00+02:00",
+   "hidden": false,
+   "invitation_only": false,
+   "pacing": "instructor",
+   "effort": null,
+   "media": {
+    "banner_image": {
+     "uri": "/asset-v1:GlobalLogic+DEVOPS101+2025_T2_4+type@asset+block@images_course_image.jpg",
+     "uri_absolute": "https://courses.prometheus.org.ua/asset-v1:GlobalLogic+DEVOPS101+2025_T2_4+type@asset+block@images_course_image.jpg"
+    },
+    "course_image": {
+     "uri": "/asset-v1:GlobalLogic+DEVOPS101+2025_T2_4+type@asset+block@devops_.png"
+    },
+    "course_video": {
+     "uri": null
+    },
+    "image": {
+     "raw": "https://courses.prometheus.org.ua/asset-v1:GlobalLogic+DEVOPS101+2025_T2_4+type@asset+block@devops_.png",
+     "small": "https://courses.prometheus.org.ua/asset-v1:GlobalLogic+DEVOPS101+2025_T2_4+type@asset+block@devops_.png",
+     "large": "https://courses.prometheus.org.ua/asset-v1:GlobalLogic+DEVOPS101+2025_T2_4+type@asset+block@devops_.png"
+    }
+   }
+  },
+  {
+   "id": "course-v1:Kernel+OAU101+2022_T1",
+   "name": "Open Agro University",
+   "short_description": "",
+   "org": "Kernel",
+   "number": "OAU101",
+   "start": "2021-11-22T11:00:00+02:00",
+   "end": null,
+   "enrollment_end": null,
+   "hidden": false,
+   "invitation_only": true,
+   "pacing": "instructor",
+   "effort": null,
+   "media": {
+    "banner_image": {
+     "uri": "/asset-v1:Kernel+OAU101+2022_T1+type@asset+block@images_course_image.jpg",
+     "uri_absolute": "https://courses.prometheus.org.ua/asset-v1:Kernel+OAU101+2022_T1+type@asset+block@images_course_image.jpg"
+    },
+    "course_image": {
+     "uri": "/asset-v1:Kernel+OAU101+2022_T1+type@asset+block@oau.jpg"
+    },
+    "course_video": {
+     "uri": null
+    },
+    "image": {
+     "raw": "https://courses.prometheus.org.ua/asset-v1:Kernel+OAU101+2022_T1+type@asset+block@oau.jpg",
+     "small": "https://courses.prometheus.org.ua/asset-v1:Kernel+OAU101+2022_T1+type@asset+block@oau.jpg",
+     "large": "https://courses.prometheus.org.ua/asset-v1:Kernel+OAU101+2022_T1+type@asset+block@oau.jpg"
+    }
+   }
+  }
+ ]
+}

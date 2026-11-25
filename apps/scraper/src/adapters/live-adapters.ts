@@ -3,6 +3,7 @@ import { DiiaAdapter } from './diia/diia.adapter.js';
 import { EderaAdapter } from './edera/edera.adapter.js';
 import { EdxAdapter } from './edx/edx.adapter.js';
 import { ProjectorAdapter } from './projector/projector.adapter.js';
+import { PrometheusAdapter } from './prometheus/prometheus.adapter.js';
 import { UdemyAdapter } from './udemy/udemy.adapter.js';
 import type { HttpClientOptions } from '../engine/http-client.js';
 import type { AdapterContext, SourceAdapter } from './source-adapter.js';
@@ -17,6 +18,7 @@ export const LIVE_ADAPTERS: Record<
   edera: (context) => new EderaAdapter(context),
   edx: (context) => new EdxAdapter(context),
   projector: (context) => new ProjectorAdapter(context),
+  prometheus: (context) => new PrometheusAdapter(context),
   udemy: (context) => new UdemyAdapter(context),
 };
 

@@ -1,0 +1,74 @@
+[
+ {
+  "id": 201300,
+  "name": "Google Таблиці та Excel для аналізу даних (пакет Premium)",
+  "permalink": "https://prometheus.org.ua/prometheus-plus/google-sheets-and-excel/",
+  "prices": {
+   "price": "5600",
+   "regular_price": "7000",
+   "sale_price": "5600",
+   "currency_code": "UAH",
+   "currency_minor_unit": 0
+  }
+ },
+ {
+  "id": 201298,
+  "name": "Google Таблиці та Excel для аналізу даних (пакет Standard)",
+  "permalink": "https://prometheus.org.ua/prometheus-plus/google-sheets-and-excel/",
+  "prices": {
+   "price": "4000",
+   "regular_price": "5000",
+   "sale_price": "4000",
+   "currency_code": "UAH",
+   "currency_minor_unit": 0
+  }
+ },
+ {
+  "id": 194205,
+  "name": "С++ розробник (пакет Premium)",
+  "permalink": "https://prometheus.org.ua/prometheus-plus/programming-c/",
+  "prices": {
+   "price": "19000",
+   "regular_price": "19000",
+   "sale_price": "19000",
+   "currency_code": "UAH",
+   "currency_minor_unit": 0
+  }
+ },
+ {
+  "id": 194204,
+  "name": "С++ розробник (пакет Standard)",
+  "permalink": "https://prometheus.org.ua/prometheus-plus/programming-c/",
+  "prices": {
+   "price": "15000",
+   "regular_price": "15000",
+   "sale_price": "15000",
+   "currency_code": "UAH",
+   "currency_minor_unit": 0
+  }
+ },
+ {
+  "id": 193934,
+  "name": "С++ розробник (пакет Premium)",
+  "permalink": "https://prometheus.org.ua/prometheus-plus/programming-c/",
+  "prices": {
+   "price": "16800",
+   "regular_price": "21000",
+   "sale_price": "16800",
+   "currency_code": "UAH",
+   "currency_minor_unit": 0
+  }
+ },
+ {
+  "id": 193932,
+  "name": "С++ розробник (пакет Standard)",
+  "permalink": "https://prometheus.org.ua/prometheus-plus/programming-c/",
+  "prices": {
+   "price": "13200",
+   "regular_price": "16500",
+   "sale_price": "13200",
+   "currency_code": "UAH",
+   "currency_minor_unit": 0
+  }
+ }
+]
