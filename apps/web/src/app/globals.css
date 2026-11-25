@@ -1,39 +1,68 @@
 @import 'tailwindcss';
 
+/*
+ * The "hryvnia" world: banknote paper, an olive shell (the 100-hryvnia green), near-black
+ * ink, and one engraved ink per platform taken from the hryvnia series. Every text colour
+ * below was checked against the surfaces it sits on (WCAG AA, 4.5:1 and up).
+ */
 :root {
-  --background: #f6f6f8;
-  --foreground: #18181b;
+  --background: #f3f4ee;
+  --foreground: #1b1e1a;
   --card: #ffffff;
-  --muted: #6b6b76;
-  --border: #e4e4e9;
-  --accent: #4f46e5;
-  --accent-foreground: #ffffff;
-  --accent-soft: #eef0ff;
-  --success: #15803d;
-  --warning: #b45309;
-  --danger: #dc2626;
-  /* charts: validated series color (dataviz validator, light surface #ffffff) */
-  --chart-series: #4f46e5;
-  --chart-grid: #ececf1;
+  --muted: #585f55;
+  --border: #d7dbd0;
+  --border-strong: #b4baad;
+  --accent: #3b5638;
+  --accent-foreground: #f3f4ee;
+  --accent-soft: #e7ede2;
+  --shell: #3b5638;
+  --shell-foreground: #f3f4ee;
+  --shell-muted: #cbd7c3;
+  --serial: #b02a20;
+  --success: #2d6a37;
+  --warning: #875a00;
+  --danger: #b02a20;
+  --selection: #cddcc4;
+  --chart-grid: #e3e6dd;
+  --platform-coursera: #2d5b8c;
+  --platform-udemy: #86406d;
+  --platform-edx: #99392d;
+  --platform-prometheus: #875629;
+  --platform-edera: #2e6a48;
+  --platform-projector: #4a4a8a;
+  --platform-diia: #3b6170;
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
+  /* the "night note": the same inks lifted for a dark ground */
   :root {
-    --background: #0c0c10;
-    --foreground: #ececf1;
-    --card: #16161c;
-    --muted: #a1a1ad;
-    --border: #2a2a33;
-    --accent: #8b93ff;
-    --accent-foreground: #0c0c10;
-    --accent-soft: #1f1d47;
-    --success: #4ade80;
-    --warning: #fbbf24;
-    /* red-600 reads below 4.5:1 on the dark card; this one is about 6.5:1 */
-    --danger: #f87171;
-    /* its own dark step, validated against the dark card surface #16161c */
-    --chart-series: #7c84f6;
-    --chart-grid: #26262e;
+    --background: #111410;
+    --foreground: #e7eae2;
+    --card: #191d18;
+    --muted: #a2aa9c;
+    --border: #2d332a;
+    --border-strong: #454d41;
+    --accent: #a9c79a;
+    --accent-foreground: #111410;
+    --accent-soft: #233021;
+    --shell: #1f2e1d;
+    --shell-foreground: #e7eae2;
+    --shell-muted: #afc0a6;
+    --serial: #f08a7e;
+    --success: #86cf8f;
+    --warning: #e6b85c;
+    --danger: #f08a7e;
+    --selection: #34472f;
+    --chart-grid: #2a3027;
+    --platform-coursera: #8db4e2;
+    --platform-udemy: #d99ac4;
+    --platform-edx: #e8988c;
+    --platform-prometheus: #d9aa78;
+    --platform-edera: #8ccba4;
+    --platform-projector: #a9a9e8;
+    --platform-diia: #8fbccb;
+    color-scheme: dark;
   }
 }
 
@@ -43,19 +72,96 @@
   --color-card: var(--card);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-soft: var(--accent-soft);
+  --color-shell: var(--shell);
+  --color-shell-foreground: var(--shell-foreground);
+  --color-shell-muted: var(--shell-muted);
+  --color-serial: var(--serial);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
-  --color-chart-series: var(--chart-series);
   --color-chart-grid: var(--chart-grid);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-arsenal), system-ui, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-inter), system-ui, sans-serif;
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-arsenal), system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    accent-color: var(--accent);
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--selection);
+    color: var(--foreground);
+  }
+  input,
+  textarea {
+    caret-color: var(--accent);
+  }
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+}
+
+@layer components {
+  /* the shell: olive with the banknote border band woven faintly through it */
+  .shell-band {
+    position: relative;
+    isolation: isolate;
+  }
+  .shell-band::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('/guilloche-band.svg') repeat-x center / 240px 72px;
+    opacity: 0.13;
+    pointer-events: none;
+  }
+  /* the catalog filters: a disclosure on phones, always open from lg */
+  @media (min-width: 64rem) {
+    .filters-disclosure::details-content {
+      content-visibility: visible;
+      display: block;
+    }
+  }
+  /* a rosette drawn in the current platform ink (--ink), used behind price numerals */
+  .rosette {
+    background: var(--ink, var(--foreground));
+    mask: url('/guilloche-rosette.svg') center / contain no-repeat;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

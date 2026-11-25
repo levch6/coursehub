@@ -28,7 +28,7 @@ const CATALOG_KEYS = {
   // up to 9999, as the API accepts
   page: (value: string) => /^[1-9]\d{0,3}$/.test(value),
 } satisfies Record<string, (value: string) => boolean>;
-type CatalogKey = keyof typeof CATALOG_KEYS;
+export type CatalogKey = keyof typeof CATALOG_KEYS;
 
 export function values(params: SearchParams, key: CatalogKey): string[] {
   const value = params[key];
@@ -53,10 +53,35 @@ export function catalogQuery(
   return query;
 }
 
+/** How the catalog lays out results: a page-only choice, never sent to the API. */
+export type ResultsView = 'list' | 'grid';
+
+export const resultsView = (params: SearchParams): ResultsView =>
+  params.view === 'grid' ? 'grid' : 'list';
+
 export function catalogHref(
   params: SearchParams,
   overrides: Partial<Record<CatalogKey, string | undefined>> = {},
+  view: ResultsView = resultsView(params),
 ): string {
-  const query = catalogQuery(params, overrides).toString();
-  return query ? `/courses?${query}` : '/courses';
+  const query = catalogQuery(params, overrides);
+  if (view !== 'list') query.set('view', view);
+  const text = query.toString();
+  return text ? `/courses?${text}` : '/courses';
+}
+
+/** The catalog URL with one value of a key removed (one chip of a multi-select). */
+export function catalogHrefWithout(
+  params: SearchParams,
+  key: CatalogKey,
+  value: string,
+): string {
+  const query = catalogQuery(params, { page: undefined });
+  const rest = query.getAll(key).filter((item) => item !== value);
+  query.delete(key);
+  for (const item of rest) query.append(key, item);
+  const view = resultsView(params);
+  if (view !== 'list') query.set('view', view);
+  const text = query.toString();
+  return text ? `/courses?${text}` : '/courses';
 }

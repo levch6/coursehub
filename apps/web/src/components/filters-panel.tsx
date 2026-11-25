@@ -1,9 +1,20 @@
 import type { SearchFacets } from '@coursehub/contracts';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { formatUah, languageLabel, LEVEL_LABELS } from '@/lib/format';
-import { first, type SearchParams, values } from '@/lib/search-params';
+import {
+  formatAmount,
+  languageLabel,
+  LEVEL_LABELS,
+  platformInk,
+} from '@/lib/format';
+import {
+  first,
+  resultsView,
+  type SearchParams,
+  values,
+} from '@/lib/search-params';
 import { AutoSubmitForm } from './auto-submit';
+import { ChevronDownIcon } from './icons';
 
 export const FILTERS_FORM_ID = 'catalog-filters';
 
@@ -14,57 +25,90 @@ const RATINGS = [
   { value: '3.5', label: '3,5 і вище' },
 ];
 
+/** A collapsible group: a native disclosure, so it opens and closes without JavaScript. */
 function Group({
   title,
+  open,
   scroll = false,
   children,
 }: {
   title: string;
+  open: boolean;
   /** Long lists (institutions) scroll inside the panel. */
   scroll?: boolean;
   children: ReactNode;
 }) {
   return (
-    <fieldset className="min-w-0 border-t border-border pt-4">
-      <legend className="mb-2 text-sm font-semibold">{title}</legend>
-      <div
-        className={`space-y-1.5 ${scroll ? 'max-h-56 overflow-y-auto pr-1' : ''}`}
+    <details open={open} className="group border-t border-border">
+      <summary className="flex h-12 cursor-pointer list-none items-center justify-between font-bold select-none [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronDownIcon
+          size={18}
+          className="text-muted transition-transform duration-200 group-open:rotate-180"
+        />
+      </summary>
+      <fieldset
+        className={`min-w-0 pb-3 ${scroll ? 'max-h-64 overflow-y-auto pr-1' : ''}`}
       >
+        <legend className="sr-only">{title}</legend>
         {children}
-      </div>
-    </fieldset>
+      </fieldset>
+    </details>
   );
 }
 
+/** One option; the bar under it is as long as its share of the largest option in the group. */
 function Option({
   type = 'checkbox',
   name,
   value,
   label,
   count,
+  max,
   checked,
+  swatch,
 }: {
   type?: 'checkbox' | 'radio';
   name: string;
   value: string;
   label: string;
   count?: number;
+  max?: number;
   checked: boolean;
+  swatch?: string;
 }) {
+  const share = count !== undefined && max ? count / max : 0;
   return (
-    <label className="flex cursor-pointer items-center gap-2 text-sm">
+    <label className="relative flex h-9 cursor-pointer items-center gap-2.5 rounded-md px-1 hover:bg-accent-soft/60">
       <input
         type={type}
         name={name}
         value={value}
         defaultChecked={checked}
-        className="size-4 accent-accent"
+        className="peer size-[1.125rem] shrink-0"
       />
-      <span className="min-w-0 flex-1 truncate" title={label}>
+      {swatch && (
+        <span
+          aria-hidden
+          className="size-2.5 shrink-0 rounded-[2px]"
+          style={{ background: swatch }}
+        />
+      )}
+      <span
+        className="min-w-0 flex-1 truncate peer-checked:font-bold"
+        title={label}
+      >
         {label}
       </span>
       {count !== undefined && (
-        <span className="text-xs text-muted">{count}</span>
+        <span className="text-sm text-muted tabular-nums">{count}</span>
+      )}
+      {share > 0 && (
+        <span
+          aria-hidden
+          className="absolute bottom-0.5 left-8 h-0.5 rounded-full bg-border-strong/70 peer-checked:bg-accent"
+          style={{ width: `calc((100% - 2.5rem) * ${share.toFixed(3)})` }}
+        />
       )}
     </label>
   );
@@ -72,7 +116,8 @@ function Option({
 
 /**
  * Filters as a GET form: the URL is the state, so results are shareable and work
- * without JS. Counts come from the current search (hidden in the degraded mode).
+ * without JS. Counts come from the current search (hidden in the degraded mode);
+ * options with no courses are left out unless they are selected.
  */
 export function FiltersPanel({
   facets,
@@ -87,6 +132,15 @@ export function FiltersPanel({
     key: 'platform' | 'language' | 'level' | 'institution' | 'category',
     value: string,
   ) => values(params, key).includes(value);
+  const shown = (
+    key: Parameters<typeof selected>[0],
+    value: string,
+    n: number,
+  ) => !showCounts || n > 0 || selected(key, value);
+  const count = (n: number) => (showCounts ? n : undefined);
+  const maxOf = (counts: number[]) =>
+    showCounts ? Math.max(1, ...counts) : undefined;
+
   // sections always; subsections of a section that is selected or has a selected subsection
   const openSections = new Set(
     facets.categories
@@ -96,21 +150,62 @@ export function FiltersPanel({
   const categories = facets.categories.filter(
     (c) =>
       (c.parentSlug === null || openSections.has(c.parentSlug)) &&
-      (c.count > 0 || selected('category', c.slug)),
+      shown('category', c.slug, c.count),
   );
-  const count = (n: number) => (showCounts ? n : undefined);
+  const platforms = facets.platforms.filter((p) =>
+    shown('platform', p.code, p.count),
+  );
+  const languages = facets.languages.filter((l) =>
+    shown('language', l.value, l.count),
+  );
+  const levels = facets.levels.filter((l) => shown('level', l.value, l.count));
+  const institutions = facets.institutions.filter((i) =>
+    shown('institution', i.slug, i.count),
+  );
   const q = first(params, 'q');
   const ratingMin = first(params, 'ratingMin') ?? '';
+  const priceMin = first(params, 'priceMin');
+  const priceMax = first(params, 'priceMax');
+  const any = (key: Parameters<typeof values>[1]) =>
+    values(params, key).length > 0;
 
   return (
     <AutoSubmitForm
       id={FILTERS_FORM_ID}
       action="/courses"
-      className="space-y-4"
+      className="text-[0.9375rem]"
     >
       {q && <input type="hidden" name="q" value={q} />}
+      {resultsView(params) === 'grid' && (
+        <input type="hidden" name="view" value="grid" />
+      )}
 
-      <div className="space-y-1.5">
+      <Group title="Ціна, ₴" open>
+        <div className="flex items-center gap-2 px-1 pt-1 pb-2">
+          <input
+            type="number"
+            name="priceMin"
+            min={0}
+            inputMode="numeric"
+            placeholder="від 0"
+            defaultValue={priceMin}
+            aria-label="Ціна від, гривень"
+            className="h-10 w-full min-w-0 rounded-lg border border-border-strong bg-card px-3 tabular-nums outline-none focus:border-accent"
+          />
+          <span aria-hidden className="text-muted">
+            –
+          </span>
+          <input
+            type="number"
+            name="priceMax"
+            min={0}
+            inputMode="numeric"
+            placeholder={`до ${formatAmount(Math.ceil(facets.priceUah.max))}`}
+            defaultValue={priceMax}
+            aria-label="Ціна до, гривень"
+            className="h-10 w-full min-w-0 rounded-lg border border-border-strong bg-card px-3 tabular-nums outline-none focus:border-accent"
+          />
+        </div>
         <Option
           name="free"
           value="true"
@@ -125,17 +220,47 @@ export function FiltersPanel({
           count={count(facets.certificate)}
           checked={first(params, 'certificate') === 'true'}
         />
-      </div>
+      </Group>
+
+      <Group title="Платформа" open>
+        {platforms.map((p) => (
+          <Option
+            key={p.code}
+            name="platform"
+            value={p.code}
+            label={p.name}
+            count={count(p.count)}
+            max={maxOf(platforms.map((x) => x.count))}
+            checked={selected('platform', p.code)}
+            swatch={platformInk(p.code)}
+          />
+        ))}
+      </Group>
+
+      <Group title="Мова" open>
+        {languages.map((l) => (
+          <Option
+            key={l.value}
+            name="language"
+            value={l.value}
+            label={languageLabel(l.value)}
+            count={count(l.count)}
+            max={maxOf(languages.map((x) => x.count))}
+            checked={selected('language', l.value)}
+          />
+        ))}
+      </Group>
 
       {categories.length > 0 && (
-        <Group title="Тема">
+        <Group title="Тема" open={any('category')}>
           {categories.map((c) => (
-            <div key={c.slug} className={c.parentSlug ? 'pl-5' : undefined}>
+            <div key={c.slug} className={c.parentSlug ? 'pl-6' : undefined}>
               <Option
                 name="category"
                 value={c.slug}
                 label={c.name}
                 count={count(c.count)}
+                max={maxOf(categories.map((x) => x.count))}
                 checked={selected('category', c.slug)}
               />
             </div>
@@ -143,61 +268,37 @@ export function FiltersPanel({
         </Group>
       )}
 
-      <Group title="Платформа">
-        {facets.platforms.map((p) => (
-          <Option
-            key={p.code}
-            name="platform"
-            value={p.code}
-            label={p.name}
-            count={count(p.count)}
-            checked={selected('platform', p.code)}
-          />
-        ))}
-      </Group>
-
-      <Group title="Мова">
-        {facets.languages.map((l) => (
-          <Option
-            key={l.value}
-            name="language"
-            value={l.value}
-            label={languageLabel(l.value)}
-            count={count(l.count)}
-            checked={selected('language', l.value)}
-          />
-        ))}
-      </Group>
-
-      <Group title="Рівень">
-        {facets.levels.map((l) => (
+      <Group title="Рівень" open={any('level')}>
+        {levels.map((l) => (
           <Option
             key={l.value}
             name="level"
             value={l.value}
             label={LEVEL_LABELS[l.value]}
             count={count(l.count)}
+            max={maxOf(levels.map((x) => x.count))}
             checked={selected('level', l.value)}
           />
         ))}
       </Group>
 
-      {facets.institutions.length > 0 && (
-        <Group title="Заклад" scroll>
-          {facets.institutions.map((i) => (
+      {institutions.length > 0 && (
+        <Group title="Заклад" open={any('institution')} scroll>
+          {institutions.map((i) => (
             <Option
               key={i.slug}
               name="institution"
               value={i.slug}
               label={i.name}
               count={count(i.count)}
+              max={maxOf(institutions.map((x) => x.count))}
               checked={selected('institution', i.slug)}
             />
           ))}
         </Group>
       )}
 
-      <Group title="Рейтинг">
+      <Group title="Рейтинг" open={ratingMin !== ''}>
         {RATINGS.map((r) => (
           <Option
             key={r.value}
@@ -210,42 +311,18 @@ export function FiltersPanel({
         ))}
       </Group>
 
-      <Group title="Ціна, ₴">
-        <div className="flex items-center gap-2">
-          <input
-            type="number"
-            name="priceMin"
-            min={0}
-            placeholder="від"
-            defaultValue={first(params, 'priceMin')}
-            aria-label="Ціна від"
-            className="h-9 w-full rounded-lg border border-border bg-card px-2 text-sm"
-          />
-          <span className="text-muted">–</span>
-          <input
-            type="number"
-            name="priceMax"
-            min={0}
-            placeholder={`до ${formatUah(Math.ceil(facets.priceUah.max))}`}
-            defaultValue={first(params, 'priceMax')}
-            aria-label="Ціна до"
-            className="h-9 w-full rounded-lg border border-border bg-card px-2 text-sm"
-          />
-        </div>
-      </Group>
-
-      <div className="flex items-center gap-3 border-t border-border pt-4">
+      <div className="flex items-center gap-4 border-t border-border pt-4">
         <button
           type="submit"
-          className="h-9 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground hover:opacity-90"
+          className="h-11 rounded-lg bg-accent px-5 font-bold text-accent-foreground transition-opacity hover:opacity-90"
         >
           Застосувати
         </button>
         <Link
           href="/courses"
-          className="text-sm text-muted hover:text-foreground"
+          className="text-muted underline hover:text-foreground"
         >
-          Скинути
+          Скинути все
         </Link>
       </div>
     </AutoSubmitForm>

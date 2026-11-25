@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
-import { CourseGrid } from '@/components/course-card';
+import { CourseResults } from '@/components/course-card';
 import { CompareToggle } from '@/components/compare';
 import { CourseCover } from '@/components/course-cover';
 import { CoursePrice } from '@/components/course-price';
@@ -182,14 +182,14 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
           <p className="mt-1 mb-4 text-sm text-muted">
             Та сама назва й викладачі: порівняйте умови та ціну.
           </p>
-          <CourseGrid courses={course.alsoOn} />
+          <CourseResults courses={course.alsoOn} />
         </section>
       )}
 
       {course.similar.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-4 text-xl font-semibold">Схожі курси</h2>
-          <CourseGrid courses={course.similar} />
+          <CourseResults courses={course.similar} />
         </section>
       )}
     </>

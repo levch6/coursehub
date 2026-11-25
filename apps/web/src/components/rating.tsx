@@ -1,4 +1,5 @@
 import { formatCount, formatRating } from '@/lib/format';
+import { StarIcon } from './icons';
 
 export function Rating({
   rating,
@@ -8,16 +9,17 @@ export function Rating({
   count: number | null;
 }) {
   if (rating === null) {
-    return <span className="text-xs text-muted">Без оцінок</span>;
+    return <span className="text-sm text-muted">Без оцінок</span>;
   }
   return (
     <span className="inline-flex items-center gap-1 text-sm">
-      <span aria-hidden className="text-warning">
-        ★
-      </span>
-      <span className="font-medium">{formatRating(rating)}</span>
+      <StarIcon size={15} className="text-warning" />
+      <span className="font-bold">{formatRating(rating)}</span>
       {count !== null && (
-        <span className="text-muted">({formatCount(count)})</span>
+        <span className="text-muted">
+          ({formatCount(count)}
+          <span className="sr-only"> оцінок</span>)
+        </span>
       )}
     </span>
   );

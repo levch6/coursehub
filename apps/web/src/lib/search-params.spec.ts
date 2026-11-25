@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { catalogHref, catalogQuery, values } from './search-params';
+import {
+  catalogHref,
+  catalogHrefWithout,
+  catalogQuery,
+  resultsView,
+  values,
+} from './search-params';
 
 describe('catalog search params', () => {
   it('keeps what the API accepts and drops the rest', () => {
@@ -28,5 +34,21 @@ describe('catalog search params', () => {
       '/courses?q=sql&sort=rating',
     );
     expect(catalogHref({}, {})).toBe('/courses');
+  });
+
+  it('keeps the grid view in links but never sends it to the API', () => {
+    const params = { q: 'sql', view: 'grid' };
+    expect(resultsView(params)).toBe('grid');
+    expect(resultsView({ view: 'tiles' })).toBe('list');
+    expect(catalogQuery(params).toString()).toBe('q=sql');
+    expect(catalogHref(params)).toBe('/courses?q=sql&view=grid');
+    expect(catalogHref(params, {}, 'list')).toBe('/courses?q=sql');
+  });
+
+  it('removes one value of a multi-select and resets the page', () => {
+    const params = { platform: ['udemy', 'edx'], page: '4' };
+    expect(catalogHrefWithout(params, 'platform', 'udemy')).toBe(
+      '/courses?platform=edx',
+    );
   });
 });

@@ -1,75 +1,64 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Arsenal } from 'next/font/google';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { CompareBar } from '@/components/compare';
-import { UserMenu } from '@/components/user-menu';
+import { SiteHeader } from '@/components/site-header';
 import './globals.css';
 
-const inter = Inter({
-  variable: '--font-inter',
+// a Ukrainian typeface (Andrij Shevchenko, 2011) with full Cyrillic
+const arsenal = Arsenal({
+  variable: '--font-arsenal',
+  weight: ['400', '700'],
   subsets: ['latin', 'cyrillic'],
 });
 
+const PLATFORMS =
+  'Coursera, Udemy, edX, Prometheus, EdEra, Projector і Дія.Освіта';
+
 export const metadata: Metadata = {
   title: {
-    default: 'CourseHub: усі онлайн-курси в одному місці',
+    default: 'CourseHub: ціни на онлайн-курси в гривнях',
     template: '%s | CourseHub',
   },
-  description:
-    'Курси з Coursera, Udemy, edX, Prometheus та EdEra в одному каталозі: пошук, фільтри, порівняння й ціни в гривнях.',
+  description: `Курси з ${PLATFORMS} в одному каталозі: пошук, фільтри, порівняння, ціни в гривнях за курсом НБУ та лист, коли курс подешевшає.`,
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="uk" className={`${inter.variable} h-full antialiased`}>
+    <html lang="uk" className={`${arsenal.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <header className="border-b border-border bg-card">
-          {/* on a phone the navigation moves to a second row */}
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:h-14 sm:flex-nowrap sm:py-0">
-            <Link href="/" className="text-lg font-bold tracking-tight">
-              Course<span className="text-accent">Hub</span>
-            </Link>
-            <nav
-              aria-label="Основна навігація"
-              className="order-last flex w-full gap-4 text-sm sm:order-none sm:w-auto"
-            >
-              <Link
-                href="/courses"
-                className="text-muted hover:text-foreground"
-              >
-                Каталог
-              </Link>
-              <Link
-                href="/categories"
-                className="text-muted hover:text-foreground"
-              >
-                Теми
-              </Link>
-              <Link
-                href="/compare"
-                className="text-muted hover:text-foreground"
-              >
-                Порівняння
-              </Link>
-            </nav>
-            <div className="ml-auto">
-              <Suspense fallback={null}>
-                <UserMenu />
-              </Suspense>
-            </div>
-          </div>
-        </header>
+        <SiteHeader />
         <div className="flex-1">{children}</div>
         {/* reads the pathname: a dynamic API, so it streams in its own boundary */}
         <Suspense fallback={null}>
           <CompareBar />
         </Suspense>
-        <footer className="border-t border-border py-6 text-sm text-muted">
-          <div className="mx-auto max-w-7xl px-4">
-            CourseHub збирає курси з Coursera, Udemy, edX, Prometheus, EdEra,
-            Projector і Дія.Освіти. Ми не продаємо курси: кнопка «Перейти до
-            курсу» веде на сайт платформи.
+        <footer className="mt-16 border-t border-border bg-card text-sm text-muted">
+          <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-[1.4fr_1fr_auto]">
+            <p className="max-w-prose">
+              CourseHub збирає курси з {PLATFORMS}. Ми нічого не продаємо:
+              кнопка «Перейти до курсу» веде на сайт платформи.
+            </p>
+            <p className="max-w-prose">
+              Ціни перераховуємо в гривні за курсом НБУ на день оновлення.
+              Каталог оновлюється щоночі; нова точка в історії ціни зʼявляється,
+              коли платформа змінює ціну.
+            </p>
+            <nav
+              aria-label="Нижня навігація"
+              className="flex gap-4 sm:flex-col sm:gap-1.5"
+            >
+              <Link href="/courses" className="hover:text-foreground">
+                Каталог
+              </Link>
+              <Link href="/categories" className="hover:text-foreground">
+                Теми
+              </Link>
+              <Link href="/compare" className="hover:text-foreground">
+                Порівняння
+              </Link>
+            </nav>
           </div>
         </footer>
       </body>

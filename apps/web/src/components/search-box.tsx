@@ -4,7 +4,8 @@ import type { SearchSuggestions } from '@coursehub/contracts';
 import Form from 'next/form';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { PLATFORM_COLORS, pluralUk } from '@/lib/format';
+import { platformInk, pluralUk } from '@/lib/format';
+import { SearchIcon } from './icons';
 
 const EMPTY: SearchSuggestions = {
   courses: [],
@@ -17,14 +18,16 @@ const MIN_LENGTH = 2;
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="py-1">
-      <div className="px-2 pb-1 text-xs font-medium text-muted">{title}</div>
+      <div className="px-2 pb-1 text-xs font-bold tracking-wider text-muted uppercase">
+        {title}
+      </div>
       {children}
     </div>
   );
 }
 
 const itemClass =
-  'flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-accent-soft focus:bg-accent-soft focus:outline-none';
+  'flex min-h-10 items-center justify-between gap-3 rounded-md px-2 py-1.5 hover:bg-accent-soft focus:bg-accent-soft focus:outline-none';
 
 /**
  * GET search into the catalog with suggestions as you type: courses,
@@ -77,7 +80,7 @@ export function SearchBox({
     shown.courses.length + shown.institutions.length + shown.platforms.length;
   const hasSuggestions = suggestionCount > 0;
   const close = () => setOpen(false);
-  const height = size === 'lg' ? 'h-12 text-base' : 'h-9 text-sm';
+  const height = size === 'lg' ? 'h-14 text-lg' : 'h-12';
 
   return (
     <div
@@ -91,24 +94,30 @@ export function SearchBox({
         className="flex w-full gap-2"
         onSubmit={close}
       >
-        <input
-          type="search"
-          name="q"
-          value={q}
-          onChange={(event) => {
-            setQ(event.target.value);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          autoComplete="off"
-          placeholder="Python, дизайн, Coursera, КПІ…"
-          aria-label="Пошук курсів"
-          aria-describedby={statusId}
-          className={`${height} min-w-0 flex-1 rounded-lg border border-border bg-card px-3 outline-none focus:border-accent`}
-        />
+        <div className="relative min-w-0 flex-1">
+          <SearchIcon
+            size={size === 'lg' ? 22 : 20}
+            className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
+          />
+          <input
+            type="search"
+            name="q"
+            value={q}
+            onChange={(event) => {
+              setQ(event.target.value);
+              setOpen(true);
+            }}
+            onFocus={() => setOpen(true)}
+            autoComplete="off"
+            placeholder="Python, дизайн, Coursera, КПІ…"
+            aria-label="Пошук курсів"
+            aria-describedby={statusId}
+            className={`${height} w-full rounded-lg border-[1.5px] border-border-strong bg-card pr-3 ${size === 'lg' ? 'pl-12' : 'pl-11'} shadow-[0_1px_2px_rgb(0_0_0/0.04)] outline-none transition-colors focus:border-accent`}
+          />
+        </div>
         <button
           type="submit"
-          className={`${height} rounded-lg bg-accent px-4 font-medium text-accent-foreground hover:opacity-90`}
+          className={`${height} rounded-lg bg-accent px-5 font-bold text-accent-foreground transition-opacity hover:opacity-90 ${size === 'lg' ? 'sm:px-7' : ''}`}
         >
           Знайти
         </button>
@@ -124,7 +133,7 @@ export function SearchBox({
         <div
           aria-label="Підказки"
           role="region"
-          className="absolute top-full right-0 left-0 z-20 mt-1 max-h-96 overflow-y-auto rounded-lg border border-border bg-card p-1 text-left shadow-lg"
+          className="absolute top-full right-0 left-0 z-20 mt-1.5 max-h-96 overflow-y-auto rounded-xl border border-border bg-card p-1.5 text-left shadow-[0_12px_32px_-12px_rgb(0_0_0/0.35)]"
         >
           {shown.courses.length > 0 && (
             <Section title="Курси">
@@ -136,13 +145,13 @@ export function SearchBox({
                   className={itemClass}
                 >
                   <span className="min-w-0 truncate">{course.title}</span>
-                  <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted">
+                  <span
+                    className="flex shrink-0 items-center gap-1.5 text-sm font-bold"
+                    style={{ color: platformInk(course.platform.code) }}
+                  >
                     <span
                       aria-hidden
-                      className="size-2 rounded-full"
-                      style={{
-                        background: PLATFORM_COLORS[course.platform.code],
-                      }}
+                      className="size-2 rounded-[2px] bg-current"
                     />
                     {course.platform.name}
                   </span>
@@ -160,7 +169,7 @@ export function SearchBox({
                   className={itemClass}
                 >
                   <span className="min-w-0 truncate">{institution.name}</span>
-                  <span className="shrink-0 text-xs text-muted">
+                  <span className="shrink-0 text-sm text-muted tabular-nums">
                     {institution.count}
                   </span>
                 </Link>

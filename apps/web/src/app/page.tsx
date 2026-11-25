@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { CourseGrid, CourseGridSkeleton } from '@/components/course-card';
+import { CourseResults, CourseResultsSkeleton } from '@/components/course-card';
 import { SearchBox } from '@/components/search-box';
 import { getCategories, getCourses, getFilters } from '@/lib/api';
-import { coursesCount, PLATFORM_COLORS } from '@/lib/format';
+import { coursesCount, platformInk } from '@/lib/format';
 
 const COLLECTIONS = [
   {
@@ -49,7 +49,7 @@ export default function Home() {
               Усі →
             </Link>
           </div>
-          <Suspense fallback={<CourseGridSkeleton count={3} />}>
+          <Suspense fallback={<CourseResultsSkeleton count={3} />}>
             <Collection query={collection.query} />
           </Suspense>
         </section>
@@ -77,7 +77,7 @@ async function Platforms() {
               <span
                 aria-hidden
                 className="size-2.5 rounded-full"
-                style={{ background: PLATFORM_COLORS[p.code] }}
+                style={{ background: platformInk(p.code) }}
               />
               {p.name}
             </div>
@@ -124,5 +124,5 @@ async function Topics() {
 
 async function Collection({ query }: { query: string }) {
   const { items } = await getCourses(`${query}&pageSize=3`);
-  return <CourseGrid courses={items} />;
+  return <CourseResults courses={items} />;
 }

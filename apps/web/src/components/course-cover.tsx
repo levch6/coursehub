@@ -1,7 +1,7 @@
 import type { PlatformRef } from '@coursehub/contracts';
 import Image from 'next/image';
 import { isKnownCover } from '@/lib/covers';
-import { PLATFORM_COLORS } from '@/lib/format';
+import { platformInk } from '@/lib/format';
 
 /**
  * The course's cover from its platform, resized, converted and cached by our
@@ -22,12 +22,12 @@ export function CourseCover({
   preload?: boolean;
   className?: string;
 }) {
-  const color = PLATFORM_COLORS[platform.code] ?? 'var(--color-muted)';
+  const color = platformInk(platform.code);
   const known = src !== null && isKnownCover(src);
   return (
     <div
       className={`relative grid aspect-video place-items-center overflow-hidden ${className}`}
-      style={{ background: `color-mix(in oklab, ${color} 14%, transparent)` }}
+      style={{ background: `color-mix(in oklab, ${color} 12%, var(--card))` }}
     >
       {known ? (
         <Image
@@ -39,7 +39,7 @@ export function CourseCover({
           className="object-cover"
         />
       ) : (
-        <span aria-hidden className="text-sm font-medium text-muted">
+        <span aria-hidden className="text-sm font-bold" style={{ color }}>
           {platform.name}
         </span>
       )}

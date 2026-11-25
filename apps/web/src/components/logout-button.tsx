@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/client-api';
 
-export function LogoutButton() {
+export function LogoutButton({ className }: { className?: string }) {
   const router = useRouter();
   return (
     <button
@@ -13,7 +13,7 @@ export function LogoutButton() {
         router.push('/');
         router.refresh();
       }}
-      className="text-muted hover:text-foreground"
+      className={className}
     >
       Вийти
     </button>

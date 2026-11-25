@@ -48,6 +48,9 @@ const languageNames = new Intl.DisplayNames(['uk'], { type: 'language' });
 export const formatUah = (amount: number) =>
   `${uah.format(Math.round(amount))} ₴`;
 
+/** The number alone, for layouts that set the hryvnia sign apart. */
+export const formatAmount = (amount: number) => uah.format(Math.round(amount));
+
 export const formatCount = (count: number) => compact.format(count);
 
 export const formatRating = (rating: number) => oneDecimal.format(rating);
@@ -102,7 +105,7 @@ export const LEVEL_LABELS: Record<CourseLevel, string> = {
 export const ACCESS_LABELS: Record<AccessType, string> = {
   free: 'Безкоштовно',
   free_audit: 'Безкоштовно, сертифікат платний',
-  paid: 'Разова оплата',
+  paid: 'Оплата за курс',
   subscription: 'За підпискою',
 };
 
@@ -115,16 +118,12 @@ export const SORT_LABELS: Record<CourseSort, string> = {
   newest: 'Нові',
 };
 
-/** Brand-ish colors for platform markers. */
-export const PLATFORM_COLORS: Record<string, string> = {
-  coursera: '#0056d2',
-  udemy: '#a435f0',
-  edx: '#d23228',
-  prometheus: '#f05a28',
-  edera: '#16a34a',
-  projector: '#0f766e',
-  diia: '#0ea5e9',
-};
+/**
+ * The platform's engraved ink (a CSS variable per platform, lifted for the dark theme);
+ * a platform added later falls back to the muted ink until it gets its own.
+ */
+export const platformInk = (code: string) =>
+  `var(--platform-${code}, var(--muted))`;
 
 export const FREQUENCY_LABELS: Record<NotificationFrequency, string> = {
   instant: 'Одразу, щойно ціна знизиться',

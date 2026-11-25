@@ -75,13 +75,13 @@ export function SortSelect({
 }) {
   return (
     <label className="flex items-center gap-2 text-sm">
-      <span className="text-muted">Сортування</span>
+      <span className="sr-only text-muted sm:not-sr-only">Сортування</span>
       <select
         name="sort"
         form={form}
         defaultValue={value}
         onChange={(event) => event.currentTarget.form?.requestSubmit()}
-        className="h-9 rounded-lg border border-border bg-card px-2"
+        className="h-10 rounded-lg border border-border-strong bg-card px-3 font-bold outline-none focus:border-accent"
       >
         {COURSE_SORTS.filter(
           (sort) => withRelevance || sort !== 'relevance',

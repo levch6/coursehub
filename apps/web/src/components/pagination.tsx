@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { catalogHref, type SearchParams } from '@/lib/search-params';
+import { ArrowLeftIcon, ArrowRightIcon } from './icons';
 
 /** Page numbers around the current one, with gaps: 1 … 4 5 [6] 7 8 … 12. */
 function pages(current: number, last: number): Array<number | 'gap'> {
@@ -30,16 +31,17 @@ export function Pagination({
   const href = (n: number) =>
     catalogHref(params, { page: n > 1 ? String(n) : undefined });
   const cell =
-    'flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-sm';
+    'flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-3 tabular-nums transition-colors duration-150';
 
   return (
     <nav
       aria-label="Сторінки"
-      className="mt-8 flex flex-wrap items-center gap-1"
+      className="mt-8 flex flex-wrap items-center justify-center gap-1"
     >
       {page > 1 && (
         <Link href={href(page - 1)} className={`${cell} hover:bg-card`}>
-          ← Назад
+          <ArrowLeftIcon size={18} />
+          Назад
         </Link>
       )}
       {pages(page, last).map((n, i) =>
@@ -52,7 +54,7 @@ export function Pagination({
             key={n}
             href={href(n)}
             aria-current={n === page ? 'page' : undefined}
-            className={`${cell} ${n === page ? 'bg-accent text-accent-foreground' : 'hover:bg-card'}`}
+            className={`${cell} ${n === page ? 'bg-accent font-bold text-accent-foreground' : 'hover:bg-card'}`}
           >
             {n}
           </Link>
@@ -60,7 +62,8 @@ export function Pagination({
       )}
       {page < last && (
         <Link href={href(page + 1)} className={`${cell} hover:bg-card`}>
-          Далі →
+          Далі
+          <ArrowRightIcon size={18} />
         </Link>
       )}
     </nav>
