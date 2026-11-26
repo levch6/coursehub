@@ -15,11 +15,11 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
   const query = params.toString() ? `?${params}` : '';
 
   return (
-    <div className="note-frame mx-auto w-full max-w-md bg-card p-6 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.35)] sm:p-8">
-      <h1 className="text-[1.75rem] font-bold tracking-tight">
+    <div className="mx-auto w-full max-w-md rounded-2xl border border-line-2 bg-surface p-6 shadow-[0_30px_60px_-30px_var(--shadow-deep)] sm:p-8">
+      <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.035em]">
         {mode === 'login' ? t.login : t.register}
       </h1>
-      <p className="mt-1 mb-6 text-muted">{t.lead}</p>
+      <p className="mt-2 mb-6 text-muted">{t.lead}</p>
       <AuthForm
         mode={mode}
         onModeChange={(m) =>

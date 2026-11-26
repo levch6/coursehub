@@ -9,7 +9,7 @@ import { api } from '@/lib/client-api';
 export type AuthMode = 'login' | 'register';
 
 const input =
-  'h-12 w-full rounded-lg border border-border-strong bg-card px-3 transition-colors focus:border-accent';
+  'h-11 w-full rounded-xl border border-line-2 bg-surface px-3.5 transition-[border-color,box-shadow] focus:border-line-3 focus:shadow-[0_0_0_4px_var(--glow)]';
 
 /** Login or registration; the session arrives as httpOnly cookies set by the API. */
 export function AuthForm({
@@ -51,7 +51,7 @@ export function AuthForm({
     <form onSubmit={submit} className="space-y-3">
       {register && (
         <label className="block text-sm">
-          <span className="mb-1.5 block font-bold">{t.name}</span>
+          <span className="mb-1.5 block font-medium">{t.name}</span>
           <input
             name="fullName"
             autoComplete="name"
@@ -61,7 +61,7 @@ export function AuthForm({
         </label>
       )}
       <label className="block text-sm">
-        <span className="mb-1.5 block font-bold">{t.email}</span>
+        <span className="mb-1.5 block font-medium">{t.email}</span>
         <input
           name="email"
           type="email"
@@ -71,7 +71,7 @@ export function AuthForm({
         />
       </label>
       <label className="block text-sm">
-        <span className="mb-1.5 block font-bold">{t.password}</span>
+        <span className="mb-1.5 block font-medium">{t.password}</span>
         <input
           name="password"
           type="password"
@@ -88,14 +88,14 @@ export function AuthForm({
         )}
       </label>
       <label className="flex items-center gap-2 text-sm">
-        <input name="remember" type="checkbox" className="size-[1.125rem]" />
+        <input name="remember" type="checkbox" className="box" />
         {t.remember}
       </label>
 
       {error && (
         <p
           role="alert"
-          className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-danger"
+          className="rounded-xl border border-danger/40 px-3.5 py-2.5 text-danger"
         >
           {error}
         </p>
@@ -104,7 +104,7 @@ export function AuthForm({
       <button
         type="submit"
         disabled={pending}
-        className="h-12 w-full rounded-lg bg-accent font-bold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="h-11 w-full rounded-xl bg-foreground font-medium text-background transition-colors hover:bg-primary-hover disabled:opacity-60"
       >
         {pending ? t.wait : register ? t.submitRegister : t.submitLogin}
       </button>
@@ -114,7 +114,7 @@ export function AuthForm({
           <button
             type="button"
             onClick={() => onModeChange?.('login')}
-            className="text-accent underline underline-offset-4"
+            className="text-foreground underline underline-offset-4"
           >
             {t.haveAccount}
           </button>
@@ -123,7 +123,7 @@ export function AuthForm({
             <button
               type="button"
               onClick={() => onModeChange?.('register')}
-              className="text-accent underline underline-offset-4"
+              className="text-foreground underline underline-offset-4"
             >
               {t.submitRegister}
             </button>

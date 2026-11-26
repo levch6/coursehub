@@ -7,14 +7,16 @@ import { useLocalePath, useMessages } from '@/i18n/client';
 import { api } from '@/lib/client-api';
 
 const input =
-  'h-12 w-full rounded-lg border border-border-strong bg-card px-3 transition-colors focus:border-accent';
+  'h-11 w-full rounded-xl border border-line-2 bg-surface px-3.5 transition-[border-color,box-shadow] focus:border-line-3 focus:shadow-[0_0_0_4px_var(--glow)]';
 const button =
-  'h-12 w-full rounded-lg bg-accent font-bold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60';
+  'h-11 w-full rounded-xl bg-foreground font-medium text-background transition-colors hover:bg-primary-hover disabled:opacity-60';
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="note-frame mx-auto w-full max-w-md bg-card p-6 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.35)] sm:p-8">
-      <h1 className="mb-5 text-[1.75rem] font-bold tracking-tight">{title}</h1>
+    <div className="mx-auto w-full max-w-md rounded-2xl border border-line-2 bg-surface p-6 shadow-[0_30px_60px_-30px_var(--shadow-deep)] sm:p-8">
+      <h1 className="mb-5 text-[1.75rem] leading-tight font-semibold tracking-[-0.035em]">
+        {title}
+      </h1>
       {children}
     </div>
   );
@@ -30,7 +32,7 @@ function Message({
   return (
     <p
       role={kind === 'error' ? 'alert' : 'status'}
-      className={`rounded-lg px-3 py-2 text-sm ${kind === 'ok' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}
+      className={`rounded-xl border px-3.5 py-2.5 text-sm ${kind === 'ok' ? 'border-line-2 text-foreground' : 'border-danger/40 text-danger'}`}
     >
       {children}
     </p>
@@ -66,7 +68,7 @@ export function ForgotPasswordForm() {
       ) : (
         <form onSubmit={submit} className="space-y-3">
           <label className="block text-sm">
-            <span className="mb-1.5 block font-bold">{t.accountEmail}</span>
+            <span className="mb-1.5 block font-medium">{t.accountEmail}</span>
             <input
               name="email"
               type="email"
@@ -134,7 +136,7 @@ export function ResetPasswordForm() {
       ) : (
         <form onSubmit={submit} className="space-y-3">
           <label className="block text-sm">
-            <span className="mb-1.5 block font-bold">{t.newPassword}</span>
+            <span className="mb-1.5 block font-medium">{t.newPassword}</span>
             <input
               name="password"
               type="password"
@@ -146,7 +148,7 @@ export function ResetPasswordForm() {
             />
           </label>
           <label className="block text-sm">
-            <span className="mb-1.5 block font-bold">{t.again}</span>
+            <span className="mb-1.5 block font-medium">{t.again}</span>
             <input
               name="confirm"
               type="password"
@@ -196,7 +198,7 @@ export function ChangePasswordForm() {
   return (
     <form onSubmit={submit} className="space-y-3">
       <label className="block text-sm">
-        <span className="mb-1.5 block font-bold">{t.current}</span>
+        <span className="mb-1.5 block font-medium">{t.current}</span>
         <input
           name="currentPassword"
           type="password"
@@ -206,7 +208,7 @@ export function ChangePasswordForm() {
         />
       </label>
       <label className="block text-sm">
-        <span className="mb-1.5 block font-bold">{t.newPassword}</span>
+        <span className="mb-1.5 block font-medium">{t.newPassword}</span>
         <input
           name="newPassword"
           type="password"

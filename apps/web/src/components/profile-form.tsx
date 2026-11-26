@@ -17,7 +17,7 @@ const LETTER_LANGUAGES = [
 ] as const;
 
 const input =
-  'h-12 w-full rounded-lg border border-border-strong bg-card px-3 transition-colors focus:border-accent';
+  'h-11 w-full rounded-xl border border-line-2 bg-surface px-3.5 transition-[border-color,box-shadow] focus:border-line-3 focus:shadow-[0_0_0_4px_var(--glow)]';
 
 export function ProfileForm({ user }: { user: UserProfile }) {
   const router = useRouter();
@@ -49,11 +49,11 @@ export function ProfileForm({ user }: { user: UserProfile }) {
   return (
     <form onSubmit={submit} className="space-y-4">
       <label className="block text-sm">
-        <span className="mb-1.5 block font-bold">{t.email}</span>
-        <input value={user.email} disabled className={`${input} opacity-70`} />
+        <span className="mb-1.5 block font-medium">{t.email}</span>
+        <input value={user.email} disabled className={`${input} text-muted`} />
       </label>
       <label className="block text-sm">
-        <span className="mb-1.5 block font-bold">{t.name}</span>
+        <span className="mb-1.5 block font-medium">{t.name}</span>
         <input
           name="fullName"
           defaultValue={user.fullName ?? ''}
@@ -63,7 +63,7 @@ export function ProfileForm({ user }: { user: UserProfile }) {
         />
       </label>
       <fieldset className="text-sm">
-        <legend className="mb-2 text-muted">{t.letters}</legend>
+        <legend className="mb-2.5 font-medium">{t.letters}</legend>
         <div className="space-y-1.5">
           {NOTIFICATION_FREQUENCIES.map((frequency) => (
             <label key={frequency} className="flex items-center gap-2">
@@ -72,7 +72,7 @@ export function ProfileForm({ user }: { user: UserProfile }) {
                 name="notifFrequency"
                 value={frequency}
                 defaultChecked={user.notifFrequency === frequency}
-                className="size-[1.125rem]"
+                className="box"
               />
               {messages.frequencies[frequency]}
             </label>
@@ -80,7 +80,7 @@ export function ProfileForm({ user }: { user: UserProfile }) {
         </div>
       </fieldset>
       <fieldset className="text-sm">
-        <legend className="mb-2 text-muted">{t.letterLanguage}</legend>
+        <legend className="mb-2.5 font-medium">{t.letterLanguage}</legend>
         <div className="flex gap-5">
           {LETTER_LANGUAGES.map(({ value, label }) => (
             <label key={value} lang={value} className="flex items-center gap-2">
@@ -89,7 +89,7 @@ export function ProfileForm({ user }: { user: UserProfile }) {
                 name="locale"
                 value={value}
                 defaultChecked={user.locale === value}
-                className="size-[1.125rem]"
+                className="box"
               />
               {label}
             </label>
@@ -100,12 +100,12 @@ export function ProfileForm({ user }: { user: UserProfile }) {
         <button
           type="submit"
           disabled={pending}
-          className="h-12 rounded-lg bg-accent px-6 font-bold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="h-11 rounded-xl bg-foreground px-5 font-medium text-background transition-colors hover:bg-primary-hover disabled:opacity-60"
         >
           {t.save}
         </button>
         {status && (
-          <span role="status" className="text-sm text-muted">
+          <span role="status" className="text-sm text-dim">
             {status}
           </span>
         )}

@@ -15,13 +15,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ProfilePage() {
   const locale = await getLocale();
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="text-2xl font-bold tracking-tight">
+    <main className="mx-auto max-w-2xl px-4 pt-10 pb-8 sm:px-6">
+      <h1 className="text-[2rem] leading-tight font-semibold tracking-[-0.04em]">
         {messages[locale].profile.title}
       </h1>
       <Suspense
         fallback={
-          <div className="mt-6 h-80 animate-pulse rounded-[4px] bg-card" />
+          <div className="mt-8 h-80 animate-pulse rounded-2xl bg-surface-2" />
         }
       >
         <Profile locale={locale} />
@@ -35,12 +35,12 @@ async function Profile({ locale }: { locale: Locale }) {
   const link = (path: string) => localePath(locale, path);
   if (!user) redirect(`${link('/login')}?next=${link('/profile')}`);
   return (
-    <div className="mt-6 space-y-6">
-      <section className="note-frame bg-card p-6">
+    <div className="mt-8 space-y-6">
+      <section className="rounded-2xl border border-line bg-surface p-6">
         <ProfileForm user={user} />
       </section>
-      <section className="note-frame bg-card p-6">
-        <h2 className="mb-4 font-bold">
+      <section className="rounded-2xl border border-line bg-surface p-6">
+        <h2 className="mb-4 text-lg font-semibold tracking-[-0.015em]">
           {messages[locale].profile.changePassword}
         </h2>
         <ChangePasswordForm />

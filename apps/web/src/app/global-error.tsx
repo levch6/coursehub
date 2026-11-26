@@ -6,6 +6,23 @@ import { useEffect } from 'react';
  * An error in the root layout itself: this page replaces the whole document,
  * without the app's styles, so it carries its own.
  */
+const TEXT = {
+  uk: {
+    title: 'Помилка | CourseHub',
+    heading: 'Щось пішло не так',
+    lead: 'Сторінку не вдалося відкрити. Спробуйте ще раз за хвилину.',
+    retry: 'Спробувати ще раз',
+    code: 'Код помилки:',
+  },
+  en: {
+    title: 'Error | CourseHub',
+    heading: 'Something went wrong',
+    lead: 'The page could not be opened. Try again in a minute.',
+    retry: 'Try again',
+    code: 'Error code:',
+  },
+};
+
 export default function GlobalError({
   error,
   retry,
@@ -20,8 +37,12 @@ export default function GlobalError({
   const digest =
     error instanceof Error && 'digest' in error ? String(error.digest) : null;
 
+  // the root layout (and its dictionaries) failed: the language comes from the address
+  const en =
+    typeof window !== 'undefined' && window.location.pathname.startsWith('/en');
+  const t = en ? TEXT.en : TEXT.uk;
   return (
-    <html lang="uk">
+    <html lang={en ? 'en' : 'uk'}>
       <body
         style={{
           margin: 0,
@@ -29,16 +50,16 @@ export default function GlobalError({
           display: 'grid',
           placeItems: 'center',
           fontFamily: 'system-ui, sans-serif',
-          background: '#f6f6f8',
-          color: '#18181b',
+          background: '#fff',
+          color: '#0a0a0a',
         }}
       >
-        <title>Помилка | CourseHub</title>
+        <title>{t.title}</title>
         <main style={{ maxWidth: 480, padding: 16, textAlign: 'center' }}>
-          <h1 style={{ fontSize: 24 }}>Щось пішло не так</h1>
-          <p style={{ color: '#6b6b76' }}>
-            Сторінку не вдалося відкрити. Спробуйте ще раз за хвилину.
-          </p>
+          <h1 style={{ fontSize: 28, letterSpacing: '-0.03em' }}>
+            {t.heading}
+          </h1>
+          <p style={{ color: '#545454' }}>{t.lead}</p>
           <button
             type="button"
             onClick={() => retry()}
@@ -47,18 +68,25 @@ export default function GlobalError({
               height: 40,
               padding: '0 20px',
               border: 0,
-              borderRadius: 8,
-              background: '#4f46e5',
+              borderRadius: 10,
+              background: '#0a0a0a',
               color: '#fff',
               fontSize: 16,
               cursor: 'pointer',
             }}
           >
-            Спробувати ще раз
+            {t.retry}
           </button>
           {digest && (
-            <p style={{ marginTop: 16, fontSize: 12, color: '#6b6b76' }}>
-              Код помилки: {digest}
+            <p
+              style={{
+                marginTop: 16,
+                fontSize: 12,
+                color: '#666',
+                fontFamily: 'ui-monospace, monospace',
+              }}
+            >
+              {t.code} {digest}
             </p>
           )}
         </main>

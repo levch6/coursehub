@@ -18,9 +18,11 @@ export default async function CategoriesPage() {
   const locale = await getLocale();
   const t = messages[locale].categories;
   return (
-    <main className="mx-auto max-w-7xl px-4 pt-8 pb-4">
-      <h1 className="text-[2rem] font-bold tracking-tight">{t.title}</h1>
-      <p className="mt-1 max-w-prose text-muted">{t.lead}</p>
+    <main className="mx-auto max-w-7xl px-4 pt-10 pb-4 sm:px-6">
+      <h1 className="text-[2rem] leading-tight font-semibold tracking-[-0.04em] sm:text-[2.75rem]">
+        {t.title}
+      </h1>
+      <p className="mt-3 max-w-prose text-muted">{t.lead}</p>
       <Tree locale={locale} />
     </main>
   );
@@ -31,35 +33,35 @@ async function Tree({ locale }: { locale: Locale }) {
   const catalog = localePath(locale, '/courses');
   const sections = (await getCategories()).filter((c) => c.count > 0);
   return (
-    <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {sections.map((section) => {
         const children = section.children.filter((c) => c.count > 0);
         return (
           <li
             key={section.slug}
-            className="rounded-[4px] border border-border-strong bg-card p-5"
+            className="rounded-2xl border border-line bg-surface p-5"
           >
-            <h2 className="text-lg leading-snug font-bold">
+            <h2 className="text-lg leading-snug font-semibold tracking-[-0.015em]">
               <Link
                 href={`${catalog}?category=${section.slug}`}
-                className="hover:underline"
+                className="underline-offset-4 hover:underline"
               >
                 {name(section)}
               </Link>
             </h2>
-            <p className="text-muted">
+            <p className="mt-0.5 font-mono text-[0.8125rem] text-dim">
               {formatter(locale).courses(section.count)}
             </p>
             {children.length > 0 && (
-              <ul className="mt-3 divide-y divide-border border-t border-border">
+              <ul className="mt-4 divide-y divide-line border-t border-line">
                 {children.map((child) => (
                   <li key={child.slug}>
                     <Link
                       href={`${catalog}?category=${child.slug}`}
-                      className="flex min-h-10 items-center justify-between gap-3 py-1.5 hover:underline"
+                      className="flex min-h-10 items-center justify-between gap-3 py-1.5 text-muted transition-colors hover:text-foreground"
                     >
                       {name(child)}
-                      <span className="text-sm text-muted tabular-nums">
+                      <span className="font-mono text-xs text-dim tabular-nums">
                         {child.count}
                       </span>
                     </Link>

@@ -41,11 +41,11 @@ export function AuthDialog({
       ref={dialog}
       onClose={onClose}
       onClick={(event) => event.target === dialog.current && onClose()}
-      className="m-auto w-full max-w-md rounded-xl border border-border bg-card p-6 text-foreground shadow-[0_24px_60px_-20px_rgb(0_0_0/0.5)] backdrop:bg-black/45 sm:p-8"
+      className="m-auto w-full max-w-md rounded-2xl border border-line-2 bg-surface p-6 text-foreground shadow-[0_40px_80px_-30px_var(--shadow-deep)] backdrop:bg-black/55 backdrop:backdrop-blur-sm sm:p-8"
     >
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">
+          <h2 className="text-2xl leading-tight font-semibold tracking-[-0.03em]">
             {mode === 'login' ? t.login : t.register}
           </h2>
           <p className="mt-1 text-muted">{reason}</p>
@@ -54,7 +54,7 @@ export function AuthDialog({
           type="button"
           onClick={onClose}
           aria-label={t.close}
-          className="-mt-1 -mr-2 grid size-11 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:text-foreground"
+          className="-mt-1 -mr-2 grid size-10 shrink-0 place-items-center rounded-lg text-dim transition-colors hover:bg-surface-2 hover:text-foreground"
         >
           <CloseIcon size={22} />
         </button>
