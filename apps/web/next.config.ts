@@ -17,11 +17,12 @@ const nextConfig: NextConfig = {
     },
   },
   // course covers are fetched from the platforms' CDNs, resized and served as WebP by
-  // our server; the cache is on tmpfs, so it is bounded and covers rarely change
+  // our server; the cache is on a tmpfs of 160 MB in the container's memory
+  // (compose.prod.yaml), the least recently used covers go first past this size
   images: {
     remotePatterns: COVER_SOURCES.map((source) => new URL(source)),
     minimumCacheTTL: 7 * 24 * 60 * 60,
-    maximumDiskCacheSize: 200_000_000,
+    maximumDiskCacheSize: 120_000_000,
   },
   // the browser calls the API on the same origin (search suggestions); in production
   // the reverse proxy routes /api to the API before it reaches Next.js

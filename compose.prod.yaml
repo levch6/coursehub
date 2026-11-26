@@ -66,8 +66,10 @@ services:
     image: coursehub/web
     build: { context: ., target: web }
     <<: *node
-    # Next.js keeps its runtime cache (optimized images, fetch cache) in .next/cache
-    tmpfs: [/tmp, '/app/apps/web/.next/cache:uid=1000,gid=1000']
+    # Next.js keeps its runtime cache (optimized images, fetch cache) in .next/cache. A tmpfs
+    # counts towards mem_limit and cannot be swapped out: sized so that a full cache and the
+    # server itself stay under the limit (the image cache stops at 120 MB, next.config.ts)
+    tmpfs: [/tmp, '/app/apps/web/.next/cache:uid=1000,gid=1000,size=160m']
     restart: unless-stopped
     logging: *logging
     mem_limit: 512m
