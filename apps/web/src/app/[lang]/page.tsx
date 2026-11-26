@@ -1,19 +1,11 @@
 import type { CourseCard, DealsResponse } from '@coursehub/contracts';
 import Link from 'next/link';
-import { Suspense } from 'react';
-import { CourseResults, CourseResultsSkeleton } from '@/components/course-card';
-import { ArrowRightIcon } from '@/components/icons';
-import { PlatformBadge } from '@/components/platform-badge';
-import { PriceChart } from '@/components/price-chart';
-import { PriceDenomination } from '@/components/price-denomination';
+import { Suspense, type ReactNode } from 'react';
+import { DecodeOnFix, HeroSearch } from '@/components/home-hero';
+import { ArrowRightIcon, CheckIcon, SearchIcon } from '@/components/icons';
+import { Price } from '@/components/price';
 import { SearchBox } from '@/components/search-box';
-import {
-  getCategories,
-  getCourses,
-  getDeals,
-  getFilters,
-  getPriceHistory,
-} from '@/lib/api';
+import { getCategories, getDeals, getFilters, searchCourses } from '@/lib/api';
 import {
   categoryName,
   courseTitle,
@@ -22,121 +14,95 @@ import {
 } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
-import { formatter, platformInk } from '@/lib/format';
+import { formatter } from '@/lib/format';
+import { comparablePrice, priceView } from '@/lib/price';
 
-const collections = (locale: Locale) => [
-  {
-    title: messages[locale].home.freeWithCertificate,
-    query: 'free=true&certificate=true&sort=rating',
-  },
-  {
-    title: messages[locale].home.inUkrainian,
-    query: 'language=uk&sort=rating',
-  },
-];
+/** The real search the hero plays: a misspelling, as a visitor would type it. */
+const demo = (locale: Locale) =>
+  searchCourses(
+    `q=${encodeURIComponent(messages[locale].home.demoQuery)}&pageSize=6`,
+  ).catch(() => null);
 
-const dropPercent = (before: number, now: number | null) =>
-  now === null ? 0 : Math.max(1, Math.round((1 - now / before) * 100));
-
-/** A failed deals request leaves the page without the block rather than without the page. */
+/** A failed request leaves a section out rather than the page. */
 const deals = () => getDeals().catch((): DealsResponse | null => null);
+
+const COLUMNS: Record<number, string> = {
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-3',
+};
+
+const BAR = 32;
+const bar = (n: number, max: number) => {
+  const filled = Math.max(1, Math.round((n / max) * BAR));
+  return { filled: '#'.repeat(filled), rest: '·'.repeat(BAR - filled) };
+};
 
 export default async function Home() {
   const locale = await getLocale();
   const t = messages[locale].home;
   const link = (path: string) => localePath(locale, path);
   return (
-    <main>
-      <section className="border-b border-border">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:py-16 lg:grid-cols-[1fr_24rem] lg:items-center lg:gap-16">
-          <div>
-            <h1 className="max-w-[16ch] text-[2.5rem] leading-[1.05] font-bold tracking-tight sm:text-6xl">
-              {t.title}
-            </h1>
-            <Suspense
-              fallback={<p className="mt-5 h-14 max-w-xl text-lg text-muted" />}
-            >
-              <Lead locale={locale} />
-            </Suspense>
-            <div className="mt-8 max-w-2xl">
-              <SearchBox size="lg" />
-            </div>
-            <ul className="mt-4 flex flex-wrap gap-2" aria-label={t.quickLabel}>
-              {t.quickQueries.map((q) => (
-                <li key={q}>
-                  <Link
-                    href={`${link('/courses')}?q=${encodeURIComponent(q)}`}
-                    className="flex h-9 items-center rounded-lg border border-border-strong bg-card px-3 text-sm transition-colors hover:border-foreground"
-                  >
-                    {q}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <Suspense
-            fallback={
-              <div className="h-80 animate-pulse rounded-[4px] bg-border/30" />
-            }
-          >
-            <Proof locale={locale} />
-          </Suspense>
-        </div>
+    <main className="mx-auto max-w-7xl px-4 sm:px-6">
+      <section className="pt-16 text-center sm:pt-20" aria-labelledby="hero">
+        <h1
+          id="hero"
+          className="text-[2.5rem] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[4.5rem]"
+        >
+          {t.title}
+        </h1>
+        <Suspense fallback={<p className="mx-auto mt-5 h-14 max-w-xl" />}>
+          <Lead locale={locale} />
+        </Suspense>
+        <Suspense fallback={<HeroFallback />}>
+          <Hero locale={locale} />
+        </Suspense>
+        <ul
+          className="mt-3 flex flex-wrap justify-center gap-2"
+          aria-label={t.quickLabel}
+        >
+          {t.quickQueries.map((q) => (
+            <li key={q}>
+              <Link
+                href={`${link('/courses')}?q=${encodeURIComponent(q)}`}
+                className="flex h-8 items-center rounded-full border border-line-2 px-3 text-sm text-muted transition-colors hover:border-line-3 hover:text-foreground"
+              >
+                {q}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Suspense fallback={<div className="mt-14 h-[30rem]" />}>
+          <Preview locale={locale} />
+        </Suspense>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4">
-        <Suspense fallback={<div className="mt-12 h-28" />}>
-          <Platforms locale={locale} />
-        </Suspense>
+      <Suspense fallback={<div className="mt-36 h-96" />}>
+        <Sources locale={locale} />
+      </Suspense>
 
-        <Suspense fallback={<div className="mt-14 h-72" />}>
-          <Deals locale={locale} />
-        </Suspense>
+      <Suspense fallback={<div className="mt-36 h-96" />}>
+        <Features locale={locale} />
+      </Suspense>
 
-        <Suspense fallback={<div className="mt-14 h-32" />}>
-          <Topics locale={locale} />
-        </Suspense>
+      <Suspense fallback={<div className="mt-36 h-72" />}>
+        <Topics locale={locale} />
+      </Suspense>
 
-        {collections(locale).map((collection) => (
-          <section key={collection.title} className="mt-14">
-            <Heading
-              href={`${link('/courses')}?${collection.query}`}
-              more={t.allCourses}
-            >
-              {collection.title}
-            </Heading>
-            <Suspense
-              fallback={<CourseResultsSkeleton count={3} view="list" />}
-            >
-              <Collection query={collection.query} />
-            </Suspense>
-          </section>
-        ))}
-      </div>
-    </main>
-  );
-}
-
-function Heading({
-  children,
-  href,
-  more,
-}: {
-  children: string;
-  href: string;
-  more: string;
-}) {
-  return (
-    <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <h2 className="text-2xl font-bold tracking-tight">{children}</h2>
-      <Link
-        href={href}
-        className="flex items-center gap-1 font-bold text-accent underline-offset-4 hover:underline"
+      <section
+        className="mt-36 rounded-3xl border border-line bg-[radial-gradient(60%_80%_at_50%_0%,var(--glow),transparent_70%)] px-6 py-20 text-center"
+        aria-labelledby="cta"
       >
-        {more}
-        <ArrowRightIcon size={18} />
-      </Link>
-    </div>
+        <h2
+          id="cta"
+          className="text-4xl leading-[1.04] font-semibold tracking-[-0.045em] sm:text-[3.5rem]"
+        >
+          {t.ctaTitle}
+        </h2>
+        <div className="mx-auto mt-8 max-w-xl">
+          <SearchBox />
+        </div>
+      </section>
+    </main>
   );
 }
 
@@ -144,7 +110,7 @@ async function Lead({ locale }: { locale: Locale }) {
   const { platforms } = await getFilters();
   const total = platforms.reduce((sum, p) => sum + p.count, 0);
   return (
-    <p className="mt-5 max-w-xl text-lg text-muted">
+    <p className="mx-auto mt-5 max-w-[54ch] text-lg text-muted">
       {messages[locale].home.lead(
         formatter(locale).courses(total),
         platforms.length,
@@ -153,147 +119,526 @@ async function Lead({ locale }: { locale: Locale }) {
   );
 }
 
-/**
- * The claim with its proof beside it: a real course whose price dropped, with its
- * engraved history; without a recent drop, the deepest discount a platform gives now.
- */
-async function Proof({ locale }: { locale: Locale }) {
+function HeroFallback() {
+  return (
+    <div className="mx-auto mt-[13.5rem] w-full max-w-[38rem]">
+      <SearchBox size="lg" />
+      <p className="mt-3.5 min-h-6" />
+    </div>
+  );
+}
+
+async function Hero({ locale }: { locale: Locale }) {
   const t = messages[locale].home;
   const f = formatter(locale);
-  const data = await deals();
-  const drop = data?.drops[0];
-  const course: CourseCard | undefined = drop?.course ?? data?.discounts[0];
-  if (!course) return null;
-  const history = drop ? await getPriceHistory(course.id).catch(() => []) : [];
-  return (
-    <figure className="note-frame bg-card p-5 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.35)]">
-      <Link
-        href={localePath(locale, `/courses/${course.id}`)}
-        className="block text-lg leading-snug font-bold hover:underline"
-      >
-        {courseTitle(course, locale)}
-      </Link>
-      <PlatformBadge platform={course.platform} className="mt-1" />
-      <div className="mt-5 flex items-end justify-between gap-4">
-        <PriceDenomination
-          // the story here is our own history, not the platform's list price
-          course={drop ? { ...course, listPriceUah: null } : course}
-          platform={course.platform}
-          locale={locale}
-          size="hero"
-        />
-        {drop && (
-          <p className="pb-2 text-right text-muted">
-            {t.was} <s>{f.uah(drop.previousPriceUah)}</s>
-            <span className="block text-xl font-bold text-serial">
-              −{dropPercent(drop.previousPriceUah, course.priceUah)}%
-            </span>
-          </p>
-        )}
-      </div>
-      {history.length > 1 && (
-        <div className="mt-4 border-t border-border pt-3">
-          <PriceChart
-            points={history}
-            height={70}
-            compact
-            ink={platformInk(course.platform.code)}
-          />
-        </div>
+  const result = await demo(locale);
+  const typed = t.demoQuery;
+  const fixed = result?.correctedQuery ?? typed;
+  const platforms = result?.facets.platforms.filter((p) => p.count > 0).length;
+  const line = result && (
+    <>
+      {fixed !== typed && (
+        <>
+          <span className="mr-2 rounded bg-foreground px-1.5 py-px font-mono text-xs text-background">
+            {t.typoFixed}
+          </span>
+          <b className="font-medium text-foreground">{typed}</b> {t.readAs}{' '}
+          <b className="font-medium text-foreground">{fixed}</b>
+          {' · '}
+        </>
       )}
-      <figcaption className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3 text-sm">
-        <span className="font-bold">
-          {drop ? t.dropped : t.biggestDiscount}
-        </span>
-        <span className="text-muted">
-          {drop ? f.date(drop.droppedAt) : t.byPlatform}
-        </span>
-      </figcaption>
+      <Link
+        href={`${localePath(locale, '/courses')}?q=${encodeURIComponent(typed)}`}
+        className="underline-offset-4 hover:text-foreground hover:underline"
+      >
+        {t.found(f.courses(result.total), platforms ?? 0)}
+      </Link>
+    </>
+  );
+  return (
+    <HeroSearch
+      typed={typed}
+      fixed={fixed}
+      fixedLine={line}
+      pressEnter={t.pressEnter}
+    />
+  );
+}
+
+/** The catalog at work: the demo search as the catalog shows it, in a window. */
+async function Preview({ locale }: { locale: Locale }) {
+  const t = messages[locale].home;
+  const f = formatter(locale);
+  const result = await demo(locale);
+  if (!result || result.items.length === 0) return null;
+  const shown = result.correctedQuery ?? t.demoQuery;
+  const hits = result.facets.platforms.filter((p) => p.count > 0);
+  const box = (on: boolean) => (
+    <span
+      className={`grid size-4 place-items-center rounded border ${on ? 'border-foreground bg-foreground text-background' : 'border-line-3'}`}
+    >
+      {on && <CheckIcon size={11} strokeWidth={3} />}
+    </span>
+  );
+  return (
+    <figure className="relative mx-auto mt-14 max-w-[71rem] text-left">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-[-10%] -top-28 h-80 bg-[radial-gradient(50%_50%_at_50%_50%,var(--glow),transparent_70%)]"
+      />
+      <figcaption className="sr-only">{t.preview}</figcaption>
+      <div className="relative overflow-hidden rounded-2xl border border-line-2 bg-surface shadow-[0_40px_80px_-40px_var(--shadow-deep)]">
+        <div className="flex h-11 items-center gap-3 border-b border-line px-4 text-[0.8125rem] text-dim">
+          <span className="flex h-7 w-full max-w-sm items-center gap-2 rounded-lg border border-line px-2.5 font-mono text-muted">
+            <SearchIcon size={13} />
+            {t.demoQuery}
+          </span>
+          <span className="hidden sm:inline">{t.sortRelevance}</span>
+        </div>
+        <div className="grid min-h-[28rem] md:grid-cols-[15rem_1fr]">
+          <div
+            aria-hidden
+            className="hidden border-r border-line px-4 py-4 text-sm md:block"
+          >
+            <p className="mb-2 text-xs font-medium text-dim">{t.platform}</p>
+            <ul className="mb-6 grid gap-0.5">
+              {hits.map((p) => (
+                <li
+                  key={p.code}
+                  className="flex h-[1.875rem] items-center gap-2.5"
+                >
+                  {box(true)}
+                  {p.name}
+                  <span className="ml-auto font-mono text-xs text-dim">
+                    {p.count}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mb-2 text-xs font-medium text-dim">{t.price}</p>
+            <ul className="grid gap-0.5 text-muted">
+              {[t.free, t.withCertificate, t.discounted].map((label) => (
+                <li
+                  key={label}
+                  className="flex h-[1.875rem] items-center gap-2.5"
+                >
+                  {box(false)}
+                  {label}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="flex flex-wrap items-baseline gap-x-3 border-b border-line px-5 py-3.5 text-sm">
+              <b className="text-[0.9375rem] font-semibold">
+                {t.resultsFor(f.courses(result.total), shown)}
+              </b>
+              {result.correctedQuery && (
+                <span className="ml-auto text-[0.8125rem] text-dim">
+                  {t.youTyped(t.demoQuery)}
+                </span>
+              )}
+            </p>
+            <DecodeOnFix>
+              <ul>
+                {result.items.map((course) => (
+                  <li
+                    key={course.id}
+                    className="relative grid grid-cols-[1fr_auto] items-center gap-4 border-b border-line px-5 py-3.5 transition-colors last:border-b-0 hover:bg-surface-2"
+                  >
+                    <div className="min-w-0" data-decode>
+                      <Link
+                        href={localePath(locale, `/courses/${course.id}`)}
+                        className="font-medium after:absolute after:inset-0"
+                      >
+                        {courseTitle(course, locale)}
+                      </Link>
+                      <p className="mt-0.5 text-[0.8125rem] text-dim">
+                        {meta(course, locale)}
+                      </p>
+                    </div>
+                    <Price
+                      course={course}
+                      platform={course.platform}
+                      locale={locale}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </DecodeOnFix>
+          </div>
+        </div>
+      </div>
     </figure>
   );
 }
 
-async function Platforms({ locale }: { locale: Locale }) {
-  const { platforms } = await getFilters();
+const meta = (course: CourseCard, locale: Locale) => {
+  const m = messages[locale];
+  const f = formatter(locale);
+  return [
+    course.platform.name,
+    course.level && m.levels[course.level],
+    course.durationHours && f.hours(course.durationHours),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+};
+
+async function Sources({ locale }: { locale: Locale }) {
+  const t = messages[locale].home;
+  const f = formatter(locale);
+  const platforms = [...(await getFilters()).platforms].sort(
+    (a, b) => b.count - a.count,
+  );
+  const total = platforms.reduce((sum, p) => sum + p.count, 0);
+  const max = platforms[0]?.count ?? 1;
   return (
-    <section className="mt-12" aria-labelledby="platforms-heading">
-      <h2 id="platforms-heading" className="sr-only">
-        {messages[locale].home.platforms}
-      </h2>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-        {platforms.map((p) => (
-          <li key={p.code}>
-            <Link
-              href={`${localePath(locale, '/courses')}?platform=${p.code}`}
-              className="flex h-full flex-col gap-0.5 rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-foreground"
-            >
-              <PlatformBadge platform={p} className="text-base" />
-              <span className="text-sm text-muted tabular-nums">
-                {formatter(locale).courses(p.count)}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <section
+      className="mt-36 grid gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-16"
+      aria-labelledby="sources"
+    >
+      <div>
+        <Heading id="sources">{t.sourcesTitle}</Heading>
+        <p className="mt-4 max-w-[46ch] text-[1.0625rem] text-muted">
+          {t.sourcesText}
+        </p>
+      </div>
+      <table className="w-full border-collapse text-[0.9375rem]">
+        <caption className="sr-only">{t.sourcesLabel}</caption>
+        <tbody>
+          {platforms.map((p) => {
+            const b = bar(p.count, max);
+            return (
+              <tr key={p.code} className="border-b border-line first:border-t">
+                <th scope="row" className="h-12 pr-4 text-left font-medium">
+                  <Link
+                    href={`${localePath(locale, '/courses')}?platform=${p.code}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {p.name}
+                  </Link>
+                </th>
+                <td
+                  aria-hidden
+                  className="w-full overflow-hidden pr-4 font-mono text-[0.8125rem] tracking-[0.02em] whitespace-nowrap"
+                >
+                  {b.filled}
+                  <span className="text-line-3">{b.rest}</span>
+                </td>
+                <td className="pr-4 text-right tabular-nums">
+                  {f.amount(p.count)}
+                </td>
+                <td className="hidden text-right font-mono text-[0.8125rem] text-dim sm:table-cell">
+                  {Math.round((p.count / total) * 100)}%
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </section>
   );
 }
 
-async function Deals({ locale }: { locale: Locale }) {
+async function Features({ locale }: { locale: Locale }) {
   const t = messages[locale].home;
+  const m = messages[locale];
   const f = formatter(locale);
-  const data = await deals();
-  if (!data) return null;
-  const drops = data.drops.length > 0;
-  // a drop row tells our own history; the platform's list price would be a second «before»
-  const courses = drops
-    ? data.drops.map((d) => ({ ...d.course, listPriceUah: null }))
-    : data.discounts;
-  if (courses.length === 0) return null;
-  const notes = new Map(
-    data.drops.map((d) => [
-      d.course.id,
-      t.dropNote(
-        f.shortDate(d.droppedAt),
-        f.uah(d.previousPriceUah),
-        dropPercent(d.previousPriceUah, d.course.priceUah),
-      ),
-    ]),
-  );
+  const [result, offers] = await Promise.all([demo(locale), deals()]);
+  const items = result?.items ?? [];
+  // one course of each price story the catalog tells
+  const discounted = (c: CourseCard) => {
+    const v = priceView(c, c.platform.name, locale);
+    return v.kind === 'amount' && v.discount > 0;
+  };
+  const kinds = [
+    items.find(discounted) ?? offers?.discounts.find(discounted),
+    items.find((c) => c.accessType === 'free_audit' || c.accessType === 'free'),
+    items.find((c) => c.accessType === 'subscription'),
+  ].filter((c): c is CourseCard => Boolean(c));
+
+  const drop = offers?.drops[0];
+  const mailCourse = drop?.course ?? offers?.discounts[0] ?? kinds[0];
+
+  const rows: {
+    label: string;
+    value: (c: CourseCard) => string;
+    score?: (c: CourseCard) => number | null;
+  }[] = [
+    {
+      label: t.rowPrice,
+      value: (c) => {
+        const v = priceView(c, c.platform.name, locale);
+        return v.kind === 'amount'
+          ? f.uah(v.amount)
+          : v.kind === 'free'
+            ? m.price.free
+            : v.label;
+      },
+      score: (c) => {
+        const p = comparablePrice(c);
+        return p === null ? null : -p;
+      },
+    },
+    {
+      label: t.rowLength,
+      value: (c) => (c.durationHours ? f.hours(c.durationHours) : '—'),
+    },
+    {
+      label: t.rowLevel,
+      value: (c) => (c.level ? m.levels[c.level] : '—'),
+    },
+    {
+      label: t.rowRating,
+      value: (c) => (c.rating ? f.rating(c.rating) : '—'),
+      score: (c) => c.rating,
+    },
+  ];
+
   return (
-    <section className="mt-14">
-      <Heading
-        href={`${localePath(locale, '/courses')}?sort=price_asc`}
-        more={t.byPrice}
-      >
-        {drops ? t.droppedRecently : t.discountsNow}
-      </Heading>
-      <CourseResults courses={courses} view="list" notes={notes} />
+    <>
+      {kinds.length > 0 && (
+        <Feature
+          id="prices"
+          title={t.pricesTitle}
+          text={t.pricesText}
+          more={{
+            href: `${localePath(locale, '/courses')}?sort=price_asc`,
+            label: t.byPrice,
+          }}
+        >
+          <div
+            className={`grid gap-px overflow-hidden rounded-xl border border-line bg-line ${COLUMNS[kinds.length] ?? ''}`}
+          >
+            {kinds.map((c) => (
+              <Link
+                key={c.id}
+                href={localePath(locale, `/courses/${c.id}`)}
+                className="flex min-h-44 flex-col gap-1 bg-surface p-4 transition-colors hover:bg-surface-2"
+              >
+                <span className="text-xs text-dim">{c.platform.name}</span>
+                <span className="text-sm leading-snug font-medium">
+                  {courseTitle(c, locale)}
+                </span>
+                <Price
+                  course={c}
+                  platform={c.platform}
+                  locale={locale}
+                  size="card"
+                  align="start"
+                  className="mt-auto pt-3"
+                />
+              </Link>
+            ))}
+          </div>
+          <p className="mt-3.5 text-[0.8125rem] text-dim">{t.pricesCaption}</p>
+        </Feature>
+      )}
+
+      {mailCourse && (
+        <Feature
+          id="alerts"
+          flip
+          title={t.alertsTitle}
+          text={t.alertsText}
+          more={{
+            href: localePath(locale, '/wishlist'),
+            label: t.startWishlist,
+          }}
+        >
+          <span className="mb-3 inline-block rounded-full border border-line-2 px-2 text-xs text-dim">
+            {drop ? t.realDrop(f.date(drop.droppedAt)) : t.exampleEmail}
+          </span>
+          <div className="overflow-hidden rounded-xl border border-line-2">
+            <p className="flex gap-2 border-b border-line px-4 py-3 text-[0.8125rem] text-dim">
+              <b className="font-medium text-foreground">CourseHub</b>
+              {t.emailSubject}
+            </p>
+            <div className="px-4 py-5">
+              <p className="text-[1.0625rem] font-semibold">
+                {courseTitle(mailCourse, locale)}
+              </p>
+              <p className="text-sm text-muted">{mailCourse.platform.name}</p>
+              {mailCourse.priceUah !== null && (
+                <p className="mt-3 flex items-baseline gap-2.5 tabular-nums">
+                  <b className="text-[1.75rem] font-semibold tracking-[-0.03em]">
+                    {f.uah(mailCourse.priceUah)}
+                  </b>
+                  {(drop?.previousPriceUah ?? mailCourse.listPriceUah) !==
+                    null && (
+                    <s className="text-dim">
+                      {f.uah(
+                        drop?.previousPriceUah ?? mailCourse.listPriceUah ?? 0,
+                      )}
+                    </s>
+                  )}
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="mt-3.5 flex items-center justify-between gap-3 rounded-xl border border-line px-3.5 py-3 text-sm">
+            {t.priceAlerts}
+            <span
+              aria-hidden
+              className="flex overflow-hidden rounded-lg border border-line-2 text-[0.8125rem]"
+            >
+              {t.alertFrequencies.map((label, i) => (
+                <span
+                  key={label}
+                  className={`px-2.5 py-1 ${i === 0 ? 'bg-foreground text-background' : 'text-dim'}`}
+                >
+                  {label}
+                </span>
+              ))}
+            </span>
+          </div>
+        </Feature>
+      )}
+
+      {kinds.length > 1 && (
+        <Feature
+          id="compare"
+          title={t.compareTitle}
+          text={t.compareText}
+          more={{ href: localePath(locale, '/compare'), label: t.openCompare }}
+        >
+          <table className="w-full border-collapse text-sm tabular-nums">
+            <thead>
+              <tr>
+                <td className="w-1/4" />
+                {kinds.map((c) => (
+                  <th
+                    key={c.id}
+                    scope="col"
+                    className="border-b border-line px-2.5 py-2.5 text-left align-top font-medium"
+                  >
+                    {courseTitle(c, locale)}
+                    <span className="block text-xs font-normal text-dim">
+                      {c.platform.name}
+                    </span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const scores = row.score ? kinds.map(row.score) : [];
+                const known = scores.filter((s): s is number => s !== null);
+                const best =
+                  known.length > 1 && new Set(known).size > 1
+                    ? Math.max(...known)
+                    : null;
+                return (
+                  <tr key={row.label}>
+                    <th
+                      scope="row"
+                      className="border-b border-line px-2.5 py-2.5 text-left align-top font-normal text-dim"
+                    >
+                      {row.label}
+                    </th>
+                    {kinds.map((c, i) => (
+                      <td
+                        key={c.id}
+                        className={`border-b border-line px-2.5 py-2.5 align-top ${best !== null && scores[i] === best ? 'font-semibold' : ''}`}
+                      >
+                        {row.value(c)}
+                        {best !== null && scores[i] === best && (
+                          <span className="ml-1.5 rounded bg-foreground px-1 font-mono text-[11px] font-medium text-background">
+                            {t.best}
+                          </span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Feature>
+      )}
+    </>
+  );
+}
+
+function Heading({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <h2
+      id={id}
+      className="max-w-[16ch] text-[2rem] leading-[1.08] font-semibold tracking-[-0.04em] sm:text-[2.75rem]"
+    >
+      {children}
+    </h2>
+  );
+}
+
+function Feature({
+  id,
+  title,
+  text,
+  more,
+  flip = false,
+  children,
+}: {
+  id: string;
+  title: string;
+  text: string;
+  more: { href: string; label: string };
+  flip?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      className="mt-36 grid items-center gap-8 lg:grid-cols-[1fr_1.15fr] lg:gap-[4.5rem]"
+      aria-labelledby={id}
+    >
+      <div className={flip ? 'lg:order-2' : ''}>
+        <Heading id={id}>{title}</Heading>
+        <p className="mt-4 max-w-[46ch] text-[1.0625rem] text-muted">{text}</p>
+        <Link
+          href={more.href}
+          className="mt-5 inline-flex items-center gap-1.5 font-medium underline-offset-4 hover:underline"
+        >
+          {more.label}
+          <ArrowRightIcon size={16} />
+        </Link>
+      </div>
+      <div className="rounded-2xl border border-line-2 bg-surface p-5 sm:p-6">
+        {children}
+      </div>
     </section>
   );
 }
 
 async function Topics({ locale }: { locale: Locale }) {
   const t = messages[locale].home;
+  const f = formatter(locale);
   const topics = (await getCategories())
     .filter((c) => c.slug !== 'other' && c.count > 0)
     .sort((a, b) => b.count - a.count)
     .slice(0, 10);
   return (
-    <section className="mt-14">
-      <Heading href={localePath(locale, '/categories')} more={t.allTopics}>
-        {t.popularTopics}
-      </Heading>
-      <ul className="flex flex-wrap gap-2">
+    <section className="mt-36" aria-labelledby="topics">
+      <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <Heading id="topics">{t.topicsTitle}</Heading>
+        <Link
+          href={localePath(locale, '/categories')}
+          className="inline-flex items-center gap-1.5 font-medium underline-offset-4 hover:underline"
+        >
+          {t.allTopics}
+          <ArrowRightIcon size={16} />
+        </Link>
+      </div>
+      <ul className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-5">
         {topics.map((topic) => (
-          <li key={topic.slug}>
+          <li key={topic.slug} className="bg-background">
             <Link
               href={`${localePath(locale, '/courses')}?category=${topic.slug}`}
-              className="flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 transition-colors hover:border-foreground"
+              className="flex h-full min-h-28 flex-col gap-1.5 p-5 transition-colors hover:bg-surface"
             >
-              {categoryName(topic, locale)}
-              <span className="text-sm text-muted tabular-nums">
-                {topic.count}
+              <span className="font-medium">{categoryName(topic, locale)}</span>
+              <span className="mt-auto font-mono text-[0.8125rem] text-dim">
+                {f.courses(topic.count)}
               </span>
             </Link>
           </li>
@@ -301,9 +646,4 @@ async function Topics({ locale }: { locale: Locale }) {
       </ul>
     </section>
   );
-}
-
-async function Collection({ query }: { query: string }) {
-  const { items } = await getCourses(`${query}&pageSize=3`);
-  return <CourseResults courses={items} view="list" />;
 }

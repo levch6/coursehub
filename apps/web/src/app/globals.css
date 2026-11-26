@@ -160,6 +160,12 @@
       display: block;
     }
   }
+  /* the ASCII echo is drawn by script: without it, no empty band */
+  @media (scripting: none) {
+    .ascii-echo {
+      display: none;
+    }
+  }
   /* course covers keep the platform's colours: the only colour on the page */
   .cover-art {
     filter: var(--cover-filter);
