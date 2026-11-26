@@ -73,6 +73,10 @@ services:
     mem_limit: 512m
     environment:
       API_URL: http://api:4000
+      # the visitor's country picks the language of an address without one; Ansible keeps the
+      # file (DB-IP Lite, monthly) in ./geoip
+      GEOIP_COUNTRY_DB: /geoip/country.mmdb
+    volumes: ['./geoip:/geoip:ro']
     depends_on: [api]
     healthcheck:
       # a static route: the check says whether Next.js is up, not whether the API is
