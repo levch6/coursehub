@@ -113,6 +113,7 @@ export const uk = {
     alert: 'Лист, коли ціна знизиться',
   },
   search: {
+    placeholderShort: 'Python, дизайн, SQL…',
     placeholder: 'Python, дизайн, Coursera, КПІ…',
     label: 'Пошук курсів',
     submit: 'Знайти',
@@ -279,7 +280,7 @@ export const uk = {
     goTo: (platform: string) => `Перейти до курсу на ${platform}`,
     newTab: '(відкриється в новій вкладці)',
     saveHint: 'Збережіть курс, і ми напишемо, коли він подешевшає.',
-    updated: (date: string) => `Дані оновлено ${date}`,
+    updated: (date: string) => `перевірено ${date}`,
   },
   chart: {
     noData: 'Даних про ціну ще немає.',
@@ -294,6 +295,9 @@ export const uk = {
       `Ціна від ${min} до ${max}; зараз ${now}${cheaper ? `, на ${cheaper} дешевше, ніж спочатку` : ''}.`,
   },
   comparePage: {
+    onPlatform: 'На платформі',
+    discount: 'Знижка',
+    was: (amount: string) => `було ${amount}`,
     lede: 'Найкраще значення в рядку позначено. Тривалість показано, але не оцінено: довше не означає краще.',
     title: 'Порівняння курсів',
     price: 'Ціна',

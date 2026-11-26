@@ -42,9 +42,12 @@ export function HeroSearch({
   pressEnter: string;
 }) {
   const [echo, setEcho] = useState('');
+  // the field shows what the echo draws, until the visitor takes it over
+  const [field, setField] = useState('');
   const [morph, setMorph] = useState(false);
   const [phase, setPhase] = useState<'demo' | 'fixed' | 'own'>('demo');
   const own = useRef(false);
+  const focused = useRef(false);
   // phones get a finer grid, so the letters keep their resolution
   const narrow = useSyncExternalStore(
     watchNarrow,
@@ -55,22 +58,26 @@ export function HeroSearch({
   useEffect(() => {
     let live = true;
     const run = async () => {
+      const stopped = () => !live || own.current || focused.current;
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
         setEcho(fixed);
+        setField(fixed);
         setPhase('fixed');
         return;
       }
       await wait(450);
       for (let i = 1; i <= typed.length; i++) {
-        if (!live || own.current) return;
+        if (stopped()) return;
         setMorph(false);
         setEcho(typed.slice(0, i));
+        setField(typed.slice(0, i));
         await wait(120);
       }
       await wait(650);
-      if (!live || own.current) return;
+      if (stopped()) return;
       setMorph(true);
       setEcho(fixed);
+      setField(fixed);
       setPhase('fixed');
       dispatchEvent(new Event(FIXED_EVENT));
     };
@@ -93,6 +100,8 @@ export function HeroSearch({
       <div className="mx-auto mt-2.5 w-full max-w-[38rem]">
         <SearchBox
           size="lg"
+          demo={field}
+          onFocus={() => (focused.current = true)}
           onQueryChange={(q) => {
             own.current = true;
             setMorph(false);

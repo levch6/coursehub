@@ -31,6 +31,10 @@ const COLUMNS: Record<number, string> = {
   3: 'sm:grid-cols-3',
 };
 
+/** Phones show two compared courses whole rather than three cut ones. */
+const PHONE_HIDDEN = (column: number) =>
+  column >= 2 ? 'hidden sm:table-cell' : '';
+
 const BAR = 32;
 const bar = (n: number, max: number) => {
   const filled = Math.max(1, Math.round((n / max) * BAR));
@@ -407,6 +411,7 @@ async function Features({ locale }: { locale: Locale }) {
       {kinds.length > 0 && (
         <Feature
           id="prices"
+          framed={false}
           title={t.pricesTitle}
           text={t.pricesText}
           more={{
@@ -445,6 +450,7 @@ async function Features({ locale }: { locale: Locale }) {
       {mailCourse && (
         <Feature
           id="alerts"
+          framed={false}
           flip
           title={t.alertsTitle}
           text={t.alertsText}
@@ -509,15 +515,15 @@ async function Features({ locale }: { locale: Locale }) {
           text={t.compareText}
           more={{ href: localePath(locale, '/compare'), label: t.openCompare }}
         >
-          <table className="w-full min-w-[30rem] border-collapse text-sm tabular-nums">
+          <table className="w-full border-collapse text-sm tabular-nums">
             <thead>
               <tr>
                 <td className="w-1/4" />
-                {kinds.map((c) => (
+                {kinds.map((c, i) => (
                   <th
                     key={c.id}
                     scope="col"
-                    className="border-b border-line px-2.5 py-2.5 text-left align-top font-medium"
+                    className={`border-b border-line px-1.5 py-2.5 sm:px-2.5 text-left align-top font-medium ${PHONE_HIDDEN(i)}`}
                   >
                     {courseTitle(c, locale)}
                     <span className="block text-xs font-normal text-dim">
@@ -539,18 +545,18 @@ async function Features({ locale }: { locale: Locale }) {
                   <tr key={row.label}>
                     <th
                       scope="row"
-                      className="border-b border-line px-2.5 py-2.5 text-left align-top font-normal text-dim"
+                      className="border-b border-line px-1.5 py-2.5 sm:px-2.5 text-left align-top font-normal text-dim"
                     >
                       {row.label}
                     </th>
                     {kinds.map((c, i) => (
                       <td
                         key={c.id}
-                        className={`border-b border-line px-2.5 py-2.5 align-top ${best !== null && scores[i] === best ? 'font-semibold' : ''}`}
+                        className={`border-b border-line px-1.5 py-2.5 sm:px-2.5 align-top ${best !== null && scores[i] === best ? 'font-semibold' : ''} ${PHONE_HIDDEN(i)}`}
                       >
                         {row.value(c)}
                         {best !== null && scores[i] === best && (
-                          <span className="ml-1.5 rounded bg-foreground px-1 font-mono text-[11px] font-medium text-background">
+                          <span className="mt-1 block w-fit rounded bg-foreground px-1 font-mono text-[11px] font-medium text-background sm:mt-0 sm:ml-1.5 sm:inline">
                             {t.best}
                           </span>
                         )}
@@ -584,6 +590,7 @@ function Feature({
   text,
   more,
   flip = false,
+  framed = true,
   children,
 }: {
   id: string;
@@ -591,6 +598,8 @@ function Feature({
   text: string;
   more: { href: string; label: string };
   flip?: boolean;
+  /** A panel around the example; off when the example is already its own surface. */
+  framed?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -609,7 +618,13 @@ function Feature({
           <ArrowRightIcon size={16} />
         </Link>
       </div>
-      <div className="min-w-0 overflow-x-auto rounded-2xl border border-line-2 bg-surface p-5 sm:p-6">
+      <div
+        className={
+          framed
+            ? 'min-w-0 overflow-x-auto rounded-2xl border border-line-2 bg-surface p-5 sm:p-6'
+            : 'min-w-0'
+        }
+      >
         {children}
       </div>
     </section>

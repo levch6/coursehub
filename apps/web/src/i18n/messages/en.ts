@@ -108,6 +108,7 @@ export const en: Messages = {
     alert: 'Email me when the price drops',
   },
   search: {
+    placeholderShort: 'Python, design, SQL…',
     placeholder: 'Python, design, Coursera, Harvard…',
     label: 'Search courses',
     submit: 'Search',
@@ -265,7 +266,7 @@ export const en: Messages = {
     goTo: (platform) => `Go to the course on ${platform}`,
     newTab: '(opens in a new tab)',
     saveHint: 'Save the course and we will email you when it gets cheaper.',
-    updated: (date) => `Updated ${date}`,
+    updated: (date) => `checked ${date}`,
   },
   chart: {
     noData: 'No price data yet.',
@@ -280,6 +281,9 @@ export const en: Messages = {
       `The price ranged from ${min} to ${max}; now ${now}${cheaper ? `, ${cheaper} cheaper than at first` : ''}.`,
   },
   comparePage: {
+    onPlatform: 'On the platform',
+    discount: 'Discount',
+    was: (amount) => `was ${amount}`,
     lede: 'The best value in each row is marked. Length is shown but never ranked: longer is not better.',
     title: 'Compare courses',
     price: 'Price',

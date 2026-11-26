@@ -3,7 +3,14 @@
 import type { SearchSuggestions } from '@coursehub/contracts';
 import Form from 'next/form';
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { useLocale, useLocalePath, useMessages } from '@/i18n/client';
 import { courseTitle } from '@/i18n/locales';
 import { SearchIcon } from './icons';
@@ -14,6 +21,12 @@ const EMPTY: SearchSuggestions = {
   platforms: [],
 };
 const DEBOUNCE_MS = 200;
+const NARROW = '(max-width: 639px)';
+const watchNarrow = (change: () => void) => {
+  const query = matchMedia(NARROW);
+  query.addEventListener('change', change);
+  return () => query.removeEventListener('change', change);
+};
 const MIN_LENGTH = 2;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -35,17 +48,34 @@ const itemClass =
 export function SearchBox({
   defaultValue = '',
   size = 'md',
+  demo,
   onQueryChange,
+  onFocus,
 }: {
   defaultValue?: string;
   size?: 'md' | 'lg';
+  /**
+   * A value shown in the field until the visitor types (the home page's demo query):
+   * it asks for no suggestions, and focusing the field selects it, so the first key
+   * replaces it.
+   */
+  demo?: string;
   /** Each keystroke, for a page that echoes the query (the home page). */
   onQueryChange?: (q: string) => void;
+  onFocus?: () => void;
 }) {
   const t = useMessages().search;
   const locale = useLocale();
   const link = useLocalePath();
   const [q, setQ] = useState(defaultValue);
+  const [typed, setTyped] = useState(false);
+  // phones get a shorter hint, so it is not cut mid-word
+  const narrow = useSyncExternalStore(
+    watchNarrow,
+    () => matchMedia(NARROW).matches,
+    () => false,
+  );
+  if (demo !== undefined && !typed && q !== demo) setQ(demo);
   const [suggestions, setSuggestions] = useState(EMPTY);
   const [open, setOpen] = useState(false);
   const statusId = useId();
@@ -53,7 +83,7 @@ export function SearchBox({
   const text = q.trim();
 
   useEffect(() => {
-    if (text.length < MIN_LENGTH) return;
+    if (text.length < MIN_LENGTH || (demo !== undefined && !typed)) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
@@ -70,7 +100,7 @@ export function SearchBox({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [text]);
+  }, [text, typed, demo]);
 
   useEffect(() => {
     const closeOutside = (event: MouseEvent) => {
@@ -109,18 +139,29 @@ export function SearchBox({
             name="q"
             value={q}
             onChange={(event) => {
+              setTyped(true);
               setQ(event.target.value);
               onQueryChange?.(event.target.value);
               setOpen(true);
             }}
-            onFocus={() => setOpen(true)}
+            onFocus={(event) => {
+              onFocus?.();
+              if (demo !== undefined && !typed) event.currentTarget.select();
+              else setOpen(true);
+            }}
             autoComplete="off"
-            placeholder={t.placeholder}
+            placeholder={narrow ? t.placeholderShort : t.placeholder}
             aria-label={t.label}
             aria-describedby={statusId}
             data-search
-            className={`${height} w-full rounded-xl border border-line-2 bg-surface pr-4 pl-11 transition-[border-color,box-shadow] focus:border-line-3 focus:shadow-[0_0_0_4px_var(--glow)] [&::-webkit-search-cancel-button]:hidden`}
+            className={`${height} w-full rounded-xl border border-line-2 bg-surface pl-11 transition-[border-color,box-shadow] focus:border-line-3 focus:shadow-[0_0_0_4px_var(--glow)] [&::-webkit-search-cancel-button]:hidden ${size === 'lg' ? 'pr-4 sm:pr-12' : 'pr-4'}`}
           />
+          {size === 'lg' && (
+            // the same "/" shortcut as the header search (site-nav.tsx)
+            <kbd className="pointer-events-none absolute top-1/2 right-3.5 hidden -translate-y-1/2 rounded-md border border-line-2 px-1.5 font-mono text-[11px] text-dim sm:block">
+              /
+            </kbd>
+          )}
         </div>
         <button
           type="submit"

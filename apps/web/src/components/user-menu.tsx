@@ -12,9 +12,19 @@ const link =
 
 export async function UserMenu() {
   const { user, savedIds } = await getViewer();
-  if (!user) return <LoginLink />;
   const locale = await getLocale();
   const t = messages[locale].account;
+  // guests see the wishlist too: its page asks them to sign in and comes back
+  if (!user)
+    return (
+      <div className="flex items-center gap-0.5">
+        <Link href={localePath(locale, '/wishlist')} className={link}>
+          <HeartIcon size={16} />
+          <span className="sr-only sm:not-sr-only">{t.wishlist}</span>
+        </Link>
+        <LoginLink />
+      </div>
+    );
   return (
     <div className="flex items-center gap-0.5">
       {/* the admin works from a desktop: on a phone the header keeps its width */}

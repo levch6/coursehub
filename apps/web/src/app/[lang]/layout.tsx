@@ -88,7 +88,7 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
                   {t.nav.compare}
                 </Link>
               </nav>
-              <p className="font-mono text-xs leading-relaxed">
+              <p className="leading-relaxed">
                 CourseHub
                 <br />
                 {t.footer.tagline}
