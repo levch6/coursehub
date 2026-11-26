@@ -1,3 +1,4 @@
+import { statfs } from 'node:fs/promises';
 import {
   SCRAPER_HEARTBEAT_KEY,
   SCRAPER_HEARTBEAT_TTL_SECONDS,
@@ -43,9 +44,11 @@ export class HeartbeatService
   }
 
   private async beat(): Promise<void> {
+    const disk = await diskUsedPercent();
     const heartbeat: ScraperHeartbeat = {
       at: new Date().toISOString(),
       mode: this.mode,
+      ...(disk !== null && { diskUsedPercent: Math.round(disk) }),
     };
     try {
       await this.redis.set(
@@ -57,5 +60,19 @@ export class HeartbeatService
     } catch (error) {
       this.logger.warn(`heartbeat failed: ${String(error)}`);
     }
+  }
+}
+
+/**
+ * How full the server's disk is, as `df` counts it: inside the container `/` is
+ * the overlay on that disk. The core warns the owner when it fills up.
+ */
+async function diskUsedPercent(): Promise<number | null> {
+  try {
+    const { blocks, bfree, bavail } = await statfs('/');
+    const used = blocks - bfree;
+    return used + bavail > 0 ? (used / (used + bavail)) * 100 : null;
+  } catch {
+    return null;
   }
 }

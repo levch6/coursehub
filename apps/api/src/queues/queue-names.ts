@@ -4,3 +4,4 @@ export const QUEUE_SEARCH = 'search';
 export const QUEUE_ALERTS = 'alerts';
 export const QUEUE_SYNC_SCHEDULE = 'sync-schedule';
 export const QUEUE_TRANSLATE = 'translate';
+export const QUEUE_OPS = 'ops';

@@ -10,6 +10,8 @@ coursehub_domain: example.org
 coursehub_core_smtp_host: smtp.example.org
 coursehub_core_smtp_port: 465
 coursehub_core_mail_from: 'CourseHub <no-reply@example.org>'
+# Where the worker writes about failed or missed runs, full disks, a missing backup
+coursehub_core_alert_email: owner@example.org
 vault_smtp_user: ''
 vault_smtp_pass: ''
 # Outbound proxies of the scraper node, by platform code (an owner decision per source);

@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { AlertsModule } from '../alerts/alerts.module.js';
 import { AlertsProcessor } from '../alerts/alerts.processor.js';
+import { OpsModule } from '../ops/ops.module.js';
+import { OpsProcessor } from '../ops/ops.processor.js';
 import { QueuesModule } from '../queues/queues.module.js';
 import { RatesModule } from '../rates/rates.module.js';
 import { RatesProcessor } from '../rates/rates.processor.js';
@@ -22,6 +24,7 @@ import { ScrapeEventsListener } from './scrape-events.listener.js';
     SearchIndexModule,
     AlertsModule,
     TranslationModule,
+    OpsModule,
   ],
   providers: [
     IngestProcessor,
@@ -31,6 +34,7 @@ import { ScrapeEventsListener } from './scrape-events.listener.js';
     AlertsProcessor,
     SyncScheduleProcessor,
     TranslationProcessor,
+    OpsProcessor,
   ],
 })
 export class WorkerModule {}

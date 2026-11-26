@@ -158,4 +158,6 @@ export interface ScraperHeartbeat {
   at: string;
   /** fixture (local) or live (the scraper server). */
   mode: string;
+  /** How full the node's disk is, in percent (the core warns the owner at 85). */
+  diskUsedPercent?: number;
 }

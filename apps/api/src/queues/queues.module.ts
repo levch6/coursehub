@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   QUEUE_ALERTS,
+  QUEUE_OPS,
   QUEUE_RATES,
   QUEUE_SEARCH,
   QUEUE_SYNC_SCHEDULE,
@@ -28,6 +29,7 @@ import {
       { name: QUEUE_ALERTS },
       { name: QUEUE_SYNC_SCHEDULE },
       { name: QUEUE_TRANSLATE },
+      { name: QUEUE_OPS },
     ),
   ],
   exports: [BullModule],

@@ -135,6 +135,10 @@ services:
     environment:
       <<: *app-env
       APP_ROLE: worker
+      # the nightly dumps, read only: the worker warns the owner when the newest is too old
+      BACKUP_DIR: /backups
+    volumes:
+      - ./backups:/backups:ro
     depends_on:
       <<: *app-deps
       migrate:
