@@ -74,6 +74,7 @@ const PATTERNS: Array<[RegExp, (...groups: string[]) => string]> = [
     () => 'a course without an externalId, URL or title',
   ],
   [/^невідомий код валюти (.+)$/, (code) => `unknown currency code ${code}`],
+  [/^адреса курсу не http\(s\)$/, () => "the course's address is not http(s)"],
   [/^немає курсу НБУ для (.+)$/, (code) => `no NBU rate for ${code}`],
 ];
 

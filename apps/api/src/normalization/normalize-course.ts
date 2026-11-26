@@ -36,6 +36,27 @@ export interface NormalizedCourse {
   raw: object;
 }
 
+/**
+ * PostgreSQL refuses U+0000 in `text` and in `jsonb`: one such character in a
+ * source's data would fail the whole batch, so it goes from every string.
+ */
+function withoutNul<T>(value: T): T {
+  if (typeof value === 'string') return value.replaceAll('\u0000', '') as T;
+  if (Array.isArray(value)) return value.map(withoutNul) as T;
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [
+        withoutNul(key),
+        withoutNul(item),
+      ]),
+    ) as T;
+  }
+  return value;
+}
+
+/** Addresses from a source end up in links, JSON-LD and letters: web ones only. */
+const WEB_ADDRESS = /^https?:\/\//i;
+
 const clean = (text: string | undefined): string | null =>
   text?.replace(/\s+/g, ' ').trim() || null;
 
@@ -50,15 +71,20 @@ function isoDate(value: string | undefined): string | null {
 
 /** Throws when the course lacks what identifies it; the caller records that as an item error. */
 export function normalizeCourse(
-  raw: RawCourse,
+  source: RawCourse,
   rates: ExchangeRates,
 ): NormalizedCourse {
+  const raw = withoutNul(source);
   const externalId = clean(raw.externalId);
   const url = clean(raw.url);
   const title = clean(raw.title);
   if (!externalId || !url || !title) {
     throw new Error('курс без externalId, url або назви');
   }
+  if (!WEB_ADDRESS.test(url)) {
+    throw new Error('адреса курсу не http(s)');
+  }
+  const imageUrl = clean(raw.imageUrl);
   // char(3) in the database: a bad code must fail this course, not the whole run
   const currency = raw.price?.currency.trim().toUpperCase() ?? null;
   if (currency !== null && !/^[A-Z]{3}$/.test(currency)) {
@@ -97,7 +123,7 @@ export function normalizeCourse(
         : null,
     instructors,
     institution: clean(raw.institution),
-    imageUrl: clean(raw.imageUrl),
+    imageUrl: imageUrl && WEB_ADDRESS.test(imageUrl) ? imageUrl : null,
     sourceCategories: cleanList(raw.categories),
     hasCertificate: raw.hasCertificate ?? false,
     accessType,

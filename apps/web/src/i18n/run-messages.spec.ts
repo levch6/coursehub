@@ -42,6 +42,9 @@ describe('runMessageInEnglish', () => {
     expect(runMessageInEnglish('немає курсу НБУ для PLN')).toBe(
       'no NBU rate for PLN',
     );
+    expect(runMessageInEnglish('адреса курсу не http(s)')).toBe(
+      "the course's address is not http(s)",
+    );
     expect(
       runMessageInEnglish('Нормалізація: невідомий код валюти "XYZ"'),
     ).toBe('Normalization: unknown currency code "XYZ"');

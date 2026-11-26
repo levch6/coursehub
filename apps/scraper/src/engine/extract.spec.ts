@@ -42,6 +42,9 @@ describe('extract', () => {
       decodeEntities('NumPy &amp; scikit-learn, it&#39;s &#x41; &nbsp;'),
     ).toBe("NumPy & scikit-learn, it's A  ");
     expect(text('  Build &amp; train  ')).toBe('Build & train');
+    expect(decodeEntities('a&#0;b &#99999999; &#x110000;')).toBe(
+      'ab &#99999999; &#x110000;',
+    );
     expect(text('   ')).toBeUndefined();
     expect(text(5)).toBeUndefined();
   });

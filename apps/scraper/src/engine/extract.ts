@@ -77,7 +77,9 @@ export function decodeEntities(text: string): string {
           code[1].toLowerCase() === 'x'
             ? parseInt(code.slice(2), 16)
             : Number(code.slice(1));
-        return Number.isFinite(n) ? String.fromCodePoint(n) : entity;
+        // &#0; would put NUL in the data; past U+10FFFF is no character at all
+        if (n === 0) return '';
+        return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : entity;
       }
       return ENTITIES[code.toLowerCase()] ?? entity;
     },

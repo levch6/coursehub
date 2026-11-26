@@ -225,6 +225,37 @@ describe('normalizeCourse', () => {
     ).toBe(8922);
   });
 
+  it('drops NUL characters, which PostgreSQL refuses, from every string and the payload', () => {
+    const course = normalizeCourse(
+      {
+        ...raw,
+        title: 'SQL\u0000 Bootcamp',
+        description: 'Joins\u0000 and indexes',
+        raw: { id: 4123, note: ['a\u0000b'], ['k\u0000']: 'v' },
+      },
+      rates,
+    );
+    expect(course.title).toBe('SQL Bootcamp');
+    expect(course.description).toBe('Joins and indexes');
+    expect(course.raw).toEqual({ id: 4123, note: ['ab'], k: 'v' });
+  });
+
+  it('takes web addresses only: a course without one fails, a cover without one is dropped', () => {
+    expect(() =>
+      normalizeCourse({ ...raw, url: 'javascript:alert(1)' }, rates),
+    ).toThrow('адреса курсу не http(s)');
+    expect(
+      normalizeCourse({ ...raw, imageUrl: 'data:image/png;base64,AAAA' }, rates)
+        .imageUrl,
+    ).toBeNull();
+    expect(
+      normalizeCourse(
+        { ...raw, imageUrl: 'https://img.example.org/a.jpg' },
+        rates,
+      ).imageUrl,
+    ).toBe('https://img.example.org/a.jpg');
+  });
+
   it('rejects a currency that is not a three-letter code', () => {
     expect(() =>
       normalizeCourse(
