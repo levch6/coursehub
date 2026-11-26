@@ -15,8 +15,43 @@ concurrency:
 # Actions and service images are pinned to commit SHAs and digests (a tag can be moved);
 # Dependabot bumps the pin and the version comment together.
 jobs:
+  # Which parts a push or pull request touches. Text (*.md) needs no job, the infrastructure code
+  # only its own; a change to the workflows runs everything. The other jobs are skipped by `if`,
+  # which a required check counts as passed (unlike a workflow skipped by `paths`).
+  changes:
+    name: what changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+      infra: ${{ steps.diff.outputs.infra }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # an unknown base (a new branch, a rewritten history): everything runs
+          if ! files=$(git diff --name-only "$BASE" HEAD 2>/dev/null); then
+            printf 'app=true\ninfra=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          printf '%s\n' "$files"
+          has() { grep -qE "$1" <<< "$files"; }
+          app=false
+          infra=false
+          if grep -vqE '\.md$|^infra/(tofu|ansible)/|^\.github/dependabot\.yml$' <<< "$files"; then app=true; fi
+          if has '^infra/(tofu|ansible)/'; then infra=true; fi
+          if has '^\.github/workflows/'; then app=true; infra=true; fi
+          printf 'app=%s\ninfra=%s\n' "$app" "$infra" | tee -a "$GITHUB_OUTPUT"
+
   check:
     name: lint, test and build
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -86,6 +121,8 @@ jobs:
   # run from their official images (pinned by digest) or PyPI (pinned version), no extra actions
   infra:
     name: infrastructure code
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
