@@ -108,10 +108,3 @@ export function formatter(locale: Locale): Formatter {
   }
   return found;
 }
-
-/**
- * The platform's engraved ink (a CSS variable per platform, lifted for the dark theme);
- * a platform added later falls back to the muted ink until it gets its own.
- */
-export const platformInk = (code: string) =>
-  `var(--platform-${code}, var(--muted))`;

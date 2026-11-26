@@ -87,21 +87,6 @@
   --color-primary-hover: var(--primary-hover);
   --font-sans: var(--font-geist), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-
-  /* the previous world's names, mapped onto the new system while pages move over */
-  --color-card: var(--surface);
-  --color-border: var(--line);
-  --color-border-strong: var(--line-2);
-  --color-accent: var(--foreground);
-  --color-accent-foreground: var(--background);
-  --color-accent-soft: var(--surface-2);
-  --color-shell: var(--background);
-  --color-shell-foreground: var(--foreground);
-  --color-shell-muted: var(--muted);
-  --color-serial: var(--foreground);
-  --color-success: var(--foreground);
-  --color-warning: var(--foreground);
-  --color-chart-grid: var(--line);
 }
 
 /* state changes settle quickly and softly (an exponential ease-out) */
@@ -230,15 +215,6 @@
     :root:not([data-theme='dark']) .theme-sun {
       display: block;
     }
-  }
-
-  /* kept until every page has moved to the new system */
-  .note-frame {
-    border: 1px solid var(--line);
-    border-radius: 14px;
-  }
-  .on-shell :focus-visible {
-    outline-color: var(--foreground);
   }
 }
 
