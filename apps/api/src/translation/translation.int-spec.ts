@@ -74,25 +74,29 @@ describe('translations (PostgreSQL)', () => {
     ).id;
   });
 
-  it('translates English descriptions once, again only when the text changes', async () => {
+  it('translates each description into the other site language once, again only when the text changes', async () => {
     await sync([
       raw('en1', 'Learn Python.'),
       raw('uk1', 'Вивчайте Python.', 'Українська'),
+      raw('es1', 'Aprende Python.', 'Español'),
     ]);
 
+    // English → Ukrainian first, then Ukrainian → English; other languages stay as they are
     expect(await service().translatePending()).toMatchObject({
-      translated: 1,
-      chars: 'Learn Python.'.length,
+      translated: 2,
+      chars: 'Learn Python.'.length + 'Вивчайте Python.'.length,
       pending: 0,
     });
-    expect(translator.calls).toEqual([['Learn Python.']]);
+    expect(translator.calls).toEqual([['Learn Python.'], ['Вивчайте Python.']]);
     expect((await service().translatePending()).translated).toBe(0);
 
     await sync([raw('en1', 'Learn Python fast.')]);
     expect((await service().translatePending()).translated).toBe(1);
     expect(translator.calls.at(-1)).toEqual(['Learn Python fast.']);
     expect(await service().usedThisMonth()).toBe(
-      'Learn Python.'.length + 'Learn Python fast.'.length,
+      'Learn Python.'.length +
+        'Вивчайте Python.'.length +
+        'Learn Python fast.'.length,
     );
   });
 
@@ -113,6 +117,23 @@ describe('translations (PostgreSQL)', () => {
       pending: 1,
     });
     expect(await service().usedThisMonth()).toBe(0);
+  });
+
+  it('serves the translation for the site language asked for', async () => {
+    await sync([raw('uk1', 'Вивчайте Python.', 'Українська')]);
+    await service().translatePending();
+    const catalog = new CatalogService(
+      ds.getRepository(Course),
+      ds.getRepository(Platform),
+    );
+    const id = await idOf('uk1');
+
+    expect((await catalog.detail(id, 'en')).descriptionTranslation).toEqual({
+      lang: 'en',
+      text: 'УК: Вивчайте Python.',
+      provider: 'fake',
+    });
+    expect((await catalog.detail(id, 'uk')).descriptionTranslation).toBeNull();
   });
 
   it('shows the translation on the course page only while it matches the description', async () => {

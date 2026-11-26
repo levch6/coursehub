@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { useMessages } from '@/i18n/client';
 import { api } from '@/lib/client-api';
 import { BellIcon } from './icons';
 
@@ -14,6 +15,7 @@ export function AlertToggle({
 }) {
   const [enabled, setEnabled] = useState(initiallyEnabled);
   const id = useId();
+  const t = useMessages().wishlistButton;
   return (
     <label
       htmlFor={id}
@@ -34,7 +36,7 @@ export function AlertToggle({
         className="peer relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-border-strong transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-5 before:rounded-full before:bg-card before:shadow-[0_1px_2px_rgb(0_0_0/0.3)] before:transition-transform checked:bg-accent checked:before:translate-x-4"
       />
       <BellIcon size={18} className="text-muted peer-checked:text-accent" />
-      <span>Лист, коли ціна знизиться</span>
+      <span>{t.alert}</span>
     </label>
   );
 }

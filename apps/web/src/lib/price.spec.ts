@@ -19,11 +19,11 @@ describe('uahInWords', () => {
     [112_000, 'сто дванадцять тисяч гривень'],
     [2_000_001, 'два мільйони одна гривня'],
   ])('%d → %s', (amount, words) => {
-    expect(uahInWords(amount)).toBe(words);
+    expect(uahInWords(amount, 'uk')).toBe(words);
   });
 
   it('rounds to whole hryvnias', () => {
-    expect(uahInWords(443.79)).toBe('чотириста сорок чотири гривні');
+    expect(uahInWords(443.79, 'uk')).toBe('чотириста сорок чотири гривні');
   });
 });
 
@@ -35,7 +35,7 @@ describe('priceView', () => {
   };
 
   it('shows a discounted amount with the list price and the rounded percentage', () => {
-    expect(priceView(paid, 'Udemy')).toEqual({
+    expect(priceView(paid, 'Udemy', 'uk')).toEqual({
       kind: 'amount',
       amount: 443.79,
       unit: 'за курс',
@@ -45,7 +45,7 @@ describe('priceView', () => {
   });
 
   it('drops a list price that is not higher than the price', () => {
-    const view = priceView({ ...paid, listPriceUah: 443.79 }, 'Udemy');
+    const view = priceView({ ...paid, listPriceUah: 443.79 }, 'Udemy', 'uk');
     expect(view).toMatchObject({
       kind: 'amount',
       listAmount: null,
@@ -57,6 +57,7 @@ describe('priceView', () => {
     const view = priceView(
       { accessType: 'subscription', priceUah: 2000, listPriceUah: null },
       'Coursera',
+      'uk',
     );
     expect(view).toMatchObject({ kind: 'amount', unit: 'на місяць, підписка' });
   });
@@ -66,6 +67,7 @@ describe('priceView', () => {
       priceView(
         { accessType: 'subscription', priceUah: null, listPriceUah: null },
         'Coursera',
+        'uk',
       ),
     ).toEqual({
       kind: 'unknown',
@@ -76,6 +78,7 @@ describe('priceView', () => {
       priceView(
         { accessType: 'paid', priceUah: null, listPriceUah: null },
         'Udemy',
+        'uk',
       ),
     ).toMatchObject({
       kind: 'unknown',
@@ -88,6 +91,7 @@ describe('priceView', () => {
       priceView(
         { accessType: 'free_audit', priceUah: 9016, listPriceUah: null },
         'edX',
+        'uk',
       ),
     ).toEqual({
       kind: 'free',
@@ -97,6 +101,7 @@ describe('priceView', () => {
       priceView(
         { accessType: 'free_audit', priceUah: null, listPriceUah: null },
         'Coursera',
+        'uk',
       ),
     ).toEqual({
       kind: 'free',
@@ -128,5 +133,32 @@ describe('comparablePrice', () => {
         listPriceUah: null,
       }),
     ).toBe(444);
+  });
+});
+
+describe('in English', () => {
+  it('writes the amount out', () => {
+    expect(uahInWords(444, 'en')).toBe('four hundred forty-four hryvnias');
+    expect(uahInWords(1, 'en')).toBe('one hryvnia');
+    expect(uahInWords(21_015, 'en')).toBe(
+      'twenty-one thousand fifteen hryvnias',
+    );
+  });
+
+  it('says what the price covers', () => {
+    expect(
+      priceView(
+        { accessType: 'paid', priceUah: 1200, listPriceUah: null },
+        'Udemy',
+        'en',
+      ),
+    ).toMatchObject({ kind: 'amount', unit: 'per course' });
+    expect(
+      priceView(
+        { accessType: 'paid', priceUah: null, listPriceUah: null },
+        'Udemy',
+        'en',
+      ),
+    ).toMatchObject({ kind: 'unknown', label: 'Price on Udemy' });
   });
 });

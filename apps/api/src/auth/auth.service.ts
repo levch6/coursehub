@@ -20,6 +20,7 @@ import {
 } from './password.js';
 import { RefreshTokenStore } from './refresh-token.store.js';
 import { TokensService, type IssuedTokens } from './tokens.service.js';
+import { LETTERS, sitePath, type Locale } from '../i18n/letters.js';
 
 const sha256 = (value: string) =>
   createHash('sha256').update(value).digest('hex');
@@ -44,6 +45,7 @@ export class AuthService {
 
   async register(
     dto: RegisterDto,
+    locale: Locale = 'uk',
   ): Promise<{ user: User; tokens: IssuedTokens }> {
     if (await this.users.existsBy({ email: dto.email })) {
       throw new ConflictException('Користувач з таким email уже існує');
@@ -53,6 +55,7 @@ export class AuthService {
         email: dto.email,
         passwordHash: await hashPassword(dto.password),
         fullName: dto.fullName?.trim() || null,
+        locale,
       }),
     );
     return {
@@ -125,7 +128,7 @@ export class AuthService {
   }
 
   /** Always succeeds from the outside: whether the email is registered is not revealed. */
-  async forgotPassword(email: string): Promise<void> {
+  async forgotPassword(email: string, locale: Locale = 'uk'): Promise<void> {
     const user = await this.users.findOneBy({ email });
     if (!user) return;
     const token = randomBytes(32).toString('base64url');
@@ -134,12 +137,15 @@ export class AuthService {
       userId: user.id,
       expiresAt: new Date(Date.now() + PASSWORD_RESET_TTL_MS),
     });
-    const link = `${this.config.get<string>('APP_URL') ?? 'http://localhost:3000'}/reset-password?token=${token}`;
+    const appUrl =
+      this.config.get<string>('APP_URL') ?? 'http://localhost:3000';
+    const link = `${appUrl}${sitePath(locale, '/reset-password')}?token=${token}`;
+    const t = LETTERS[locale];
     await this.mail.send({
       to: user.email,
-      subject: 'Відновлення пароля CourseHub',
-      text: `Щоб задати новий пароль, перейдіть за посиланням (дійсне 1 годину):\n${link}\n\nЯкщо ви не просили відновлення, просто проігноруйте цей лист.`,
-      html: `<p>Щоб задати новий пароль, перейдіть за посиланням (дійсне 1 годину):</p><p><a href="${link}">Задати новий пароль</a></p><p>Якщо ви не просили відновлення, просто проігноруйте цей лист.</p>`,
+      subject: t.resetSubject,
+      text: `${t.resetLead}\n${link}\n\n${t.resetIgnore}`,
+      html: `<p>${t.resetLead}</p><p><a href="${link}">${t.resetLink}</a></p><p>${t.resetIgnore}</p>`,
     });
   }
 

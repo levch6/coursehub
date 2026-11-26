@@ -52,6 +52,7 @@ const TEXT_FIELDS = [
   'description.en',
   'description.uk',
   'descriptionUk',
+  'descriptionEn',
 ];
 
 /**
@@ -308,6 +309,7 @@ const counts = (facet: TermsFacet) =>
 export interface CategoryInfo {
   slug: string;
   name: string;
+  nameEn: string;
   parentSlug: string | null;
 }
 

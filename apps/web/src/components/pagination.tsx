@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { localePath, type Locale } from '@/i18n/locales';
+import { messages } from '@/i18n/messages';
 import { catalogHref, type SearchParams } from '@/lib/search-params';
 import { ArrowLeftIcon, ArrowRightIcon } from './icons';
 
@@ -20,28 +22,34 @@ export function Pagination({
   total,
   pageSize,
   params,
+  locale,
 }: {
   page: number;
   total: number;
   pageSize: number;
   params: SearchParams;
+  locale: Locale;
 }) {
+  const t = messages[locale].pagination;
   const last = Math.ceil(total / pageSize);
   if (last <= 1) return null;
   const href = (n: number) =>
-    catalogHref(params, { page: n > 1 ? String(n) : undefined });
+    localePath(
+      locale,
+      catalogHref(params, { page: n > 1 ? String(n) : undefined }),
+    );
   const cell =
     'flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-3 tabular-nums transition-colors';
 
   return (
     <nav
-      aria-label="Сторінки"
+      aria-label={t.label}
       className="mt-8 flex flex-wrap items-center justify-center gap-1"
     >
       {page > 1 && (
         <Link href={href(page - 1)} className={`${cell} hover:bg-card`}>
           <ArrowLeftIcon size={18} />
-          Назад
+          {t.previous}
         </Link>
       )}
       {pages(page, last).map((n, i) =>
@@ -62,7 +70,7 @@ export function Pagination({
       )}
       {page < last && (
         <Link href={href(page + 1)} className={`${cell} hover:bg-card`}>
-          Далі
+          {t.next}
           <ArrowRightIcon size={18} />
         </Link>
       )}

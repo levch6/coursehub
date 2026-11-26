@@ -212,9 +212,19 @@ describe('toSearchResponse with a selected institution outside the top', () => {
 
 describe('refineCategories', () => {
   const tree = [
-    { slug: 'programming', name: 'Програмування', parentSlug: null },
-    { slug: 'web-development', name: 'Веброзробка', parentSlug: 'programming' },
-    { slug: 'business', name: 'Бізнес', parentSlug: null },
+    {
+      slug: 'programming',
+      name: 'Програмування',
+      nameEn: 'Programming',
+      parentSlug: null,
+    },
+    {
+      slug: 'web-development',
+      name: 'Веброзробка',
+      nameEn: 'Web development',
+      parentSlug: 'programming',
+    },
+    { slug: 'business', name: 'Бізнес', nameEn: 'Business', parentSlug: null },
   ];
 
   it('lets a subsection narrow its own section', () => {

@@ -38,7 +38,8 @@ interface PlatformFixture {
 interface CategoryFixture {
   slug: string;
   name: string;
-  children: Array<{ slug: string; name: string }>;
+  nameEn: string;
+  children: Array<{ slug: string; name: string; nameEn: string }>;
 }
 
 /** platform code → its category name → our category slug. */
@@ -63,7 +64,12 @@ async function seedCategories(
   const tree = await readJson<CategoryFixture[]>('categories.json');
   await manager.upsert(
     Category,
-    tree.map(({ slug, name }) => ({ slug, name, parentId: null })),
+    tree.map(({ slug, name, nameEn }) => ({
+      slug,
+      name,
+      nameEn,
+      parentId: null,
+    })),
     ['slug'],
   );
   const roots = new Map(
@@ -75,9 +81,10 @@ async function seedCategories(
   await manager.upsert(
     Category,
     tree.flatMap((root) =>
-      root.children.map(({ slug, name }) => ({
+      root.children.map(({ slug, name, nameEn }) => ({
         slug,
         name,
+        nameEn,
         parentId: roots.get(root.slug)!,
       })),
     ),

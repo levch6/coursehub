@@ -1,6 +1,8 @@
 import type { PlatformRef } from '@coursehub/contracts';
 import type { CSSProperties } from 'react';
-import { formatAmount, formatUah, platformInk } from '@/lib/format';
+import type { Locale } from '@/i18n/locales';
+import { messages } from '@/i18n/messages';
+import { formatter, platformInk } from '@/lib/format';
 import { priceView, uahInWords, type PriceFields } from '@/lib/price';
 
 type Size = 'row' | 'card' | 'hero' | 'compact';
@@ -37,17 +39,20 @@ const ALIGN: Record<Align, { box: string; rosette: string }> = {
 export function PriceDenomination({
   course,
   platform,
+  locale,
   size = 'row',
   align = 'start',
   className = '',
 }: {
   course: PriceFields;
   platform: PlatformRef;
+  locale: Locale;
   size?: Size;
   align?: Align;
   className?: string;
 }) {
-  const view = priceView(course, platform.name);
+  const view = priceView(course, platform.name, locale);
+  const f = formatter(locale);
   const ink = { '--ink': platformInk(platform.code) } as CSSProperties;
 
   return (
@@ -63,7 +68,7 @@ export function PriceDenomination({
         <>
           {view.listAmount !== null && (
             <span className="flex items-baseline gap-2 text-sm leading-none">
-              <s className="text-muted">{formatUah(view.listAmount)}</s>
+              <s className="text-muted">{f.uah(view.listAmount)}</s>
               <span className="font-bold tracking-wider text-serial">
                 −{view.discount}%
               </span>
@@ -73,7 +78,7 @@ export function PriceDenomination({
             className={`mt-1 font-bold leading-none tracking-tight ${NUMERAL[size]}`}
             style={{ color: 'var(--ink)' }}
           >
-            {formatAmount(view.amount)}
+            {f.amount(view.amount)}
             <span className="ml-1 text-[0.6em]">₴</span>
           </span>
           {size !== 'compact' && (
@@ -81,7 +86,7 @@ export function PriceDenomination({
               aria-hidden
               className="mt-1.5 max-w-56 text-[0.625rem] leading-tight tracking-[0.12em] text-muted uppercase"
             >
-              {uahInWords(view.amount)}
+              {uahInWords(view.amount, locale)}
             </span>
           )}
           <span className="mt-1 text-sm text-muted">{view.unit}</span>
@@ -92,7 +97,7 @@ export function PriceDenomination({
           <span
             className={`font-bold leading-none tracking-tight ${size === 'hero' ? 'text-4xl' : size === 'compact' ? 'text-xl' : 'text-[1.625rem]'}`}
           >
-            Безкоштовно
+            {messages[locale].price.free}
           </span>
           <span className="mt-1.5 text-sm text-muted">{view.unit}</span>
         </>

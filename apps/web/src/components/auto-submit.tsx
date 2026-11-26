@@ -4,7 +4,7 @@ import type { CourseSort } from '@coursehub/contracts';
 import { COURSE_SORTS } from '@coursehub/contracts';
 import Form from 'next/form';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
-import { SORT_LABELS } from '@/lib/format';
+import { useMessages } from '@/i18n/client';
 
 /**
  * Keeps the URL clean (no "priceMin=&ratingMin="): empty fields are disabled
@@ -73,9 +73,12 @@ export function SortSelect({
   /** Relevance only makes sense for a text query. */
   withRelevance: boolean;
 }) {
+  const t = useMessages();
   return (
     <label className="flex items-center gap-2 text-sm">
-      <span className="sr-only text-muted sm:not-sr-only">Сортування</span>
+      <span className="sr-only text-muted sm:not-sr-only">
+        {t.filters.sort}
+      </span>
       <select
         name="sort"
         form={form}
@@ -87,7 +90,7 @@ export function SortSelect({
           (sort) => withRelevance || sort !== 'relevance',
         ).map((sort) => (
           <option key={sort} value={sort}>
-            {SORT_LABELS[sort]}
+            {t.sorts[sort]}
           </option>
         ))}
       </select>
@@ -98,7 +101,7 @@ export function SortSelect({
           form={form}
           className="h-10 rounded-lg border border-border-strong bg-card px-3 font-bold"
         >
-          Показати
+          {t.filters.showSorted}
         </button>
       </noscript>
     </label>

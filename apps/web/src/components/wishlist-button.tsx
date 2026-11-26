@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useMessages } from '@/i18n/client';
 import { api } from '@/lib/client-api';
 import { AuthDialog } from './auth-dialog';
 import { HeartIcon } from './icons';
@@ -19,6 +20,7 @@ export function WishlistButton({
   variant?: 'icon' | 'full';
 }) {
   const router = useRouter();
+  const t = useMessages().wishlistButton;
   const [saved, setSaved] = useState(initiallySaved);
   const [asking, setAsking] = useState(false);
   const [pending, setPending] = useState(false);
@@ -36,9 +38,7 @@ export function WishlistButton({
     }
   }
 
-  const label = saved
-    ? 'В обраному: прибрати'
-    : 'Додати в обране й стежити за ціною';
+  const label = saved ? t.remove : t.add;
   return (
     <>
       <button
@@ -55,12 +55,12 @@ export function WishlistButton({
         }
       >
         <HeartIcon filled={saved} size={20} />
-        {variant === 'full' && (saved ? 'В обраному' : 'В обране')}
+        {variant === 'full' && (saved ? t.saved : t.save)}
       </button>
       {asking && (
         <AuthDialog
           open
-          reason="Увійдіть, щоб зберегти курс і отримати лист, коли ціна знизиться."
+          reason={t.reason}
           onClose={() => setAsking(false)}
           onSuccess={() => {
             setAsking(false);

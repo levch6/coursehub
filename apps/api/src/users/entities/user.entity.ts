@@ -44,6 +44,10 @@ export class User {
   })
   notifFrequency: NotificationFrequency;
 
+  /** The language of the emails: the site's when the user signed up, then the profile's. */
+  @Column('varchar', { length: 5, default: 'uk' })
+  locale: string;
+
   /** Bumped on password change/reset: refresh tokens of older versions stop working. */
   @Column('int', { default: 0 })
   tokenVersion: number;

@@ -16,6 +16,10 @@ export class Category {
   @Column('text')
   name: string;
 
+  /** The name on the English site. */
+  @Column('text', { default: '' })
+  nameEn: string;
+
   @Column('text', { unique: true })
   slug: string;
 

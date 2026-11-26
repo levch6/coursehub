@@ -14,6 +14,7 @@ import {
   MinLength,
   ValidateBy,
 } from 'class-validator';
+import { LOCALES, type Locale } from '../i18n/letters.js';
 
 const normalizeEmail = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim().toLowerCase() : value;
@@ -120,4 +121,8 @@ export class UpdateProfileDto {
   @IsOptional()
   @IsIn(NOTIFICATION_FREQUENCIES)
   notifFrequency?: NotificationFrequency;
+
+  @IsOptional()
+  @IsIn(LOCALES)
+  locale?: Locale;
 }

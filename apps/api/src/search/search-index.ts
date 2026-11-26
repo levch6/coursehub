@@ -35,7 +35,7 @@ const multilingual = (extra: Record<string, estypes.MappingProperty> = {}) =>
   }) satisfies estypes.MappingProperty;
 
 /** Bump on any mapping change: the worker then rebuilds the index on start. */
-export const COURSES_MAPPING_VERSION = 4;
+export const COURSES_MAPPING_VERSION = 5;
 
 export const COURSES_MAPPINGS: estypes.MappingTypeMapping = {
   dynamic: 'strict',
@@ -48,6 +48,8 @@ export const COURSES_MAPPINGS: estypes.MappingTypeMapping = {
     description: multilingual(),
     // the machine translation of an English description: Ukrainian queries find the course
     descriptionUk: { type: 'text', analyzer: 'ukrainian' },
+    // and of a Ukrainian one: English queries find Ukrainian courses
+    descriptionEn: { type: 'text', analyzer: 'english' },
     instructors: { type: 'text', analyzer: 'folded' },
     sourceCategories: {
       type: 'text',
@@ -84,9 +86,11 @@ export const COURSES_MAPPINGS: estypes.MappingTypeMapping = {
   },
 };
 
-/** The joined Ukrainian translation, if it was made from the current description. */
-function currentTranslation(course: Course): string | null {
-  const translation = course.translation;
+/** A joined translation, if it was made from the current description. */
+function currentTranslation(
+  course: Course,
+  translation: Course['translation'],
+): string | null {
   return translation &&
     course.description &&
     translation.sourceHash === sha256(course.description)
@@ -100,7 +104,8 @@ export function toSearchDocument(course: Course) {
     id: course.id,
     title: course.title,
     description: course.description,
-    descriptionUk: currentTranslation(course),
+    descriptionUk: currentTranslation(course, course.translation),
+    descriptionEn: currentTranslation(course, course.translationEn),
     instructors: course.instructors,
     sourceCategories: course.sourceCategories,
     platform: course.platform.code,

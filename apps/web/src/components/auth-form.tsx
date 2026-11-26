@@ -3,6 +3,7 @@
 import type { UserProfile } from '@coursehub/contracts';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
+import { useLocalePath, useMessages } from '@/i18n/client';
 import { api } from '@/lib/client-api';
 
 export type AuthMode = 'login' | 'register';
@@ -20,6 +21,8 @@ export function AuthForm({
   onModeChange?: (mode: AuthMode) => void;
   onSuccess: (user: UserProfile) => void;
 }) {
+  const t = useMessages().auth;
+  const link = useLocalePath();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const register = mode === 'register';
@@ -48,7 +51,7 @@ export function AuthForm({
     <form onSubmit={submit} className="space-y-3">
       {register && (
         <label className="block text-sm">
-          <span className="mb-1.5 block font-bold">Імʼя (необовʼязково)</span>
+          <span className="mb-1.5 block font-bold">{t.name}</span>
           <input
             name="fullName"
             autoComplete="name"
@@ -58,7 +61,7 @@ export function AuthForm({
         </label>
       )}
       <label className="block text-sm">
-        <span className="mb-1.5 block font-bold">Email</span>
+        <span className="mb-1.5 block font-bold">{t.email}</span>
         <input
           name="email"
           type="email"
@@ -68,7 +71,7 @@ export function AuthForm({
         />
       </label>
       <label className="block text-sm">
-        <span className="mb-1.5 block font-bold">Пароль</span>
+        <span className="mb-1.5 block font-bold">{t.password}</span>
         <input
           name="password"
           type="password"
@@ -80,13 +83,13 @@ export function AuthForm({
         />
         {register && (
           <span className="mt-1 block text-sm text-muted">
-            Щонайменше 8 символів, літери й цифри
+            {t.passwordHint}
           </span>
         )}
       </label>
       <label className="flex items-center gap-2 text-sm">
         <input name="remember" type="checkbox" className="size-[1.125rem]" />
-        Запамʼятати мене
+        {t.remember}
       </label>
 
       {error && (
@@ -103,7 +106,7 @@ export function AuthForm({
         disabled={pending}
         className="h-12 w-full rounded-lg bg-accent font-bold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
       >
-        {pending ? 'Зачекайте…' : register ? 'Зареєструватися' : 'Увійти'}
+        {pending ? t.wait : register ? t.submitRegister : t.submitLogin}
       </button>
 
       <div className="flex justify-between text-sm">
@@ -113,7 +116,7 @@ export function AuthForm({
             onClick={() => onModeChange?.('login')}
             className="text-accent underline underline-offset-4"
           >
-            Вже є акаунт? Увійти
+            {t.haveAccount}
           </button>
         ) : (
           <>
@@ -122,13 +125,13 @@ export function AuthForm({
               onClick={() => onModeChange?.('register')}
               className="text-accent underline underline-offset-4"
             >
-              Зареєструватися
+              {t.submitRegister}
             </button>
             <Link
-              href="/forgot-password"
+              href={link('/forgot-password')}
               className="text-muted hover:text-foreground"
             >
-              Забули пароль?
+              {t.forgot}
             </Link>
           </>
         )}

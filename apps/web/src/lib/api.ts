@@ -46,8 +46,9 @@ export const searchCourses = cache((query: string) =>
   getOrThrow<SearchResponse>(`/search?${query}`),
 );
 
-export const getCourse = cache((id: number) =>
-  get<CourseDetail>(`/courses/${id}`),
+/** The description's machine translation comes in the page's language. */
+export const getCourse = cache((id: number, lang: string) =>
+  get<CourseDetail>(`/courses/${id}?lang=${lang}`),
 );
 
 export const getFilters = cache(() =>

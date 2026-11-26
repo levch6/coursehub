@@ -2,9 +2,16 @@
 
 import Form from 'next/form';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import {
+  useLocale,
+  useLocalePath,
+  useMessages,
+  usePagePath,
+} from '@/i18n/client';
+import { localePath } from '@/i18n/locales';
 import { SearchIcon } from './icons';
 
+/** `href` is the logical path; the link adds the page's language prefix. */
 type Item = { href: string; label: string };
 /** shell: on the olive header; page: on the paper ground. */
 type Tone = 'shell' | 'page';
@@ -43,7 +50,7 @@ export function NavLinks({
 }
 
 function CurrentLinks(props: { items: Item[]; tone: Tone; exact: boolean }) {
-  return <Links {...props} pathname={usePathname()} />;
+  return <Links {...props} pathname={usePagePath()} />;
 }
 
 function Links({
@@ -57,6 +64,7 @@ function Links({
   exact: boolean;
   pathname: string;
 }) {
+  const locale = useLocale();
   return items.map((item) => {
     const current = exact
       ? pathname === item.href
@@ -64,7 +72,7 @@ function Links({
     return (
       <Link
         key={item.href}
-        href={item.href}
+        href={localePath(locale, item.href)}
         aria-current={current ? 'page' : undefined}
         className={`flex h-10 items-center rounded-lg px-3 transition-colors ${current ? TONES[tone].current : TONES[tone].other}`}
       >
@@ -76,13 +84,15 @@ function Links({
 
 /** A compact search on the inner pages; the home page and the catalog have their own. */
 export function HeaderSearch() {
-  const pathname = usePathname();
+  const pathname = usePagePath();
+  const link = useLocalePath();
+  const t = useMessages().nav;
   if (pathname === '/' || pathname === '/courses') {
     return <div className="hidden flex-1 md:block" />;
   }
   return (
     <Form
-      action="/courses"
+      action={link('/courses')}
       role="search"
       className="relative hidden max-w-md flex-1 md:block"
     >
@@ -93,8 +103,8 @@ export function HeaderSearch() {
       <input
         type="search"
         name="q"
-        placeholder="Знайти курс"
-        aria-label="Пошук курсів"
+        placeholder={t.searchPlaceholder}
+        aria-label={t.searchLabel}
         className="h-10 w-full rounded-lg border border-shell-foreground/30 bg-black/15 pr-3 pl-10 text-shell-foreground transition-colors placeholder:text-shell-muted focus:border-shell-foreground/70"
       />
     </Form>

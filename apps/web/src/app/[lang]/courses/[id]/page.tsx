@@ -1,0 +1,459 @@
+import type { CourseDetail, PricePoint } from '@coursehub/contracts';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { SimulatePriceDrop } from '@/components/admin/simulate-price-drop';
+import { CompareToggle } from '@/components/compare';
+import { CourseCover } from '@/components/course-cover';
+import { CourseResults } from '@/components/course-card';
+import { AlertIcon, ExternalIcon } from '@/components/icons';
+import { PlatformBadge } from '@/components/platform-badge';
+import { PriceChart } from '@/components/price-chart';
+import { PriceDenomination } from '@/components/price-denomination';
+import { Rating } from '@/components/rating';
+import { WishlistButton } from '@/components/wishlist-button';
+import { categoryName, localePath, type Locale } from '@/i18n/locales';
+import { messages, type Messages } from '@/i18n/messages';
+import { getLocale } from '@/i18n/server';
+import { getCourse, getPriceHistory } from '@/lib/api';
+import { courseJsonLd, jsonLdScript } from '@/lib/course-json-ld';
+import { formatter, platformInk } from '@/lib/format';
+import { getViewer } from '@/lib/session';
+
+/** Descriptions longer than this fold behind «Читати далі». */
+const LONG_DESCRIPTION = 520;
+
+async function loadCourse(params: Promise<{ id: string }>, locale: Locale) {
+  const { id } = await params;
+  return /^\d+$/.test(id) ? getCourse(Number(id), locale) : null;
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<'/[lang]/courses/[id]'>): Promise<Metadata> {
+  const locale = await getLocale();
+  const course = await loadCourse(params, locale);
+  return course
+    ? {
+        title: course.title,
+        description:
+          course.descriptionTranslation?.text ??
+          course.description ??
+          undefined,
+        // link previews in messengers show the cover
+        ...(course.imageUrl && { openGraph: { images: [course.imageUrl] } }),
+      }
+    : { title: messages[locale].course.notFound };
+}
+
+/** Rendered whole before the response starts, so the page works without JavaScript (see the catalog). */
+export const instant = false;
+
+export default function CoursePage({
+  params,
+}: PageProps<'/[lang]/courses/[id]'>) {
+  return (
+    <main className="mx-auto max-w-7xl px-4 pt-6 pb-4">
+      <Course params={params} />
+    </main>
+  );
+}
+
+async function Course({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const locale = await getLocale();
+  const t = messages[locale];
+  const f = formatter(locale);
+  const link = (path: string) => localePath(locale, path);
+  // requested together with the course instead of after it; a missing history is an empty chart
+  const history = /^\d+$/.test(id)
+    ? getPriceHistory(Number(id)).catch(() => [])
+    : Promise.resolve([]);
+  const course = await loadCourse(params, locale);
+  if (!course) notFound();
+  const facts = [
+    course.level && t.levels[course.level],
+    course.durationHours !== null && f.hours(course.durationHours),
+    course.language && f.language(course.language),
+  ].filter(Boolean);
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(courseJsonLd(course)) }}
+      />
+      <nav aria-label={t.course.breadcrumbs} className="text-sm text-muted">
+        <ol className="flex flex-wrap items-center gap-1.5">
+          <li>
+            <Link
+              href={link('/courses')}
+              className="hover:text-foreground hover:underline"
+            >
+              {t.nav.catalog}
+            </Link>
+          </li>
+          <li aria-hidden>/</li>
+          <li>
+            <Link
+              href={`${link('/courses')}?platform=${course.platform.code}`}
+              className="hover:text-foreground hover:underline"
+            >
+              {course.platform.name}
+            </Link>
+          </li>
+        </ol>
+      </nav>
+
+      {/* phones read top to bottom: the title, then the price and the way to the course,
+          then the details; wide screens keep the price panel beside the text */}
+      <div className="mt-5 grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_22rem] lg:grid-rows-[auto_1fr]">
+        <header className="min-w-0 lg:col-start-1">
+          <h1 className="text-[2rem] leading-tight font-bold tracking-tight sm:text-[2.5rem]">
+            {course.title}
+          </h1>
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 text-lg">
+            <PlatformBadge platform={course.platform} className="text-base" />
+            {course.institution && (
+              <Link
+                href={`${link('/courses')}?institution=${course.institution.slug}`}
+                className="underline decoration-border-strong hover:decoration-foreground"
+              >
+                {course.institution.name}
+              </Link>
+            )}
+          </p>
+          <p className="mt-3 text-muted">
+            <Rating
+              rating={course.rating}
+              count={course.ratingsCount}
+              locale={locale}
+            />
+            {facts.length > 0 && ` · ${facts.join(' · ')}`}
+          </p>
+          {course.stale && (
+            <p className="mt-5 flex gap-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3">
+              <AlertIcon size={20} className="mt-0.5 shrink-0 text-warning" />
+              <span>
+                {t.course.stale(
+                  course.platform.name,
+                  f.date(course.lastSeenAt),
+                )}
+              </span>
+            </p>
+          )}
+        </header>
+
+        <aside className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <Sidebar
+            course={course}
+            viewer={await getViewer()}
+            locale={locale}
+            t={t}
+          />
+        </aside>
+
+        <article className="min-w-0 lg:col-start-1 [&>section:first-child]:mt-0">
+          {course.description && (
+            <Section title={t.course.about}>
+              {course.descriptionTranslation ? (
+                <>
+                  <Description
+                    text={course.descriptionTranslation.text}
+                    lang={course.descriptionTranslation.lang}
+                    t={t}
+                  />
+                  <details className="mt-3 max-w-[70ch] text-sm">
+                    <summary className="cursor-pointer text-muted underline underline-offset-4 hover:text-foreground">
+                      {t.course.machineTranslation}
+                    </summary>
+                    <p
+                      lang={course.language ?? undefined}
+                      className="mt-2 leading-relaxed"
+                    >
+                      {course.description}
+                    </p>
+                  </details>
+                </>
+              ) : (
+                <Description
+                  text={course.description}
+                  lang={course.language ?? undefined}
+                  t={t}
+                />
+              )}
+            </Section>
+          )}
+
+          <History course={course} history={history} locale={locale} />
+
+          {course.syllabus.length > 0 && (
+            <Section title={t.course.syllabus}>
+              <ol
+                lang={course.language ?? undefined}
+                className="divide-y divide-border border-y border-border"
+              >
+                {course.syllabus.map((module, i) => (
+                  <li key={module} className="flex gap-4 py-3">
+                    <span
+                      className="w-6 shrink-0 text-right font-bold tabular-nums"
+                      style={{ color: platformInk(course.platform.code) }}
+                    >
+                      {i + 1}
+                    </span>
+                    {module}
+                  </li>
+                ))}
+              </ol>
+            </Section>
+          )}
+
+          {course.instructors.length > 0 && (
+            <Section title={t.course.instructors}>
+              <p>{course.instructors.join(', ')}</p>
+            </Section>
+          )}
+
+          {course.categories.length > 0 && (
+            <Section title={t.course.topics}>
+              <ul className="flex flex-wrap gap-2">
+                {course.categories.map((category) => (
+                  <li key={category.slug}>
+                    <Link
+                      href={`${link('/courses')}?category=${category.slug}`}
+                      className="flex h-9 items-center rounded-lg border border-border-strong bg-card px-3 text-sm transition-colors hover:border-foreground"
+                    >
+                      {categoryName(category, locale)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {course.sourceCategories.length > 0 && (
+                <p className="mt-2 text-sm text-muted">
+                  {t.course.onPlatform(course.platform.name)}
+                  {course.sourceCategories.join(', ')}
+                </p>
+              )}
+            </Section>
+          )}
+        </article>
+      </div>
+
+      {course.alsoOn.length > 0 && (
+        <section className="mt-14">
+          <h2 className="text-2xl font-bold tracking-tight">
+            {t.course.alsoOn}
+          </h2>
+          <p className="mt-1 mb-4 text-muted">{t.course.alsoOnLead}</p>
+          <CourseResults courses={course.alsoOn} view="list" />
+        </section>
+      )}
+
+      {course.similar.length > 0 && (
+        <section className="mt-14">
+          <h2 className="mb-4 text-2xl font-bold tracking-tight">
+            {t.course.similar}
+          </h2>
+          <CourseResults courses={course.similar} view="list" />
+        </section>
+      )}
+    </>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-10">
+      <h2 className="mb-3 text-xl font-bold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** A long description folds; the disclosure opens it without JavaScript. */
+function Description({
+  text,
+  lang,
+  t,
+}: {
+  text: string;
+  lang?: string;
+  t: Messages;
+}) {
+  if (text.length <= LONG_DESCRIPTION) {
+    return (
+      <p lang={lang} className="max-w-[70ch] text-[1.0625rem] leading-relaxed">
+        {text}
+      </p>
+    );
+  }
+  return (
+    <div className="max-w-[70ch] [&:has(details[open])_p]:line-clamp-none">
+      <p lang={lang} className="line-clamp-6 text-[1.0625rem] leading-relaxed">
+        {text}
+      </p>
+      <details className="group mt-2">
+        <summary className="cursor-pointer list-none font-bold text-accent underline underline-offset-4 [&::-webkit-details-marker]:hidden">
+          <span className="group-open:hidden">{t.course.readMore}</span>
+          <span className="hidden group-open:inline">{t.course.collapse}</span>
+        </summary>
+      </details>
+    </div>
+  );
+}
+
+/**
+ * The price history, honest about how much of it exists: a chart from two points,
+ * one sentence for a price that has not moved, nothing for a course without a price.
+ */
+async function History({
+  course,
+  history,
+  locale,
+}: {
+  course: CourseDetail;
+  history: Promise<PricePoint[]>;
+  locale: Locale;
+}) {
+  const t = messages[locale].course;
+  const f = formatter(locale);
+  const points = (await history).filter((p) => p.priceUah !== null);
+  if (points.length === 0) return null;
+  const [point] = points;
+  return (
+    <Section title={t.history}>
+      {points.length === 1 ? (
+        <p className="max-w-[70ch] rounded-lg border border-border bg-card px-4 py-3">
+          {point.currency &&
+          point.currency !== 'UAH' &&
+          point.priceOriginal !== null ? (
+            <>
+              {t.holdsBefore(course.platform.name)}
+              <b>{f.money(point.priceOriginal, point.currency)}</b>
+              {t.holdsAfter(f.date(point.capturedAt))}
+            </>
+          ) : (
+            <>
+              {t.unchangedBefore}
+              <b>{f.uah(point.priceUah!)}</b>
+              {t.unchangedAfter(f.date(point.capturedAt))}
+            </>
+          )}{' '}
+          {t.nextPoint}
+        </p>
+      ) : (
+        <>
+          <p className="mb-3 text-muted">{t.historyLead}</p>
+          <div className="note-frame bg-card p-4">
+            <PriceChart
+              points={points}
+              until={course.lastSeenAt}
+              ink={platformInk(course.platform.code)}
+            />
+          </div>
+        </>
+      )}
+    </Section>
+  );
+}
+
+function Sidebar({
+  course,
+  viewer,
+  locale,
+  t,
+}: {
+  course: CourseDetail;
+  viewer: Awaited<ReturnType<typeof getViewer>>;
+  locale: Locale;
+  t: Messages;
+}) {
+  const f = formatter(locale);
+  const saved = viewer.savedIds.has(course.id);
+  const facts: Array<[string, ReactNode]> = [
+    [t.course.facts.access, t.access[course.accessType]],
+    [
+      t.course.facts.certificate,
+      course.hasCertificate ? t.course.yes : t.course.no,
+    ],
+    [t.course.facts.level, course.level && t.levels[course.level]],
+    [
+      t.course.facts.duration,
+      course.durationHours !== null && `≈ ${f.hours(course.durationHours)}`,
+    ],
+    [t.course.facts.language, course.language && f.language(course.language)],
+    [
+      t.course.facts.format,
+      course.nextStartDate
+        ? t.course.start(f.date(course.nextStartDate))
+        : course.selfPaced
+          ? t.course.selfPaced
+          : null,
+    ],
+  ];
+
+  return (
+    <div className="note-frame sticky top-6 overflow-hidden bg-card">
+      <CourseCover
+        src={course.imageUrl}
+        platform={course.platform}
+        sizes="(min-width: 1024px) 352px, 100vw"
+        preload
+      />
+      <div className="p-5">
+        <PriceDenomination
+          course={course}
+          platform={course.platform}
+          locale={locale}
+          size="hero"
+        />
+        {course.priceOriginal !== null &&
+          course.currency &&
+          course.currency !== 'UAH' && (
+            <p className="mt-2 text-sm text-muted">
+              {t.course.atRate(f.money(course.priceOriginal, course.currency))}
+            </p>
+          )}
+        <a
+          href={course.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-5 flex h-12 items-center justify-center gap-2 rounded-lg bg-accent px-4 font-bold text-accent-foreground transition-opacity hover:opacity-90"
+        >
+          {t.course.goTo(course.platform.name)}
+          <ExternalIcon size={18} />
+          <span className="sr-only">{t.course.newTab}</span>
+        </a>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <WishlistButton
+            key={`${course.id}:${saved}`}
+            courseId={course.id}
+            saved={saved}
+            loggedIn={viewer.user !== null}
+            variant="full"
+          />
+          <CompareToggle courseId={course.id} variant="full" />
+        </div>
+        <p className="mt-2 text-sm text-muted">{t.course.saveHint}</p>
+        <dl className="mt-5 divide-y divide-border border-t border-border">
+          {facts
+            .filter(([, value]) => value)
+            .map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-4 py-2.5">
+                <dt className="text-muted">{label}</dt>
+                <dd className="text-right font-bold">{value}</dd>
+              </div>
+            ))}
+        </dl>
+        <p className="mt-3 text-sm text-muted">
+          {t.course.updated(f.date(course.lastSeenAt))}
+        </p>
+        {/* the admin's control example stays in Ukrainian, like the admin panel */}
+        {viewer.user?.role === 'admin' && (course.priceUah ?? 0) > 0 && (
+          <SimulatePriceDrop courseId={course.id} />
+        )}
+      </div>
+    </div>
+  );
+}

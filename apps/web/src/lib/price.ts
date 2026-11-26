@@ -1,5 +1,8 @@
 import type { AccessType } from '@coursehub/contracts';
-import { formatUah, pluralUk } from './format';
+import type { Locale } from '@/i18n/locales';
+import { messages } from '@/i18n/messages';
+import { pluralEn, pluralUk } from '@/i18n/plural';
+import { formatter } from './format';
 
 /** What the visitor is told about a course's price, decided once for every place that shows it. */
 export type PriceView =
@@ -28,27 +31,25 @@ export interface PriceFields {
 export function priceView(
   course: PriceFields,
   platformName: string,
+  locale: Locale,
 ): PriceView {
+  const t = messages[locale].price;
   const { accessType, priceUah, listPriceUah } = course;
-  if (accessType === 'free')
-    return { kind: 'free', unit: 'навчання безкоштовне' };
+  if (accessType === 'free') return { kind: 'free', unit: t.freeLearning };
   if (accessType === 'free_audit') {
     return {
       kind: 'free',
       unit:
         priceUah !== null
-          ? `сертифікат ${formatUah(priceUah)}`
-          : 'сертифікат платний',
+          ? t.certificate(formatter(locale).uah(priceUah))
+          : t.certificatePaid,
     };
   }
   if (priceUah === null) {
     return {
       kind: 'unknown',
-      label: `Ціна на ${platformName}`,
-      unit:
-        accessType === 'subscription'
-          ? 'доступ за підпискою'
-          : 'оплата на сайті платформи',
+      label: t.onPlatform(platformName),
+      unit: accessType === 'subscription' ? t.bySubscription : t.payOnPlatform,
     };
   }
   const discount =
@@ -58,7 +59,7 @@ export function priceView(
   return {
     kind: 'amount',
     amount: priceUah,
-    unit: accessType === 'subscription' ? 'на місяць, підписка' : 'за курс',
+    unit: accessType === 'subscription' ? t.perMonth : t.perCourse,
     listAmount: discount > 0 ? listPriceUah : null,
     discount,
   };
@@ -148,7 +149,7 @@ function triad(n: number, feminine: boolean): string[] {
  * An amount in hryvnias written out, as a banknote states its value in words:
  * 444 → «чотириста сорок чотири гривні». Rounded to whole hryvnias.
  */
-export function uahInWords(amount: number): string {
+function uahInWordsUk(amount: number): string {
   const n = Math.round(Math.abs(amount));
   if (n === 0) return 'нуль гривень';
   const millions = Math.floor(n / 1_000_000);
@@ -170,3 +171,73 @@ export function uahInWords(amount: number): string {
   words.push(...triad(units, true), pluralUk(n, 'гривня', 'гривні', 'гривень'));
   return words.join(' ');
 }
+
+const EN_ONES = [
+  '',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+  'eleven',
+  'twelve',
+  'thirteen',
+  'fourteen',
+  'fifteen',
+  'sixteen',
+  'seventeen',
+  'eighteen',
+  'nineteen',
+];
+const EN_TENS = [
+  '',
+  '',
+  'twenty',
+  'thirty',
+  'forty',
+  'fifty',
+  'sixty',
+  'seventy',
+  'eighty',
+  'ninety',
+];
+
+/** 0..999 in English words: 444 → «four hundred forty-four». */
+function triadEn(n: number): string[] {
+  const words: string[] = [];
+  if (n >= 100) words.push(EN_ONES[Math.floor(n / 100)], 'hundred');
+  const rest = n % 100;
+  if (rest >= 20) {
+    words.push(
+      EN_TENS[Math.floor(rest / 10)] +
+        (rest % 10 ? `-${EN_ONES[rest % 10]}` : ''),
+    );
+  } else if (rest > 0) {
+    words.push(EN_ONES[rest]);
+  }
+  return words;
+}
+
+function uahInWordsEn(amount: number): string {
+  const n = Math.round(Math.abs(amount));
+  if (n === 0) return 'zero hryvnias';
+  const words: string[] = [];
+  const millions = Math.floor(n / 1_000_000);
+  const thousands = Math.floor((n % 1_000_000) / 1000);
+  if (millions) words.push(...triadEn(millions), 'million');
+  if (thousands) words.push(...triadEn(thousands), 'thousand');
+  words.push(...triadEn(n % 1000), pluralEn(n, 'hryvnia', 'hryvnias'));
+  return words.join(' ');
+}
+
+/**
+ * An amount in hryvnias written out, as a banknote states its value in words:
+ * 444 → «чотириста сорок чотири гривні», «four hundred forty-four hryvnias».
+ */
+export const uahInWords = (amount: number, locale: Locale): string =>
+  locale === 'en' ? uahInWordsEn(amount) : uahInWordsUk(amount);

@@ -147,7 +147,7 @@ describe('categories and cross-platform duplicates (PostgreSQL)', () => {
     const programming = tree.find((c) => c.slug === 'programming')!;
     expect(programming.count).toBe(2);
     expect(programming.children).toEqual([
-      { slug: 'web-development', name: 'Веброзробка', count: 1 },
+      { slug: 'web-development', name: 'Веброзробка', nameEn: '', count: 1 },
     ]);
   });
 
@@ -158,7 +158,7 @@ describe('categories and cross-platform duplicates (PostgreSQL)', () => {
     const detail = await catalog.detail(course.id);
     expect(detail.alsoOn.map((c) => c.platform.code)).toEqual(['udemy']);
     expect(detail.categories).toEqual([
-      { slug: 'cybersecurity', name: 'Кібербезпека' },
+      { slug: 'cybersecurity', name: 'Кібербезпека', nameEn: '' },
     ]);
   });
 

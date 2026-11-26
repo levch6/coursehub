@@ -10,7 +10,6 @@ import {
   type SearchDocument,
 } from './search-index.js';
 import { CourseTranslation } from '../translation/translation.entities.js';
-import { TARGET_LANG } from '../translation/translation.service.js';
 
 /** Name of the alias searches go through (`courses`; a separate one in tests). */
 export const SEARCH_ALIAS = Symbol('SEARCH_ALIAS');
@@ -156,8 +155,13 @@ export class SearchIndexer {
         'c.translation',
         CourseTranslation,
         'tr',
-        'tr.courseId = c.id AND tr.lang = :trLang',
-        { trLang: TARGET_LANG },
+        "tr.courseId = c.id AND tr.lang = 'uk'",
+      )
+      .leftJoinAndMapOne(
+        'c.translationEn',
+        CourseTranslation,
+        'trEn',
+        "trEn.courseId = c.id AND trEn.lang = 'en'",
       );
   }
 

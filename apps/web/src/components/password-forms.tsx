@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { useLocalePath, useMessages } from '@/i18n/client';
 import { api } from '@/lib/client-api';
 
 const input =
@@ -37,6 +38,7 @@ function Message({
 }
 
 export function ForgotPasswordForm() {
+  const t = useMessages().password;
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -58,16 +60,13 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <Panel title="Відновлення пароля">
+    <Panel title={t.forgotTitle}>
       {sent ? (
-        <Message kind="ok">
-          Якщо такий email зареєстровано, ми надіслали лист із посиланням. Воно
-          дійсне 1 годину.
-        </Message>
+        <Message kind="ok">{t.sent}</Message>
       ) : (
         <form onSubmit={submit} className="space-y-3">
           <label className="block text-sm">
-            <span className="mb-1.5 block font-bold">Email акаунта</span>
+            <span className="mb-1.5 block font-bold">{t.accountEmail}</span>
             <input
               name="email"
               type="email"
@@ -78,7 +77,7 @@ export function ForgotPasswordForm() {
           </label>
           {error && <Message kind="error">{error}</Message>}
           <button type="submit" disabled={pending} className={button}>
-            Надіслати посилання
+            {t.sendLink}
           </button>
         </form>
       )}
@@ -87,6 +86,8 @@ export function ForgotPasswordForm() {
 }
 
 export function ResetPasswordForm() {
+  const t = useMessages().password;
+  const link = useLocalePath();
   const token = useSearchParams().get('token') ?? '';
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -96,7 +97,7 @@ export function ResetPasswordForm() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     if (form.get('password') !== form.get('confirm')) {
-      setError('Паролі не збігаються');
+      setError(t.mismatch);
       return;
     }
     setPending(true);
@@ -116,26 +117,24 @@ export function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <Panel title="Новий пароль">
-        <Message kind="error">
-          У посиланні немає токена. Запросіть нове.
-        </Message>
+      <Panel title={t.resetTitle}>
+        <Message kind="error">{t.noToken}</Message>
       </Panel>
     );
   }
   return (
-    <Panel title="Новий пароль">
+    <Panel title={t.resetTitle}>
       {done ? (
         <Message kind="ok">
-          Пароль змінено, інші сесії завершено.{' '}
-          <Link href="/login" className="underline">
-            Увійти
+          {t.changed}{' '}
+          <Link href={link('/login')} className="underline">
+            {t.login}
           </Link>
         </Message>
       ) : (
         <form onSubmit={submit} className="space-y-3">
           <label className="block text-sm">
-            <span className="mb-1.5 block font-bold">Новий пароль</span>
+            <span className="mb-1.5 block font-bold">{t.newPassword}</span>
             <input
               name="password"
               type="password"
@@ -147,7 +146,7 @@ export function ResetPasswordForm() {
             />
           </label>
           <label className="block text-sm">
-            <span className="mb-1.5 block font-bold">Ще раз</span>
+            <span className="mb-1.5 block font-bold">{t.again}</span>
             <input
               name="confirm"
               type="password"
@@ -158,7 +157,7 @@ export function ResetPasswordForm() {
           </label>
           {error && <Message kind="error">{error}</Message>}
           <button type="submit" disabled={pending} className={button}>
-            Зберегти пароль
+            {t.savePassword}
           </button>
         </form>
       )}
@@ -167,6 +166,7 @@ export function ResetPasswordForm() {
 }
 
 export function ChangePasswordForm() {
+  const t = useMessages().password;
   const [status, setStatus] = useState<{
     kind: 'ok' | 'error';
     text: string;
@@ -185,7 +185,7 @@ export function ChangePasswordForm() {
         newPassword: form.get('newPassword'),
       });
       formElement.reset();
-      setStatus({ kind: 'ok', text: 'Пароль змінено, інші сесії завершено' });
+      setStatus({ kind: 'ok', text: t.changedShort });
     } catch (e) {
       setStatus({ kind: 'error', text: (e as Error).message });
     } finally {
@@ -196,7 +196,7 @@ export function ChangePasswordForm() {
   return (
     <form onSubmit={submit} className="space-y-3">
       <label className="block text-sm">
-        <span className="mb-1.5 block font-bold">Поточний пароль</span>
+        <span className="mb-1.5 block font-bold">{t.current}</span>
         <input
           name="currentPassword"
           type="password"
@@ -206,7 +206,7 @@ export function ChangePasswordForm() {
         />
       </label>
       <label className="block text-sm">
-        <span className="mb-1.5 block font-bold">Новий пароль</span>
+        <span className="mb-1.5 block font-bold">{t.newPassword}</span>
         <input
           name="newPassword"
           type="password"
@@ -223,7 +223,7 @@ export function ChangePasswordForm() {
         disabled={pending}
         className={`${button} sm:w-auto sm:px-5`}
       >
-        Змінити пароль
+        {t.change}
       </button>
     </form>
   );

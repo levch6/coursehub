@@ -2,141 +2,171 @@
   {
     "slug": "programming",
     "name": "Програмування",
+    "nameEn": "Programming",
     "children": [
       {
         "slug": "web-development",
-        "name": "Веброзробка"
+        "name": "Веброзробка",
+        "nameEn": "Web development"
       },
       {
         "slug": "software-development",
-        "name": "Розробка ПЗ"
+        "name": "Розробка ПЗ",
+        "nameEn": "Software development"
       },
       {
         "slug": "programming-languages",
-        "name": "Мови програмування"
+        "name": "Мови програмування",
+        "nameEn": "Programming languages"
       }
     ]
   },
   {
     "slug": "data-science",
     "name": "Аналіз даних і ШІ",
+    "nameEn": "Data science and AI",
     "children": [
       {
         "slug": "data-analysis",
-        "name": "Аналітика даних"
+        "name": "Аналітика даних",
+        "nameEn": "Data analytics"
       },
       {
         "slug": "machine-learning",
-        "name": "Машинне навчання та ШІ"
+        "name": "Машинне навчання та ШІ",
+        "nameEn": "Machine learning and AI"
       },
       {
         "slug": "statistics",
-        "name": "Статистика"
+        "name": "Статистика",
+        "nameEn": "Statistics"
       }
     ]
   },
   {
     "slug": "it",
     "name": "IT та безпека",
+    "nameEn": "IT and security",
     "children": [
       {
         "slug": "cloud",
-        "name": "Хмари та DevOps"
+        "name": "Хмари та DevOps",
+        "nameEn": "Cloud and DevOps"
       },
       {
         "slug": "cybersecurity",
-        "name": "Кібербезпека"
+        "name": "Кібербезпека",
+        "nameEn": "Cybersecurity"
       }
     ]
   },
   {
     "slug": "business",
     "name": "Бізнес",
+    "nameEn": "Business",
     "children": [
       {
         "slug": "management",
-        "name": "Менеджмент і проєкти"
+        "name": "Менеджмент і проєкти",
+        "nameEn": "Management and projects"
       },
       {
         "slug": "marketing",
-        "name": "Маркетинг"
+        "name": "Маркетинг",
+        "nameEn": "Marketing"
       },
       {
         "slug": "finance",
-        "name": "Фінанси"
+        "name": "Фінанси",
+        "nameEn": "Finance"
       }
     ]
   },
   {
     "slug": "design",
     "name": "Дизайн",
+    "nameEn": "Design",
     "children": [
       {
         "slug": "ux-ui",
-        "name": "UX/UI і продукт"
+        "name": "UX/UI і продукт",
+        "nameEn": "UX/UI and product"
       },
       {
         "slug": "graphic-design",
-        "name": "Графічний дизайн"
+        "name": "Графічний дизайн",
+        "nameEn": "Graphic design"
       }
     ]
   },
   {
     "slug": "languages",
     "name": "Мови",
+    "nameEn": "Languages",
     "children": []
   },
   {
     "slug": "personal-development",
     "name": "Саморозвиток",
+    "nameEn": "Personal development",
     "children": [
       {
         "slug": "soft-skills",
-        "name": "Soft skills"
+        "name": "Soft skills",
+        "nameEn": "Soft skills"
       }
     ]
   },
   {
     "slug": "science",
     "name": "Природничі науки й математика",
+    "nameEn": "Science and mathematics",
     "children": [
       {
         "slug": "math",
-        "name": "Математика"
+        "name": "Математика",
+        "nameEn": "Mathematics"
       },
       {
         "slug": "physics",
-        "name": "Фізика"
+        "name": "Фізика",
+        "nameEn": "Physics"
       }
     ]
   },
   {
     "slug": "humanities",
     "name": "Гуманітарні науки",
+    "nameEn": "Humanities",
     "children": [
       {
         "slug": "history",
-        "name": "Історія"
+        "name": "Історія",
+        "nameEn": "History"
       },
       {
         "slug": "civic-education",
-        "name": "Громадянська освіта"
+        "name": "Громадянська освіта",
+        "nameEn": "Civic education"
       }
     ]
   },
   {
     "slug": "education",
     "name": "Освіта",
+    "nameEn": "Education",
     "children": [
       {
         "slug": "for-teachers",
-        "name": "Для вчителів"
+        "name": "Для вчителів",
+        "nameEn": "For teachers"
       }
     ]
   },
   {
     "slug": "other",
     "name": "Інше",
+    "nameEn": "Other",
     "children": []
   }
 ]

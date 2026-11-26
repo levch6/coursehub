@@ -60,6 +60,7 @@ export class UsersController {
           fullName: dto.fullName.trim() || null,
         }),
         ...(dto.notifFrequency && { notifFrequency: dto.notifFrequency }),
+        ...(dto.locale && { locale: dto.locale }),
       },
     );
     return toUserProfile(await users.findOneByOrFail({ id: user.id }));

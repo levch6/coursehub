@@ -1,12 +1,9 @@
 import type { SearchFacets } from '@coursehub/contracts';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import {
-  formatAmount,
-  languageLabel,
-  LEVEL_LABELS,
-  platformInk,
-} from '@/lib/format';
+import { categoryName, localePath, type Locale } from '@/i18n/locales';
+import { messages } from '@/i18n/messages';
+import { formatter, platformInk } from '@/lib/format';
 import {
   first,
   resultsView,
@@ -18,12 +15,7 @@ import { ChevronDownIcon } from './icons';
 
 export const FILTERS_FORM_ID = 'catalog-filters';
 
-const RATINGS = [
-  { value: '', label: 'Будь-який' },
-  { value: '4.5', label: '4,5 і вище' },
-  { value: '4', label: '4,0 і вище' },
-  { value: '3.5', label: '3,5 і вище' },
-];
+const RATINGS = ['4.5', '4', '3.5'];
 
 /** A collapsible group: a native disclosure, so it opens and closes without JavaScript. */
 function Group({
@@ -123,11 +115,22 @@ export function FiltersPanel({
   facets,
   params,
   showCounts,
+  locale,
 }: {
   facets: SearchFacets;
   params: SearchParams;
   showCounts: boolean;
+  locale: Locale;
 }) {
+  const t = messages[locale].filters;
+  const f = formatter(locale);
+  const ratings = [
+    { value: '', label: t.anyRating },
+    ...RATINGS.map((value) => ({
+      value,
+      label: t.ratingFrom(f.rating(Number(value))),
+    })),
+  ];
   const selected = (
     key: 'platform' | 'language' | 'level' | 'institution' | 'category',
     value: string,
@@ -172,7 +175,7 @@ export function FiltersPanel({
   return (
     <AutoSubmitForm
       id={FILTERS_FORM_ID}
-      action="/courses"
+      action={localePath(locale, '/courses')}
       className="text-[0.9375rem]"
     >
       {q && <input type="hidden" name="q" value={q} />}
@@ -180,16 +183,16 @@ export function FiltersPanel({
         <input type="hidden" name="view" value="grid" />
       )}
 
-      <Group title="Ціна, ₴" open>
+      <Group title={t.price} open>
         <div className="flex items-center gap-2 px-1 pt-1 pb-2">
           <input
             type="number"
             name="priceMin"
             min={0}
             inputMode="numeric"
-            placeholder="від 0"
+            placeholder={t.priceFromPlaceholder}
             defaultValue={priceMin}
-            aria-label="Ціна від, гривень"
+            aria-label={t.priceFrom}
             className="h-10 w-full min-w-0 rounded-lg border border-border-strong bg-card px-3 tabular-nums focus:border-accent"
           />
           <span aria-hidden className="text-muted">
@@ -200,29 +203,31 @@ export function FiltersPanel({
             name="priceMax"
             min={0}
             inputMode="numeric"
-            placeholder={`до ${formatAmount(Math.ceil(facets.priceUah.max))}`}
+            placeholder={t.priceToPlaceholder(
+              f.amount(Math.ceil(facets.priceUah.max)),
+            )}
             defaultValue={priceMax}
-            aria-label="Ціна до, гривень"
+            aria-label={t.priceTo}
             className="h-10 w-full min-w-0 rounded-lg border border-border-strong bg-card px-3 tabular-nums focus:border-accent"
           />
         </div>
         <Option
           name="free"
           value="true"
-          label="Безкоштовні"
+          label={t.free}
           count={count(facets.free)}
           checked={first(params, 'free') === 'true'}
         />
         <Option
           name="certificate"
           value="true"
-          label="З сертифікатом"
+          label={t.certificate}
           count={count(facets.certificate)}
           checked={first(params, 'certificate') === 'true'}
         />
       </Group>
 
-      <Group title="Платформа" open>
+      <Group title={t.platform} open>
         {platforms.map((p) => (
           <Option
             key={p.code}
@@ -237,13 +242,13 @@ export function FiltersPanel({
         ))}
       </Group>
 
-      <Group title="Мова" open>
+      <Group title={t.language} open>
         {languages.map((l) => (
           <Option
             key={l.value}
             name="language"
             value={l.value}
-            label={languageLabel(l.value)}
+            label={f.language(l.value)}
             count={count(l.count)}
             max={maxOf(languages.map((x) => x.count))}
             checked={selected('language', l.value)}
@@ -252,13 +257,13 @@ export function FiltersPanel({
       </Group>
 
       {categories.length > 0 && (
-        <Group title="Тема" open={any('category')}>
+        <Group title={t.topic} open={any('category')}>
           {categories.map((c) => (
             <div key={c.slug} className={c.parentSlug ? 'pl-6' : undefined}>
               <Option
                 name="category"
                 value={c.slug}
-                label={c.name}
+                label={categoryName(c, locale)}
                 count={count(c.count)}
                 max={maxOf(categories.map((x) => x.count))}
                 checked={selected('category', c.slug)}
@@ -268,13 +273,13 @@ export function FiltersPanel({
         </Group>
       )}
 
-      <Group title="Рівень" open={any('level')}>
+      <Group title={t.level} open={any('level')}>
         {levels.map((l) => (
           <Option
             key={l.value}
             name="level"
             value={l.value}
-            label={LEVEL_LABELS[l.value]}
+            label={messages[locale].levels[l.value]}
             count={count(l.count)}
             max={maxOf(levels.map((x) => x.count))}
             checked={selected('level', l.value)}
@@ -283,7 +288,7 @@ export function FiltersPanel({
       </Group>
 
       {institutions.length > 0 && (
-        <Group title="Заклад" open={any('institution')} scroll>
+        <Group title={t.institution} open={any('institution')} scroll>
           {institutions.map((i) => (
             <Option
               key={i.slug}
@@ -298,8 +303,8 @@ export function FiltersPanel({
         </Group>
       )}
 
-      <Group title="Рейтинг" open={ratingMin !== ''}>
-        {RATINGS.map((r) => (
+      <Group title={t.rating} open={ratingMin !== ''}>
+        {ratings.map((r) => (
           <Option
             key={r.value}
             type="radio"
@@ -316,13 +321,13 @@ export function FiltersPanel({
           type="submit"
           className="h-11 rounded-lg bg-accent px-5 font-bold text-accent-foreground transition-opacity hover:opacity-90"
         >
-          Застосувати
+          {t.apply}
         </button>
         <Link
-          href="/courses"
+          href={localePath(locale, '/courses')}
           className="text-muted underline hover:text-foreground"
         >
-          Скинути все
+          {t.reset}
         </Link>
       </div>
     </AutoSubmitForm>

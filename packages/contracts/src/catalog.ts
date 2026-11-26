@@ -67,6 +67,8 @@ export interface CourseCard {
 export interface CategoryRef {
   slug: string;
   name: string;
+  /** The name on the English site. */
+  nameEn: string;
 }
 
 /** A node of the category tree with the number of active courses. */

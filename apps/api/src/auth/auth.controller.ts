@@ -2,6 +2,7 @@ import type { UserProfile } from '@coursehub/contracts';
 import {
   Body,
   Controller,
+  Headers,
   HttpCode,
   Post,
   Req,
@@ -12,6 +13,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
+import { localeOf } from '../i18n/letters.js';
 import { toUserProfile } from '../users/user-profile.js';
 import { clearAuthCookies, setAuthCookies } from './auth-cookies.js';
 import { REFRESH_COOKIE } from './auth.constants.js';
@@ -41,8 +43,10 @@ export class AuthController {
   async register(
     @Body() dto: RegisterDto,
     @Res({ passthrough: true }) res: Response,
+    @Headers('x-locale') locale?: string,
   ): Promise<UserProfile> {
-    const { user, tokens } = await this.auth.register(dto);
+    // the site's language at sign-up becomes the language of the emails
+    const { user, tokens } = await this.auth.register(dto, localeOf(locale));
     setAuthCookies(res, tokens, this.secure);
     return toUserProfile(user);
   }
@@ -95,8 +99,12 @@ export class AuthController {
   @Post('forgot-password')
   @HttpCode(204)
   @Throttle({ default: { limit: 3, ttl: 60_000 } })
-  forgotPassword(@Body() dto: ForgotPasswordDto): Promise<void> {
-    return this.auth.forgotPassword(dto.email);
+  forgotPassword(
+    @Body() dto: ForgotPasswordDto,
+    @Headers('x-locale') locale?: string,
+  ): Promise<void> {
+    // the letter in the language of the page it was asked from
+    return this.auth.forgotPassword(dto.email, localeOf(locale));
   }
 
   @Post('reset-password')

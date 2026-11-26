@@ -2,13 +2,8 @@
 
 import type { PricePoint } from '@coursehub/contracts';
 import { useId, useState, type PointerEvent } from 'react';
-import {
-  formatDate,
-  formatMoney,
-  formatShortDate,
-  formatShortDateTime,
-  formatUah,
-} from '@/lib/format';
+import { useLocale, useMessages } from '@/i18n/client';
+import { formatter } from '@/lib/format';
 
 const WIDTH = 600;
 const PAD = { top: 12, right: 12, bottom: 24, left: 64 };
@@ -42,6 +37,8 @@ export function PriceChart({
   ink?: string;
 }) {
   const [hover, setHover] = useState<number | null>(null);
+  const f = formatter(useLocale());
+  const t = useMessages().chart;
   const titleId = useId();
   const hatchId = `${useId()}-hatch`;
   const steps: Step[] = points
@@ -53,7 +50,7 @@ export function PriceChart({
     }));
 
   if (steps.length === 0) {
-    return <p className="text-sm text-muted">Даних про ціну ще немає.</p>;
+    return <p className="text-sm text-muted">{t.noData}</p>;
   }
 
   // a compact chart sits in a narrow column: a smaller canvas keeps its labels readable
@@ -64,8 +61,7 @@ export function PriceChart({
   const end = Math.max(until ? Date.parse(until) : lastChange, lastChange);
   // a lone point (or several at one moment) still needs a visible width
   const span = Math.max(end - start, 60_000);
-  const axisDate =
-    span < 2 * 86_400_000 ? formatShortDateTime : formatShortDate;
+  const axisDate = span < 2 * 86_400_000 ? f.shortDateTime : f.shortDate;
   const prices = steps.map((s) => s.price);
   let low = Math.min(...prices);
   let high = Math.max(...prices);
@@ -112,7 +108,12 @@ export function PriceChart({
   const active = hover !== null ? steps[hover] : null;
   const first = steps[0].price;
   const last = steps.at(-1)!.price;
-  const summary = `Ціна від ${formatUah(Math.min(...prices))} до ${formatUah(Math.max(...prices))}; зараз ${formatUah(last)}${last < first ? `, на ${formatUah(first - last)} дешевше, ніж спочатку` : ''}.`;
+  const summary = t.summary(
+    f.uah(Math.min(...prices)),
+    f.uah(Math.max(...prices)),
+    f.uah(last),
+    last < first ? f.uah(first - last) : undefined,
+  );
 
   return (
     <figure className="relative">
@@ -155,7 +156,7 @@ export function PriceChart({
                 dominantBaseline="middle"
                 className="fill-muted text-[12px] tabular-nums"
               >
-                {formatUah(tick)}
+                {f.uah(tick)}
               </text>
             </g>
           ))}
@@ -188,7 +189,7 @@ export function PriceChart({
               dominantBaseline="middle"
               className="fill-muted text-[13px] tabular-nums"
             >
-              {formatUah(steps[0].price)}
+              {f.uah(steps[0].price)}
             </text>
             <text
               x={width - pad.right + 8}
@@ -197,7 +198,7 @@ export function PriceChart({
               className="text-[13px] font-bold tabular-nums"
               style={{ fill: ink }}
             >
-              {formatUah(steps.at(-1)!.price)}
+              {f.uah(steps.at(-1)!.price)}
             </text>
           </>
         )}
@@ -237,21 +238,17 @@ export function PriceChart({
           style={{ left: `${(x(active.time) / width) * 100}%` }}
         >
           <div className="text-muted">
-            {(span < 2 * 86_400_000 ? formatShortDateTime : formatDate)(
-              active.time,
-            )}
+            {(span < 2 * 86_400_000 ? f.shortDateTime : f.date)(active.time)}
           </div>
-          <div className="font-bold tabular-nums">
-            {formatUah(active.price)}
-          </div>
+          <div className="font-bold tabular-nums">{f.uah(active.price)}</div>
           {active.point.simulated && (
-            <div className="text-muted">імітація адміністратора</div>
+            <div className="text-muted">{t.simulated}</div>
           )}
           {active.point.currency &&
             active.point.currency !== 'UAH' &&
             active.point.priceOriginal !== null && (
               <div className="text-muted">
-                {formatMoney(active.point.priceOriginal, active.point.currency)}
+                {f.money(active.point.priceOriginal, active.point.currency)}
               </div>
             )}
         </div>
@@ -259,32 +256,29 @@ export function PriceChart({
       {!compact && (
         <details className="mt-2 text-sm">
           <summary className="cursor-pointer text-muted underline underline-offset-4 hover:text-foreground">
-            Таблиця цін
+            {t.table}
           </summary>
           <table className="mt-2 w-full text-left">
             <thead>
               <tr className="text-muted">
-                <th className="py-1 font-normal">Дата</th>
-                <th className="py-1 font-normal">Ціна</th>
-                <th className="py-1 font-normal">В оригіналі</th>
+                <th className="py-1 font-normal">{t.date}</th>
+                <th className="py-1 font-normal">{t.price}</th>
+                <th className="py-1 font-normal">{t.original}</th>
               </tr>
             </thead>
             <tbody>
               {steps.map((step) => (
                 <tr key={step.time} className="border-t border-border">
-                  <td className="py-1">{formatDate(step.time)}</td>
+                  <td className="py-1">{f.date(step.time)}</td>
                   <td className="py-1">
-                    {formatUah(step.price)}
+                    {f.uah(step.price)}
                     {step.point.simulated && (
-                      <span className="text-muted"> (імітація)</span>
+                      <span className="text-muted">{t.simulatedShort}</span>
                     )}
                   </td>
                   <td className="py-1 text-muted">
                     {step.point.priceOriginal !== null && step.point.currency
-                      ? formatMoney(
-                          step.point.priceOriginal,
-                          step.point.currency,
-                        )
+                      ? f.money(step.point.priceOriginal, step.point.currency)
                       : '—'}
                   </td>
                 </tr>

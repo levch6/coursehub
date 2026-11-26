@@ -21,7 +21,7 @@ import {
 import type { ListCoursesQuery } from './dto/list-courses.query.js';
 import { Course } from './entities/course.entity.js';
 import { Platform } from './entities/platform.entity.js';
-import { TARGET_LANG } from '../translation/translation.service.js';
+import type { SiteLanguage } from '../translation/translation.service.js';
 
 type Order = [column: string, direction: 'ASC' | 'DESC'];
 
@@ -76,20 +76,24 @@ export class CatalogService {
     };
   }
 
-  async detail(id: number): Promise<CourseDetail> {
+  async detail(id: number, lang: SiteLanguage = 'uk'): Promise<CourseDetail> {
     // stale courses stay reachable by a direct link (e.g. from a wishlist)
     const course = await this.withRelations()
       .where('c.id = :id', { id })
       .getOne();
     if (!course) throw new NotFoundException(`Курс ${id} не знайдено`);
 
-    const categories: Array<{ id: number; slug: string; name: string }> =
-      await this.courses.query(
-        `SELECT cat.id, cat.slug, cat.name
+    const categories: Array<{
+      id: number;
+      slug: string;
+      name: string;
+      name_en: string;
+    }> = await this.courses.query(
+      `SELECT cat.id, cat.slug, cat.name, cat.name_en
          FROM course_categories cc JOIN categories cat ON cat.id = cc.category_id
          WHERE cc.course_id = $1 ORDER BY cat.name`,
-        [id],
-      );
+      [id],
+    );
     // across platforms: sharing one of our categories, not the same course elsewhere
     const similar =
       categories.length > 0
@@ -128,13 +132,17 @@ export class CatalogService {
          FROM course_translations t JOIN courses c ON c.id = t.course_id
          WHERE t.course_id = $1 AND t.lang = $2
            AND t.source_hash = encode(sha256(convert_to(c.description, 'UTF8')), 'hex')`,
-        [id, TARGET_LANG],
+        [id, lang],
       );
     return toCourseDetail(course, {
-      categories: categories.map(({ slug, name }) => ({ slug, name })),
+      categories: categories.map(({ slug, name, name_en }) => ({
+        slug,
+        name,
+        nameEn: name_en,
+      })),
       similar,
       alsoOn,
-      translation: translation && { lang: TARGET_LANG, ...translation },
+      translation: translation && { lang, ...translation },
     });
   }
 
@@ -143,10 +151,11 @@ export class CatalogService {
     const rows: Array<{
       slug: string;
       name: string;
+      name_en: string;
       parent_slug: string | null;
       count: number;
     }> = await this.courses.query(
-      `SELECT cat.slug, cat.name, parent.slug AS parent_slug,
+      `SELECT cat.slug, cat.name, cat.name_en, parent.slug AS parent_slug,
               COUNT(DISTINCT c.id)::int AS count
        FROM categories cat
        LEFT JOIN categories parent ON parent.id = cat.parent_id
@@ -161,10 +170,16 @@ export class CatalogService {
     return roots.map((root) => ({
       slug: root.slug,
       name: root.name,
+      nameEn: root.name_en,
       count: root.count,
       children: rows
         .filter((r) => r.parent_slug === root.slug)
-        .map(({ slug, name, count }) => ({ slug, name, count })),
+        .map(({ slug, name, name_en, count }) => ({
+          slug,
+          name,
+          nameEn: name_en,
+          count,
+        })),
     }));
   }
 

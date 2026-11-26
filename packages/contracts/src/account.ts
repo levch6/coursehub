@@ -18,6 +18,8 @@ export interface UserProfile {
   fullName: string | null;
   role: UserRole;
   notifFrequency: NotificationFrequency;
+  /** The language of the emails (the site's language when signing up, then the profile's). */
+  locale: 'uk' | 'en';
   /** ISO 8601. */
   createdAt: string;
 }

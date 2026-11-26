@@ -8,13 +8,21 @@ import {
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { api } from '@/lib/client-api';
-import { FREQUENCY_LABELS } from '@/lib/format';
+import { useMessages } from '@/i18n/client';
+
+/** Each language named in itself. */
+const LETTER_LANGUAGES = [
+  { value: 'uk', label: 'Українська' },
+  { value: 'en', label: 'English' },
+] as const;
 
 const input =
   'h-12 w-full rounded-lg border border-border-strong bg-card px-3 transition-colors focus:border-accent';
 
 export function ProfileForm({ user }: { user: UserProfile }) {
   const router = useRouter();
+  const messages = useMessages();
+  const t = messages.profile;
   const [status, setStatus] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -27,8 +35,9 @@ export function ProfileForm({ user }: { user: UserProfile }) {
       await api('PATCH', '/me', {
         fullName: String(form.get('fullName') ?? ''),
         notifFrequency: form.get('notifFrequency') as NotificationFrequency,
+        locale: form.get('locale') as UserProfile['locale'],
       });
-      setStatus('Збережено');
+      setStatus(t.saved);
       router.refresh();
     } catch (e) {
       setStatus((e as Error).message);
@@ -40,11 +49,11 @@ export function ProfileForm({ user }: { user: UserProfile }) {
   return (
     <form onSubmit={submit} className="space-y-4">
       <label className="block text-sm">
-        <span className="mb-1.5 block font-bold">Email</span>
+        <span className="mb-1.5 block font-bold">{t.email}</span>
         <input value={user.email} disabled className={`${input} opacity-70`} />
       </label>
       <label className="block text-sm">
-        <span className="mb-1.5 block font-bold">Імʼя</span>
+        <span className="mb-1.5 block font-bold">{t.name}</span>
         <input
           name="fullName"
           defaultValue={user.fullName ?? ''}
@@ -54,7 +63,7 @@ export function ProfileForm({ user }: { user: UserProfile }) {
         />
       </label>
       <fieldset className="text-sm">
-        <legend className="mb-2 text-muted">Листи про зниження цін</legend>
+        <legend className="mb-2 text-muted">{t.letters}</legend>
         <div className="space-y-1.5">
           {NOTIFICATION_FREQUENCIES.map((frequency) => (
             <label key={frequency} className="flex items-center gap-2">
@@ -65,7 +74,24 @@ export function ProfileForm({ user }: { user: UserProfile }) {
                 defaultChecked={user.notifFrequency === frequency}
                 className="size-[1.125rem]"
               />
-              {FREQUENCY_LABELS[frequency]}
+              {messages.frequencies[frequency]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="text-sm">
+        <legend className="mb-2 text-muted">{t.letterLanguage}</legend>
+        <div className="flex gap-5">
+          {LETTER_LANGUAGES.map(({ value, label }) => (
+            <label key={value} lang={value} className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="locale"
+                value={value}
+                defaultChecked={user.locale === value}
+                className="size-[1.125rem]"
+              />
+              {label}
             </label>
           ))}
         </div>
@@ -76,7 +102,7 @@ export function ProfileForm({ user }: { user: UserProfile }) {
           disabled={pending}
           className="h-12 rounded-lg bg-accent px-6 font-bold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
         >
-          Зберегти
+          {t.save}
         </button>
         {status && (
           <span role="status" className="text-sm text-muted">

@@ -1,7 +1,10 @@
 import type { CourseCard as Course } from '@coursehub/contracts';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { formatHours, languageLabel, LEVEL_LABELS } from '@/lib/format';
+import { localePath, type Locale } from '@/i18n/locales';
+import { messages } from '@/i18n/messages';
+import { getLocale } from '@/i18n/server';
+import { formatter } from '@/lib/format';
 import { getViewer } from '@/lib/session';
 import { CompareToggle } from './compare';
 import { CourseCover } from './course-cover';
@@ -16,28 +19,33 @@ interface ItemProps {
   course: Course;
   saved: boolean;
   loggedIn: boolean;
+  locale: Locale;
   /** A line about this course in this list (e.g. when its price dropped). */
   note?: ReactNode;
 }
 
-const facts = (course: Course) =>
-  [
-    course.level && LEVEL_LABELS[course.level],
-    course.durationHours !== null && formatHours(course.durationHours),
-    course.language && languageLabel(course.language),
+const facts = (course: Course, locale: Locale) => {
+  const f = formatter(locale);
+  return [
+    course.level && messages[locale].levels[course.level],
+    course.durationHours !== null && f.hours(course.durationHours),
+    course.language && f.language(course.language),
   ].filter(Boolean);
+};
 
 /** The title link stretches over the whole item; the buttons sit above it. */
 function TitleLink({
   course,
+  locale,
   className,
 }: {
   course: Course;
+  locale: Locale;
   className: string;
 }) {
   return (
     <Link
-      href={`/courses/${course.id}`}
+      href={localePath(locale, `/courses/${course.id}`)}
       className={`after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent ${className}`}
     >
       {course.title}
@@ -45,7 +53,7 @@ function TitleLink({
   );
 }
 
-function Actions({ course, saved, loggedIn }: ItemProps) {
+function Actions({ course, saved, loggedIn }: Omit<ItemProps, 'locale'>) {
   return (
     <>
       <WishlistButton
@@ -61,7 +69,14 @@ function Actions({ course, saved, loggedIn }: ItemProps) {
 }
 
 /** A catalog row: a stamp-size cover, the facts, and the price as a denomination. */
-export function CourseRow({ course, saved, loggedIn, note }: ItemProps) {
+export function CourseRow({
+  course,
+  saved,
+  loggedIn,
+  locale,
+  note,
+}: ItemProps) {
+  const details = facts(course, locale);
   return (
     <article className="relative grid grid-cols-[88px_1fr_auto] gap-x-4 gap-y-3 rounded-[inherit] px-4 py-4 transition-colors hover:bg-accent-soft/50 sm:grid-cols-[120px_1fr_12.5rem_auto] sm:items-center sm:gap-x-5 sm:px-5">
       <CourseCover
@@ -72,7 +87,11 @@ export function CourseRow({ course, saved, loggedIn, note }: ItemProps) {
       />
       <div className="min-w-0">
         <h3 className="line-clamp-2 text-[1.0625rem] leading-snug font-bold">
-          <TitleLink course={course} className="hover:underline" />
+          <TitleLink
+            course={course}
+            locale={locale}
+            className="hover:underline"
+          />
         </h3>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted">
           <PlatformBadge platform={course.platform} />
@@ -81,14 +100,19 @@ export function CourseRow({ course, saved, loggedIn, note }: ItemProps) {
           )}
         </p>
         <p className="mt-1.5 text-sm text-muted">
-          <Rating rating={course.rating} count={course.ratingsCount} />
-          {facts(course).length > 0 && ` · ${facts(course).join(' · ')}`}
+          <Rating
+            rating={course.rating}
+            count={course.ratingsCount}
+            locale={locale}
+          />
+          {details.length > 0 && ` · ${details.join(' · ')}`}
         </p>
         {note && <p className="mt-1.5 text-sm font-bold text-serial">{note}</p>}
       </div>
       <PriceDenomination
         course={course}
         platform={course.platform}
+        locale={locale}
         size="row"
         align="adaptive"
         className="col-start-2 sm:col-start-3"
@@ -101,7 +125,7 @@ export function CourseRow({ course, saved, loggedIn, note }: ItemProps) {
 }
 
 /** The grid alternative: a smaller cover, the same facts and price. */
-export function CourseCard({ course, saved, loggedIn }: ItemProps) {
+export function CourseCard({ course, saved, loggedIn, locale }: ItemProps) {
   return (
     <article className="relative flex w-full flex-col overflow-hidden rounded-[4px] border border-border-strong bg-card transition-[border-color,box-shadow] hover:border-foreground hover:shadow-[0_6px_18px_-10px_rgb(0_0_0/0.35)]">
       <CourseCover
@@ -112,7 +136,11 @@ export function CourseCard({ course, saved, loggedIn }: ItemProps) {
       />
       <div className="flex flex-1 flex-col p-4">
         <h3 className="line-clamp-3 leading-snug font-bold">
-          <TitleLink course={course} className="hover:underline" />
+          <TitleLink
+            course={course}
+            locale={locale}
+            className="hover:underline"
+          />
         </h3>
         <p className="mt-1 flex min-w-0 items-center gap-x-2 text-sm text-muted">
           <PlatformBadge platform={course.platform} className="shrink-0" />
@@ -121,14 +149,19 @@ export function CourseCard({ course, saved, loggedIn }: ItemProps) {
           )}
         </p>
         <p className="mt-2 text-sm text-muted">
-          <Rating rating={course.rating} count={course.ratingsCount} />
+          <Rating
+            rating={course.rating}
+            count={course.ratingsCount}
+            locale={locale}
+          />
           {course.durationHours !== null &&
-            ` · ${formatHours(course.durationHours)}`}
+            ` · ${formatter(locale).hours(course.durationHours)}`}
         </p>
         <div className="mt-auto flex items-end justify-between gap-3 pt-4">
           <PriceDenomination
             course={course}
             platform={course.platform}
+            locale={locale}
             size="card"
           />
           <div className="flex shrink-0 gap-2">
@@ -153,6 +186,7 @@ export async function CourseResults({
 }) {
   const { user, savedIds } = await getViewer();
   const loggedIn = user !== null;
+  const locale = await getLocale();
   if (view === 'list') {
     return (
       <ul className="note-frame divide-y divide-border bg-card">
@@ -165,6 +199,7 @@ export async function CourseResults({
               course={course}
               saved={savedIds.has(course.id)}
               loggedIn={loggedIn}
+              locale={locale}
               note={notes?.get(course.id)}
             />
           </li>
@@ -180,6 +215,7 @@ export async function CourseResults({
             course={course}
             saved={savedIds.has(course.id)}
             loggedIn={loggedIn}
+            locale={locale}
           />
         </li>
       ))}

@@ -21,6 +21,10 @@ import { DataSource } from 'typeorm';
 import { CatalogService } from './catalog.service.js';
 import { priceHistories } from './price-history.js';
 import { ListCoursesQuery } from './dto/list-courses.query.js';
+import {
+  isSiteLanguage,
+  SITE_LANGUAGES,
+} from '../translation/translation.service.js';
 
 class CompareQuery {
   /** ?ids=3,17,42 */
@@ -81,7 +85,14 @@ export class CatalogController {
   }
 
   @Get(':id')
-  detail(@Param('id', ParseIntPipe) id: number): Promise<CourseDetail> {
-    return this.catalog.detail(id);
+  detail(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('lang') lang?: string,
+  ): Promise<CourseDetail> {
+    // the site's language: the description's machine translation into it, if any
+    return this.catalog.detail(
+      id,
+      isSiteLanguage(lang) ? lang : SITE_LANGUAGES[0],
+    );
   }
 }

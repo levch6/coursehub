@@ -2,14 +2,21 @@ import type { NotificationFrequency } from '@coursehub/contracts';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
-import { coursesCount } from '../common/plural.js';
 import { updateReturning } from '../common/sql.js';
+import {
+  formatUah,
+  LETTERS,
+  localeOf,
+  sitePath,
+  type Locale,
+} from '../i18n/letters.js';
 import { MailService } from '../mail/mail.service.js';
 
 interface PriceDrop {
   id: number;
   user_id: string;
   email: string;
+  locale: string;
   course_id: number;
   payload: {
     title: string;
@@ -19,8 +26,6 @@ interface PriceDrop {
   };
 }
 
-const uah = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 });
-const formatUah = (amount: number) => `${uah.format(Math.round(amount))} ₴`;
 const escapeHtml = (text: string) =>
   text.replace(
     /[&<>"']/g,
@@ -96,7 +101,8 @@ export class AlertsService {
          WHERE n.sent_at IS NULL AND n.type = 'price_drop' AND u.notif_frequency = $1
          FOR UPDATE OF n SKIP LOCKED)
        RETURNING id, user_id, course_id, payload,
-                 (SELECT email FROM users WHERE users.id = notifications.user_id) AS email`,
+                 (SELECT email FROM users WHERE users.id = notifications.user_id) AS email,
+                 (SELECT locale FROM users WHERE users.id = notifications.user_id) AS locale`,
       [frequency],
     );
     const byUser = new Map<string, PriceDrop[]>();
@@ -121,20 +127,23 @@ export class AlertsService {
     return sent;
   }
 
+  /** In the reader's language, with links to the site in that language. */
   private letter(drops: PriceDrop[], frequency: NotificationFrequency) {
+    const locale: Locale = localeOf(drops[0].locale);
+    const t = LETTERS[locale];
+    const url = (path: string) => `${this.appUrl}${sitePath(locale, path)}`;
+    const uah = (amount: number) => formatUah(Number(amount), locale);
     const lines = drops.map(({ course_id, payload }) => ({
-      text: `${payload.title} (${payload.platform}): ${formatUah(Number(payload.oldPriceUah))} → ${formatUah(Number(payload.newPriceUah))}\n${this.appUrl}/courses/${course_id}`,
-      html: `<li><a href="${this.appUrl}/courses/${course_id}">${escapeHtml(payload.title)}</a> (${escapeHtml(payload.platform)}): <s>${formatUah(Number(payload.oldPriceUah))}</s> → <b>${formatUah(Number(payload.newPriceUah))}</b></li>`,
+      text: `${payload.title} (${payload.platform}): ${uah(payload.oldPriceUah)} → ${uah(payload.newPriceUah)}\n${url(`/courses/${course_id}`)}`,
+      html: `<li><a href="${url(`/courses/${course_id}`)}">${escapeHtml(payload.title)}</a> (${escapeHtml(payload.platform)}): <s>${uah(payload.oldPriceUah)}</s> → <b>${uah(payload.newPriceUah)}</b></li>`,
     }));
     const subject =
       drops.length === 1
-        ? `Ціна знизилась: ${drops[0].payload.title}`
-        : `${frequency === 'instant' ? 'Ціни знизились' : 'Дайджест цін'}: ${coursesCount(drops.length)} з обраного`;
+        ? t.dropSubjectOne(drops[0].payload.title)
+        : t.dropSubjectMany(drops.length, frequency !== 'instant');
     const intro =
-      drops.length === 1
-        ? 'Курс з вашого обраного подешевшав відносно ціни на момент додавання:'
-        : `${coursesCount(drops.length)} з вашого обраного подешевшали відносно ціни на момент додавання:`;
-    const footer = `Частоту листів можна змінити в профілі: ${this.appUrl}/profile`;
+      drops.length === 1 ? t.dropIntroOne : t.dropIntroMany(drops.length);
+    const footer = t.dropFooter(url('/profile'));
     return {
       to: drops[0].email,
       subject,

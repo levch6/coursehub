@@ -2,8 +2,8 @@
 
 import { COMPARE_LIMIT } from '@coursehub/contracts';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useSyncExternalStore } from 'react';
+import { useLocalePath, useMessages, usePagePath } from '@/i18n/client';
 import {
   getCompareIds,
   getServerCompareIds,
@@ -22,14 +22,11 @@ export function CompareToggle({
   courseId: number;
   variant?: 'icon' | 'full';
 }) {
+  const t = useMessages().compare;
   const ids = useCompareIds();
   const selected = ids.includes(courseId);
   const full = !selected && ids.length >= COMPARE_LIMIT;
-  const label = selected
-    ? 'Прибрати з порівняння'
-    : full
-      ? `У порівнянні вже ${COMPARE_LIMIT} курси`
-      : 'Додати до порівняння';
+  const label = selected ? t.remove : full ? t.full(COMPARE_LIMIT) : t.add;
 
   return (
     <button
@@ -50,15 +47,17 @@ export function CompareToggle({
       }
     >
       {selected ? <CheckIcon size={20} /> : <CompareIcon size={20} />}
-      {variant === 'full' && (selected ? 'У порівнянні' : 'Порівняти')}
+      {variant === 'full' && (selected ? t.added : t.compare)}
     </button>
   );
 }
 
 /** Floating bar with the picked courses; hidden on the comparison page itself. */
 export function CompareBar() {
+  const t = useMessages().compare;
+  const link = useLocalePath();
   const ids = useCompareIds();
-  const pathname = usePathname();
+  const pathname = usePagePath();
   if (ids.length === 0 || pathname === '/compare') return null;
   return (
     <>
@@ -69,21 +68,21 @@ export function CompareBar() {
           <span className="flex items-center gap-2 text-sm">
             <CompareIcon size={18} className="text-shell-muted" />
             <span>
-              У порівнянні <b>{ids.length}</b> з {COMPARE_LIMIT}
+              {t.inComparison} <b>{ids.length}</b> {t.ofLimit(COMPARE_LIMIT)}
             </span>
           </span>
           <Link
-            href={`/compare?ids=${ids.join(',')}`}
+            href={`${link('/compare')}?ids=${ids.join(',')}`}
             className="ml-2 flex h-10 items-center rounded-lg bg-shell-foreground px-4 text-sm font-bold text-shell transition-opacity hover:opacity-90"
           >
-            Порівняти
+            {t.compare}
           </Link>
           <button
             type="button"
             onClick={() => setCompareIds([])}
             className="h-10 rounded-lg px-3 text-sm text-shell-muted transition-colors hover:text-shell-foreground"
           >
-            Очистити
+            {t.clear}
           </button>
         </div>
       </div>

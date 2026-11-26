@@ -2,6 +2,7 @@
 
 import type { UserProfile } from '@coursehub/contracts';
 import { useEffect, useRef, useState } from 'react';
+import { useMessages } from '@/i18n/client';
 import { AuthForm, type AuthMode } from './auth-form';
 import { CloseIcon } from './icons';
 
@@ -20,6 +21,7 @@ export function AuthDialog({
   onClose: () => void;
   onSuccess: (user: UserProfile) => void;
 }) {
+  const t = useMessages().auth;
   const dialog = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState<AuthMode>('login');
 
@@ -44,14 +46,14 @@ export function AuthDialog({
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">
-            {mode === 'login' ? 'Вхід' : 'Реєстрація'}
+            {mode === 'login' ? t.login : t.register}
           </h2>
           <p className="mt-1 text-muted">{reason}</p>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Закрити"
+          aria-label={t.close}
           className="-mt-1 -mr-2 grid size-11 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:text-foreground"
         >
           <CloseIcon size={22} />

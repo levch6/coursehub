@@ -4,7 +4,8 @@ import type { SearchSuggestions } from '@coursehub/contracts';
 import Form from 'next/form';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { platformInk, pluralUk } from '@/lib/format';
+import { useLocalePath, useMessages } from '@/i18n/client';
+import { platformInk } from '@/lib/format';
 import { SearchIcon } from './icons';
 
 const EMPTY: SearchSuggestions = {
@@ -40,6 +41,8 @@ export function SearchBox({
   defaultValue?: string;
   size?: 'md' | 'lg';
 }) {
+  const t = useMessages().search;
+  const link = useLocalePath();
   const [q, setQ] = useState(defaultValue);
   const [suggestions, setSuggestions] = useState(EMPTY);
   const [open, setOpen] = useState(false);
@@ -89,7 +92,7 @@ export function SearchBox({
       onKeyDown={(event) => event.key === 'Escape' && close()}
     >
       <Form
-        action="/courses"
+        action={link('/courses')}
         role="search"
         className="flex w-full gap-2"
         onSubmit={close}
@@ -109,8 +112,8 @@ export function SearchBox({
             }}
             onFocus={() => setOpen(true)}
             autoComplete="off"
-            placeholder="Python, дизайн, Coursera, КПІ…"
-            aria-label="Пошук курсів"
+            placeholder={t.placeholder}
+            aria-label={t.label}
             aria-describedby={statusId}
             className={`${height} w-full rounded-lg border-[1.5px] border-border-strong bg-card pr-3 ${size === 'lg' ? 'pl-12' : 'pl-11'} shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors focus:border-accent`}
           />
@@ -119,28 +122,26 @@ export function SearchBox({
           type="submit"
           className={`${height} rounded-lg bg-accent px-5 font-bold text-accent-foreground transition-opacity hover:opacity-90 ${size === 'lg' ? 'sm:px-7' : ''}`}
         >
-          Знайти
+          {t.submit}
         </button>
       </Form>
 
       {/* plain links reached with Tab: announced, not posing as an ARIA listbox */}
       <p id={statusId} className="sr-only" aria-live="polite">
-        {open && hasSuggestions
-          ? `${suggestionCount} ${pluralUk(suggestionCount, 'підказка', 'підказки', 'підказок')}, перейдіть до них клавішею Tab`
-          : ''}
+        {open && hasSuggestions ? t.announced(suggestionCount) : ''}
       </p>
       {open && hasSuggestions && (
         <div
-          aria-label="Підказки"
+          aria-label={t.suggestions}
           role="region"
           className="absolute top-full right-0 left-0 z-20 mt-1.5 max-h-96 overflow-y-auto rounded-xl border border-border bg-card p-1.5 text-left shadow-[0_12px_32px_-12px_rgb(0_0_0/0.35)]"
         >
           {shown.courses.length > 0 && (
-            <Section title="Курси">
+            <Section title={t.courses}>
               {shown.courses.map((course) => (
                 <Link
                   key={course.id}
-                  href={`/courses/${course.id}`}
+                  href={link(`/courses/${course.id}`)}
                   onClick={close}
                   className={itemClass}
                 >
@@ -160,11 +161,11 @@ export function SearchBox({
             </Section>
           )}
           {shown.institutions.length > 0 && (
-            <Section title="Заклади">
+            <Section title={t.institutions}>
               {shown.institutions.map((institution) => (
                 <Link
                   key={institution.slug}
-                  href={`/courses?institution=${institution.slug}`}
+                  href={`${link('/courses')}?institution=${institution.slug}`}
                   onClick={close}
                   className={itemClass}
                 >
@@ -177,11 +178,11 @@ export function SearchBox({
             </Section>
           )}
           {shown.platforms.length > 0 && (
-            <Section title="Платформи">
+            <Section title={t.platforms}>
               {shown.platforms.map((platform) => (
                 <Link
                   key={platform.code}
-                  href={`/courses?platform=${platform.code}`}
+                  href={`${link('/courses')}?platform=${platform.code}`}
                   onClick={close}
                   className={itemClass}
                 >

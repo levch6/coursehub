@@ -211,15 +211,17 @@ export class SearchService {
     const rows: Array<{
       slug: string;
       name: string;
+      name_en: string;
       parent_slug: string | null;
     }> = await this.dataSource.query(
-      `SELECT c.slug, c.name, p.slug AS parent_slug
+      `SELECT c.slug, c.name, c.name_en, p.slug AS parent_slug
          FROM categories c LEFT JOIN categories p ON p.id = c.parent_id
          ORDER BY COALESCE(p.name, c.name), c.parent_id NULLS FIRST, c.name`,
     );
     return rows.map((r) => ({
       slug: r.slug,
       name: r.name,
+      nameEn: r.name_en,
       parentSlug: r.parent_slug,
     }));
   }
