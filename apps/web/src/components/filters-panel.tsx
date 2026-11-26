@@ -26,7 +26,7 @@ function Group({
 }: {
   title: string;
   open: boolean;
-  /** Long lists (institutions) scroll inside the panel. */
+  /** Long lists (institutions) scroll inside the panel; the padding holds the options' bleed. */
   scroll?: boolean;
   children: ReactNode;
 }) {
@@ -40,7 +40,7 @@ function Group({
         />
       </summary>
       <fieldset
-        className={`min-w-0 pb-3 ${scroll ? 'max-h-64 overflow-y-auto pr-1' : ''}`}
+        className={`min-w-0 pb-3 ${scroll ? '-mx-2 max-h-64 overflow-x-hidden overflow-y-auto px-2' : ''}`}
       >
         <legend className="sr-only">{title}</legend>
         {children}
