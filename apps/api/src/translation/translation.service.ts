@@ -13,29 +13,45 @@ export const isSiteLanguage = (value: unknown): value is SiteLanguage =>
 
 export interface TranslationJob {
   field: TranslatedField;
-  /** The courses' language; null: the provider detects it. */
+  /**
+   * The courses' language; null: the provider detects it (Ukrainian titles,
+   * descriptions in neither site language).
+   */
   from: string | null;
   to: SiteLanguage;
 }
 
 /**
- * What is translated, in this order (the owner's rules). Titles in Ukrainian
- * into English only: English is the shared language, while the Ukrainian site
- * keeps the platforms' titles. Descriptions both ways (not syllabi: their terms
- * read worse translated): English ones for the Ukrainian site, Ukrainian ones
- * for the English site.
+ * What is translated, in this order (the owner's rules), so that a short
+ * budget goes to the site languages first. Titles in Ukrainian into English
+ * only: English is the shared language, while the Ukrainian site keeps the
+ * platforms' titles. Descriptions (not syllabi: their terms read worse
+ * translated): English ones for the Ukrainian site, Ukrainian ones for the
+ * English site, then those in other languages (Spanish, French...) for both.
  */
 export const JOBS: readonly TranslationJob[] = [
   { field: 'title', from: null, to: 'en' },
   { field: 'description', from: 'en', to: 'uk' },
   { field: 'description', from: 'uk', to: 'en' },
+  { field: 'description', from: null, to: 'uk' },
+  { field: 'description', from: null, to: 'en' },
 ];
 
-/** The courses a job is about; a title is Ukrainian when it has Cyrillic letters. */
-const SUBJECTS: Record<TranslatedField, string> = {
-  title: `c.title ~ '[А-яІіЇїЄєҐґ]'`,
-  description: 'c.language = $2 AND c.description IS NOT NULL',
-};
+/**
+ * The courses a job is about, as SQL on `c` with its parameters after the
+ * target language. A title is Ukrainian when it has Cyrillic letters; a
+ * description without a source language is one in neither site language (a
+ * course of unknown language is left alone).
+ */
+function subject({ field, from }: TranslationJob): [string, unknown[]] {
+  if (field === 'title') return [`c.title ~ '[А-яІіЇїЄєҐґ]'`, []];
+  return from
+    ? ['c.language = $2 AND c.description IS NOT NULL', [from]]
+    : [
+        'c.language <> ALL($2::text[]) AND c.description IS NOT NULL',
+        [[...SITE_LANGUAGES]],
+      ];
+}
 
 /** Google takes up to 128 texts per request; a few kilobytes keep a failed batch cheap. */
 const BATCH_TEXTS = 25;
@@ -120,12 +136,14 @@ export class TranslationService {
 
   private async translateJob(
     translator: Translator,
-    { field, from, to }: TranslationJob,
+    job: TranslationJob,
     startBudget: number,
     now: Date,
     platforms: Set<number>,
   ): Promise<JobPass> {
+    const { field, from, to } = job;
     const pass: JobPass = { translated: 0, chars: 0, pending: 0 };
+    const [where, params] = subject(job);
     // `field` is one of TranslatedField, never input: safe in the SQL text
     const pending: { id: number; platform_id: number; text: string }[] =
       await this.dataSource.query(
@@ -133,10 +151,10 @@ export class TranslationService {
          FROM courses c
          LEFT JOIN course_translations t
            ON t.course_id = c.id AND t.lang = $1 AND t.field = '${field}'
-         WHERE NOT c.is_stale AND ${SUBJECTS[field]}
+         WHERE NOT c.is_stale AND ${where}
            AND (t.course_id IS NULL OR t.source_hash <> encode(sha256(convert_to(c.${field}, 'UTF8')), 'hex'))
          ORDER BY c.ratings_count DESC NULLS LAST, c.id`,
-        field === 'description' ? [to, from] : [to],
+        [to, ...params],
       );
     let budget = startBudget;
     let index = 0;

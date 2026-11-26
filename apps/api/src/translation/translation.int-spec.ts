@@ -30,13 +30,25 @@ class FakeTranslator implements Translator {
   readonly provider = 'fake';
   calls: string[][] = [];
   sources: Array<string | null> = [];
+  targets: string[] = [];
+  /** Texts it detects as English already: back as they are, like Google's. */
+  english = new Set<string>();
   failing = false;
 
-  translate(texts: string[], from: string | null): Promise<string[]> {
+  translate(
+    texts: string[],
+    from: string | null,
+    to: string,
+  ): Promise<string[]> {
     if (this.failing) return Promise.reject(new Error('HTTP 503'));
     this.calls.push(texts);
     this.sources.push(from);
-    return Promise.resolve(texts.map((t) => `УК: ${t}`));
+    this.targets.push(to);
+    return Promise.resolve(
+      texts.map((t) =>
+        from === null && to === 'en' && this.english.has(t) ? t : `УК: ${t}`,
+      ),
+    );
   }
 }
 
@@ -81,10 +93,11 @@ describe('translations (PostgreSQL)', () => {
     await sync([
       raw('en1', 'Learn Python.'),
       raw('uk1', 'Вивчайте Python.', 'Українська'),
-      raw('es1', 'Aprende Python.', 'Español'),
+      // a language the normalizer does not know: left alone
+      raw('xx1', 'Aprende Python.', 'Español'),
     ]);
 
-    // English → Ukrainian first, then Ukrainian → English; other languages stay as they are
+    // English → Ukrainian first, then Ukrainian → English
     expect(await service().translatePending()).toMatchObject({
       translated: 2,
       chars: 'Learn Python.'.length + 'Вивчайте Python.'.length,
@@ -101,6 +114,40 @@ describe('translations (PostgreSQL)', () => {
         'Вивчайте Python.'.length +
         'Learn Python fast.'.length,
     );
+  });
+
+  it('translates other languages into both site languages, a text already in one out of sight', async () => {
+    await sync([
+      raw('es1', 'Aprende Python.', 'es'),
+      // labelled Chinese by the platform, written in English
+      raw('zh1', 'Learn business.', 'zh'),
+    ]);
+    translator.english.add('Learn business.');
+    const catalog = new CatalogService(
+      ds.getRepository(Course),
+      ds.getRepository(Platform),
+    );
+    const [es, zh] = [await idOf('es1'), await idOf('zh1')];
+
+    expect((await service().translatePending()).translated).toBe(4);
+    expect(translator.calls).toEqual([
+      ['Aprende Python.', 'Learn business.'],
+      ['Aprende Python.', 'Learn business.'],
+    ]);
+    expect(translator.sources).toEqual([null, null]);
+    expect(translator.targets).toEqual(['uk', 'en']);
+    expect((await catalog.detail(es, 'uk')).descriptionTranslation?.text).toBe(
+      'УК: Aprende Python.',
+    );
+    expect((await catalog.detail(es, 'en')).descriptionTranslation?.text).toBe(
+      'УК: Aprende Python.',
+    );
+    expect((await catalog.detail(zh, 'uk')).descriptionTranslation?.text).toBe(
+      'УК: Learn business.',
+    );
+    // kept, so it is not sent again, but no "translation" equal to the original
+    expect((await catalog.detail(zh, 'en')).descriptionTranslation).toBeNull();
+    expect((await service().translatePending()).translated).toBe(0);
   });
 
   it('stops at the monthly budget and leaves the rest for later', async () => {

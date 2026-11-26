@@ -93,14 +93,15 @@ export const COURSES_MAPPINGS: estypes.MappingTypeMapping = {
   },
 };
 
-/** A joined translation, if it was made from the current description. */
+/** A joined translation, if it was made from the current description and differs from it. */
 function currentTranslation(
   course: Course,
   translation: Course['translation'],
 ): string | null {
   return translation &&
     course.description &&
-    translation.sourceHash === sha256(course.description)
+    translation.sourceHash === sha256(course.description) &&
+    translation.text !== course.description
     ? translation.text
     : null;
 }

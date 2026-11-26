@@ -126,13 +126,15 @@ export class CatalogService {
           })
           .getMany()
       : [];
-    // a translation of an older text is not shown: the original is the truth
+    // a translation of an older text is not shown: the original is the truth;
+    // nor one equal to it (the text was in the site's language already)
     const [translation]: { text: string; provider: string }[] =
       await this.courses.query(
         `SELECT t.text, t.provider
          FROM course_translations t JOIN courses c ON c.id = t.course_id
          WHERE t.course_id = $1 AND t.lang = $2 AND t.field = 'description'
-           AND t.source_hash = encode(sha256(convert_to(c.description, 'UTF8')), 'hex')`,
+           AND t.source_hash = encode(sha256(convert_to(c.description, 'UTF8')), 'hex')
+           AND t.text <> c.description`,
         [id, lang],
       );
     return toCourseDetail(course, {

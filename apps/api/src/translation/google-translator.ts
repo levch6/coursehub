@@ -1,7 +1,11 @@
 /** Translates texts; one implementation per provider. */
 export interface Translator {
   readonly provider: string;
-  /** `from: null` lets the provider detect the source language. */
+  /**
+   * `from: null` lets the provider detect the source language; a text it finds
+   * already in the target language comes back as it is (a platform's language
+   * label can be wrong).
+   */
   translate(
     texts: string[],
     from: string | null,
@@ -43,7 +47,12 @@ export class GoogleTranslator implements Translator {
       signal: AbortSignal.timeout(30_000),
     });
     const body = (await response.json().catch(() => null)) as {
-      data?: { translations?: { translatedText: string }[] };
+      data?: {
+        translations?: {
+          translatedText: string;
+          detectedSourceLanguage?: string;
+        }[];
+      };
       error?: { message?: string };
     } | null;
     const translations = body?.data?.translations;
@@ -52,6 +61,11 @@ export class GoogleTranslator implements Translator {
         `translation failed: HTTP ${response.status}${body?.error?.message ? ` (${body.error.message})` : ''}`,
       );
     }
-    return translations.map((t) => t.translatedText);
+    // "zh-CN", "en": the language part is what the target is compared with
+    return translations.map((t, i) =>
+      t.detectedSourceLanguage?.split('-')[0] === to
+        ? texts[i]
+        : t.translatedText,
+    );
   }
 }
