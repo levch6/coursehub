@@ -32,7 +32,7 @@ export function RunNowButton({
             setState({ pending: false, error: (e as Error).message });
           }
         }}
-        className="h-9 rounded-lg border border-border-strong bg-card px-3 text-sm font-bold whitespace-nowrap transition-colors hover:border-foreground disabled:opacity-50"
+        className="h-9 rounded-lg border border-line-2 bg-surface px-3 text-sm font-semibold whitespace-nowrap transition-colors hover:border-foreground disabled:opacity-50"
       >
         {state.pending ? t.starting : t.runNow}
       </button>

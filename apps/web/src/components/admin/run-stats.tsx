@@ -70,8 +70,8 @@ export function RunStats({
 
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-bold">{t.heading}</h2>
-      <dl className="grid gap-x-8 gap-y-2 note-frame bg-card p-6 text-sm sm:grid-cols-2">
+      <h2 className="text-lg font-semibold">{t.heading}</h2>
+      <dl className="grid gap-x-8 gap-y-2 rounded-2xl border border-line bg-surface p-6 text-sm sm:grid-cols-2">
         {facts.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4">
             <dt className="text-muted">{label}</dt>
@@ -81,11 +81,11 @@ export function RunStats({
       </dl>
 
       {hosts.length > 0 && (
-        <div className="overflow-x-auto note-frame bg-card">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
           <table className="w-full text-sm">
-            <caption className="p-3 text-left font-bold">{t.hosts}</caption>
+            <caption className="p-3 text-left font-semibold">{t.hosts}</caption>
             <thead className="text-left text-muted">
-              <tr className="border-y border-border">
+              <tr className="border-y border-line">
                 <th className="p-3 font-normal">{t.host}</th>
                 <th className="p-3 text-right font-normal">{t.hostRequests}</th>
                 <th className="p-3 text-right font-normal">{t.lastDelay}</th>
@@ -93,7 +93,7 @@ export function RunStats({
             </thead>
             <tbody>
               {hosts.map(([host, h]) => (
-                <tr key={host} className="border-b border-border last:border-0">
+                <tr key={host} className="border-b border-line last:border-0">
                   <td className="p-3 font-mono text-xs">{host}</td>
                   <td className="p-3 text-right">
                     {number.format(h.requests)}
@@ -109,8 +109,8 @@ export function RunStats({
       )}
 
       {stats.topErrors.length > 0 && (
-        <div className="note-frame bg-card p-6 text-sm">
-          <h3 className="mb-2 font-bold">{t.topErrors}</h3>
+        <div className="rounded-2xl border border-line bg-surface p-6 text-sm">
+          <h3 className="mb-2 font-semibold">{t.topErrors}</h3>
           <ul className="space-y-1">
             {stats.topErrors.map((e) => (
               <li key={e.message} className="flex justify-between gap-4">
@@ -125,8 +125,8 @@ export function RunStats({
       )}
 
       {coverage.length > 0 && (
-        <div className="note-frame bg-card p-6 text-sm">
-          <h3 className="mb-1 font-bold">{t.coverage}</h3>
+        <div className="rounded-2xl border border-line bg-surface p-6 text-sm">
+          <h3 className="mb-1 font-semibold">{t.coverage}</h3>
           <p className="mb-3 text-muted">{t.coverageHint}</p>
           <dl className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
             {coverage.map(([field, share]) => (

@@ -26,8 +26,8 @@ export function SimulatePriceDrop({ courseId }: { courseId: number }) {
   }>({ pending: false });
 
   return (
-    <section className="mt-5 border-t border-border pt-4 text-sm">
-      <h2 className="font-bold">{t.heading}</h2>
+    <section className="mt-5 border-t border-line pt-4 text-sm">
+      <h2 className="font-semibold">{t.heading}</h2>
       <p className="mt-1 text-muted">{t.intro(PERCENT)}</p>
       <button
         type="button"
@@ -46,7 +46,7 @@ export function SimulatePriceDrop({ courseId }: { courseId: number }) {
             setState({ pending: false, error: (e as Error).message });
           }
         }}
-        className="mt-3 h-9 w-full rounded-lg border border-border-strong bg-card px-3 font-bold transition-colors hover:border-foreground disabled:opacity-50"
+        className="mt-3 h-9 w-full rounded-lg border border-line-2 bg-surface px-3 font-semibold transition-colors hover:border-foreground disabled:opacity-50"
       >
         {state.pending ? t.pending : t.button(PERCENT)}
       </button>

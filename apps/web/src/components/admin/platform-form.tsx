@@ -7,7 +7,7 @@ import { useLocalePath, useMessages } from '@/i18n/client';
 import { api } from '@/lib/client-api';
 
 const input =
-  'h-10 w-full rounded-lg border border-border bg-card px-3 text-sm focus:border-accent';
+  'h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm focus:border-line-3';
 
 /** Create a data source or edit one: URL, parsing type, cron schedule, cap, active. */
 export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
@@ -131,7 +131,7 @@ export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
       <button
         type="submit"
         disabled={pending}
-        className="h-10 rounded-lg bg-accent px-5 font-bold text-accent-foreground hover:opacity-90 disabled:opacity-60"
+        className="h-10 rounded-lg bg-foreground px-5 font-semibold text-background hover:bg-primary-hover disabled:opacity-60"
       >
         {platform ? t.save : t.add}
       </button>

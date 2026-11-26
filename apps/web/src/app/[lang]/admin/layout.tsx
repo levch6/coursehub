@@ -17,10 +17,10 @@ export default async function AdminLayout({
   ];
   return (
     <main className="mx-auto max-w-7xl px-4 pt-8 pb-4">
-      <h1 className="text-[2rem] font-bold tracking-tight">{t.title}</h1>
+      <h1 className="text-[2rem] font-semibold tracking-tight">{t.title}</h1>
       <nav
         aria-label={t.sectionsLabel}
-        className="mt-3 mb-8 flex flex-wrap gap-1 border-b border-border pb-2"
+        className="mt-3 mb-8 flex flex-wrap gap-1 border-b border-line pb-2"
       >
         <Suspense fallback={<NavLinks items={sections} tone="page" static />}>
           <NavLinks items={sections} tone="page" exact />

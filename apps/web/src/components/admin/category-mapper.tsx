@@ -26,7 +26,7 @@ export function CategoryMapper({
         value={slug}
         onChange={(e) => setSlug(e.target.value)}
         aria-label={t.categoryFor(item.name)}
-        className="h-9 rounded-lg border border-border bg-card px-2 text-sm"
+        className="h-9 rounded-lg border border-line bg-surface px-2 text-sm"
       >
         <option value="">{t.choose}</option>
         {categories.map((root) => (
@@ -55,7 +55,7 @@ export function CategoryMapper({
             setStatus((e as Error).message);
           }
         }}
-        className="h-9 rounded-lg bg-accent px-3 text-sm font-bold text-accent-foreground disabled:opacity-50"
+        className="h-9 rounded-lg bg-foreground px-3 text-sm font-semibold text-background disabled:opacity-50"
       >
         {t.map}
       </button>

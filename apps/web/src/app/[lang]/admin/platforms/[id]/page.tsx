@@ -18,7 +18,7 @@ export default function PlatformPage({
 }: PageProps<'/[lang]/admin/platforms/[id]'>) {
   return (
     <Suspense
-      fallback={<div className="h-96 animate-pulse rounded-[4px] bg-card" />}
+      fallback={<div className="h-96 animate-pulse rounded-[4px] bg-surface" />}
     >
       <Platform params={params} />
     </Suspense>
@@ -38,8 +38,8 @@ async function Platform({ params }: { params: Promise<{ id: string }> }) {
   const t = messages[await getLocale()].admin.platform;
   return (
     <>
-      <div className="max-w-xl note-frame bg-card p-6">
-        <h2 className="mb-4 text-2xl font-bold">
+      <div className="max-w-xl rounded-2xl border border-line bg-surface p-6">
+        <h2 className="mb-4 text-2xl font-semibold">
           {platform ? t.heading(platform.name) : t.newHeading}
         </h2>
         <PlatformForm platform={platform} />

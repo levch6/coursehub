@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function UnmappedPage() {
   return (
     <Suspense
-      fallback={<div className="h-96 animate-pulse rounded-[4px] bg-card" />}
+      fallback={<div className="h-96 animate-pulse rounded-[4px] bg-surface" />}
     >
       <Unmapped />
     </Suspense>
@@ -31,10 +31,10 @@ async function Unmapped() {
   const t = messages[await getLocale()].admin.unmapped;
   return (
     <div>
-      <h2 className="text-2xl font-bold">{t.title}</h2>
+      <h2 className="text-2xl font-semibold">{t.title}</h2>
       <p className="mt-1 mb-4 text-sm text-muted">{t.intro}</p>
       {!items || items.length === 0 ? (
-        <p className="rounded-[4px] border border-dashed border-border p-8 text-center text-sm text-muted">
+        <p className="rounded-[4px] border border-dashed border-line p-8 text-center text-sm text-muted">
           {t.allMapped}
         </p>
       ) : (
@@ -42,10 +42,10 @@ async function Unmapped() {
           {items.map((item) => (
             <li
               key={`${item.platform}/${item.name}`}
-              className="flex flex-col gap-2 rounded-[4px] border border-border-strong bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-2 rounded-[4px] border border-line-2 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
-                <div className="font-bold">{item.name}</div>
+                <div className="font-semibold">{item.name}</div>
                 <div className="text-sm text-muted">
                   {t.courses(item.platform, item.courses)}
                 </div>

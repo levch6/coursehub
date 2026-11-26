@@ -20,7 +20,7 @@ export default function RunPage({
 }: PageProps<'/[lang]/admin/runs/[id]'>) {
   return (
     <Suspense
-      fallback={<div className="h-96 animate-pulse rounded-[4px] bg-card" />}
+      fallback={<div className="h-96 animate-pulse rounded-[4px] bg-surface" />}
     >
       <Run params={params} />
     </Suspense>
@@ -51,9 +51,11 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
   ];
   return (
     <div className="space-y-6">
-      <div className="note-frame bg-card p-6">
+      <div className="rounded-2xl border border-line bg-surface p-6">
         <div className="flex items-center gap-3">
-          <h2 className="text-2xl font-bold">{t.heading(run.platform.name)}</h2>
+          <h2 className="text-2xl font-semibold">
+            {t.heading(run.platform.name)}
+          </h2>
           <RunStatus status={run.status} locale={locale} />
         </div>
         {run.message && <p className="mt-2 text-sm">{message(run.message)}</p>}
@@ -68,26 +70,23 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
       </div>
       {run.stats && <RunStats stats={run.stats} locale={locale} />}
       <section>
-        <h2 className="mb-3 text-lg font-bold">
+        <h2 className="mb-3 text-lg font-semibold">
           {t.errorsHeading(errors.length)}
         </h2>
         {errors.length === 0 ? (
           <p className="text-sm text-muted">{t.noErrors}</p>
         ) : (
-          <div className="overflow-x-auto note-frame bg-card">
+          <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
             <table className="w-full min-w-[640px] text-sm">
               <thead className="text-left text-muted">
-                <tr className="border-b border-border">
+                <tr className="border-b border-line">
                   <th className="p-3 font-normal">{t.course}</th>
                   <th className="p-3 font-normal">{t.error}</th>
                 </tr>
               </thead>
               <tbody>
                 {errors.map((e) => (
-                  <tr
-                    key={e.id}
-                    className="border-b border-border last:border-0"
-                  >
+                  <tr key={e.id} className="border-b border-line last:border-0">
                     <td className="p-3 font-mono text-xs">
                       {e.externalId ?? e.url ?? '—'}
                     </td>

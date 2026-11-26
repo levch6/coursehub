@@ -17,7 +17,7 @@ const STATUS: Record<
 > = {
   ok: {
     Icon: CheckIcon,
-    className: 'border-success/30 bg-success/10 text-success',
+    className: 'border-line-2 bg-surface-2 text-foreground',
   },
   failed: {
     Icon: CloseIcon,
@@ -29,15 +29,15 @@ const STATUS: Record<
   },
   running: {
     Icon: ClockIcon,
-    className: 'border-warning/30 bg-warning/10 text-warning',
+    className: 'border-line-2 bg-surface-2 text-foreground',
   },
   queued: {
     Icon: ClockIcon,
-    className: 'border-warning/30 bg-warning/10 text-warning',
+    className: 'border-line-2 bg-surface-2 text-foreground',
   },
   aborted: {
     Icon: PauseIcon,
-    className: 'border-border-strong bg-background text-muted',
+    className: 'border-line-2 bg-background text-muted',
   },
 };
 
@@ -52,7 +52,7 @@ export function RunStatus({
   const label = messages[locale].admin.statuses[status];
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-sm font-bold whitespace-nowrap ${className}`}
+      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-sm font-semibold whitespace-nowrap ${className}`}
     >
       <Icon size={15} />
       {label}

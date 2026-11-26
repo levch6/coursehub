@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function AdminPage() {
   return (
     <Suspense
-      fallback={<div className="h-96 animate-pulse rounded-[4px] bg-card" />}
+      fallback={<div className="h-96 animate-pulse rounded-[4px] bg-surface" />}
     >
       <Dashboard />
     </Suspense>
@@ -36,9 +36,9 @@ function Tile({
   hint?: ReactNode;
 }) {
   return (
-    <div className="note-frame bg-card p-4">
+    <div className="rounded-2xl border border-line bg-surface p-4">
       <div className="text-sm text-muted">{label}</div>
-      <div className="mt-1 text-[1.75rem] leading-tight font-bold tabular-nums">
+      <div className="mt-1 text-[1.75rem] leading-tight font-semibold tabular-nums">
         {value}
       </div>
       {hint && <div className="mt-1 text-sm text-muted">{hint}</div>}
@@ -95,7 +95,7 @@ async function Dashboard() {
           label={t.scraperNode}
           value={
             <span
-              className={`inline-flex items-center gap-2 text-lg ${scraper.online ? 'text-success' : 'text-danger'}`}
+              className={`inline-flex items-center gap-2 text-lg ${scraper.online ? 'text-foreground' : 'text-danger'}`}
             >
               <span
                 aria-hidden
@@ -113,11 +113,11 @@ async function Dashboard() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-xl font-bold">{t.sources}</h2>
-        <div className="note-frame overflow-x-auto bg-card">
+        <h2 className="mb-3 text-xl font-semibold">{t.sources}</h2>
+        <div className="rounded-2xl border border-line overflow-x-auto bg-surface">
           <table className="w-full min-w-[820px] text-sm">
             <thead className="bg-background/60 text-left text-muted">
-              <tr className="border-b border-border">
+              <tr className="border-b border-line">
                 <th className="p-3 font-normal">{t.source}</th>
                 <th className="p-3 font-normal">{t.type}</th>
                 <th className="p-3 font-normal">{t.schedule}</th>
@@ -130,10 +130,10 @@ async function Dashboard() {
               {platforms.map((p) => (
                 <tr
                   key={p.id}
-                  className="border-b border-border last:border-0 align-top"
+                  className="border-b border-line last:border-0 align-top"
                 >
                   <td className="p-3">
-                    <div className="font-bold">{p.name}</div>
+                    <div className="font-semibold">{p.name}</div>
                     <div className="text-sm text-muted">
                       {p.isActive ? p.baseUrl : t.switchedOff}
                     </div>
@@ -175,7 +175,7 @@ async function Dashboard() {
                       <RunNowButton code={p.code} disabled={!p.isActive} />
                       <Link
                         href={link(`/admin/platforms/${p.id}`)}
-                        className="flex h-9 items-center text-sm font-bold text-accent underline underline-offset-4"
+                        className="flex h-9 items-center text-sm font-semibold text-foreground underline underline-offset-4"
                       >
                         {t.edit}
                       </Link>
@@ -189,11 +189,11 @@ async function Dashboard() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-xl font-bold">{t.recentRuns}</h2>
-        <div className="note-frame overflow-x-auto bg-card">
+        <h2 className="mb-3 text-xl font-semibold">{t.recentRuns}</h2>
+        <div className="rounded-2xl border border-line overflow-x-auto bg-surface">
           <table className="w-full min-w-[820px] text-sm">
             <thead className="bg-background/60 text-left text-muted">
-              <tr className="border-b border-border">
+              <tr className="border-b border-line">
                 <th className="p-3 font-normal">{t.when}</th>
                 <th className="p-3 font-normal">{t.source}</th>
                 <th className="p-3 font-normal">{t.run}</th>
@@ -206,7 +206,7 @@ async function Dashboard() {
               {dashboard.recentRuns.map((run) => (
                 <tr
                   key={run.id}
-                  className="border-b border-border last:border-0 align-top"
+                  className="border-b border-line last:border-0 align-top"
                 >
                   <td className="p-3 whitespace-nowrap">
                     <Link

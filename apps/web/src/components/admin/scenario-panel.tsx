@@ -42,8 +42,8 @@ export function ScenarioPanel({ code, live }: { code: string; live: boolean }) {
   }
 
   return (
-    <section className="mt-6 max-w-xl note-frame bg-card p-6">
-      <h2 className="text-lg font-bold">{t.heading}</h2>
+    <section className="mt-6 max-w-xl rounded-2xl border border-line bg-surface p-6">
+      <h2 className="text-lg font-semibold">{t.heading}</h2>
       <p className="mt-1 text-sm text-muted">{t.intro}</p>
       {live ? (
         <p className="mt-3 text-sm">{t.liveNote}</p>
@@ -55,7 +55,7 @@ export function ScenarioPanel({ code, live }: { code: string; live: boolean }) {
               className="flex items-start justify-between gap-4 text-sm"
             >
               <span>
-                <span className="font-bold">{t.items[scenario].label}</span>
+                <span className="font-semibold">{t.items[scenario].label}</span>
                 <span className="block text-muted">
                   {t.items[scenario].effect}
                 </span>
@@ -64,7 +64,7 @@ export function ScenarioPanel({ code, live }: { code: string; live: boolean }) {
                 type="button"
                 disabled={state.pending !== undefined}
                 onClick={() => run(scenario)}
-                className="shrink-0 h-9 rounded-lg border border-border-strong px-3 text-sm font-bold transition-colors hover:border-foreground disabled:opacity-50"
+                className="shrink-0 h-9 rounded-lg border border-line-2 px-3 text-sm font-semibold transition-colors hover:border-foreground disabled:opacity-50"
               >
                 {state.pending === scenario ? all.starting : t.run}
               </button>
