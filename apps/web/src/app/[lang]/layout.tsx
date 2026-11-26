@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CompareBar } from '@/components/compare';
 import { SiteHeader } from '@/components/site-header';
-import { THEME_SCRIPT } from '@/components/theme-switch';
+import { ThemeScript } from '@/components/theme-switch';
 import { LocaleProvider } from '@/i18n/client';
 import { isLocale, LOCALES, localePath } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
@@ -51,7 +51,7 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <ThemeScript />
       </head>
       <body className="flex min-h-full flex-col">
         <LocaleProvider locale={locale}>
