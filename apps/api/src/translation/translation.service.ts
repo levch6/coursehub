@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import type { Translator } from './google-translator.js';
+import type { TranslatedField } from './translation.entities.js';
 
 /** The site's languages: Ukrainian (the default) and English. */
 export const SITE_LANGUAGES = ['uk', 'en'] as const;
@@ -10,14 +11,31 @@ export const isSiteLanguage = (value: unknown): value is SiteLanguage =>
   typeof value === 'string' &&
   (SITE_LANGUAGES as readonly string[]).includes(value);
 
+export interface TranslationJob {
+  field: TranslatedField;
+  /** The courses' language; null: the provider detects it. */
+  from: string | null;
+  to: SiteLanguage;
+}
+
 /**
- * What is translated, in this order (the owner: descriptions only): English
- * descriptions for the Ukrainian site, Ukrainian ones for the English site.
+ * What is translated, in this order (the owner's rules). Titles in Ukrainian
+ * into English only: English is the shared language, while the Ukrainian site
+ * keeps the platforms' titles. Descriptions both ways (not syllabi: their terms
+ * read worse translated): English ones for the Ukrainian site, Ukrainian ones
+ * for the English site.
  */
-export const DIRECTIONS: ReadonlyArray<{ from: string; to: SiteLanguage }> = [
-  { from: 'en', to: 'uk' },
-  { from: 'uk', to: 'en' },
+export const JOBS: readonly TranslationJob[] = [
+  { field: 'title', from: null, to: 'en' },
+  { field: 'description', from: 'en', to: 'uk' },
+  { field: 'description', from: 'uk', to: 'en' },
 ];
+
+/** The courses a job is about; a title is Ukrainian when it has Cyrillic letters. */
+const SUBJECTS: Record<TranslatedField, string> = {
+  title: `c.title ~ '[А-яІіЇїЄєҐґ]'`,
+  description: 'c.language = $2 AND c.description IS NOT NULL',
+};
 
 /** Google takes up to 128 texts per request; a few kilobytes keep a failed batch cheap. */
 const BATCH_TEXTS = 25;
@@ -34,14 +52,13 @@ export interface TranslationPass {
   platformIds: number[];
 }
 
-type DirectionPass = Omit<TranslationPass, 'platformIds'>;
+type JobPass = Omit<TranslationPass, 'platformIds'>;
 
 /**
- * Machine translation of course descriptions into the site's other language
- * (English → Ukrainian, Ukrainian → English), kept next to the original. Only
- * new or changed descriptions are sent (their SHA-256 is stored), the most
- * rated courses first, and never more characters a month than the budget, so
- * the provider's free tier is not exceeded unnoticed.
+ * Machine translation of course texts into the site's other language (see
+ * JOBS), kept next to the original. Only new or changed texts are sent (their
+ * SHA-256 is stored), the most rated courses first, and never more characters
+ * a month than the budget, so the provider's free tier is not exceeded unnoticed.
  */
 @Injectable()
 export class TranslationService {
@@ -79,12 +96,10 @@ export class TranslationService {
     if (!this.translator) return pass;
     const platforms = new Set<number>();
     let budget = this.monthlyChars - (await this.usedThisMonth(now));
-    for (const direction of DIRECTIONS.filter(
-      (d) => !only || only.includes(d.to),
-    )) {
-      const done = await this.translateDirection(
+    for (const job of JOBS.filter((j) => !only || only.includes(j.to))) {
+      const done = await this.translateJob(
         this.translator,
-        direction,
+        job,
         budget,
         now,
         platforms,
@@ -97,29 +112,31 @@ export class TranslationService {
     pass.platformIds = [...platforms];
     if (pass.translated > 0 || pass.pending > 0) {
       this.logger.log(
-        `translated ${pass.translated} description(s), ${pass.chars} characters; ${pass.pending} waiting`,
+        `translated ${pass.translated} text(s), ${pass.chars} characters; ${pass.pending} waiting`,
       );
     }
     return pass;
   }
 
-  private async translateDirection(
+  private async translateJob(
     translator: Translator,
-    { from, to }: { from: string; to: SiteLanguage },
+    { field, from, to }: TranslationJob,
     startBudget: number,
     now: Date,
     platforms: Set<number>,
-  ): Promise<DirectionPass> {
-    const pass: DirectionPass = { translated: 0, chars: 0, pending: 0 };
-    const pending: { id: number; platform_id: number; description: string }[] =
+  ): Promise<JobPass> {
+    const pass: JobPass = { translated: 0, chars: 0, pending: 0 };
+    // `field` is one of TranslatedField, never input: safe in the SQL text
+    const pending: { id: number; platform_id: number; text: string }[] =
       await this.dataSource.query(
-        `SELECT c.id, c.platform_id, c.description
+        `SELECT c.id, c.platform_id, c.${field} AS text
          FROM courses c
-         LEFT JOIN course_translations t ON t.course_id = c.id AND t.lang = $1
-         WHERE NOT c.is_stale AND c.language = $2 AND c.description IS NOT NULL
-           AND (t.course_id IS NULL OR t.source_hash <> encode(sha256(convert_to(c.description, 'UTF8')), 'hex'))
+         LEFT JOIN course_translations t
+           ON t.course_id = c.id AND t.lang = $1 AND t.field = '${field}'
+         WHERE NOT c.is_stale AND ${SUBJECTS[field]}
+           AND (t.course_id IS NULL OR t.source_hash <> encode(sha256(convert_to(c.${field}, 'UTF8')), 'hex'))
          ORDER BY c.ratings_count DESC NULLS LAST, c.id`,
-        [to, from],
+        field === 'description' ? [to, from] : [to],
       );
     let budget = startBudget;
     let index = 0;
@@ -131,18 +148,17 @@ export class TranslationService {
         batch.length < BATCH_TEXTS &&
         // a long description goes alone rather than never
         (batch.length === 0
-          ? pending[index].description.length <= budget
-          : size + pending[index].description.length <=
-            Math.min(BATCH_CHARS, budget))
+          ? pending[index].text.length <= budget
+          : size + pending[index].text.length <= Math.min(BATCH_CHARS, budget))
       ) {
-        size += pending[index].description.length;
+        size += pending[index].text.length;
         batch.push(pending[index++]);
       }
       if (batch.length === 0) break; // the month's budget is spent
       let translations: string[];
       try {
         translations = await translator.translate(
-          batch.map((c) => c.description),
+          batch.map((c) => c.text),
           from,
           to,
         );
@@ -161,14 +177,15 @@ export class TranslationService {
         );
         for (const [i, course] of batch.entries()) {
           await manager.query(
-            `INSERT INTO course_translations (course_id, lang, source_hash, description, provider, translated_at)
-             VALUES ($1, $2, $3, $4, $5, now())
-             ON CONFLICT (course_id, lang) DO UPDATE SET source_hash = EXCLUDED.source_hash,
-               description = EXCLUDED.description, provider = EXCLUDED.provider, translated_at = now()`,
+            `INSERT INTO course_translations (course_id, lang, field, source_hash, text, provider, translated_at)
+             VALUES ($1, $2, $3, $4, $5, $6, now())
+             ON CONFLICT (course_id, lang, field) DO UPDATE SET source_hash = EXCLUDED.source_hash,
+               text = EXCLUDED.text, provider = EXCLUDED.provider, translated_at = now()`,
             [
               course.id,
               to,
-              sha256(course.description),
+              field,
+              sha256(course.text),
               translations[i],
               translator.provider,
             ],

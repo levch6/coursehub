@@ -4,13 +4,15 @@ import type {
   CourseCard,
   CourseDetail,
 } from '@coursehub/contracts';
+import { englishTitle } from '../translation/english-title.js';
 import type { Course } from './entities/course.entity.js';
 
-/** Expects `platform` and `institution` to be loaded. */
+/** Expects `platform` and `institution` to be loaded (and `titleEn` joined, if any). */
 export function toCourseCard(course: Course): CourseCard {
   return {
     id: course.id,
     title: course.title,
+    titleEn: englishTitle(course),
     url: course.url,
     platform: { code: course.platform.code, name: course.platform.name },
     institution: course.institution

@@ -22,6 +22,7 @@ import type { ListCoursesQuery } from './dto/list-courses.query.js';
 import { Course } from './entities/course.entity.js';
 import { Platform } from './entities/platform.entity.js';
 import type { SiteLanguage } from '../translation/translation.service.js';
+import { joinEnglishTitle } from '../translation/english-title.js';
 
 type Order = [column: string, direction: 'ASC' | 'DESC'];
 
@@ -128,9 +129,9 @@ export class CatalogService {
     // a translation of an older text is not shown: the original is the truth
     const [translation]: { text: string; provider: string }[] =
       await this.courses.query(
-        `SELECT t.description AS text, t.provider
+        `SELECT t.text, t.provider
          FROM course_translations t JOIN courses c ON c.id = t.course_id
-         WHERE t.course_id = $1 AND t.lang = $2
+         WHERE t.course_id = $1 AND t.lang = $2 AND t.field = 'description'
            AND t.source_hash = encode(sha256(convert_to(c.description, 'UTF8')), 'hex')`,
         [id, lang],
       );
@@ -309,10 +310,13 @@ export class CatalogService {
   }
 
   private withRelations(): SelectQueryBuilder<Course> {
-    return this.courses
-      .createQueryBuilder('c')
-      .innerJoinAndSelect('c.platform', 'p')
-      .leftJoinAndSelect('c.institution', 'i');
+    return joinEnglishTitle(
+      this.courses
+        .createQueryBuilder('c')
+        .innerJoinAndSelect('c.platform', 'p')
+        .leftJoinAndSelect('c.institution', 'i'),
+      'c',
+    );
   }
 
   private visibleCourses(): SelectQueryBuilder<Course> {

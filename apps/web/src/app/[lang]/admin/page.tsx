@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
 import { RunNowButton } from '@/components/admin/run-now-button';
 import { RunStatus } from '@/components/admin/run-status';
+import { adminPath } from '@/i18n/locales';
 import { requireAdmin } from '@/lib/admin';
 import { formatCount, formatShortDateTime } from '@/lib/format';
 import { getAsViewer } from '@/lib/session';
@@ -145,7 +146,7 @@ async function Dashboard() {
                   <td className="p-3">
                     {p.lastRun ? (
                       <Link
-                        href={`/admin/runs/${p.lastRun.id}`}
+                        href={adminPath(`/admin/runs/${p.lastRun.id}`)}
                         className="flex flex-col items-start gap-1 hover:underline"
                       >
                         <RunStatus status={p.lastRun.status} />
@@ -161,7 +162,7 @@ async function Dashboard() {
                     <div className="flex items-start gap-3">
                       <RunNowButton code={p.code} disabled={!p.isActive} />
                       <Link
-                        href={`/admin/platforms/${p.id}`}
+                        href={adminPath(`/admin/platforms/${p.id}`)}
                         className="flex h-9 items-center text-sm font-bold text-accent underline underline-offset-4"
                       >
                         Змінити
@@ -199,7 +200,7 @@ async function Dashboard() {
                 >
                   <td className="p-3 whitespace-nowrap">
                     <Link
-                      href={`/admin/runs/${run.id}`}
+                      href={adminPath(`/admin/runs/${run.id}`)}
                       className="hover:underline"
                     >
                       {when(run.createdAt)}

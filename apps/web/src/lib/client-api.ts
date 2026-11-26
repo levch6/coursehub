@@ -1,5 +1,5 @@
 import { apiErrorInEnglish } from '@/i18n/api-errors';
-import { DEFAULT_LOCALE, isLocale, type Locale } from '@/i18n/locales';
+import { FALLBACK_LOCALE, isLocale, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 
 /** Browser-side calls to the API (same origin through the /api rewrite). */
@@ -16,7 +16,7 @@ export class ApiError extends Error {
 function pageLocale(): Locale {
   const lang =
     typeof document === 'undefined' ? undefined : document.documentElement.lang;
-  return isLocale(lang) ? lang : DEFAULT_LOCALE;
+  return isLocale(lang) ? lang : FALLBACK_LOCALE;
 }
 
 async function errorMessage(res: Response): Promise<string> {

@@ -44,7 +44,10 @@ export interface InstitutionRef {
 
 export interface CourseCard {
   id: number;
+  /** As the platform shows it. */
   title: string;
+  /** A machine translation of a Ukrainian title, for the English site; null otherwise. */
+  titleEn: string | null;
   /** Course page on the source platform. */
   url: string;
   platform: PlatformRef;
@@ -210,7 +213,7 @@ export interface SearchResponse extends CourseListResponse {
 
 /** Search-as-you-type suggestions, grouped like on Class Central. */
 export interface SearchSuggestions {
-  courses: Array<Pick<CourseCard, 'id' | 'title' | 'platform'>>;
+  courses: Array<Pick<CourseCard, 'id' | 'title' | 'titleEn' | 'platform'>>;
   institutions: InstitutionFacet[];
   platforms: PlatformRef[];
 }

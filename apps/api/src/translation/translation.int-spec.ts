@@ -13,10 +13,11 @@ const raw = (
   externalId: string,
   description: string,
   language = 'English',
+  title = `Course ${externalId}`,
 ): RawCourse => ({
   externalId,
   url: `https://example.org/${externalId}`,
-  title: `Course ${externalId}`,
+  title,
   description,
   language,
   isFree: true,
@@ -28,11 +29,13 @@ const raw = (
 class FakeTranslator implements Translator {
   readonly provider = 'fake';
   calls: string[][] = [];
+  sources: Array<string | null> = [];
   failing = false;
 
-  translate(texts: string[]): Promise<string[]> {
+  translate(texts: string[], from: string | null): Promise<string[]> {
     if (this.failing) return Promise.reject(new Error('HTTP 503'));
     this.calls.push(texts);
+    this.sources.push(from);
     return Promise.resolve(texts.map((t) => `УК: ${t}`));
   }
 }
@@ -117,6 +120,41 @@ describe('translations (PostgreSQL)', () => {
       pending: 1,
     });
     expect(await service().usedThisMonth()).toBe(0);
+  });
+
+  it('translates Ukrainian titles into English only, shown while they match the title', async () => {
+    await sync([
+      raw('uk1', 'Вивчайте Python.', 'Українська', 'Школа без цькувань'),
+      raw('en1', 'Learn Python.', 'English', 'Python for everyone'),
+    ]);
+    const catalog = new CatalogService(
+      ds.getRepository(Course),
+      ds.getRepository(Platform),
+    );
+    const uk = await idOf('uk1');
+
+    // the English site's texts only: the title first, its language detected
+    await service().translatePending(new Date(), ['en']);
+    expect(translator.calls).toEqual([
+      ['Школа без цькувань'],
+      ['Вивчайте Python.'],
+    ]);
+    expect(translator.sources).toEqual([null, 'uk']);
+    expect((await catalog.detail(uk)).titleEn).toBe('УК: Школа без цькувань');
+    expect((await catalog.compare([uk]))[0].titleEn).toBe(
+      'УК: Школа без цькувань',
+    );
+    // an English title is never translated into Ukrainian
+    await service().translatePending();
+    expect(translator.calls.flat()).not.toContain('Python for everyone');
+    expect((await catalog.detail(await idOf('en1'))).titleEn).toBeNull();
+
+    await sync([
+      raw('uk1', 'Вивчайте Python.', 'Українська', 'Школа без булінгу'),
+    ]);
+    expect((await catalog.detail(uk)).titleEn).toBeNull();
+    expect((await service().translatePending()).translated).toBe(1);
+    expect(translator.calls.at(-1)).toEqual(['Школа без булінгу']);
   });
 
   it('serves the translation for the site language asked for', async () => {

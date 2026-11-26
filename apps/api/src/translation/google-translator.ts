@@ -1,7 +1,12 @@
 /** Translates texts; one implementation per provider. */
 export interface Translator {
   readonly provider: string;
-  translate(texts: string[], from: string, to: string): Promise<string[]>;
+  /** `from: null` lets the provider detect the source language. */
+  translate(
+    texts: string[],
+    from: string | null,
+    to: string,
+  ): Promise<string[]>;
 }
 
 const ENDPOINT = 'https://translation.googleapis.com/language/translate/v2';
@@ -20,7 +25,7 @@ export class GoogleTranslator implements Translator {
 
   async translate(
     texts: string[],
-    from: string,
+    from: string | null,
     to: string,
   ): Promise<string[]> {
     const response = await this.fetchImpl(ENDPOINT, {
@@ -31,7 +36,7 @@ export class GoogleTranslator implements Translator {
       },
       body: JSON.stringify({
         q: texts,
-        source: from,
+        ...(from && { source: from }),
         target: to,
         format: 'text',
       }),

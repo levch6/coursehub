@@ -195,4 +195,7 @@ export class Course {
 
   /** The English translation of a Ukrainian description, the same way. */
   translationEn?: CourseTranslation;
+
+  /** The English translation of a Ukrainian title, when a query joins it; not a column. */
+  titleEn?: CourseTranslation;
 }

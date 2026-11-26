@@ -13,7 +13,12 @@ import { PriceChart } from '@/components/price-chart';
 import { PriceDenomination } from '@/components/price-denomination';
 import { Rating } from '@/components/rating';
 import { WishlistButton } from '@/components/wishlist-button';
-import { categoryName, localePath, type Locale } from '@/i18n/locales';
+import {
+  categoryName,
+  courseTitle,
+  localePath,
+  type Locale,
+} from '@/i18n/locales';
 import { messages, type Messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
 import { getCourse, getPriceHistory } from '@/lib/api';
@@ -36,7 +41,7 @@ export async function generateMetadata({
   const course = await loadCourse(params, locale);
   return course
     ? {
-        title: course.title,
+        title: courseTitle(course, locale),
         description:
           course.descriptionTranslation?.text ??
           course.description ??
@@ -111,8 +116,16 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
       <div className="mt-5 grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_22rem] lg:grid-rows-[auto_1fr]">
         <header className="min-w-0 lg:col-start-1">
           <h1 className="text-[2rem] leading-tight font-bold tracking-tight sm:text-[2.5rem]">
-            {course.title}
+            {courseTitle(course, locale)}
           </h1>
+          {locale === 'en' && course.titleEn && (
+            <p className="mt-1 text-muted">
+              {t.course.originalTitle}{' '}
+              <span lang="uk" className="text-foreground">
+                {course.title}
+              </span>
+            </p>
+          )}
           <p className="mt-2 flex flex-wrap items-center gap-x-2 text-lg">
             <PlatformBadge platform={course.platform} className="text-base" />
             {course.institution && (

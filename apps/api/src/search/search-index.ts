@@ -1,6 +1,7 @@
 import type { estypes } from '@elastic/elasticsearch';
 import { toCourseCard } from '../catalog/course.mapper.js';
 import type { Course } from '../catalog/entities/course.entity.js';
+import { englishTitle } from '../translation/english-title.js';
 import { sha256 } from '../translation/translation.service.js';
 
 /** Searches go through an alias; a full rebuild fills a new index and swaps the alias. */
@@ -35,7 +36,7 @@ const multilingual = (extra: Record<string, estypes.MappingProperty> = {}) =>
   }) satisfies estypes.MappingProperty;
 
 /** Bump on any mapping change: the worker then rebuilds the index on start. */
-export const COURSES_MAPPING_VERSION = 5;
+export const COURSES_MAPPING_VERSION = 6;
 
 export const COURSES_MAPPINGS: estypes.MappingTypeMapping = {
   dynamic: 'strict',
@@ -45,6 +46,12 @@ export const COURSES_MAPPINGS: estypes.MappingTypeMapping = {
     title: multilingual({
       suggest: { type: 'search_as_you_type', analyzer: 'folded' },
     }),
+    // the machine translation of a Ukrainian title: English queries and suggestions find it
+    titleEn: {
+      type: 'text',
+      analyzer: 'english',
+      fields: { suggest: { type: 'search_as_you_type', analyzer: 'folded' } },
+    },
     description: multilingual(),
     // the machine translation of an English description: Ukrainian queries find the course
     descriptionUk: { type: 'text', analyzer: 'ukrainian' },
@@ -94,7 +101,7 @@ function currentTranslation(
   return translation &&
     course.description &&
     translation.sourceHash === sha256(course.description)
-    ? translation.description
+    ? translation.text
     : null;
 }
 
@@ -103,6 +110,8 @@ export function toSearchDocument(course: Course) {
   return {
     id: course.id,
     title: course.title,
+    // a Ukrainian title in English: English queries find the course by its name
+    titleEn: englishTitle(course),
     description: course.description,
     descriptionUk: currentTranslation(course, course.translation),
     descriptionEn: currentTranslation(course, course.translationEn),

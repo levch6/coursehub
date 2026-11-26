@@ -2,6 +2,7 @@ import type { WishlistEntry } from '@coursehub/contracts';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { toCourseCard } from '../catalog/course.mapper.js';
+import { joinEnglishTitle } from '../translation/english-title.js';
 import { priceHistories } from '../catalog/price-history.js';
 import { Course } from '../catalog/entities/course.entity.js';
 import { WishlistItem } from './entities/wishlist-item.entity.js';
@@ -15,11 +16,17 @@ export class WishlistService {
   }
 
   async list(userId: string): Promise<WishlistEntry[]> {
-    const items = await this.items.find({
-      where: { userId },
-      relations: { course: { platform: true, institution: true } },
-      order: { addedAt: 'DESC' },
-    });
+    const items = await joinEnglishTitle(
+      this.items
+        .createQueryBuilder('w')
+        .innerJoinAndSelect('w.course', 'c')
+        .innerJoinAndSelect('c.platform', 'p')
+        .leftJoinAndSelect('c.institution', 'i'),
+      'c',
+    )
+      .where('w.userId = :userId', { userId })
+      .orderBy('w.addedAt', 'DESC')
+      .getMany();
     const histories = await priceHistories(
       this.dataSource,
       items.map((item) => item.courseId),

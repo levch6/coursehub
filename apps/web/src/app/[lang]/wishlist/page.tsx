@@ -10,7 +10,7 @@ import { PlatformBadge } from '@/components/platform-badge';
 import { PriceChart } from '@/components/price-chart';
 import { PriceDenomination } from '@/components/price-denomination';
 import { WishlistButton } from '@/components/wishlist-button';
-import { localePath, type Locale } from '@/i18n/locales';
+import { courseTitle, localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
 import { formatter, platformInk } from '@/lib/format';
@@ -114,7 +114,7 @@ async function Wishlist({ locale }: { locale: Locale }) {
                 href={link(`/courses/${entry.course.id}`)}
                 className="hover:underline"
               >
-                {entry.course.title}
+                {courseTitle(entry.course, locale)}
               </Link>
             </h2>
             <PlatformBadge platform={entry.course.platform} className="mt-1" />

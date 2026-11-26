@@ -3,6 +3,7 @@
 import type { AdminPlatform } from '@coursehub/contracts';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { adminPath } from '@/i18n/locales';
 import { api } from '@/lib/client-api';
 
 const input =
@@ -32,7 +33,7 @@ export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
       await (platform
         ? api('PATCH', `/admin/platforms/${platform.id}`, body)
         : api('POST', '/admin/platforms', body));
-      router.push('/admin');
+      router.push(adminPath('/admin'));
       router.refresh();
     } catch (e) {
       setError((e as Error).message);

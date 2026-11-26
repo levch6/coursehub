@@ -28,6 +28,8 @@ export const en: Messages = {
     about: `CourseHub collects courses from ${PLATFORMS}. We sell nothing: “Go to the course” takes you to the platform’s site.`,
     prices:
       'Prices are converted to hryvnias at the National Bank of Ukraine rate on the day of the update. The catalog is refreshed every night; a new point appears in the price history when a platform changes its price.',
+    language:
+      'The language of a first visit follows the country of your IP address:',
   },
   account: {
     admin: 'Admin',
@@ -191,6 +193,7 @@ export const en: Messages = {
   },
   course: {
     notFound: 'Course not found',
+    originalTitle: 'Original title:',
     breadcrumbs: 'Breadcrumbs',
     stale: (platform, date) =>
       `This course has not shown up in ${platform} syncs for a while (last seen ${date}), so it is not in the catalog. The price and description may be out of date: check them on the platform’s site.`,

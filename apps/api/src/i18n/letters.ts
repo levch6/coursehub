@@ -9,9 +9,9 @@ export const isLocale = (value: unknown): value is Locale =>
 export const localeOf = (value: unknown): Locale =>
   isLocale(value) ? value : 'uk';
 
-/** A site path in that language: the English site lives under /en. */
+/** A site path in that language: Ukrainian pages live under /ua, English ones under /en. */
 export const sitePath = (locale: Locale, path: string): string =>
-  locale === 'en' ? `/en${path}` : path;
+  `/${locale === 'en' ? 'en' : 'ua'}${path}`;
 
 const uahFormat: Record<Locale, Intl.NumberFormat> = {
   uk: new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 }),

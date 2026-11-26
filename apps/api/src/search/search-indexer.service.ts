@@ -9,6 +9,7 @@ import {
   toSearchDocument,
   type SearchDocument,
 } from './search-index.js';
+import { joinEnglishTitle } from '../translation/english-title.js';
 import { CourseTranslation } from '../translation/translation.entities.js';
 
 /** Name of the alias searches go through (`courses`; a separate one in tests). */
@@ -144,9 +145,10 @@ export class SearchIndexer {
   }
 
   private courses(): SelectQueryBuilder<Course> {
-    return this.dataSource
-      .getRepository(Course)
-      .createQueryBuilder('c')
+    return joinEnglishTitle(
+      this.dataSource.getRepository(Course).createQueryBuilder('c'),
+      'c',
+    )
       .innerJoinAndSelect('c.platform', 'p')
       .leftJoinAndSelect('c.institution', 'i')
       .leftJoinAndSelect('c.categories', 'cat')
@@ -155,13 +157,13 @@ export class SearchIndexer {
         'c.translation',
         CourseTranslation,
         'tr',
-        "tr.courseId = c.id AND tr.lang = 'uk'",
+        "tr.courseId = c.id AND tr.lang = 'uk' AND tr.field = 'description'",
       )
       .leftJoinAndMapOne(
         'c.translationEn',
         CourseTranslation,
         'trEn',
-        "trEn.courseId = c.id AND trEn.lang = 'en'",
+        "trEn.courseId = c.id AND trEn.lang = 'en' AND trEn.field = 'description'",
       );
   }
 

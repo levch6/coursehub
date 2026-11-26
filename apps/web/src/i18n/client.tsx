@@ -3,14 +3,14 @@
 import { usePathname } from 'next/navigation';
 import { createContext, useContext, type ReactNode } from 'react';
 import {
-  DEFAULT_LOCALE,
+  FALLBACK_LOCALE,
   localePath,
   splitLocale,
   type Locale,
 } from './locales';
 import { messages, type Messages } from './messages';
 
-const LocaleContext = createContext<Locale>(DEFAULT_LOCALE);
+const LocaleContext = createContext<Locale>(FALLBACK_LOCALE);
 
 /** Set once in the root layout: client components learn the page's language here. */
 export function LocaleProvider({

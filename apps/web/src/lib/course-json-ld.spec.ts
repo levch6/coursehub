@@ -5,6 +5,7 @@ import { courseJsonLd, jsonLdScript } from './course-json-ld';
 const course: CourseDetail = {
   id: 140,
   title: 'CS50 Introduction to Programming with Python',
+  titleEn: null,
   url: 'https://www.edx.org/learn/python/cs50p',
   platform: { code: 'edx', name: 'edX' },
   institution: { name: 'Harvard University', slug: 'harvard-university' },

@@ -20,6 +20,8 @@ interface PriceDrop {
   course_id: number;
   payload: {
     title: string;
+    /** The English translation of a Ukrainian title, for English letters (absent in older rows). */
+    titleEn?: string | null;
     platform: string;
     oldPriceUah: number;
     newPriceUah: number;
@@ -59,12 +61,15 @@ export class AlertsService {
     const created: unknown[] = await this.dataSource.query(
       `INSERT INTO notifications (user_id, course_id, type, payload)
        SELECT w.user_id, c.id, 'price_drop',
-              jsonb_build_object('title', c.title, 'platform', p.name,
+              jsonb_build_object('title', c.title, 'titleEn', te.text, 'platform', p.name,
                                  'oldPriceUah', w.base_price_uah, 'newPriceUah', c.price_uah)
        FROM wishlist_items w
        JOIN users u ON u.id = w.user_id
        JOIN courses c ON c.id = w.course_id
        JOIN platforms p ON p.id = c.platform_id
+       LEFT JOIN course_translations te
+         ON te.course_id = c.id AND te.lang = 'en' AND te.field = 'title'
+        AND te.source_hash = encode(sha256(convert_to(c.title, 'UTF8')), 'hex')
        WHERE w.course_id = ANY($1)
          AND w.alert_enabled
          -- nothing would ever send these
@@ -133,13 +138,16 @@ export class AlertsService {
     const t = LETTERS[locale];
     const url = (path: string) => `${this.appUrl}${sitePath(locale, path)}`;
     const uah = (amount: number) => formatUah(Number(amount), locale);
+    // the English site shows Ukrainian titles in English: so does its letter
+    const title = (payload: PriceDrop['payload']) =>
+      (locale === 'en' && payload.titleEn) || payload.title;
     const lines = drops.map(({ course_id, payload }) => ({
-      text: `${payload.title} (${payload.platform}): ${uah(payload.oldPriceUah)} → ${uah(payload.newPriceUah)}\n${url(`/courses/${course_id}`)}`,
-      html: `<li><a href="${url(`/courses/${course_id}`)}">${escapeHtml(payload.title)}</a> (${escapeHtml(payload.platform)}): <s>${uah(payload.oldPriceUah)}</s> → <b>${uah(payload.newPriceUah)}</b></li>`,
+      text: `${title(payload)} (${payload.platform}): ${uah(payload.oldPriceUah)} → ${uah(payload.newPriceUah)}\n${url(`/courses/${course_id}`)}`,
+      html: `<li><a href="${url(`/courses/${course_id}`)}">${escapeHtml(title(payload))}</a> (${escapeHtml(payload.platform)}): <s>${uah(payload.oldPriceUah)}</s> → <b>${uah(payload.newPriceUah)}</b></li>`,
     }));
     const subject =
       drops.length === 1
-        ? t.dropSubjectOne(drops[0].payload.title)
+        ? t.dropSubjectOne(title(drops[0].payload))
         : t.dropSubjectMany(drops.length, frequency !== 'instant');
     const intro =
       drops.length === 1 ? t.dropIntroOne : t.dropIntroMany(drops.length);

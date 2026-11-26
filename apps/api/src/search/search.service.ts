@@ -164,6 +164,9 @@ export class SearchService {
                     'title.suggest',
                     'title.suggest._2gram',
                     'title.suggest._3gram',
+                    'titleEn.suggest',
+                    'titleEn.suggest._2gram',
+                    'titleEn.suggest._3gram',
                   ],
                   fuzziness: 'AUTO',
                   prefix_length: 1,
@@ -181,6 +184,7 @@ export class SearchService {
               {
                 id: hit._source.card.id,
                 title: hit._source.card.title,
+                titleEn: hit._source.card.titleEn,
                 platform: hit._source.card.platform,
               },
             ]
@@ -201,6 +205,7 @@ export class SearchService {
       return rows.map((c) => ({
         id: c.id,
         title: c.title,
+        titleEn: null, // degraded: the plain title is enough
         platform: { code: c.platform.code, name: c.platform.name },
       }));
     }

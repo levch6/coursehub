@@ -14,7 +14,12 @@ import {
   getFilters,
   getPriceHistory,
 } from '@/lib/api';
-import { categoryName, localePath, type Locale } from '@/i18n/locales';
+import {
+  categoryName,
+  courseTitle,
+  localePath,
+  type Locale,
+} from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
 import { formatter, platformInk } from '@/lib/format';
@@ -166,7 +171,7 @@ async function Proof({ locale }: { locale: Locale }) {
         href={localePath(locale, `/courses/${course.id}`)}
         className="block text-lg leading-snug font-bold hover:underline"
       >
-        {course.title}
+        {courseTitle(course, locale)}
       </Link>
       <PlatformBadge platform={course.platform} className="mt-1" />
       <div className="mt-5 flex items-end justify-between gap-4">

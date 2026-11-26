@@ -1,30 +1,13 @@
 import { ACCESS_COOKIE, REFRESH_COOKIE } from '@coursehub/contracts';
 import { NextResponse, type NextRequest } from 'next/server';
-import { LOCALE_COOKIE, type Locale } from './i18n/locales';
+import { LOCALE_COOKIE, localePath, segmentLocale } from './i18n/locales';
+import { chooseLocale, visitorCountry } from './i18n/negotiate';
+import { countryOf } from './lib/geoip';
 
 const API_URL = process.env.API_URL ?? 'http://localhost:4000';
-const YEAR = 365 * 24 * 60 * 60;
-
-/** Path prefixes of a page in this language, e.g. "/uk" or "/en/admin". */
+/** The path is the prefix or under it: "/admin", "/admin/runs/5". */
 const under = (pathname: string, prefix: string) =>
   pathname === prefix || pathname.startsWith(`${prefix}/`);
-
-/**
- * The browser's first choice among the site's languages: English only when the
- * visitor ranks it above Ukrainian (and Russian, read by most of our audience).
- */
-export function prefersEnglish(acceptLanguage: string | null): boolean {
-  const ranked = (acceptLanguage ?? '')
-    .split(',')
-    .map((part) => {
-      const [tag, ...params] = part.trim().toLowerCase().split(';');
-      const q = params.find((p) => p.trim().startsWith('q='));
-      return { lang: tag.split('-')[0], q: q ? Number(q.trim().slice(2)) : 1 };
-    })
-    .filter(({ lang, q }) => ['uk', 'ru', 'en'].includes(lang) && q > 0)
-    .sort((a, b) => b.q - a.q);
-  return ranked[0]?.lang === 'en';
-}
 
 /**
  * The access token lives 15 minutes. When its cookie is gone but the refresh
@@ -71,30 +54,47 @@ async function refreshSession(
   return { headers, setCookies };
 }
 
+/** The cookie the earlier scheme set on every visit; it is not a choice. */
+const OLD_LOCALE_COOKIE = 'lang';
+
 /**
- * Languages: Ukrainian pages live at the bare paths and are served from the
- * internal `/uk/...` routes; English ones are under `/en`. The admin panel is
- * Ukrainian only. A first visit of the home page follows the browser's language;
- * after that the language last read is remembered in a cookie.
+ * Languages: every page is under its language's prefix, `/ua` (served from the
+ * internal `/uk/...` routes) or `/en`. An address without one goes to the
+ * visitor's language: the one picked with the switch, else by the country of
+ * their IP address. The admin panel is Ukrainian only.
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const redirectTo = (path: string, status: 307 | 308) => {
     const url = request.nextUrl.clone();
     url.pathname = path;
-    return NextResponse.redirect(url, status);
+    const response = NextResponse.redirect(url, status);
+    if (request.cookies.has(OLD_LOCALE_COOKIE))
+      response.cookies.delete(OLD_LOCALE_COOKIE);
+    return response;
   };
-  if (under(pathname, '/uk')) return redirectTo(pathname.slice(3) || '/', 308);
-  if (under(pathname, '/en/admin')) return redirectTo(pathname.slice(3), 308);
-  if (
-    pathname === '/' &&
-    !request.cookies.has(LOCALE_COOKIE) &&
-    prefersEnglish(request.headers.get('accept-language'))
-  ) {
-    return redirectTo('/en', 307);
+  const segment = pathname.split('/')[1];
+  const rest = pathname.slice(segment.length + 1);
+  // the internal routes and the admin panel in English are Ukrainian addresses
+  if (segment === 'uk') return redirectTo(localePath('uk', rest || '/'), 308);
+  if (segment === 'admin' || (segment === 'en' && under(rest, '/admin'))) {
+    const admin = segment === 'admin' ? pathname : rest;
+    return redirectTo(localePath('uk', admin), 308);
+  }
+  const locale = segmentLocale(segment);
+  if (!locale) {
+    // differs per visitor, so a temporary redirect; the query string stays
+    const visitor = chooseLocale({
+      chosen: request.cookies.get(LOCALE_COOKIE)?.value,
+      country: visitorCountry(
+        request.headers.get('x-forwarded-for'),
+        countryOf,
+      ),
+      acceptLanguage: request.headers.get('accept-language'),
+    });
+    return redirectTo(localePath(visitor, pathname), 307);
   }
 
-  const locale: Locale = under(pathname, '/en') ? 'en' : 'uk';
   const { headers, setCookies } = await refreshSession(request);
   const init = headers ? { request: { headers } } : undefined;
   let response: NextResponse;
@@ -102,22 +102,17 @@ export async function proxy(request: NextRequest) {
     response = NextResponse.next(init);
   } else {
     const url = request.nextUrl.clone();
-    url.pathname = `/uk${pathname === '/' ? '' : pathname}`;
+    url.pathname = `/uk${rest}`;
     response = NextResponse.rewrite(url, init);
   }
-  if (request.cookies.get(LOCALE_COOKIE)?.value !== locale) {
-    response.cookies.set(LOCALE_COOKIE, locale, {
-      path: '/',
-      maxAge: YEAR,
-      sameSite: 'lax',
-    });
-  }
+  if (request.cookies.has(OLD_LOCALE_COOKIE))
+    response.cookies.delete(OLD_LOCALE_COOKIE);
   for (const header of setCookies)
     response.headers.append('set-cookie', header);
   return response;
 }
 
 export const config = {
-  // pages only: API calls, Next's assets and files with an extension (public/) pass by
-  matcher: ['/((?!api|_next/static|_next/image|.*\\..*).*)'],
+  // pages only: API calls, Next's own routes and files with an extension (public/) pass by
+  matcher: ['/((?!api|_next|__next|.*\\..*).*)'],
 };

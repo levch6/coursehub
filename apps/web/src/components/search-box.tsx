@@ -4,7 +4,8 @@ import type { SearchSuggestions } from '@coursehub/contracts';
 import Form from 'next/form';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { useLocalePath, useMessages } from '@/i18n/client';
+import { useLocale, useLocalePath, useMessages } from '@/i18n/client';
+import { courseTitle } from '@/i18n/locales';
 import { platformInk } from '@/lib/format';
 import { SearchIcon } from './icons';
 
@@ -42,6 +43,7 @@ export function SearchBox({
   size?: 'md' | 'lg';
 }) {
   const t = useMessages().search;
+  const locale = useLocale();
   const link = useLocalePath();
   const [q, setQ] = useState(defaultValue);
   const [suggestions, setSuggestions] = useState(EMPTY);
@@ -145,7 +147,9 @@ export function SearchBox({
                   onClick={close}
                   className={itemClass}
                 >
-                  <span className="min-w-0 truncate">{course.title}</span>
+                  <span className="min-w-0 truncate">
+                    {courseTitle(course, locale)}
+                  </span>
                   <span
                     className="flex shrink-0 items-center gap-1.5 text-sm font-bold"
                     style={{ color: platformInk(course.platform.code) }}

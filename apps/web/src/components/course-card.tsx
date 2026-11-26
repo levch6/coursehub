@@ -1,7 +1,7 @@
 import type { CourseCard as Course } from '@coursehub/contracts';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { localePath, type Locale } from '@/i18n/locales';
+import { courseTitle, localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
 import { formatter } from '@/lib/format';
@@ -48,7 +48,7 @@ function TitleLink({
       href={localePath(locale, `/courses/${course.id}`)}
       className={`after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent ${className}`}
     >
-      {course.title}
+      {courseTitle(course, locale)}
     </Link>
   );
 }

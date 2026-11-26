@@ -48,7 +48,20 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
           <footer className="mt-16 border-t border-border bg-card text-sm text-muted">
             <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-[1.4fr_1fr_auto]">
               <p className="max-w-prose">{t.footer.about}</p>
-              <p className="max-w-prose">{t.footer.prices}</p>
+              <div className="max-w-prose space-y-2">
+                <p>{t.footer.prices}</p>
+                {/* the licence of the DB-IP Lite database asks for this link */}
+                <p>
+                  {t.footer.language}{' '}
+                  <a
+                    href="https://db-ip.com"
+                    lang="en"
+                    className="underline underline-offset-2 hover:text-foreground"
+                  >
+                    IP Geolocation by DB-IP
+                  </a>
+                </p>
+              </div>
               <nav
                 aria-label={t.nav.footer}
                 className="flex gap-4 sm:flex-col sm:gap-1.5"

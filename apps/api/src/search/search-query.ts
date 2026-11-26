@@ -45,6 +45,7 @@ const TEXT_FIELDS = [
   'title^4',
   'title.en^3',
   'title.uk^3',
+  'titleEn^3',
   'institution.name^2',
   'sourceCategories^1.5',
   'instructors^1.5',

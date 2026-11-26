@@ -9,9 +9,13 @@ import {
 import { Course } from '../catalog/entities/course.entity.js';
 import { numeric } from '../database/transformers.js';
 
+/** What of a course is translated. */
+export const TRANSLATED_FIELDS = ['description', 'title'] as const;
+export type TranslatedField = (typeof TRANSLATED_FIELDS)[number];
+
 /**
- * A machine translation of a course description into the site's language,
- * tied to the text it was made from: a changed description is translated again.
+ * A machine translation of a course's description or title into a site
+ * language, tied to the text it was made from: a changed text is translated again.
  */
 @Entity('course_translations')
 export class CourseTranslation {
@@ -26,12 +30,16 @@ export class CourseTranslation {
   @PrimaryColumn('varchar', { length: 5 })
   lang: string;
 
-  /** SHA-256 (hex) of the description that was translated. */
+  @PrimaryColumn('varchar', { length: 16 })
+  field: TranslatedField;
+
+  /** SHA-256 (hex) of the text that was translated. */
   @Column('char', { length: 64 })
   sourceHash: string;
 
+  /** The translation. */
   @Column('text')
-  description: string;
+  text: string;
 
   @Column('varchar', { length: 32 })
   provider: string;

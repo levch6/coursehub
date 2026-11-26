@@ -11,7 +11,7 @@ import { CourseCover } from '@/components/course-cover';
 import { CheckIcon, CompareIcon, ExternalIcon } from '@/components/icons';
 import { PlatformBadge } from '@/components/platform-badge';
 import { PriceDenomination } from '@/components/price-denomination';
-import { localePath, type Locale } from '@/i18n/locales';
+import { courseTitle, localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
 import { getCompared } from '@/lib/api';
@@ -274,7 +274,7 @@ async function Comparison({
                       href={link(`/courses/${course.id}`)}
                       className="line-clamp-3 block text-[1.0625rem] leading-snug font-bold hover:underline"
                     >
-                      {course.title}
+                      {courseTitle(course, locale)}
                     </Link>
                     <PlatformBadge
                       platform={course.platform}

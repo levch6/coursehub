@@ -3,6 +3,7 @@
 import type { FixtureScenario } from '@coursehub/contracts';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { adminPath } from '@/i18n/locales';
 import { api } from '@/lib/client-api';
 
 const SCENARIOS: Array<{
@@ -54,7 +55,7 @@ export function ScenarioPanel({ code, live }: { code: string; live: boolean }) {
         `/admin/platforms/${code}/sync`,
         { scenario },
       );
-      router.push(`/admin/runs/${runId}`);
+      router.push(adminPath(`/admin/runs/${runId}`));
     } catch (e) {
       setState({ error: (e as Error).message });
     }

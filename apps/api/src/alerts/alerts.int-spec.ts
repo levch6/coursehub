@@ -108,11 +108,30 @@ describe('price alerts (PostgreSQL)', () => {
     // Intl groups thousands with a narrow no-break space
     expect(sent[0].text.replace(/\s/g, ' ')).toContain('1 000 ₴ → 700 ₴');
     expect(sent[0].text).toContain('Курс з вашого обраного подешевшав');
-    expect(sent[0].text).toContain(`http://localhost:3000/courses/${courseId}`);
+    expect(sent[0].text).toContain(
+      `http://localhost:3000/ua/courses/${courseId}`,
+    );
     const notification = await ds
       .getRepository(Notification)
       .findOneByOrFail({});
     expect(notification.sentAt).toBeInstanceOf(Date);
+  });
+
+  it('writes to an English reader in English, with the English title and links', async () => {
+    const reader = await subscribe('olena@example.com', 'instant');
+    await ds.getRepository(User).update(reader.id, { locale: 'en' });
+    await ds.query(
+      `INSERT INTO course_translations (course_id, lang, field, source_hash, text, provider)
+       VALUES ($1, 'en', 'title', encode(sha256(convert_to('Python Bootcamp', 'UTF8')), 'hex'),
+               'Python Bootcamp (in English)', 'fake')`,
+      [courseId],
+    );
+
+    expect(await alerts.checkPriceDrops(await sync(700))).toBe(1);
+    expect(sent[0].subject).toContain('Python Bootcamp (in English)');
+    expect(sent[0].text).toContain(
+      `http://localhost:3000/en/courses/${courseId}`,
+    );
   });
 
   it('control example on live data: a simulated drop alerts the same way, marked in the history, undone by the next sync', async () => {
