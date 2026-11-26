@@ -18,6 +18,7 @@ export const en: Messages = {
     compare: 'Compare',
     searchPlaceholder: 'Find a course',
     searchLabel: 'Search courses',
+    theme: 'Switch theme',
   },
   language: {
     other: 'Українська',
@@ -25,6 +26,7 @@ export const en: Messages = {
     switchLabel: 'Перейти на українську',
   },
   footer: {
+    tagline: 'Seven platforms, one search.',
     about: `CourseHub collects courses from ${PLATFORMS}. We sell nothing: “Go to the course” takes you to the platform’s site.`,
     prices:
       'Prices are converted to hryvnias at the National Bank of Ukraine rate on the day of the update. The catalog is refreshed every night; a new point appears in the price history when a platform changes its price.',

@@ -1,20 +1,24 @@
 import type { Metadata } from 'next';
-import { Arsenal } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 import Link from 'next/link';
 import { lang } from 'next/root-params';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CompareBar } from '@/components/compare';
 import { SiteHeader } from '@/components/site-header';
+import { THEME_SCRIPT } from '@/components/theme-switch';
 import { LocaleProvider } from '@/i18n/client';
 import { isLocale, LOCALES, localePath } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import '../globals.css';
 
-// a Ukrainian typeface (Andrij Shevchenko, 2011) with full Cyrillic
-const arsenal = Arsenal({
-  variable: '--font-arsenal',
-  weight: ['400', '700'],
+// Geist and Geist Mono (Vercel, OFL), both with Cyrillic; the mono draws the ASCII
+const geist = Geist({
+  variable: '--font-geist',
+  subsets: ['latin', 'cyrillic'],
+});
+const geistMono = Geist_Mono({
+  variable: '--font-geist-mono',
   subsets: ['latin', 'cyrillic'],
 });
 
@@ -40,15 +44,23 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
   const link = (path: string) => localePath(locale, path);
 
   return (
-    <html lang={locale} className={`${arsenal.variable} h-full antialiased`}>
+    // the theme script sets data-theme before hydration: the attribute may differ
+    <html
+      lang={locale}
+      className={`${geist.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <LocaleProvider locale={locale}>
           <SiteHeader locale={locale} />
           <div className="flex-1">{children}</div>
-          <footer className="mt-16 border-t border-border bg-card text-sm text-muted">
-            <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-[1.4fr_1fr_auto]">
-              <p className="max-w-prose">{t.footer.about}</p>
-              <div className="max-w-prose space-y-2">
+          <footer className="mt-32 border-t border-line text-sm text-dim">
+            <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-[2fr_1fr_1fr] sm:px-6">
+              <div className="max-w-prose space-y-3">
+                <p>{t.footer.about}</p>
                 <p>{t.footer.prices}</p>
                 {/* the licence of the DB-IP Lite database asks for this link */}
                 <p>
@@ -62,10 +74,7 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
                   </a>
                 </p>
               </div>
-              <nav
-                aria-label={t.nav.footer}
-                className="flex gap-4 sm:flex-col sm:gap-1.5"
-              >
+              <nav aria-label={t.nav.footer} className="flex flex-col gap-2">
                 <Link href={link('/courses')} className="hover:text-foreground">
                   {t.nav.catalog}
                 </Link>
@@ -79,6 +88,11 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
                   {t.nav.compare}
                 </Link>
               </nav>
+              <p className="font-mono text-xs leading-relaxed">
+                CourseHub
+                <br />
+                {t.footer.tagline}
+              </p>
             </div>
           </footer>
           {/* reads the pathname: a dynamic API, so it streams in its own boundary */}

@@ -29,7 +29,7 @@ export function LoginLink() {
           ? link('/login')
           : `${link('/login')}?next=${encodeURIComponent(here)}`
       }
-      className="flex h-10 items-center rounded-lg border border-shell-foreground/60 px-4 text-sm font-bold text-shell-foreground transition-colors hover:bg-shell-foreground hover:text-shell"
+      className="flex h-9 items-center rounded-lg px-3 font-medium transition-colors hover:bg-surface-2"
     >
       {t.login}
     </Link>

@@ -8,7 +8,7 @@ import { LoginLink } from './login-link';
 import { LogoutButton } from './logout-button';
 
 const link =
-  'flex h-10 items-center gap-1.5 rounded-lg px-2 text-shell-muted transition-colors hover:text-shell-foreground';
+  'flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-muted transition-colors hover:bg-surface-2 hover:text-foreground';
 
 export async function UserMenu() {
   const { user, savedIds } = await getViewer();
@@ -16,7 +16,7 @@ export async function UserMenu() {
   const locale = await getLocale();
   const t = messages[locale].account;
   return (
-    <div className="flex items-center gap-1 text-sm sm:gap-2">
+    <div className="flex items-center gap-0.5">
       {/* the admin works from a desktop: on a phone the header keeps its width */}
       {user.role === 'admin' && (
         <Link
@@ -27,10 +27,10 @@ export async function UserMenu() {
         </Link>
       )}
       <Link href={localePath(locale, '/wishlist')} className={link}>
-        <HeartIcon size={18} />
+        <HeartIcon size={16} />
         {t.wishlist}
         {savedIds.size > 0 && (
-          <span className="rounded-md bg-shell-foreground/15 px-1.5 text-xs font-bold text-shell-foreground">
+          <span className="rounded-full bg-foreground px-1.5 font-mono text-[11px] leading-[17px] font-medium text-background">
             {savedIds.size}
           </span>
         )}

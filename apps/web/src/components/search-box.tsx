@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useLocalePath, useMessages } from '@/i18n/client';
 import { courseTitle } from '@/i18n/locales';
-import { platformInk } from '@/lib/format';
 import { SearchIcon } from './icons';
 
 const EMPTY: SearchSuggestions = {
@@ -20,16 +19,14 @@ const MIN_LENGTH = 2;
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="py-1">
-      <div className="px-2 pb-1 text-[0.8125rem] font-bold tracking-wider text-muted uppercase">
-        {title}
-      </div>
+      <div className="px-2 pb-1 text-xs font-medium text-dim">{title}</div>
       {children}
     </div>
   );
 }
 
 const itemClass =
-  'flex min-h-10 items-center justify-between gap-3 rounded-md px-2 py-1.5 hover:bg-accent-soft focus:bg-accent-soft focus:outline-none';
+  'flex min-h-10 items-center justify-between gap-3 rounded-lg px-2 py-1.5 hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none';
 
 /**
  * GET search into the catalog with suggestions as you type: courses,
@@ -38,9 +35,12 @@ const itemClass =
 export function SearchBox({
   defaultValue = '',
   size = 'md',
+  onQueryChange,
 }: {
   defaultValue?: string;
   size?: 'md' | 'lg';
+  /** Each keystroke, for a page that echoes the query (the home page). */
+  onQueryChange?: (q: string) => void;
 }) {
   const t = useMessages().search;
   const locale = useLocale();
@@ -85,7 +85,7 @@ export function SearchBox({
     shown.courses.length + shown.institutions.length + shown.platforms.length;
   const hasSuggestions = suggestionCount > 0;
   const close = () => setOpen(false);
-  const height = size === 'lg' ? 'h-14 text-lg' : 'h-12';
+  const height = size === 'lg' ? 'h-[52px]' : 'h-11';
 
   return (
     <div
@@ -101,8 +101,8 @@ export function SearchBox({
       >
         <div className="relative min-w-0 flex-1">
           <SearchIcon
-            size={size === 'lg' ? 22 : 20}
-            className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
+            size={18}
+            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-dim"
           />
           <input
             type="search"
@@ -110,6 +110,7 @@ export function SearchBox({
             value={q}
             onChange={(event) => {
               setQ(event.target.value);
+              onQueryChange?.(event.target.value);
               setOpen(true);
             }}
             onFocus={() => setOpen(true)}
@@ -117,12 +118,13 @@ export function SearchBox({
             placeholder={t.placeholder}
             aria-label={t.label}
             aria-describedby={statusId}
-            className={`${height} w-full rounded-lg border-[1.5px] border-border-strong bg-card pr-3 ${size === 'lg' ? 'pl-12' : 'pl-11'} shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors focus:border-accent`}
+            data-search
+            className={`${height} w-full rounded-xl border border-line-2 bg-surface pr-4 pl-11 transition-[border-color,box-shadow] focus:border-line-3 focus:shadow-[0_0_0_4px_var(--glow)] [&::-webkit-search-cancel-button]:hidden`}
           />
         </div>
         <button
           type="submit"
-          className={`${height} rounded-lg bg-accent px-5 font-bold text-accent-foreground transition-opacity hover:opacity-90 ${size === 'lg' ? 'sm:px-7' : ''}`}
+          className={`${height} rounded-xl bg-foreground px-5 font-medium text-background transition-[background-color,transform] hover:bg-primary-hover active:scale-[0.97] ${size === 'lg' ? 'sm:px-6' : ''}`}
         >
           {t.submit}
         </button>
@@ -136,7 +138,7 @@ export function SearchBox({
         <div
           aria-label={t.suggestions}
           role="region"
-          className="absolute top-full right-0 left-0 z-20 mt-1.5 max-h-96 overflow-y-auto rounded-xl border border-border bg-card p-1.5 text-left shadow-[0_12px_32px_-12px_rgb(0_0_0/0.35)]"
+          className="absolute top-full right-0 left-0 z-30 mt-2 max-h-96 overflow-y-auto rounded-xl border border-line-2 bg-surface p-1.5 text-left shadow-[0_20px_50px_-20px_var(--shadow-deep)]"
         >
           {shown.courses.length > 0 && (
             <Section title={t.courses}>
@@ -150,14 +152,7 @@ export function SearchBox({
                   <span className="min-w-0 truncate">
                     {courseTitle(course, locale)}
                   </span>
-                  <span
-                    className="flex shrink-0 items-center gap-1.5 text-sm font-bold"
-                    style={{ color: platformInk(course.platform.code) }}
-                  >
-                    <span
-                      aria-hidden
-                      className="size-2 rounded-[2px] bg-current"
-                    />
+                  <span className="shrink-0 text-sm text-dim">
                     {course.platform.name}
                   </span>
                 </Link>
@@ -174,7 +169,7 @@ export function SearchBox({
                   className={itemClass}
                 >
                   <span className="min-w-0 truncate">{institution.name}</span>
-                  <span className="shrink-0 text-sm text-muted tabular-nums">
+                  <span className="shrink-0 font-mono text-xs text-dim tabular-nums">
                     {institution.count}
                   </span>
                 </Link>

@@ -23,6 +23,7 @@ export const uk = {
     compare: 'Порівняння',
     searchPlaceholder: 'Знайти курс',
     searchLabel: 'Пошук курсів',
+    theme: 'Змінити тему',
   },
   language: {
     /** The link to the other language, written in that language. */
@@ -31,6 +32,7 @@ export const uk = {
     switchLabel: 'Switch to English',
   },
   footer: {
+    tagline: 'Сім платформ, один пошук.',
     about: `CourseHub збирає курси з ${PLATFORMS}. Ми нічого не продаємо: кнопка «Перейти до курсу» веде на сайт платформи.`,
     prices:
       'Ціни перераховуємо в гривні за курсом НБУ на день оновлення. Каталог оновлюється щоночі; нова точка в історії ціни зʼявляється, коли платформа змінює ціну.',
