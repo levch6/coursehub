@@ -50,11 +50,11 @@ export function WishlistButton({
         onClick={() => (loggedIn ? toggle(!saved) : setAsking(true))}
         className={
           variant === 'icon'
-            ? `relative z-10 grid size-11 place-items-center rounded-lg border bg-card transition-colors hover:border-foreground disabled:opacity-60 ${saved ? 'border-serial/40 text-serial' : 'border-border text-muted hover:text-foreground'}`
-            : `flex h-12 w-full items-center justify-center gap-2 rounded-lg border px-3 font-bold transition-colors disabled:opacity-60 ${saved ? 'border-serial/40 text-serial' : 'border-border-strong hover:border-foreground'}`
+            ? `relative z-10 grid size-10 place-items-center rounded-lg border transition-colors disabled:opacity-60 ${saved ? 'border-foreground bg-foreground text-background' : 'border-line-2 text-muted hover:border-line-3 hover:text-foreground'}`
+            : `flex h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 font-medium transition-colors disabled:opacity-60 ${saved ? 'border-foreground bg-foreground text-background' : 'border-line-2 hover:border-line-3 hover:bg-surface-2'}`
         }
       >
-        <HeartIcon filled={saved} size={20} />
+        <HeartIcon filled={saved} size={17} />
         {variant === 'full' && (saved ? t.saved : t.save)}
       </button>
       {asking && (

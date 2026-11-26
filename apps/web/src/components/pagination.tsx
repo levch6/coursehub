@@ -47,14 +47,14 @@ export function Pagination({
       className="mt-8 flex flex-wrap items-center justify-center gap-1"
     >
       {page > 1 && (
-        <Link href={href(page - 1)} className={`${cell} hover:bg-card`}>
+        <Link href={href(page - 1)} className={`${cell} hover:bg-surface-2`}>
           <ArrowLeftIcon size={18} />
           {t.previous}
         </Link>
       )}
       {pages(page, last).map((n, i) =>
         n === 'gap' ? (
-          <span key={`gap-${i}`} className={`${cell} text-muted`}>
+          <span key={`gap-${i}`} className={`${cell} text-dim`}>
             …
           </span>
         ) : (
@@ -62,14 +62,14 @@ export function Pagination({
             key={n}
             href={href(n)}
             aria-current={n === page ? 'page' : undefined}
-            className={`${cell} ${n === page ? 'bg-accent font-bold text-accent-foreground' : 'hover:bg-card'}`}
+            className={`${cell} ${n === page ? 'bg-foreground font-medium text-background' : 'hover:bg-surface-2'}`}
           >
             {n}
           </Link>
         ),
       )}
       {page < last && (
-        <Link href={href(page + 1)} className={`${cell} hover:bg-card`}>
+        <Link href={href(page + 1)} className={`${cell} hover:bg-surface-2`}>
           {t.next}
           <ArrowRightIcon size={18} />
         </Link>

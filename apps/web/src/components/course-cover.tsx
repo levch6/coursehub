@@ -1,13 +1,12 @@
 import type { PlatformRef } from '@coursehub/contracts';
 import Image from 'next/image';
 import { isKnownCover } from '@/lib/covers';
-import { platformInk } from '@/lib/format';
 
 /**
- * The course's cover from its platform, resized, converted and cached by our
- * server (the visitor's browser never calls the platform's CDN). Without a
- * usable cover, or while it loads, a box tinted with the platform's colour.
- * Decorative: the title sits next to it, so the alt text is empty.
+ * The course's cover from its platform, resized, converted and cached by our server (the
+ * visitor's browser never calls the platform's CDN). Covers keep their colours: they are
+ * the only colour on the page. Without a usable cover, or while it loads, a dot grid with
+ * the platform's name. Decorative: the title sits next to it, so the alt text is empty.
  */
 export function CourseCover({
   src,
@@ -22,26 +21,23 @@ export function CourseCover({
   preload?: boolean;
   className?: string;
 }) {
-  const color = platformInk(platform.code);
   const known = src !== null && isKnownCover(src);
   return (
     <div
-      className={`relative grid aspect-video place-items-center overflow-hidden ${className}`}
-      style={{ background: `color-mix(in oklab, ${color} 12%, var(--card))` }}
+      className={`relative grid aspect-video place-items-center overflow-hidden rounded-lg border border-line bg-surface-2 bg-[radial-gradient(var(--line-2)_1px,transparent_1px)] bg-[length:8px_8px] ${className}`}
     >
-      {known ? (
+      <span aria-hidden className="font-mono text-[11px] text-dim">
+        {platform.name}
+      </span>
+      {known && (
         <Image
           src={src}
           alt=""
           fill
           sizes={sizes}
           preload={preload}
-          className="object-cover saturate-[0.85]"
+          className="cover-art object-cover"
         />
-      ) : (
-        <span aria-hidden className="text-sm font-bold" style={{ color }}>
-          {platform.name}
-        </span>
       )}
     </div>
   );

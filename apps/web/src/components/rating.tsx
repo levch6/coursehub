@@ -15,14 +15,14 @@ export function Rating({
   const t = messages[locale].rating;
   const f = formatter(locale);
   if (rating === null) {
-    return <span className="text-sm text-muted">{t.none}</span>;
+    return <span className="text-dim">{t.none}</span>;
   }
   return (
-    <span className="inline-flex items-center gap-1 text-sm">
-      <StarIcon size={15} className="text-warning" />
-      <span className="font-bold">{f.rating(rating)}</span>
+    <span className="inline-flex items-center gap-1 tabular-nums">
+      <StarIcon size={13} className="text-foreground" />
+      <span className="font-medium text-foreground">{f.rating(rating)}</span>
       {count !== null && (
-        <span className="text-muted">
+        <span className="text-dim">
           ({f.count(count)}
           <span className="sr-only">{t.count}</span>)
         </span>

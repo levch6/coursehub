@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { categoryName, localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
-import { formatter, platformInk } from '@/lib/format';
+import { formatter } from '@/lib/format';
 import {
   first,
   resultsView,
@@ -31,12 +31,12 @@ function Group({
   children: ReactNode;
 }) {
   return (
-    <details open={open} className="group border-t border-border">
-      <summary className="flex h-12 cursor-pointer list-none items-center justify-between font-bold select-none [&::-webkit-details-marker]:hidden">
+    <details open={open} className="group border-t border-line">
+      <summary className="flex h-11 cursor-pointer list-none items-center justify-between font-medium select-none [&::-webkit-details-marker]:hidden">
         {title}
         <ChevronDownIcon
           size={18}
-          className="text-muted transition-transform duration-200 group-open:rotate-180"
+          className="text-dim transition-transform duration-200 group-open:rotate-180"
         />
       </summary>
       <fieldset
@@ -56,51 +56,32 @@ function Option({
   value,
   label,
   count,
-  max,
   checked,
-  swatch,
 }: {
   type?: 'checkbox' | 'radio';
   name: string;
   value: string;
   label: string;
   count?: number;
-  max?: number;
   checked: boolean;
-  swatch?: string;
 }) {
-  const share = count !== undefined && max ? count / max : 0;
   return (
-    <label className="relative flex h-9 cursor-pointer items-center gap-2.5 rounded-md px-1 hover:bg-accent-soft/60">
+    <label className="relative -mx-2 flex min-h-[2.125rem] cursor-pointer items-center gap-2.5 rounded-lg px-2 text-muted transition-colors hover:bg-surface-2 hover:text-foreground has-[:checked]:text-foreground">
       <input
         type={type}
         name={name}
         value={value}
         defaultChecked={checked}
-        className="peer size-[1.125rem] shrink-0"
+        className="box peer"
       />
-      {swatch && (
-        <span
-          aria-hidden
-          className="size-2.5 shrink-0 rounded-[2px]"
-          style={{ background: swatch }}
-        />
-      )}
       <span
-        className="min-w-0 flex-1 truncate peer-checked:font-bold"
+        className="min-w-0 flex-1 truncate peer-checked:font-medium"
         title={label}
       >
         {label}
       </span>
       {count !== undefined && (
-        <span className="text-sm text-muted tabular-nums">{count}</span>
-      )}
-      {share > 0 && (
-        <span
-          aria-hidden
-          className="absolute bottom-0.5 left-8 h-0.5 rounded-full bg-border-strong/70 peer-checked:bg-accent"
-          style={{ width: `calc((100% - 2.5rem) * ${share.toFixed(3)})` }}
-        />
+        <span className="font-mono text-xs text-dim tabular-nums">{count}</span>
       )}
     </label>
   );
@@ -141,8 +122,6 @@ export function FiltersPanel({
     n: number,
   ) => !showCounts || n > 0 || selected(key, value);
   const count = (n: number) => (showCounts ? n : undefined);
-  const maxOf = (counts: number[]) =>
-    showCounts ? Math.max(1, ...counts) : undefined;
 
   // sections always; subsections of a section that is selected or has a selected subsection
   const openSections = new Set(
@@ -193,9 +172,9 @@ export function FiltersPanel({
             placeholder={t.priceFromPlaceholder}
             defaultValue={priceMin}
             aria-label={t.priceFrom}
-            className="h-10 w-full min-w-0 rounded-lg border border-border-strong bg-card px-3 tabular-nums focus:border-accent"
+            className="h-9 w-full min-w-0 rounded-lg border border-line-2 bg-surface px-3 text-sm tabular-nums transition-colors focus:border-line-3"
           />
-          <span aria-hidden className="text-muted">
+          <span aria-hidden className="text-dim">
             –
           </span>
           <input
@@ -208,7 +187,7 @@ export function FiltersPanel({
             )}
             defaultValue={priceMax}
             aria-label={t.priceTo}
-            className="h-10 w-full min-w-0 rounded-lg border border-border-strong bg-card px-3 tabular-nums focus:border-accent"
+            className="h-9 w-full min-w-0 rounded-lg border border-line-2 bg-surface px-3 text-sm tabular-nums transition-colors focus:border-line-3"
           />
         </div>
         <Option
@@ -235,9 +214,7 @@ export function FiltersPanel({
             value={p.code}
             label={p.name}
             count={count(p.count)}
-            max={maxOf(platforms.map((x) => x.count))}
             checked={selected('platform', p.code)}
-            swatch={platformInk(p.code)}
           />
         ))}
       </Group>
@@ -250,7 +227,6 @@ export function FiltersPanel({
             value={l.value}
             label={f.language(l.value)}
             count={count(l.count)}
-            max={maxOf(languages.map((x) => x.count))}
             checked={selected('language', l.value)}
           />
         ))}
@@ -265,7 +241,6 @@ export function FiltersPanel({
                 value={c.slug}
                 label={categoryName(c, locale)}
                 count={count(c.count)}
-                max={maxOf(categories.map((x) => x.count))}
                 checked={selected('category', c.slug)}
               />
             </div>
@@ -281,7 +256,6 @@ export function FiltersPanel({
             value={l.value}
             label={messages[locale].levels[l.value]}
             count={count(l.count)}
-            max={maxOf(levels.map((x) => x.count))}
             checked={selected('level', l.value)}
           />
         ))}
@@ -296,7 +270,6 @@ export function FiltersPanel({
               value={i.slug}
               label={i.name}
               count={count(i.count)}
-              max={maxOf(institutions.map((x) => x.count))}
               checked={selected('institution', i.slug)}
             />
           ))}
@@ -316,16 +289,16 @@ export function FiltersPanel({
         ))}
       </Group>
 
-      <div className="flex items-center gap-4 border-t border-border pt-4">
+      <div className="flex items-center gap-4 border-t border-line pt-4">
         <button
           type="submit"
-          className="h-11 rounded-lg bg-accent px-5 font-bold text-accent-foreground transition-opacity hover:opacity-90"
+          className="h-10 rounded-lg bg-foreground px-4 font-medium text-background transition-colors hover:bg-primary-hover"
         >
           {t.apply}
         </button>
         <Link
           href={localePath(locale, '/courses')}
-          className="text-muted underline hover:text-foreground"
+          className="text-sm text-muted underline underline-offset-4 hover:text-foreground"
         >
           {t.reset}
         </Link>

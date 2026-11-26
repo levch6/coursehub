@@ -76,15 +76,13 @@ export function SortSelect({
   const t = useMessages();
   return (
     <label className="flex items-center gap-2 text-sm">
-      <span className="sr-only text-muted sm:not-sr-only">
-        {t.filters.sort}
-      </span>
+      <span className="sr-only text-dim sm:not-sr-only">{t.filters.sort}</span>
       <select
         name="sort"
         form={form}
         defaultValue={value}
         onChange={(event) => event.currentTarget.form?.requestSubmit()}
-        className="h-10 rounded-lg border border-border-strong bg-card px-3 font-bold focus:border-accent"
+        className="h-9 rounded-lg border border-line-2 bg-surface px-3 text-sm transition-colors focus:border-line-3"
       >
         {COURSE_SORTS.filter(
           (sort) => withRelevance || sort !== 'relevance',
@@ -99,7 +97,7 @@ export function SortSelect({
         <button
           type="submit"
           form={form}
-          className="h-10 rounded-lg border border-border-strong bg-card px-3 font-bold"
+          className="h-9 rounded-lg border border-line-2 bg-surface px-3 text-sm font-medium transition-colors hover:bg-surface-2"
         >
           {t.filters.showSorted}
         </button>

@@ -42,11 +42,11 @@ export function CompareToggle({
       }
       className={
         variant === 'icon'
-          ? `relative z-10 grid size-11 place-items-center rounded-lg border transition-colors disabled:opacity-40 ${selected ? 'border-accent bg-accent text-accent-foreground' : 'border-border bg-card text-muted hover:border-foreground hover:text-foreground'}`
-          : `flex h-12 w-full items-center justify-center gap-2 rounded-lg border px-3 font-bold transition-colors disabled:opacity-40 ${selected ? 'border-accent bg-accent-soft text-accent' : 'border-border-strong hover:border-foreground'}`
+          ? `relative z-10 grid size-10 place-items-center rounded-lg border transition-colors disabled:opacity-40 ${selected ? 'border-foreground bg-foreground text-background' : 'border-line-2 text-muted hover:border-line-3 hover:text-foreground'}`
+          : `flex h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 font-medium transition-colors disabled:opacity-40 ${selected ? 'border-foreground bg-foreground text-background' : 'border-line-2 hover:border-line-3 hover:bg-surface-2'}`
       }
     >
-      {selected ? <CheckIcon size={20} /> : <CompareIcon size={20} />}
+      {selected ? <CheckIcon size={17} /> : <CompareIcon size={17} />}
       {variant === 'full' && (selected ? t.added : t.compare)}
     </button>
   );
@@ -64,26 +64,32 @@ export function CompareBar() {
       {/* keeps the footer and the last row out from under the bar */}
       <div aria-hidden className="h-20" />
       <div className="fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
-        <div className="on-shell flex items-center gap-2 rounded-xl bg-shell py-2 pr-2 pl-4 text-shell-foreground shadow-[0_8px_24px_-8px_rgb(0_0_0/0.45)]">
-          <span className="flex items-center gap-2 text-sm">
-            <CompareIcon size={18} className="text-shell-muted" />
-            <span>
-              {t.inComparison} <b>{ids.length}</b> {t.ofLimit(COMPARE_LIMIT)}
-            </span>
+        <div className="flex items-center gap-3 rounded-2xl border border-line-2 bg-[var(--glass)] py-2 pr-2 pl-4 text-sm shadow-[0_20px_50px_-20px_var(--shadow-deep)] backdrop-blur-md">
+          <span aria-hidden className="hidden gap-1 sm:flex">
+            {Array.from({ length: COMPARE_LIMIT }, (_, i) => (
+              <span
+                key={i}
+                className={`size-2 rounded-[2px] ${i < ids.length ? 'bg-foreground' : 'bg-line-3'}`}
+              />
+            ))}
           </span>
-          <Link
-            href={`${link('/compare')}?ids=${ids.join(',')}`}
-            className="ml-2 flex h-10 items-center rounded-lg bg-shell-foreground px-4 text-sm font-bold text-shell transition-opacity hover:opacity-90"
-          >
-            {t.compare}
-          </Link>
+          <span>
+            {t.inComparison} <b className="font-semibold">{ids.length}</b>{' '}
+            {t.ofLimit(COMPARE_LIMIT)}
+          </span>
           <button
             type="button"
             onClick={() => setCompareIds([])}
-            className="h-10 rounded-lg px-3 text-sm text-shell-muted transition-colors hover:text-shell-foreground"
+            className="h-9 rounded-lg border border-line-2 px-3 text-muted transition-colors hover:border-line-3 hover:text-foreground"
           >
             {t.clear}
           </button>
+          <Link
+            href={`${link('/compare')}?ids=${ids.join(',')}`}
+            className="flex h-9 items-center rounded-lg bg-foreground px-3.5 font-medium text-background transition-colors hover:bg-primary-hover"
+          >
+            {t.compare}
+          </Link>
         </div>
       </div>
     </>

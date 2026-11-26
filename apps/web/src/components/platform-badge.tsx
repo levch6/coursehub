@@ -1,7 +1,6 @@
 import type { PlatformRef } from '@coursehub/contracts';
-import { platformInk } from '@/lib/format';
 
-/** The platform's name beside a square of its ink, like the colour key of a banknote series. */
+/** The platform's name: the same weight everywhere, no colour of its own. */
 export function PlatformBadge({
   platform,
   className = '',
@@ -10,11 +9,7 @@ export function PlatformBadge({
   className?: string;
 }) {
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 text-sm font-bold ${className}`}
-      style={{ color: platformInk(platform.code) }}
-    >
-      <span aria-hidden className="size-2.5 rounded-[2px] bg-current" />
+    <span className={`font-medium text-muted ${className}`}>
       {platform.name}
     </span>
   );

@@ -19,12 +19,12 @@ export function FiltersDisclosure({
 }) {
   const t = messages[locale].filters;
   return (
-    <details className="filters-disclosure group rounded-[4px] border border-border-strong bg-card px-4 lg:border-0 lg:bg-transparent lg:px-0">
-      <summary className="flex h-12 cursor-pointer lg:hidden list-none items-center gap-2 font-bold select-none [&::-webkit-details-marker]:hidden">
+    <details className="filters-disclosure group rounded-xl border border-line-2 bg-surface px-4 lg:border-0 lg:bg-transparent lg:px-0">
+      <summary className="flex h-11 cursor-pointer list-none items-center gap-2 font-medium select-none lg:hidden [&::-webkit-details-marker]:hidden">
         <FilterIcon size={20} />
         {t.toggle}
         {activeCount > 0 && (
-          <span className="rounded-md bg-accent px-1.5 text-sm text-accent-foreground tabular-nums">
+          <span className="rounded-full bg-foreground px-1.5 font-mono text-[11px] leading-[17px] text-background tabular-nums">
             {activeCount}
           </span>
         )}
