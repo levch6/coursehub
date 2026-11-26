@@ -4,13 +4,16 @@
  * within the month's character budget. Reindex search afterwards
  * (`jobs.yml --tags translate` does).
  *
- * Usage: node dist/cli/translate.js
+ * Usage: node dist/cli/translate.js [uk|en]   (only into that language)
  */
 import '../config/load-env.js';
 import dataSource from '../database/data-source.js';
 import { GoogleTranslator } from '../translation/google-translator.js';
 import { DEFAULT_MONTHLY_CHARS } from '../translation/translation.module.js';
-import { TranslationService } from '../translation/translation.service.js';
+import {
+  isSiteLanguage,
+  TranslationService,
+} from '../translation/translation.service.js';
 
 const key = process.env.GOOGLE_TRANSLATE_API_KEY;
 if (!key) {
@@ -26,7 +29,11 @@ try {
     new GoogleTranslator(key),
     Number(process.env.TRANSLATE_MONTHLY_CHARS || DEFAULT_MONTHLY_CHARS),
   );
-  const pass = await service.translatePending();
+  const only = process.argv.slice(2).filter(isSiteLanguage);
+  const pass = await service.translatePending(
+    new Date(),
+    only.length > 0 ? only : undefined,
+  );
   console.log(
     `translated ${pass.translated}, ${pass.chars} characters; ${pass.pending} waiting; used this month: ${await service.usedThisMonth()}`,
   );

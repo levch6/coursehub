@@ -65,7 +65,11 @@ export class TranslationService {
     return row ? Number(row.chars) : 0;
   }
 
-  async translatePending(now = new Date()): Promise<TranslationPass> {
+  /** `only`: translate into these site languages alone (a one-off backfill). */
+  async translatePending(
+    now = new Date(),
+    only?: readonly SiteLanguage[],
+  ): Promise<TranslationPass> {
     const pass: TranslationPass = {
       translated: 0,
       chars: 0,
@@ -75,7 +79,9 @@ export class TranslationService {
     if (!this.translator) return pass;
     const platforms = new Set<number>();
     let budget = this.monthlyChars - (await this.usedThisMonth(now));
-    for (const direction of DIRECTIONS) {
+    for (const direction of DIRECTIONS.filter(
+      (d) => !only || only.includes(d.to),
+    )) {
       const done = await this.translateDirection(
         this.translator,
         direction,
