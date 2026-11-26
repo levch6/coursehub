@@ -11,7 +11,6 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseIntPipe,
   ParseUUIDPipe,
   Patch,
   Post,
@@ -25,10 +24,12 @@ import {
   CreatePlatformDto,
   MapCategoryDto,
   RunNowDto,
+  RunsQuery,
   SimulatePriceDropDto,
   UpdatePlatformDto,
 } from './admin.dto.js';
 import { AdminService } from './admin.service.js';
+import { ParseIdPipe } from '../common/parse-id.pipe.js';
 
 @Controller('admin')
 @UseGuards(AdminGuard)
@@ -55,7 +56,7 @@ export class AdminController {
 
   @Patch('platforms/:id')
   updatePlatform(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', new ParseIdPipe('Джерело не знайдено')) id: number,
     @Body() dto: UpdatePlatformDto,
   ): Promise<AdminPlatform> {
     return this.admin.updatePlatform(id, dto);
@@ -83,15 +84,15 @@ export class AdminController {
   @Post('courses/:id/price-drop')
   @HttpCode(200)
   simulatePriceDrop(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', new ParseIdPipe('Курс не знайдено')) id: number,
     @Body() dto: SimulatePriceDropDto,
   ): Promise<PriceDropSimulation> {
     return this.admin.simulatePriceDrop(id, dto.percent ?? 20);
   }
 
   @Get('runs')
-  runs(@Query('platform') platform?: string): Promise<ScrapeRunSummary[]> {
-    return this.admin.runs(50, platform);
+  runs(@Query() query: RunsQuery): Promise<ScrapeRunSummary[]> {
+    return this.admin.runs(50, query.platform);
   }
 
   @Get('runs/:id')

@@ -29,6 +29,7 @@ const EXACT: Record<string, string> = {
   'Некоректний пошуковий запит': 'Invalid search query',
   'Запит з іншого сайту відхилено': 'A request from another site was refused',
   'Курс не знайдено': 'Course not found',
+  'Джерело не знайдено': 'Source not found',
   // the admin panel
   'Ліміт курсів: ціле число від 1 до 100 000':
     'Course limit: a whole number from 1 to 100,000',

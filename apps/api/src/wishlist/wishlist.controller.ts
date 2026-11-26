@@ -6,7 +6,6 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseIntPipe,
   Patch,
   Put,
   UseGuards,
@@ -14,6 +13,9 @@ import {
 import { IsBoolean } from 'class-validator';
 import { AuthGuard, CurrentUser, type AuthUser } from '../auth/auth.guard.js';
 import { WishlistService } from './wishlist.service.js';
+import { ParseIdPipe } from '../common/parse-id.pipe.js';
+
+const COURSE_ID = new ParseIdPipe('Курс не знайдено');
 
 class AlertDto {
   @IsBoolean()
@@ -40,7 +42,7 @@ export class WishlistController {
   @HttpCode(204)
   add(
     @CurrentUser() user: AuthUser,
-    @Param('courseId', ParseIntPipe) courseId: number,
+    @Param('courseId', COURSE_ID) courseId: number,
   ): Promise<void> {
     return this.wishlist.add(user.id, courseId);
   }
@@ -49,7 +51,7 @@ export class WishlistController {
   @HttpCode(204)
   setAlert(
     @CurrentUser() user: AuthUser,
-    @Param('courseId', ParseIntPipe) courseId: number,
+    @Param('courseId', COURSE_ID) courseId: number,
     @Body() dto: AlertDto,
   ): Promise<void> {
     return this.wishlist.setAlert(user.id, courseId, dto.alertEnabled);
@@ -59,7 +61,7 @@ export class WishlistController {
   @HttpCode(204)
   remove(
     @CurrentUser() user: AuthUser,
-    @Param('courseId', ParseIntPipe) courseId: number,
+    @Param('courseId', COURSE_ID) courseId: number,
   ): Promise<void> {
     return this.wishlist.remove(user.id, courseId);
   }

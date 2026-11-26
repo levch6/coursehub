@@ -7,7 +7,7 @@ import type {
   DealsResponse,
   PricePoint,
 } from '@coursehub/contracts';
-import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -25,6 +25,9 @@ import {
   isSiteLanguage,
   SITE_LANGUAGES,
 } from '../translation/translation.service.js';
+import { MAX_ID, ParseIdPipe } from '../common/parse-id.pipe.js';
+
+const COURSE_ID = new ParseIdPipe('Курс не знайдено');
 
 class CompareQuery {
   /** ?ids=3,17,42 */
@@ -35,6 +38,8 @@ class CompareQuery {
       .map(Number),
   )
   @IsInt({ each: true })
+  @Min(1, { each: true })
+  @Max(MAX_ID, { each: true })
   @ArrayMinSize(1)
   @ArrayMaxSize(COMPARE_LIMIT)
   ids: number[];
@@ -80,13 +85,13 @@ export class CatalogController {
 
   /** Price snapshots for the history chart, oldest first. */
   @Get(':id/prices')
-  async prices(@Param('id', ParseIntPipe) id: number): Promise<PricePoint[]> {
+  async prices(@Param('id', COURSE_ID) id: number): Promise<PricePoint[]> {
     return (await priceHistories(this.dataSource, [id])).get(id)!;
   }
 
   @Get(':id')
   detail(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', COURSE_ID) id: number,
     @Query('lang') lang?: string,
   ): Promise<CourseDetail> {
     // the site's language: the description's machine translation into it, if any

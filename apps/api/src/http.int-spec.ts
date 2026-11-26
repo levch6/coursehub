@@ -119,6 +119,26 @@ describe('HTTP API (AppModule, role api)', () => {
     expect((await call('GET', '/courses/deals?limit=50')).status).toBe(400);
   });
 
+  it('finds nothing for an id that cannot exist, instead of failing the query', async () => {
+    for (const path of [
+      '/courses/99999999999',
+      '/courses/99999999999/prices',
+      '/courses/abc',
+      '/courses/0',
+    ]) {
+      const res = await call('GET', path);
+      expect(res.status, path).toBe(404);
+      expect(await res.json()).toMatchObject({ message: 'Курс не знайдено' });
+    }
+    expect((await call('GET', '/courses/compare?ids=99999999999')).status).toBe(
+      400,
+    );
+    const { cookie } = await signUp();
+    expect(
+      (await call('PUT', '/wishlist/99999999999', { cookie })).status,
+    ).toBe(404);
+  });
+
   it('asks to sign in without a session', async () => {
     const { cookie } = await signUp();
     const res = await call('GET', '/me');
@@ -139,10 +159,26 @@ describe('HTTP API (AppModule, role api)', () => {
     const login = await call('POST', '/auth/login', {
       body: { email, password: 'secret123' },
     });
+    const admin = cookiesOf(login);
     expect(
-      (await call('GET', '/admin/dashboard', { cookie: cookiesOf(login) }))
-        .status,
+      (await call('GET', '/admin/dashboard', { cookie: admin })).status,
     ).toBe(200);
+    // one platform code; a repeated parameter is refused, not a 500
+    expect(
+      (
+        await call('GET', '/admin/runs?platform=a&platform=b', {
+          cookie: admin,
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await call('PATCH', '/admin/platforms/99999999999', {
+          cookie: admin,
+          body: { isActive: false },
+        })
+      ).status,
+    ).toBe(404);
   });
 
   it('clears the cookies of a dead session on refresh', async () => {

@@ -114,3 +114,11 @@ export class RunNowDto {
   })
   scenario?: FixtureScenario;
 }
+
+/** `?platform=coursera`: one code; a repeated parameter (an array) is refused. */
+export class RunsQuery {
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  platform?: string;
+}
