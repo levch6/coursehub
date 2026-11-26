@@ -1,3 +1,7 @@
 coursehub_scraper_batch_size: 50
 # fixture: replay the saved demo data; live: platforms with a live adapter go to the network
 coursehub_scraper_mode: live
+
+# Ceiling of the Docker build cache (the image is built on this server): room for the layers of
+# the last build, about 2.6 GB. Layers the image itself uses are not counted and never removed.
+coursehub_scraper_build_cache_limit: 3gb

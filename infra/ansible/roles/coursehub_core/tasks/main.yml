@@ -112,6 +112,24 @@
     | rejectattr('id', 'search', '-migrate-1$')
     | list | length > 0
 
+# Every build leaves layers behind and nothing else removes them: four days of deploys took
+# 13 GB of the 30 GB disk, and Elasticsearch stops writing to an index on a disk that is 95% full.
+# The least recently used layers go first, so the cache of the build that just ran stays and
+# the next run of an unchanged checkout is still a cache hit.
+- name: Keep the Docker build cache within its limit
+  ansible.builtin.command:
+    argv:
+      - docker
+      - builder
+      - prune
+      - --force
+      - --max-used-space
+      - '{{ coursehub_core_build_cache_limit }}'
+  become: false
+  register: coursehub_core_build_cache
+  # the output ends with the space freed: "Total: 0B" when the cache was within the limit
+  changed_when: coursehub_core_build_cache.stdout is not search('Total:\\s+0B')
+
 # Caddy reads its config from the checkout (a bind mount), so compose does not notice a change.
 - name: Find out whether this checkout changed the Caddy config
   ansible.builtin.command:

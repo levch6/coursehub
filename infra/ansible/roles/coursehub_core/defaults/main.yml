@@ -1,3 +1,8 @@
 coursehub_core_smtp_host: localhost
 coursehub_core_smtp_port: 587
 coursehub_core_mail_from: 'CourseHub <no-reply@coursehub.local>'
+
+# Ceiling of the Docker build cache (images are built on this server): room for the layers of
+# the last build, about 3 GB. Layers the images themselves use (another 3 GB) are not counted
+# and never removed.
+coursehub_core_build_cache_limit: 4gb

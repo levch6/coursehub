@@ -22,3 +22,19 @@
     coursehub_scraper_compose.actions
     | rejectattr('status', 'equalto', 'Building')
     | list | length > 0
+
+# As on the core: builds leave layers behind (7 GB of the 20 GB disk in four days); the least
+# recently used go first, so an unchanged checkout stays a cache hit.
+- name: Keep the Docker build cache within its limit
+  ansible.builtin.command:
+    argv:
+      - docker
+      - builder
+      - prune
+      - --force
+      - --max-used-space
+      - '{{ coursehub_scraper_build_cache_limit }}'
+  become: false
+  register: coursehub_scraper_build_cache
+  # the output ends with the space freed: "Total: 0B" when the cache was within the limit
+  changed_when: coursehub_scraper_build_cache.stdout is not search('Total:\\s+0B')
