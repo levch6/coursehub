@@ -93,6 +93,23 @@ function rowsFor(locale: Locale): Row[] {
       best: t.cheapest,
       measure: comparablePrice,
     },
+    // the price before conversion: the proof behind the hryvnias above
+    {
+      label: t.onPlatform,
+      text: (x) =>
+        x.priceOriginal !== null && x.currency && x.currency !== 'UAH'
+          ? f.money(x.priceOriginal, x.currency)
+          : null,
+    },
+    {
+      label: t.discount,
+      text: (x) => {
+        const view = priceView(x, x.platform.name, locale);
+        return view.kind === 'amount' && view.listAmount !== null
+          ? `−${view.discount}%, ${t.was(f.uah(view.listAmount))}`
+          : null;
+      },
+    },
     {
       label: t.rating,
       text: (x) => (x.rating !== null ? f.rating(x.rating) : null),

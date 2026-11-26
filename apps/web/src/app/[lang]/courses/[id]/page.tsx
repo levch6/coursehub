@@ -453,13 +453,20 @@ function Sidebar({
           size="hero"
           align="start"
         />
-        {course.priceOriginal !== null &&
-          course.currency &&
-          course.currency !== 'UAH' && (
-            <p className="mt-3 border-t border-line pt-3 font-mono text-xs leading-relaxed text-dim">
-              {t.course.atRate(f.money(course.priceOriginal, course.currency))}
-            </p>
-          )}
+        {/* where the amount came from and when the platform last showed it */}
+        <p className="mt-3 border-t border-line pt-3 font-mono text-xs leading-relaxed text-dim">
+          {course.priceOriginal !== null &&
+            course.currency &&
+            course.currency !== 'UAH' && (
+              <>
+                {t.course.atRate(
+                  f.money(course.priceOriginal, course.currency),
+                )}
+                <br />
+              </>
+            )}
+          {t.course.updated(f.shortDateTime(course.lastSeenAt))}
+        </p>
         <a
           href={course.url}
           target="_blank"
@@ -491,9 +498,6 @@ function Sidebar({
               </div>
             ))}
         </dl>
-        <p className="mt-3 font-mono text-xs text-dim">
-          {t.course.updated(f.date(course.lastSeenAt))}
-        </p>
         {/* the admin's control example on live data */}
         {viewer.user?.role === 'admin' && (course.priceUah ?? 0) > 0 && (
           <SimulatePriceDrop courseId={course.id} />
