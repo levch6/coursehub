@@ -127,8 +127,20 @@ export class AuthService {
       );
   }
 
-  /** Always succeeds from the outside: whether the email is registered is not revealed. */
+  /**
+   * Always succeeds from the outside: whether the email is registered is not
+   * revealed. So the letter goes after the answer, never awaited: a slow or
+   * failing mail server would otherwise tell a known address by its delay or
+   * its 500.
+   */
   async forgotPassword(email: string, locale: Locale = 'uk'): Promise<void> {
+    // links nobody can use any more: expired or used
+    await this.dataSource
+      .getRepository(PasswordResetToken)
+      .createQueryBuilder()
+      .delete()
+      .where('expires_at < now() OR used_at IS NOT NULL')
+      .execute();
     const user = await this.users.findOneBy({ email });
     if (!user) return;
     const token = randomBytes(32).toString('base64url');
@@ -141,12 +153,16 @@ export class AuthService {
       this.config.get<string>('APP_URL') ?? 'http://localhost:3000';
     const link = `${appUrl}${sitePath(locale, '/reset-password')}?token=${token}`;
     const t = LETTERS[locale];
-    await this.mail.send({
-      to: user.email,
-      subject: t.resetSubject,
-      text: `${t.resetLead}\n${link}\n\n${t.resetIgnore}`,
-      html: `<p>${t.resetLead}</p><p><a href="${link}">${t.resetLink}</a></p><p>${t.resetIgnore}</p>`,
-    });
+    void this.mail
+      .send({
+        to: user.email,
+        subject: t.resetSubject,
+        text: `${t.resetLead}\n${link}\n\n${t.resetIgnore}`,
+        html: `<p>${t.resetLead}</p><p><a href="${link}">${t.resetLink}</a></p><p>${t.resetIgnore}</p>`,
+      })
+      .catch((error: unknown) =>
+        this.logger.error(`password reset letter not sent: ${String(error)}`),
+      );
   }
 
   async resetPassword(token: string, password: string): Promise<void> {

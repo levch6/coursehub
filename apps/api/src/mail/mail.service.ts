@@ -26,6 +26,10 @@ export class MailService {
       // 587 is STARTTLS: refuse to send credentials if the server does not upgrade
       requireTLS: port === 587,
       auth: user ? { user, pass: config.get<string>('SMTP_PASS') } : undefined,
+      // nodemailer waits minutes by default; a letter is never worth that
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 20_000,
     });
     this.from =
       config.get<string>('MAIL_FROM') || 'CourseHub <no-reply@coursehub.local>';

@@ -167,6 +167,21 @@ describe('auth (PostgreSQL + Redis)', () => {
     );
   });
 
+  it('answers a reset request the same way when the mail server fails, and forgets dead links', async () => {
+    await register();
+    mail.send = () => Promise.reject(new Error('SMTP down'));
+    await expect(
+      auth.forgotPassword('olena@example.com'),
+    ).resolves.toBeUndefined();
+
+    const repo = ds.getRepository(PasswordResetToken);
+    await ds.query(
+      `UPDATE password_reset_tokens SET expires_at = now() - interval '1 second'`,
+    );
+    await auth.forgotPassword('nobody@example.com');
+    expect(await repo.count()).toBe(0);
+  });
+
   it('changes the password only with the current one', async () => {
     const { user } = await register();
     await expect(
