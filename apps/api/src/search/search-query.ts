@@ -138,23 +138,32 @@ const allBut = (
   },
 });
 
-/** Typo-tolerant within a field, or every word across fields. */
+/**
+ * Typo-tolerant within a field, or every word across fields; the words as
+ * typed rank above their typo-tolerant neighbours.
+ */
 function textQuery(text: string): Query {
+  const withinField = {
+    query: text,
+    fields: TEXT_FIELDS,
+    type: 'best_fields' as const,
+    // all words of a short query, three in four of a long one
+    minimum_should_match: '2<75%',
+  };
   return {
     bool: {
       should: [
         {
           multi_match: {
-            query: text,
-            fields: TEXT_FIELDS,
-            type: 'best_fields',
+            ...withinField,
             // "pyton" → python, "програмуваня" → програмування
             fuzziness: 'AUTO',
             prefix_length: 1,
-            // all words of a short query, three in four of a long one
-            minimum_should_match: '2<75%',
           },
         },
+        // otherwise a near miss in a title beats the word itself in a
+        // description: "bullying" found "Building …" before courses on bullying
+        { multi_match: { ...withinField, boost: 3 } },
         {
           multi_match: {
             query: text,

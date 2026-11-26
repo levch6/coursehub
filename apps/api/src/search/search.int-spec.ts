@@ -79,16 +79,31 @@ describe('search (PostgreSQL + Elasticsearch)', () => {
         ),
       );
     await write(platforms.udemy, [
-      raw('u1', 'The Complete Python Bootcamp', { level: 'All Levels' }),
-      raw('u2', 'Machine Learning A-Z', { level: 'Expert Level' }),
-      raw('u3', 'SQL for Data Analysis', { isFree: false }),
+      raw('u1', 'The Complete Python Bootcamp', {
+        level: 'All Levels',
+        description: 'Video lessons and exercises up to a final project.',
+      }),
+      raw('u2', 'Machine Learning A-Z', {
+        level: 'Expert Level',
+        description:
+          'Regression, classification and clustering on real datasets.',
+      }),
+      raw('u3', 'SQL for Data Analysis', {
+        isFree: false,
+        description:
+          'Each learner writes real queries against a shop database.',
+      }),
     ]);
     await write(platforms.prometheus, [
       raw('p1', 'Програмування на Python', {
         language: 'Українська',
         institution: 'КПІ ім. Ігоря Сікорського',
+        description: 'Відеолекції, вправи й фінальний проєкт.',
       }),
-      raw('p2', 'Основи кібербезпеки', { language: 'Українська' }),
+      raw('p2', 'Основи кібербезпеки', {
+        language: 'Українська',
+        description: 'Як захистити свої акаунти й дані в мережі.',
+      }),
     ]);
     await indexer.rebuild();
   });
@@ -165,6 +180,13 @@ describe('search (PostgreSQL + Elasticsearch)', () => {
     expect(
       (await query({ q: 'python udemy' })).items.map((c) => c.title),
     ).toEqual(['The Complete Python Bootcamp']);
+  });
+
+  it('ranks the word as typed above a typo-tolerant match in a title', async () => {
+    // "learner" is two edits from "learn" in "Machine Learning A-Z"
+    expect((await query({ q: 'learner' })).items.map((c) => c.title)[0]).toBe(
+      'SQL for Data Analysis',
+    );
   });
 
   it('answers a page past the result window with an empty page', async () => {

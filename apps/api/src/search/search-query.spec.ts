@@ -38,17 +38,19 @@ describe('buildSearchRequest', () => {
     });
   });
 
-  it('searches the text fuzzily within a field, or word by word across fields', () => {
+  it('searches the text fuzzily within a field, exactly with more weight, or word by word across fields', () => {
     const request = buildSearchRequest('courses', { ...base, q: ' pyton ' });
     const [must] = request.query!.bool!
       .must as estypes.QueryDslQueryContainer[];
-    const [fuzzy, cross] = must!.bool!
+    const [fuzzy, exact, cross] = must!.bool!
       .should as estypes.QueryDslQueryContainer[];
     expect(fuzzy!.multi_match).toMatchObject({
       query: 'pyton',
       type: 'best_fields',
       fuzziness: 'AUTO',
     });
+    expect(exact!.multi_match).toMatchObject({ query: 'pyton', boost: 3 });
+    expect(exact!.multi_match).not.toHaveProperty('fuzziness');
     expect(fuzzy!.multi_match?.fields).toEqual(
       expect.arrayContaining(['title^4', 'title.en^3', 'title.uk^3']),
     );
