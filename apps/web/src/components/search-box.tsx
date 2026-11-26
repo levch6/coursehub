@@ -49,6 +49,7 @@ export function SearchBox({
   defaultValue = '',
   size = 'md',
   demo,
+  stack = false,
   onQueryChange,
   onFocus,
 }: {
@@ -60,6 +61,8 @@ export function SearchBox({
    * replaces it.
    */
   demo?: string;
+  /** The button under the field on phones (narrow containers). */
+  stack?: boolean;
   /** Each keystroke, for a page that echoes the query (the home page). */
   onQueryChange?: (q: string) => void;
   onFocus?: () => void;
@@ -126,7 +129,7 @@ export function SearchBox({
       <Form
         action={link('/courses')}
         role="search"
-        className="flex w-full gap-2"
+        className={`flex w-full gap-2 ${stack ? 'flex-col sm:flex-row' : ''}`}
         onSubmit={close}
       >
         <div className="relative min-w-0 flex-1">

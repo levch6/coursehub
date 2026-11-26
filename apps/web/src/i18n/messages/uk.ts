@@ -113,7 +113,7 @@ export const uk = {
     alert: 'Лист, коли ціна знизиться',
   },
   search: {
-    placeholderShort: 'Python, дизайн, SQL…',
+    placeholderShort: 'Python, дизайн…',
     placeholder: 'Python, дизайн, Coursera, КПІ…',
     label: 'Пошук курсів',
     submit: 'Знайти',

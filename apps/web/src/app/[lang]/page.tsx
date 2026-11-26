@@ -106,7 +106,7 @@ export default async function Home() {
           {t.ctaTitle}
         </h2>
         <div className="mx-auto mt-8 max-w-xl">
-          <SearchBox />
+          <SearchBox stack />
         </div>
       </section>
     </main>

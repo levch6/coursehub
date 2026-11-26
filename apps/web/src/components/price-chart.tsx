@@ -95,9 +95,23 @@ export function PriceChart({
       cv.style.height = `${H}px`;
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
+      place();
     };
     const colOf = (time: number) =>
       axis + Math.round(((time - t0) / (t1 - t0)) * (plot - 1));
+    // each change's column: on the time scale, but never closer than GAP characters to
+    // the previous one, so changes days apart stay readable on a months-long axis
+    const GAP = 3;
+    let xs: number[] = [];
+    const place = () => {
+      xs = steps.map((s) => colOf(s.time));
+      for (let i = 1; i < xs.length; i++)
+        xs[i] = Math.max(xs[i], xs[i - 1] + GAP);
+      const last = axis + plot - 2;
+      for (let i = xs.length - 1; i >= 0; i--)
+        xs[i] = Math.min(xs[i], i === xs.length - 1 ? last : xs[i + 1] - GAP);
+      xs = xs.map((c) => Math.max(axis, c));
+    };
     const rowOf = (v: number) =>
       Math.round((1 - (v - vmin) / (vmax - vmin || 1)) * (rows - 1));
 
@@ -117,7 +131,7 @@ export function PriceChart({
       });
       const end = axis + plot - 1;
       const limit = axis + Math.floor(plot * reveal);
-      const pts = steps.map((s) => ({ x: colOf(s.time), y: rowOf(s.price) }));
+      const pts = steps.map((s, i) => ({ x: xs[i], y: rowOf(s.price) }));
       pts.forEach((a, i) => {
         const bx = i + 1 < pts.length ? pts[i + 1].x : end;
         for (let x = a.x; x <= bx && x <= limit; x++) {
@@ -161,15 +175,14 @@ export function PriceChart({
       const r = cv.getBoundingClientRect();
       const x = (e.clientX - r.left) / cw;
       let best = 0;
-      steps.forEach((s, i) => {
-        if (Math.abs(colOf(s.time) - x) < Math.abs(colOf(steps[best].time) - x))
-          best = i;
+      xs.forEach((c, i) => {
+        if (Math.abs(c - x) < Math.abs(xs[best] - x)) best = i;
       });
       hover = best;
       draw();
       setTip({
         i: best,
-        x: colOf(steps[best].time) * cw,
+        x: xs[best] * cw,
         y: rowOf(steps[best].price) * ch,
       });
     };

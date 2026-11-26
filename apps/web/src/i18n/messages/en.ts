@@ -108,7 +108,7 @@ export const en: Messages = {
     alert: 'Email me when the price drops',
   },
   search: {
-    placeholderShort: 'Python, design, SQL…',
+    placeholderShort: 'Python, design…',
     placeholder: 'Python, design, Coursera, Harvard…',
     label: 'Search courses',
     submit: 'Search',
@@ -203,8 +203,8 @@ export const en: Messages = {
     byPrice: 'Catalog by price',
     alertsTitle: 'Save a course. Hear when it gets cheaper.',
     alertsText:
-      'Your wishlist records every price change. When a saved course gets cheaper you get an email: at once, once a day or once a week.',
-    startWishlist: 'Open the wishlist',
+      'Every saved course keeps its price history. When one gets cheaper you get an email: at once, once a day or once a week.',
+    startWishlist: 'Open saved courses',
     exampleEmail: 'Example email',
     realDrop: (date) => `A real price drop, ${date}`,
     emailSubject: 'A saved course got cheaper',
