@@ -28,7 +28,8 @@ export async function UserMenu() {
       )}
       <Link href={localePath(locale, '/wishlist')} className={link}>
         <HeartIcon size={16} />
-        {t.wishlist}
+        {/* a phone keeps the heart and the count: the header must fit one line */}
+        <span className="sr-only sm:not-sr-only">{t.wishlist}</span>
         {savedIds.size > 0 && (
           <span className="rounded-full bg-foreground px-1.5 font-mono text-[11px] leading-[17px] font-medium text-background">
             {savedIds.size}
@@ -44,7 +45,8 @@ export async function UserMenu() {
           {user.fullName || user.email}
         </span>
       </Link>
-      <LogoutButton className={link} />
+      {/* on a phone, signing out lives on the profile page */}
+      <LogoutButton className={`hidden whitespace-nowrap sm:flex ${link}`} />
     </div>
   );
 }

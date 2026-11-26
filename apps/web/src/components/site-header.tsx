@@ -24,7 +24,8 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           className="flex h-11 items-center gap-2.5 text-[1.0625rem] font-semibold tracking-tight"
         >
           <LogoMark />
-          CourseHub
+          {/* the narrowest phones keep the mark: the account links need the room */}
+          <span className="max-[25rem]:sr-only">CourseHub</span>
         </Link>
         <nav
           aria-label={t.main}

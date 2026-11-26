@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
+import { LogoutButton } from '@/components/logout-button';
 import { ChangePasswordForm } from '@/components/password-forms';
 import { ProfileForm } from '@/components/profile-form';
 import { localePath, type Locale } from '@/i18n/locales';
@@ -45,6 +46,7 @@ async function Profile({ locale }: { locale: Locale }) {
         </h2>
         <ChangePasswordForm />
       </section>
+      <LogoutButton className="h-11 rounded-xl border border-line-2 px-5 font-medium transition-colors hover:border-line-3 hover:bg-surface-2" />
     </div>
   );
 }

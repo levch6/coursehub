@@ -43,7 +43,10 @@ export default async function Home() {
   const link = (path: string) => localePath(locale, path);
   return (
     <main className="mx-auto max-w-7xl px-4 sm:px-6">
-      <section className="pt-16 text-center sm:pt-20" aria-labelledby="hero">
+      <section
+        className="overflow-x-clip pt-14 text-center sm:pt-20"
+        aria-labelledby="hero"
+      >
         <h1
           id="hero"
           className="text-[2.5rem] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[4.5rem]"
@@ -304,14 +307,17 @@ async function Sources({ locale }: { locale: Locale }) {
           {t.sourcesText}
         </p>
       </div>
-      <table className="w-full border-collapse text-[0.9375rem]">
+      <table className="w-full table-fixed border-collapse text-[0.9375rem]">
         <caption className="sr-only">{t.sourcesLabel}</caption>
         <tbody>
           {platforms.map((p) => {
             const b = bar(p.count, max);
             return (
               <tr key={p.code} className="border-b border-line first:border-t">
-                <th scope="row" className="h-12 pr-4 text-left font-medium">
+                <th
+                  scope="row"
+                  className="h-12 w-32 truncate pr-4 text-left font-medium sm:w-40"
+                >
                   <Link
                     href={`${localePath(locale, '/courses')}?platform=${p.code}`}
                     className="underline-offset-4 hover:underline"
@@ -326,10 +332,10 @@ async function Sources({ locale }: { locale: Locale }) {
                   {b.filled}
                   <span className="text-line-3">{b.rest}</span>
                 </td>
-                <td className="pr-4 text-right tabular-nums">
+                <td className="w-14 pr-1 text-right tabular-nums sm:pr-4">
                   {f.amount(p.count)}
                 </td>
-                <td className="hidden text-right font-mono text-[0.8125rem] text-dim sm:table-cell">
+                <td className="hidden w-12 text-right font-mono text-[0.8125rem] text-dim sm:table-cell">
                   {Math.round((p.count / total) * 100)}%
                 </td>
               </tr>
@@ -503,7 +509,7 @@ async function Features({ locale }: { locale: Locale }) {
           text={t.compareText}
           more={{ href: localePath(locale, '/compare'), label: t.openCompare }}
         >
-          <table className="w-full border-collapse text-sm tabular-nums">
+          <table className="w-full min-w-[30rem] border-collapse text-sm tabular-nums">
             <thead>
               <tr>
                 <td className="w-1/4" />
@@ -592,7 +598,7 @@ function Feature({
       className="mt-36 grid items-center gap-8 lg:grid-cols-[1fr_1.15fr] lg:gap-[4.5rem]"
       aria-labelledby={id}
     >
-      <div className={flip ? 'lg:order-2' : ''}>
+      <div className={`min-w-0 ${flip ? 'lg:order-2' : ''}`}>
         <Heading id={id}>{title}</Heading>
         <p className="mt-4 max-w-[46ch] text-[1.0625rem] text-muted">{text}</p>
         <Link
@@ -603,7 +609,7 @@ function Feature({
           <ArrowRightIcon size={16} />
         </Link>
       </div>
-      <div className="rounded-2xl border border-line-2 bg-surface p-5 sm:p-6">
+      <div className="min-w-0 overflow-x-auto rounded-2xl border border-line-2 bg-surface p-5 sm:p-6">
         {children}
       </div>
     </section>

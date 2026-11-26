@@ -17,7 +17,7 @@ const LETTER_LANGUAGES = [
 ] as const;
 
 const input =
-  'h-11 w-full rounded-xl border border-line-2 bg-surface px-3.5 transition-[border-color,box-shadow] focus:border-line-3 focus:shadow-[0_0_0_4px_var(--glow)]';
+  'h-11 w-full rounded-xl border border-line-2 bg-background px-3.5 transition-[border-color,box-shadow] focus:border-line-3 focus:shadow-[0_0_0_4px_var(--glow)]';
 
 export function ProfileForm({ user }: { user: UserProfile }) {
   const router = useRouter();

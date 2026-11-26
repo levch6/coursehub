@@ -1,8 +1,21 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { AsciiEcho, decode } from './ascii';
 import { SearchBox } from './search-box';
+
+const NARROW = '(max-width: 639px)';
+const watchNarrow = (change: () => void) => {
+  const query = matchMedia(NARROW);
+  query.addEventListener('change', change);
+  return () => query.removeEventListener('change', change);
+};
 
 /** The moment the demo's typo is corrected: the preview below redraws on it. */
 export const FIXED_EVENT = 'home:typo-fixed';
@@ -32,6 +45,12 @@ export function HeroSearch({
   const [morph, setMorph] = useState(false);
   const [phase, setPhase] = useState<'demo' | 'fixed' | 'own'>('demo');
   const own = useRef(false);
+  // phones get a finer grid, so the letters keep their resolution
+  const narrow = useSyncExternalStore(
+    watchNarrow,
+    () => matchMedia(NARROW).matches,
+    () => false,
+  );
 
   useEffect(() => {
     let live = true;
@@ -64,7 +83,12 @@ export function HeroSearch({
   return (
     <>
       <div className="ascii-echo mx-auto mt-6 cursor-crosshair">
-        <AsciiEcho text={echo} morph={morph} rows={13} cell={12} />
+        <AsciiEcho
+          text={echo}
+          morph={morph}
+          rows={narrow ? 10 : 13}
+          cell={narrow ? 7 : 12}
+        />
       </div>
       <div className="mx-auto mt-2.5 w-full max-w-[38rem]">
         <SearchBox
