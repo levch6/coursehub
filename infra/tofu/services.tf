@@ -4,6 +4,7 @@ resource "google_project_service" "this" {
   for_each = toset([
     "compute.googleapis.com",
     "logging.googleapis.com",
+    "monitoring.googleapis.com",
   ])
 
   service            = each.value

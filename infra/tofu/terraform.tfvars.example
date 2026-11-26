@@ -14,3 +14,7 @@ core_enabled = false
 # false stops the core server between test rounds (disk and IPs stay)
 core_running = true
 scraper_running = true
+
+# Watching the site from outside (monitoring.tf); empty values: no uptime check, no alerts
+site_domain = "example.org"
+alert_email = "owner@example.org"

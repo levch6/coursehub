@@ -56,3 +56,15 @@ variable "admin_source_ranges" {
     error_message = "Every entry must be a CIDR range such as 203.0.113.7/32."
   }
 }
+
+variable "site_domain" {
+  description = "The site's public domain, checked from outside by Cloud Monitoring; empty: no uptime check."
+  type        = string
+  default     = ""
+}
+
+variable "alert_email" {
+  description = "Where Cloud Monitoring writes when the site stops answering or its certificate nears expiry; empty: no alerts."
+  type        = string
+  default     = ""
+}
