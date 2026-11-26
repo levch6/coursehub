@@ -58,6 +58,10 @@
         mode: '0644'
       register: coursehub_core_geoip_download
 
+- name: Name the unpacked IP-to-country database
+  ansible.builtin.set_fact:
+    coursehub_core_geoip_file: "{{ coursehub_core_geoip_download.dest | regex_replace('\\.gz$', '') }}"
+
 - name: Unpack the IP-to-country database
   ansible.builtin.shell:
     cmd: gunzip -c "$file.gz" > "$file.tmp" && mv "$file.tmp" "$file"
@@ -86,19 +90,22 @@
   loop_control:
     label: '{{ item.path | basename }}'
 
+# Built on every run: the layer cache makes an unchanged checkout a no-op (the same image, nothing
+# recreated). Building only when this run's checkout changed missed code checked out by a run
+# that failed before this task.
 - name: Start the core stack (images are rebuilt when the code changed)
   community.docker.docker_compose_v2:
     project_src: '{{ coursehub_dir }}'
     files: [compose.prod.yaml]
-    build: "{{ 'always' if coursehub_code_checkout | default({}) is changed else 'policy' }}"
+    build: always
     remove_orphans: true
     wait: true
     wait_timeout: 900
   become: false
   register: coursehub_core_compose
-  # Two actions repeat on every run by design and change nothing: the Elasticsearch image is built
-  # on each up (a cache hit unless its Dockerfile changed) and the one-shot migrate container runs
-  # again (no pending migrations, no effect). A real change also recreates or starts a service.
+  # Two actions repeat on every run by design and change nothing: the images are built (cache hits
+  # unless the code changed) and the one-shot migrate container runs again (no pending migrations,
+  # no effect). A real change also recreates or starts a service.
   changed_when: >-
     coursehub_core_compose.actions
     | rejectattr('status', 'equalto', 'Building')
