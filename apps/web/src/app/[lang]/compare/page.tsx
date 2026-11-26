@@ -10,7 +10,7 @@ import {
 import { CourseCover } from '@/components/course-cover';
 import { CheckIcon, CompareIcon, ExternalIcon } from '@/components/icons';
 import { PlatformBadge } from '@/components/platform-badge';
-import { PriceDenomination } from '@/components/price-denomination';
+import { Price } from '@/components/price';
 import { courseTitle, localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
@@ -28,12 +28,14 @@ export default async function ComparePage({
 }: PageProps<'/[lang]/compare'>) {
   const t = messages[await getLocale()].comparePage;
   return (
-    <main className="mx-auto max-w-7xl px-4 pt-8 pb-4">
+    <main className="mx-auto max-w-7xl px-4 pt-10 pb-4 sm:px-6">
       <Suspense
         fallback={
           <>
-            <h1 className="text-[2rem] font-bold tracking-tight">{t.title}</h1>
-            <div className="mt-6 h-96 animate-pulse rounded-[4px] bg-border/30" />
+            <h1 className="text-[2rem] leading-tight font-semibold tracking-[-0.04em] sm:text-[2.75rem]">
+              {t.title}
+            </h1>
+            <div className="mt-8 h-96 animate-pulse rounded-2xl bg-surface-2" />
           </>
         }
       >
@@ -66,6 +68,9 @@ interface Row {
   better?: 'min' | 'max';
   /** What the highlighted value is called in this row. */
   best?: string;
+  /** The size drawn as an ASCII bar, against the largest in the row (or `scale`). */
+  measure?: (course: ComparedCourse) => number | null;
+  scale?: number;
 }
 
 function rowsFor(locale: Locale): Row[] {
@@ -86,6 +91,7 @@ function rowsFor(locale: Locale): Row[] {
       score: comparablePrice,
       better: 'min',
       best: t.cheapest,
+      measure: comparablePrice,
     },
     {
       label: t.rating,
@@ -93,6 +99,8 @@ function rowsFor(locale: Locale): Row[] {
       score: (x) => x.rating,
       better: 'max',
       best: t.highest,
+      measure: (x) => x.rating,
+      scale: 5,
     },
     {
       label: t.reviews,
@@ -100,11 +108,13 @@ function rowsFor(locale: Locale): Row[] {
       score: (x) => x.ratingsCount,
       better: 'max',
       best: t.most,
+      measure: (x) => x.ratingsCount,
     },
     // longer is neither better nor worse: the visitor decides
     {
       label: c.facts.duration,
       text: (x) => (x.durationHours !== null ? f.hours(x.durationHours) : null),
+      measure: (x) => x.durationHours,
     },
     {
       label: c.facts.certificate,
@@ -132,6 +142,20 @@ function rowsFor(locale: Locale): Row[] {
   ];
 }
 
+const BAR = 16;
+
+/** A row's sizes as ASCII bars (# filled, · empty), or nothing for a row without sizes. */
+function barsOf(row: Row, courses: ComparedCourse[]): (string | null)[] {
+  if (!row.measure) return courses.map(() => null);
+  const sizes = courses.map(row.measure);
+  const max = row.scale ?? Math.max(0, ...sizes.map((s) => s ?? 0));
+  return sizes.map((s) =>
+    s === null || max === 0
+      ? null
+      : '#'.repeat(Math.max(s > 0 ? 1 : 0, Math.round((s / max) * BAR))),
+  );
+}
+
 /** Indexes of the best values; nothing when all values are equal. */
 function bestOf(row: Row, courses: ComparedCourse[]): Set<number> {
   if (!row.score || courses.length < 2) return new Set();
@@ -144,7 +168,7 @@ function bestOf(row: Row, courses: ComparedCourse[]): Set<number> {
 
 function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="mt-6 rounded-[4px] border border-dashed border-border-strong bg-card px-6 py-12 text-center">
+    <div className="mt-8 rounded-2xl border border-dashed border-line-3 px-6 py-14 text-center">
       {children}
     </div>
   );
@@ -162,7 +186,9 @@ async function Comparison({
   const ids = parseIds(params);
   const onlyDiff = params.diff === '1';
   const heading = (
-    <h1 className="text-[2rem] font-bold tracking-tight">{t.title}</h1>
+    <h1 className="text-[2rem] leading-tight font-semibold tracking-[-0.04em] sm:text-[2.75rem]">
+      {t.title}
+    </h1>
   );
   const lead = t.emptyLead(COMPARE_LIMIT);
 
@@ -172,11 +198,14 @@ async function Comparison({
         {heading}
         <Empty>
           <OpenStoredComparison />
-          <CompareIcon size={28} className="mx-auto text-muted" />
-          <p className="mt-3 text-lg font-bold">{t.empty}</p>
+          <CompareIcon size={26} className="mx-auto text-dim" />
+          <p className="mt-3 text-lg font-semibold">{t.empty}</p>
           <p className="mx-auto mt-1 max-w-md text-muted">
             {lead.before}
-            <Link href={link('/courses')} className="text-accent underline">
+            <Link
+              href={link('/courses')}
+              className="text-foreground underline underline-offset-4"
+            >
               {lead.link}
             </Link>
             {lead.after}
@@ -193,13 +222,19 @@ async function Comparison({
       <>
         {heading}
         <Empty>
-          <p className="text-lg font-bold">{t.gone}</p>
+          <p className="text-lg font-semibold">{t.gone}</p>
           <p className="mt-1 text-muted">
-            <Link href={link('/compare')} className="text-accent underline">
+            <Link
+              href={link('/compare')}
+              className="text-foreground underline underline-offset-4"
+            >
               {t.openStored}
             </Link>
             {t.orPick}
-            <Link href={link('/courses')} className="text-accent underline">
+            <Link
+              href={link('/courses')}
+              className="text-foreground underline underline-offset-4"
+            >
               {t.catalog}
             </Link>
             .
@@ -224,7 +259,7 @@ async function Comparison({
         {heading}
         <nav
           aria-label={t.rows}
-          className="flex rounded-lg border border-border-strong bg-card p-0.5 text-sm"
+          className="flex rounded-lg border border-line-2 p-0.5 text-sm"
         >
           {[
             { href: base, label: t.allRows, current: !onlyDiff },
@@ -238,14 +273,15 @@ async function Comparison({
               key={item.label}
               href={item.href}
               aria-current={item.current ? 'true' : undefined}
-              className={`flex h-9 items-center rounded-md px-3 transition-colors ${item.current ? 'bg-accent font-bold text-accent-foreground' : 'text-muted hover:text-foreground'}`}
+              className={`flex h-8 items-center rounded-md px-3 transition-colors ${item.current ? 'bg-surface-3 font-medium text-foreground' : 'text-muted hover:text-foreground'}`}
             >
               {item.label}
             </Link>
           ))}
         </nav>
       </div>
-      <div className="note-frame mt-6 overflow-x-auto bg-card">
+      <p className="mt-3 max-w-prose text-muted">{t.lede}</p>
+      <div className="mt-8 overflow-x-auto rounded-2xl border border-line bg-surface">
         <SyncCompareIds ids={shownIds} />
         <table className="w-full min-w-[44rem] table-fixed border-collapse">
           <colgroup>
@@ -256,44 +292,44 @@ async function Comparison({
           </colgroup>
           <thead>
             <tr className="align-top">
-              <td className="sticky left-0 bg-card p-4" />
+              <td className="sticky left-0 bg-surface p-4" />
               {courses.map((course) => (
                 <th
                   key={course.id}
                   scope="col"
-                  className="p-4 text-left font-normal"
+                  className="border-l border-line p-4 text-left font-normal"
                 >
                   <CourseCover
                     src={course.imageUrl}
                     platform={course.platform}
                     sizes="280px"
-                    className="mb-3 rounded-md"
+                    className="mb-3"
                   />
-                  <div className="min-h-[6.5rem]">
+                  <div className="min-h-[5.5rem]">
                     <Link
                       href={link(`/courses/${course.id}`)}
-                      className="line-clamp-3 block text-[1.0625rem] leading-snug font-bold hover:underline"
+                      className="line-clamp-3 block leading-snug font-medium underline-offset-4 hover:underline"
                     >
                       {courseTitle(course, locale)}
                     </Link>
-                    <PlatformBadge
-                      platform={course.platform}
-                      className="mt-1"
-                    />
+                    <p className="mt-1 text-[0.8125rem]">
+                      <PlatformBadge platform={course.platform} />
+                    </p>
                   </div>
-                  <PriceDenomination
+                  <Price
                     course={course}
                     platform={course.platform}
                     locale={locale}
-                    size="compact"
-                    className="mt-3 min-h-[5.25rem]"
+                    size="card"
+                    align="start"
+                    className="mt-3 min-h-[3.5rem]"
                   />
-                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
                     <a
                       href={course.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-9 items-center gap-1.5 font-bold text-accent underline underline-offset-4"
+                      className="flex h-9 items-center gap-1.5 rounded-lg bg-foreground px-3 text-sm font-medium text-background transition-colors hover:bg-primary-hover"
                     >
                       {t.toCourse}
                       <ExternalIcon size={16} />
@@ -310,28 +346,40 @@ async function Comparison({
           <tbody>
             {rows.map((row) => {
               const best = bestOf(row, courses);
+              const bars = barsOf(row, courses);
               return (
                 <tr key={row.label}>
                   <th
                     scope="row"
-                    className="sticky left-0 border-t border-border bg-card p-4 text-left align-top font-normal text-muted"
+                    className="sticky left-0 border-t border-line bg-surface p-4 text-left align-top font-normal text-dim"
                   >
                     {row.label}
                   </th>
                   {courses.map((course, i) => (
                     <td
                       key={course.id}
-                      className={`border-t border-border p-4 align-top ${best.has(i) ? 'bg-accent-soft' : ''}`}
+                      className="border-t border-l border-line p-4 align-top tabular-nums"
                     >
-                      <span className={best.has(i) ? 'font-bold' : ''}>
+                      <span className={best.has(i) ? 'font-semibold' : ''}>
                         {row.text(course) ?? (
-                          <span className="text-muted">—</span>
+                          <span className="text-dim">—</span>
                         )}
                       </span>
                       {best.has(i) && (
-                        <span className="mt-1 flex items-center gap-1 text-sm font-bold text-accent">
-                          <CheckIcon size={16} />
+                        <span className="ml-2 inline-flex items-center gap-1 rounded bg-foreground px-1.5 align-[1px] font-mono text-[11px] text-background">
+                          <CheckIcon size={11} strokeWidth={3} />
                           {row.best}
+                        </span>
+                      )}
+                      {bars[i] !== null && (
+                        <span
+                          aria-hidden
+                          className="mt-1.5 block font-mono text-[11px] tracking-[0.02em]"
+                        >
+                          {bars[i]}
+                          <span className="text-line-3">
+                            {'·'.repeat(BAR - (bars[i]?.length ?? 0))}
+                          </span>
                         </span>
                       )}
                     </td>
@@ -343,9 +391,12 @@ async function Comparison({
         </table>
       </div>
       {onlyDiff && rows.length === 0 && (
-        <p className="mt-4 text-muted">
+        <p className="mt-4 text-dim">
           {t.noDifferences}{' '}
-          <Link href={base} className="text-accent underline">
+          <Link
+            href={base}
+            className="text-foreground underline underline-offset-4"
+          >
             {t.showAll}
           </Link>
         </p>

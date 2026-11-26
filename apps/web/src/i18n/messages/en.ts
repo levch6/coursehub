@@ -280,6 +280,7 @@ export const en: Messages = {
       `The price ranged from ${min} to ${max}; now ${now}${cheaper ? `, ${cheaper} cheaper than at first` : ''}.`,
   },
   comparePage: {
+    lede: 'The best value in each row is marked. Length is shown but never ranked: longer is not better.',
     title: 'Compare courses',
     price: 'Price',
     cheapest: 'cheapest',
