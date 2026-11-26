@@ -17,6 +17,10 @@ services:
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']
     restart: unless-stopped
+    # the server has 2 GB; a runaway response must not take the whole machine
+    mem_limit: 1g
+    # time to send the batch in hand before a restart cuts the run
+    stop_grace_period: 30s
     environment:
       NODE_ENV: production
       REDIS_URL: ${REDIS_URL:?set REDIS_URL in .env (see .env.scraper.example)}

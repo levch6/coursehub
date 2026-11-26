@@ -4,11 +4,19 @@ vault_postgres_password: change-me # openssl rand -hex 32
 vault_redis_password: change-me # openssl rand -hex 32
 vault_jwt_access_secret: change-me # openssl rand -base64 48
 vault_jwt_refresh_secret: change-me # openssl rand -base64 48
+# The site's domain (group_vars/all.yml explains why it lives here); empty: the server's IP
+coursehub_domain: example.org
+# Outgoing mail; without these the core writes SMTP_HOST=localhost and sends nothing
+coursehub_core_smtp_host: smtp.example.org
+coursehub_core_smtp_port: 465
+coursehub_core_mail_from: 'CourseHub <no-reply@example.org>'
 vault_smtp_user: ''
 vault_smtp_pass: ''
-# Optional outbound proxies of the scraper node, by platform code (an owner decision per source);
-# percent-encode special characters of the password
+# Outbound proxies of the scraper node, by platform code (an owner decision per source);
+# percent-encode special characters of the password. A platform listed in PROXIED_SOURCES
+# (apps/scraper/src/adapters/live-adapters.ts) is never read directly without its proxy.
 vault_scraper_proxies:
   prometheus: 'http://user:change-me@203.0.113.10:8080'
+  udemy: 'http://user:change-me@203.0.113.10:8080'
 # Cloud Translation API key, restricted to the core VM's IP and to translate.googleapis.com
 vault_google_translate_key: ''

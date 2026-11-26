@@ -51,6 +51,8 @@ sources-*.json
 
 # database dumps (compose.prod.yaml backup service)
 backups/
+# the IP-to-country database the core's Ansible role downloads into the checkout
+/geoip/
 
 # infrastructure as code: local state, provider cache, plans, and files with project ids,
 # addresses and secrets (only the *.example files are tracked)

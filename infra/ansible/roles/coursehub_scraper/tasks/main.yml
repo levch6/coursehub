@@ -8,6 +8,41 @@
   # the file holds the Redis password and proxy credentials: --diff must not print it
   diff: false
 
+# The rule for deploys of this node, checked rather than remembered: a recreated container
+# kills the scrape in progress (maxStalledCount: 0) and the core fails that run. The runs are
+# in the core's database; read only, so it runs in --check too.
+- name: Count the scrapes running now
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - -f
+      - compose.prod.yaml
+      - exec
+      - -T
+      - postgres
+      - sh
+      - -c
+      - psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tA -c "SELECT count(*) FROM scrape_runs WHERE status = 'running'"
+    chdir: '{{ coursehub_dir }}'
+  delegate_to: "{{ groups['core'][0] }}"
+  become: false
+  check_mode: false
+  register: coursehub_scraper_running
+  changed_when: false
+  failed_when: false
+  when: not (coursehub_scraper_allow_running | bool)
+
+- name: Wait with the deploy while a scrape is running
+  ansible.builtin.fail:
+    msg: >-
+      {{ 'A scrape is running' if coursehub_scraper_running.stdout | trim is match('^[0-9]+$')
+      else 'Could not ask the core whether a scrape is running' }}: deploying now would kill
+      it. Run again after it ends, or with -e coursehub_scraper_allow_running=true.
+  when:
+    - not (coursehub_scraper_allow_running | bool)
+    - coursehub_scraper_running.stdout | trim is not match('^0$')
+
 # Built on every run, as on the core: the layer cache makes an unchanged checkout a no-op.
 - name: Start the scraper node (the image is rebuilt when the code changed)
   community.docker.docker_compose_v2:
