@@ -1,12 +1,9 @@
 'use client';
 
 import type { PricePoint } from '@coursehub/contracts';
-import { useId, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale, useMessages } from '@/i18n/client';
 import { formatter } from '@/lib/format';
-
-const WIDTH = 600;
-const PAD = { top: 12, right: 12, bottom: 24, left: 64 };
 
 interface Step {
   time: number;
@@ -14,33 +11,32 @@ interface Step {
   point: PricePoint;
 }
 
+const readInk = () =>
+  getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() ||
+  '250 250 250';
+
 /**
- * Price history as a step line: a price holds until the platform changes it.
- * Drawn like an engraving: the line in the platform's ink, the area under it hatched
- * with fine lines instead of a flat fill. Single series, so no legend (the heading
- * names it); hover snaps a crosshair to the nearest change; the same data is
- * available as a table.
+ * Price history as an ASCII step chart: the price holds (─) until the platform changes it
+ * (│ with rounded corners), each change a dot, the area under the line in faint dots. The
+ * line draws itself in from the left; hover snaps to the nearest change and names it. The
+ * canvas carries a summary for screen readers, and the same data is a table below.
  */
 export function PriceChart({
   points,
   until,
-  height = 180,
   compact = false,
-  ink = 'var(--foreground)',
 }: {
   points: PricePoint[];
   /** The last price is known to hold until this moment (the last sync that saw the course). */
   until?: string;
-  height?: number;
   compact?: boolean;
-  /** The platform's ink. */
-  ink?: string;
 }) {
-  const [hover, setHover] = useState<number | null>(null);
   const f = formatter(useLocale());
   const t = useMessages().chart;
-  const titleId = useId();
-  const hatchId = `${useId()}-hatch`;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [tip, setTip] = useState<{ i: number; x: number; y: number } | null>(
+    null,
+  );
   const steps: Step[] = points
     .filter((p) => p.priceUah !== null)
     .map((p) => ({
@@ -48,64 +44,171 @@ export function PriceChart({
       price: p.priceUah!,
       point: p,
     }));
+  const key = steps.map((s) => `${s.time}:${s.price}`).join('|');
+
+  useEffect(() => {
+    const cv = canvas.current;
+    const g = cv?.getContext('2d');
+    if (!cv || !g || steps.length === 0) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mono =
+      getComputedStyle(document.body).getPropertyValue('--font-geist-mono') ||
+      'monospace';
+    const CELL = compact ? 11 : 12;
+    const rows = compact ? 6 : 12;
+    const t0 = steps[0].time;
+    const t1 = Math.max(
+      until ? Date.parse(until) : steps.at(-1)!.time,
+      steps.at(-1)!.time,
+      t0 + 86_400_000,
+    );
+    const prices = steps.map((s) => s.price);
+    const lo = Math.min(...prices),
+      hi = Math.max(...prices);
+    const pad = (hi - lo || hi || 1) * 0.14;
+    const vmin = Math.max(0, lo - pad),
+      vmax = hi + pad;
+    const levels = hi === lo ? [hi] : [hi, (hi + lo) / 2, lo];
+    const labels = levels.map((v) => f.uah(v));
+    let W = 0,
+      dpr = 1,
+      cw = 0,
+      ch = 0,
+      cols = 0,
+      axis = 0,
+      plot = 0;
+    let ink = readInk(),
+      reveal = still ? 1 : 0,
+      hover = -1,
+      frame = 0;
+
+    const size = () => {
+      dpr = Math.min(2, devicePixelRatio || 1);
+      W = cv.clientWidth;
+      g.font = `400 ${CELL}px ${mono}`;
+      cw = g.measureText('M').width || CELL * 0.6;
+      ch = Math.round(CELL * 1.45);
+      cols = Math.floor(W / cw);
+      axis = Math.max(...labels.map((l) => l.length)) + 2;
+      plot = Math.max(8, cols - axis - 1);
+      const H = (rows + 1.6) * ch;
+      cv.style.height = `${H}px`;
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+    };
+    const colOf = (time: number) =>
+      axis + Math.round(((time - t0) / (t1 - t0)) * (plot - 1));
+    const rowOf = (v: number) =>
+      Math.round((1 - (v - vmin) / (vmax - vmin || 1)) * (rows - 1));
+
+    const draw = () => {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, cv.height);
+      g.font = `400 ${CELL}px ${mono}`;
+      g.textBaseline = 'top';
+      const put = (x: number, y: number, s: string, a: number) => {
+        g.fillStyle = `rgb(${ink} / ${a})`;
+        g.fillText(s, x * cw, y * ch);
+      };
+      levels.forEach((v, i) => {
+        const y = rowOf(v);
+        put(axis - 2 - labels[i].length, y, labels[i], 0.55);
+        for (let x = axis; x < axis + plot; x += 2) put(x, y, '·', 0.2);
+      });
+      const end = axis + plot - 1;
+      const limit = axis + Math.floor(plot * reveal);
+      const pts = steps.map((s) => ({ x: colOf(s.time), y: rowOf(s.price) }));
+      pts.forEach((a, i) => {
+        const bx = i + 1 < pts.length ? pts[i + 1].x : end;
+        for (let x = a.x; x <= bx && x <= limit; x++) {
+          for (let y = a.y + 1; y < rows; y++)
+            if ((x + y) % 2 === 0) put(x, y, '.', 0.18);
+          put(x, a.y, '─', 0.95);
+        }
+        const b = pts[i + 1];
+        if (b && b.x <= limit && b.y !== a.y) {
+          const up = b.y < a.y;
+          for (let y = Math.min(a.y, b.y) + 1; y < Math.max(a.y, b.y); y++)
+            put(b.x, y, '│', 0.95);
+          put(b.x, a.y, up ? '╯' : '╮', 0.95);
+          put(b.x, b.y, up ? '╭' : '╰', 0.95);
+        }
+        if (a.x <= limit) put(a.x, a.y, '●', 1);
+      });
+      const from = f.shortDate(t0);
+      const to = f.shortDate(t1);
+      put(axis, rows + 0.45, from, 0.55);
+      if (to !== from) put(end - to.length + 1, rows + 0.45, to, 0.55);
+      if (hover >= 0) {
+        const p = pts[hover];
+        for (let y = 0; y < rows; y++) if (y !== p.y) put(p.x, y, '┆', 0.4);
+        put(p.x, p.y, '◉', 1);
+      }
+    };
+
+    size();
+    draw();
+    if (!still) {
+      const start = performance.now();
+      const step = (now: number) => {
+        reveal = Math.min(1, (now - start) / 900);
+        draw();
+        if (reveal < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    }
+    const onMove = (e: PointerEvent) => {
+      const r = cv.getBoundingClientRect();
+      const x = (e.clientX - r.left) / cw;
+      let best = 0;
+      steps.forEach((s, i) => {
+        if (Math.abs(colOf(s.time) - x) < Math.abs(colOf(steps[best].time) - x))
+          best = i;
+      });
+      hover = best;
+      draw();
+      setTip({
+        i: best,
+        x: colOf(steps[best].time) * cw,
+        y: rowOf(steps[best].price) * ch,
+      });
+    };
+    const onLeave = () => {
+      hover = -1;
+      draw();
+      setTip(null);
+    };
+    const onTheme = () => {
+      ink = readInk();
+      draw();
+    };
+    const scheme = matchMedia('(prefers-color-scheme: dark)');
+    cv.addEventListener('pointermove', onMove);
+    cv.addEventListener('pointerleave', onLeave);
+    addEventListener('themechange', onTheme);
+    scheme.addEventListener('change', onTheme);
+    const ro = new ResizeObserver(() => {
+      size();
+      draw();
+    });
+    ro.observe(cv);
+    return () => {
+      cancelAnimationFrame(frame);
+      cv.removeEventListener('pointermove', onMove);
+      cv.removeEventListener('pointerleave', onLeave);
+      removeEventListener('themechange', onTheme);
+      scheme.removeEventListener('change', onTheme);
+      ro.disconnect();
+    };
+    // redraw when the data changes, not on every render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, until, compact]);
 
   if (steps.length === 0) {
     return <p className="text-sm text-muted">{t.noData}</p>;
   }
 
-  // a compact chart sits in a narrow column: a smaller canvas keeps its labels readable
-  const width = compact ? 320 : WIDTH;
-  const pad = compact ? { top: 10, right: 60, bottom: 10, left: 60 } : PAD;
-  const start = steps[0].time;
-  const lastChange = steps.at(-1)!.time;
-  const end = Math.max(until ? Date.parse(until) : lastChange, lastChange);
-  // a lone point (or several at one moment) still needs a visible width
-  const span = Math.max(end - start, 60_000);
-  const axisDate = span < 2 * 86_400_000 ? f.shortDateTime : f.shortDate;
   const prices = steps.map((s) => s.price);
-  let low = Math.min(...prices);
-  let high = Math.max(...prices);
-  if (low === high) {
-    low = Math.max(0, low * 0.8);
-    high = high * 1.2 || 1;
-  } else {
-    // breathing room: the lowest price should not sit on the frame
-    const margin = (high - low) * 0.2;
-    low = Math.max(0, low - margin);
-    high += margin * 0.5;
-  }
-  const x = (time: number) =>
-    pad.left + ((time - start) / span) * (width - pad.left - pad.right);
-  const y = (price: number) =>
-    pad.top +
-    (1 - (price - low) / (high - low)) * (height - pad.top - pad.bottom);
-
-  // step-after: horizontal until the next change, then vertical
-  let line = `M ${x(steps[0].time)} ${y(steps[0].price)}`;
-  for (const step of steps.slice(1)) {
-    line += ` H ${x(step.time)} V ${y(step.price)}`;
-  }
-  line += ` H ${x(start + span)}`;
-  const baseline = height - pad.bottom;
-  const area = `${line} V ${baseline} H ${x(steps[0].time)} Z`;
-  const ticks = [high, (high + low) / 2, low];
-
-  const onMove = (event: PointerEvent<SVGSVGElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    const pointerX = ((event.clientX - box.left) / box.width) * width;
-    let nearest = 0;
-    steps.forEach((step, i) => {
-      if (
-        Math.abs(x(step.time) - pointerX) <
-        Math.abs(x(steps[nearest].time) - pointerX)
-      ) {
-        nearest = i;
-      }
-    });
-    setHover(nearest);
-  };
-
-  const active = hover !== null ? steps[hover] : null;
   const first = steps[0].price;
   const last = steps.at(-1)!.price;
   const summary = t.summary(
@@ -114,169 +217,57 @@ export function PriceChart({
     f.uah(last),
     last < first ? f.uah(first - last) : undefined,
   );
+  const active = tip && steps[tip.i];
 
   return (
     <figure className="relative">
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        className="h-auto w-full touch-none"
+      <canvas
+        ref={canvas}
         role="img"
-        aria-labelledby={titleId}
-        onPointerMove={onMove}
-        onPointerLeave={() => setHover(null)}
-      >
-        <title id={titleId}>{summary}</title>
-        <defs>
-          <pattern
-            id={hatchId}
-            width="5"
-            height="5"
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(45)"
-          >
-            <line x1="0" y1="0" x2="0" y2="5" stroke={ink} strokeWidth="0.8" />
-          </pattern>
-        </defs>
-        {!compact &&
-          ticks.map((tick) => (
-            <g key={tick}>
-              <line
-                x1={pad.left}
-                x2={width - pad.right}
-                y1={y(tick)}
-                y2={y(tick)}
-                stroke="var(--chart-grid)"
-                strokeWidth={1}
-                strokeDasharray="2 4"
-              />
-              <text
-                x={pad.left - 8}
-                y={y(tick)}
-                textAnchor="end"
-                dominantBaseline="middle"
-                className="fill-muted text-[12px] tabular-nums"
-              >
-                {f.uah(tick)}
-              </text>
-            </g>
-          ))}
-        <path d={area} fill={`url(#${hatchId})`} opacity={0.35} />
-        <path
-          d={line}
-          fill="none"
-          stroke={ink}
-          strokeWidth={2}
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-        {steps.map((step, i) => (
-          <circle
-            key={step.time}
-            cx={x(step.time)}
-            cy={y(step.price)}
-            r={i === hover ? 5 : 3.5}
-            fill="var(--card)"
-            stroke={ink}
-            strokeWidth={2}
-          />
-        ))}
-        {compact && (
-          <>
-            <text
-              x={pad.left - 8}
-              y={y(steps[0].price)}
-              textAnchor="end"
-              dominantBaseline="middle"
-              className="fill-muted text-[13px] tabular-nums"
-            >
-              {f.uah(steps[0].price)}
-            </text>
-            <text
-              x={width - pad.right + 8}
-              y={y(steps.at(-1)!.price)}
-              dominantBaseline="middle"
-              className="text-[13px] font-bold tabular-nums"
-              style={{ fill: ink }}
-            >
-              {f.uah(steps.at(-1)!.price)}
-            </text>
-          </>
-        )}
-        {active && (
-          <line
-            x1={x(active.time)}
-            x2={x(active.time)}
-            y1={pad.top}
-            y2={baseline}
-            stroke="var(--muted)"
-            strokeWidth={1}
-          />
-        )}
-        {!compact && (
-          <>
-            <text
-              x={pad.left}
-              y={height - 6}
-              className="fill-muted text-[12px]"
-            >
-              {axisDate(start)}
-            </text>
-            <text
-              x={width - pad.right}
-              y={height - 6}
-              textAnchor="end"
-              className="fill-muted text-[12px]"
-            >
-              {axisDate(start + span)}
-            </text>
-          </>
-        )}
-      </svg>
-      {active && (
+        aria-label={summary}
+        className="block w-full cursor-crosshair touch-none"
+        style={{ height: ((compact ? 6 : 12) + 1.6) * 17 }}
+      />
+      {active && tip && (
         <div
-          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg border border-border bg-card px-3 py-2 text-sm shadow-[0_8px_20px_-8px_rgb(0_0_0/0.3)]"
-          style={{ left: `${(x(active.time) / width) * 100}%` }}
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+12px)] rounded-lg bg-foreground px-2.5 py-2 text-[0.8125rem] leading-snug whitespace-nowrap text-background tabular-nums shadow-[0_12px_30px_-12px_var(--shadow-deep)]"
+          style={{ left: tip.x, top: tip.y }}
         >
-          <div className="text-muted">
-            {(span < 2 * 86_400_000 ? f.shortDateTime : f.date)(active.time)}
+          <div>{f.date(active.time)}</div>
+          <div className="font-semibold">
+            {f.uah(active.price)}
+            {active.point.currency &&
+              active.point.currency !== 'UAH' &&
+              active.point.priceOriginal !== null &&
+              ` · ${f.money(active.point.priceOriginal, active.point.currency)}`}
           </div>
-          <div className="font-bold tabular-nums">{f.uah(active.price)}</div>
-          {active.point.simulated && (
-            <div className="text-muted">{t.simulated}</div>
-          )}
-          {active.point.currency &&
-            active.point.currency !== 'UAH' &&
-            active.point.priceOriginal !== null && (
-              <div className="text-muted">
-                {f.money(active.point.priceOriginal, active.point.currency)}
-              </div>
-            )}
+          {active.point.simulated && <div>{t.simulated}</div>}
         </div>
       )}
       {!compact && (
-        <details className="mt-2 text-sm">
+        <details className="mt-3 text-sm">
           <summary className="cursor-pointer text-muted underline underline-offset-4 hover:text-foreground">
             {t.table}
           </summary>
-          <table className="mt-2 w-full text-left">
+          <table className="mt-2 w-full text-left tabular-nums">
             <thead>
-              <tr className="text-muted">
-                <th className="py-1 font-normal">{t.date}</th>
-                <th className="py-1 font-normal">{t.price}</th>
-                <th className="py-1 font-normal">{t.original}</th>
+              <tr className="text-dim">
+                <th className="py-1.5 font-normal">{t.date}</th>
+                <th className="py-1.5 font-normal">{t.price}</th>
+                <th className="py-1.5 font-normal">{t.original}</th>
               </tr>
             </thead>
             <tbody>
               {steps.map((step) => (
-                <tr key={step.time} className="border-t border-border">
-                  <td className="py-1">{f.date(step.time)}</td>
-                  <td className="py-1">
+                <tr key={step.time} className="border-t border-line">
+                  <td className="py-1.5">{f.date(step.time)}</td>
+                  <td className="py-1.5">
                     {f.uah(step.price)}
                     {step.point.simulated && (
-                      <span className="text-muted">{t.simulatedShort}</span>
+                      <span className="text-dim">{t.simulatedShort}</span>
                     )}
                   </td>
-                  <td className="py-1 text-muted">
+                  <td className="py-1.5 text-muted">
                     {step.point.priceOriginal !== null && step.point.currency
                       ? f.money(step.point.priceOriginal, step.point.currency)
                       : '—'}

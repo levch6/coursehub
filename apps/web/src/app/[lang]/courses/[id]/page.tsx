@@ -7,10 +7,10 @@ import { SimulatePriceDrop } from '@/components/admin/simulate-price-drop';
 import { CompareToggle } from '@/components/compare';
 import { CourseCover } from '@/components/course-cover';
 import { CourseResults } from '@/components/course-card';
-import { AlertIcon, ExternalIcon } from '@/components/icons';
+import { AlertIcon, ExternalIcon, GlobeIcon } from '@/components/icons';
 import { PlatformBadge } from '@/components/platform-badge';
 import { PriceChart } from '@/components/price-chart';
-import { PriceDenomination } from '@/components/price-denomination';
+import { Price } from '@/components/price';
 import { Rating } from '@/components/rating';
 import { WishlistButton } from '@/components/wishlist-button';
 import {
@@ -23,7 +23,7 @@ import { messages, type Messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
 import { getCourse, getPriceHistory } from '@/lib/api';
 import { courseJsonLd, jsonLdScript } from '@/lib/course-json-ld';
-import { formatter, platformInk } from '@/lib/format';
+import { formatter } from '@/lib/format';
 import { getViewer } from '@/lib/session';
 
 /** Descriptions longer than this fold behind «Читати далі». */
@@ -59,7 +59,7 @@ export default function CoursePage({
   params,
 }: PageProps<'/[lang]/courses/[id]'>) {
   return (
-    <main className="mx-auto max-w-7xl px-4 pt-6 pb-4">
+    <main className="mx-auto max-w-7xl px-4 pt-6 pb-4 sm:px-6">
       <Course params={params} />
     </main>
   );
@@ -77,11 +77,8 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
     : Promise.resolve([]);
   const course = await loadCourse(params, locale);
   if (!course) notFound();
-  const facts = [
-    course.level && t.levels[course.level],
-    course.durationHours !== null && f.hours(course.durationHours),
-    course.language && f.language(course.language),
-  ].filter(Boolean);
+  const pill =
+    'flex h-8 items-center gap-1.5 rounded-full border border-line px-3 text-[0.8125rem] text-muted';
 
   return (
     <>
@@ -89,7 +86,10 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(courseJsonLd(course)) }}
       />
-      <nav aria-label={t.course.breadcrumbs} className="text-sm text-muted">
+      <nav
+        aria-label={t.course.breadcrumbs}
+        className="text-[0.8125rem] text-dim"
+      >
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
             <Link
@@ -113,41 +113,58 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
 
       {/* phones read top to bottom: the title, then the price and the way to the course,
           then the details; wide screens keep the price panel beside the text */}
-      <div className="mt-5 grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_22rem] lg:grid-rows-[auto_1fr]">
+      <div className="mt-5 grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_23rem] lg:grid-rows-[auto_1fr]">
         <header className="min-w-0 lg:col-start-1">
-          <h1 className="text-[2rem] leading-tight font-bold tracking-tight sm:text-[2.5rem]">
+          <h1 className="text-[2rem] leading-[1.08] font-semibold tracking-[-0.04em] sm:text-[2.75rem]">
             {courseTitle(course, locale)}
           </h1>
           {locale === 'en' && course.titleEn && (
-            <p className="mt-1 text-muted">
+            <p className="mt-2 text-sm text-dim">
               {t.course.originalTitle}{' '}
               <span lang="uk" className="text-foreground">
                 {course.title}
               </span>
             </p>
           )}
-          <p className="mt-2 flex flex-wrap items-center gap-x-2 text-lg">
-            <PlatformBadge platform={course.platform} className="text-base" />
+          <p className="mt-3 flex flex-wrap items-center gap-x-2 text-muted">
+            <PlatformBadge
+              platform={course.platform}
+              className="text-foreground"
+            />
             {course.institution && (
               <Link
                 href={`${link('/courses')}?institution=${course.institution.slug}`}
-                className="underline decoration-border-strong hover:decoration-foreground"
+                className="underline decoration-line-3 underline-offset-4 hover:text-foreground hover:decoration-foreground"
               >
                 {course.institution.name}
               </Link>
             )}
           </p>
-          <p className="mt-3 text-muted">
-            <Rating
-              rating={course.rating}
-              count={course.ratingsCount}
-              locale={locale}
-            />
-            {facts.length > 0 && ` · ${facts.join(' · ')}`}
-          </p>
+          <ul className="mt-5 flex flex-wrap gap-2">
+            <li className={pill}>
+              <Rating
+                rating={course.rating}
+                count={course.ratingsCount}
+                locale={locale}
+              />
+            </li>
+            {course.level && <li className={pill}>{t.levels[course.level]}</li>}
+            {course.durationHours !== null && (
+              <li className={pill}>{f.hours(course.durationHours)}</li>
+            )}
+            {course.language && (
+              <li className={pill}>
+                <GlobeIcon size={14} />
+                {f.language(course.language)}
+              </li>
+            )}
+            {course.hasCertificate && (
+              <li className={pill}>{t.course.facts.certificate}</li>
+            )}
+          </ul>
           {course.stale && (
-            <p className="mt-5 flex gap-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3">
-              <AlertIcon size={20} className="mt-0.5 shrink-0 text-warning" />
+            <p className="mt-5 flex gap-3 rounded-xl border border-line-2 bg-surface px-4 py-3">
+              <AlertIcon size={20} className="mt-0.5 shrink-0" />
               <span>
                 {t.course.stale(
                   course.platform.name,
@@ -177,8 +194,8 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
                     lang={course.descriptionTranslation.lang}
                     t={t}
                   />
-                  <details className="mt-3 max-w-[70ch] text-sm">
-                    <summary className="cursor-pointer text-muted underline underline-offset-4 hover:text-foreground">
+                  <details className="mt-3 max-w-[68ch] text-sm">
+                    <summary className="cursor-pointer text-dim underline underline-offset-4 hover:text-foreground">
                       {t.course.machineTranslation}
                     </summary>
                     <p
@@ -205,15 +222,12 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
             <Section title={t.course.syllabus}>
               <ol
                 lang={course.language ?? undefined}
-                className="divide-y divide-border border-y border-border"
+                className="max-w-[68ch] divide-y divide-line border-y border-line"
               >
                 {course.syllabus.map((module, i) => (
                   <li key={module} className="flex gap-4 py-3">
-                    <span
-                      className="w-6 shrink-0 text-right font-bold tabular-nums"
-                      style={{ color: platformInk(course.platform.code) }}
-                    >
-                      {i + 1}
+                    <span className="w-6 shrink-0 pt-0.5 font-mono text-xs text-dim tabular-nums">
+                      {String(i + 1).padStart(2, '0')}
                     </span>
                     {module}
                   </li>
@@ -224,7 +238,26 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
 
           {course.instructors.length > 0 && (
             <Section title={t.course.instructors}>
-              <p>{course.instructors.join(', ')}</p>
+              <ul className="flex flex-wrap gap-2.5">
+                {course.instructors.map((name) => (
+                  <li
+                    key={name}
+                    className="flex items-center gap-2.5 rounded-xl border border-line py-1.5 pr-3.5 pl-1.5 text-[0.9375rem]"
+                  >
+                    <span
+                      aria-hidden
+                      className="grid size-7 place-items-center rounded-full bg-surface-3 font-mono text-[11px] text-muted"
+                    >
+                      {name
+                        .split(/\s+/)
+                        .map((w) => w[0])
+                        .slice(0, 2)
+                        .join('')}
+                    </span>
+                    {name}
+                  </li>
+                ))}
+              </ul>
             </Section>
           )}
 
@@ -235,7 +268,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
                   <li key={category.slug}>
                     <Link
                       href={`${link('/courses')}?category=${category.slug}`}
-                      className="flex h-9 items-center rounded-lg border border-border-strong bg-card px-3 text-sm transition-colors hover:border-foreground"
+                      className="flex h-8 items-center rounded-full border border-line-2 px-3 text-sm text-muted transition-colors hover:border-line-3 hover:text-foreground"
                     >
                       {categoryName(category, locale)}
                     </Link>
@@ -243,7 +276,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
                 ))}
               </ul>
               {course.sourceCategories.length > 0 && (
-                <p className="mt-2 text-sm text-muted">
+                <p className="mt-2.5 text-sm text-dim">
                   {t.course.onPlatform(course.platform.name)}
                   {course.sourceCategories.join(', ')}
                 </p>
@@ -254,18 +287,18 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
       </div>
 
       {course.alsoOn.length > 0 && (
-        <section className="mt-14">
-          <h2 className="text-2xl font-bold tracking-tight">
+        <section className="mt-24">
+          <h2 className="text-[1.75rem] font-semibold tracking-[-0.035em]">
             {t.course.alsoOn}
           </h2>
-          <p className="mt-1 mb-4 text-muted">{t.course.alsoOnLead}</p>
+          <p className="mt-1 mb-5 text-muted">{t.course.alsoOnLead}</p>
           <CourseResults courses={course.alsoOn} view="list" />
         </section>
       )}
 
       {course.similar.length > 0 && (
-        <section className="mt-14">
-          <h2 className="mb-4 text-2xl font-bold tracking-tight">
+        <section className="mt-24">
+          <h2 className="mb-5 text-[1.75rem] font-semibold tracking-[-0.035em]">
             {t.course.similar}
           </h2>
           <CourseResults courses={course.similar} view="list" />
@@ -277,8 +310,10 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-10">
-      <h2 className="mb-3 text-xl font-bold">{title}</h2>
+    <section className="mt-14">
+      <h2 className="mb-4 text-[1.375rem] font-semibold tracking-[-0.025em]">
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -296,18 +331,18 @@ function Description({
 }) {
   if (text.length <= LONG_DESCRIPTION) {
     return (
-      <p lang={lang} className="max-w-[70ch] text-[1.0625rem] leading-relaxed">
+      <p lang={lang} className="max-w-[68ch] text-[1.0625rem] leading-relaxed">
         {text}
       </p>
     );
   }
   return (
-    <div className="max-w-[70ch] [&:has(details[open])_p]:line-clamp-none">
+    <div className="max-w-[68ch] [&:has(details[open])_p]:line-clamp-none">
       <p lang={lang} className="line-clamp-6 text-[1.0625rem] leading-relaxed">
         {text}
       </p>
       <details className="group mt-2">
-        <summary className="cursor-pointer list-none font-bold text-accent underline underline-offset-4 [&::-webkit-details-marker]:hidden">
+        <summary className="cursor-pointer list-none font-medium underline underline-offset-4 [&::-webkit-details-marker]:hidden">
           <span className="group-open:hidden">{t.course.readMore}</span>
           <span className="hidden group-open:inline">{t.course.collapse}</span>
         </summary>
@@ -337,7 +372,7 @@ async function History({
   return (
     <Section title={t.history}>
       {points.length === 1 ? (
-        <p className="max-w-[70ch] rounded-lg border border-border bg-card px-4 py-3">
+        <p className="max-w-[68ch] rounded-xl border border-line bg-surface px-4 py-3.5 text-muted [&_b]:font-semibold [&_b]:text-foreground">
           {point.currency &&
           point.currency !== 'UAH' &&
           point.priceOriginal !== null ? (
@@ -357,13 +392,9 @@ async function History({
         </p>
       ) : (
         <>
-          <p className="mb-3 text-muted">{t.historyLead}</p>
-          <div className="note-frame bg-card p-4">
-            <PriceChart
-              points={points}
-              until={course.lastSeenAt}
-              ink={platformInk(course.platform.code)}
-            />
+          <p className="mb-4 text-muted">{t.historyLead}</p>
+          <div className="rounded-2xl border border-line bg-surface p-5">
+            <PriceChart points={points} until={course.lastSeenAt} />
           </div>
         </>
       )}
@@ -407,24 +438,25 @@ function Sidebar({
   ];
 
   return (
-    <div className="note-frame sticky top-6 overflow-hidden bg-card">
+    <div className="sticky top-[5.5rem] rounded-2xl border border-line-2 bg-surface p-2.5">
       <CourseCover
         src={course.imageUrl}
         platform={course.platform}
         sizes="(min-width: 1024px) 352px, 100vw"
         preload
       />
-      <div className="p-5">
-        <PriceDenomination
+      <div className="px-3 pt-5 pb-3">
+        <Price
           course={course}
           platform={course.platform}
           locale={locale}
           size="hero"
+          align="start"
         />
         {course.priceOriginal !== null &&
           course.currency &&
           course.currency !== 'UAH' && (
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-3 border-t border-line pt-3 font-mono text-xs leading-relaxed text-dim">
               {t.course.atRate(f.money(course.priceOriginal, course.currency))}
             </p>
           )}
@@ -432,7 +464,7 @@ function Sidebar({
           href={course.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-5 flex h-12 items-center justify-center gap-2 rounded-lg bg-accent px-4 font-bold text-accent-foreground transition-opacity hover:opacity-90"
+          className="mt-5 flex h-12 items-center justify-center gap-2 rounded-xl bg-foreground px-4 font-medium text-background transition-[background-color,transform] hover:bg-primary-hover active:scale-[0.98]"
         >
           {t.course.goTo(course.platform.name)}
           <ExternalIcon size={18} />
@@ -448,18 +480,18 @@ function Sidebar({
           />
           <CompareToggle courseId={course.id} variant="full" />
         </div>
-        <p className="mt-2 text-sm text-muted">{t.course.saveHint}</p>
-        <dl className="mt-5 divide-y divide-border border-t border-border">
+        <p className="mt-2.5 text-[0.8125rem] text-dim">{t.course.saveHint}</p>
+        <dl className="mt-5 divide-y divide-line border-t border-line text-sm">
           {facts
             .filter(([, value]) => value)
             .map(([label, value]) => (
               <div key={label} className="flex justify-between gap-4 py-2.5">
-                <dt className="text-muted">{label}</dt>
-                <dd className="text-right font-bold">{value}</dd>
+                <dt className="text-dim">{label}</dt>
+                <dd className="text-right font-medium">{value}</dd>
               </div>
             ))}
         </dl>
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-3 font-mono text-xs text-dim">
           {t.course.updated(f.date(course.lastSeenAt))}
         </p>
         {/* the admin's control example on live data */}
