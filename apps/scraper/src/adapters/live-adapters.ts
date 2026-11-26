@@ -35,7 +35,7 @@ export const LIVE_HTTP_OPTIONS: Record<
   edx: { crawlDelayOverrides: { 'www.edx.org': 1 } },
 };
 
-/** What a run does when its platform's outbound proxy does not answer. */
+/** What a run does when its platform's outbound proxy is not set or does not answer. */
 export type WhenProxyDown =
   /** The direct IP is refused: stop with "unavailable", the catalog stays. */
   | 'stop'

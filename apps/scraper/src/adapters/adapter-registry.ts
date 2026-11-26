@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import type { ScrapeJob } from '@coursehub/contracts';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { ScraperMode } from '../config/env.js';
 import { HttpClient } from '../engine/http-client.js';
@@ -27,12 +27,13 @@ export interface PreparedRun {
   http?: HttpClient;
   /** Set when `SCRAPER_RAW_DIR` is: every response of the live run, gzipped. */
   archive?: RawArchive;
-  /** The platform's proxy did not answer: what the run does instead. */
+  /** The platform's proxy is not set or did not answer: what the run does instead. */
   proxyDown?: WhenProxyDown;
 }
 
 @Injectable()
 export class AdapterRegistry {
+  private readonly logger = new Logger(AdapterRegistry.name);
   readonly mode: ScraperMode;
   private readonly rawDir?: string;
 
@@ -70,7 +71,14 @@ export class AdapterRegistry {
       let proxy = this.config.get<string>(proxyVariable(platform)) || undefined;
       let proxyDown: WhenProxyDown | undefined;
       const source = PROXIED_SOURCES[platform];
-      if (
+      if (source && !proxy) {
+        // a variable lost from the settings is no licence to read it directly:
+        // regional prices in another currency would reset every price history
+        this.logger.warn(
+          `${proxyVariable(platform)} is not set: ${platform} is read only through its proxy`,
+        );
+        proxyDown = source.whenDown;
+      } else if (
         proxy &&
         source &&
         !(await this.checkProxy(proxy, source.probe, USER_AGENT))

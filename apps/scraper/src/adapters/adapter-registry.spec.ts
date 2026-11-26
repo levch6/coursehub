@@ -72,6 +72,17 @@ describe('AdapterRegistry', () => {
     expect((await dead.prepare(job('prometheus'))).proxyDown).toBe('stop');
   });
 
+  it('treats a proxied source without its proxy as one whose proxy is down, never reading it directly', async () => {
+    const missing = registry('live');
+    missing.checkProxy = () => Promise.reject(new Error('not to be called'));
+    const udemy = await missing.prepare(job('udemy'));
+    expect(udemy.proxyDown).toBe('list-only');
+    expect(udemy.http?.viaProxy).toBe(false);
+    expect((await missing.prepare(job('prometheus'))).proxyDown).toBe('stop');
+    // a source without a proxy rule reads directly as before
+    expect((await missing.prepare(job('coursera'))).proxyDown).toBeUndefined();
+  });
+
   it('refuses a platform with neither a live adapter nor demo data', async () => {
     await expect(registry('live').prepare(job('nowhere'))).rejects.toThrow(
       'no adapter for platform',

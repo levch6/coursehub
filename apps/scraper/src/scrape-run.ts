@@ -130,7 +130,7 @@ export async function* runScrape(
       stopped: {
         kind: 'unavailable',
         message:
-          "the platform's outbound proxy does not answer and the platform refuses the direct IP",
+          "the platform's outbound proxy is not set or does not answer, and the platform refuses the direct IP",
       },
     });
     return;

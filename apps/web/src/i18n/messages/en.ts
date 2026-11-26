@@ -465,9 +465,9 @@ export const en: Messages = {
       heading: 'Scraper statistics',
       data: 'Data',
       proxyListOnly:
-        'the proxy did not answer: the list was checked directly, prices and details from the previous run',
+        'the proxy is not set or did not answer: the list was checked directly, prices and details from the previous run',
       proxyStop:
-        'the proxy did not answer, and the platform does not let us in directly',
+        'the proxy is not set or did not answer, and the platform does not let us in directly',
       live: 'live, from the platform',
       liveViaProxy: 'live, from the platform, through the proxy',
       demo: 'saved demo data',

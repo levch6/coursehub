@@ -128,7 +128,7 @@ export interface ScrapeRunStats {
   /** The run went through the platform's outbound proxy (an owner decision per source). */
   viaProxy?: boolean;
   /**
-   * The platform's proxy did not answer before the run: `stop` (the direct IP
+   * The platform's proxy was not set or did not answer before the run: `stop` (the direct IP
    * is refused) or `list-only` (only the listing was read directly; details and
    * prices stay from the last run through the proxy).
    */

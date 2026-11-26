@@ -46,7 +46,7 @@ export class ScrapeProcessor extends WorkerHost {
     );
     if (proxyDown) {
       this.logger.warn(
-        `run ${runId} [${platform}]: the platform's proxy does not answer (${proxyDown})`,
+        `run ${runId} [${platform}]: the platform's proxy is not set or does not answer (${proxyDown})`,
       );
     }
     let batches = 0;
