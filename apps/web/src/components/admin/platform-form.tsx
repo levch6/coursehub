@@ -3,7 +3,7 @@
 import type { AdminPlatform } from '@coursehub/contracts';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { adminPath } from '@/i18n/locales';
+import { useLocalePath, useMessages } from '@/i18n/client';
 import { api } from '@/lib/client-api';
 
 const input =
@@ -12,6 +12,9 @@ const input =
 /** Create a data source or edit one: URL, parsing type, cron schedule, cap, active. */
 export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
   const router = useRouter();
+  const link = useLocalePath();
+  const all = useMessages().admin;
+  const t = all.platform;
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -33,7 +36,7 @@ export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
       await (platform
         ? api('PATCH', `/admin/platforms/${platform.id}`, body)
         : api('POST', '/admin/platforms', body));
-      router.push(adminPath('/admin'));
+      router.push(link('/admin'));
       router.refresh();
     } catch (e) {
       setError((e as Error).message);
@@ -46,9 +49,7 @@ export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
     <form onSubmit={submit} className="space-y-4">
       {!platform && (
         <label className="block text-sm">
-          <span className="mb-1 block text-muted">
-            Код (латиницею, назавжди)
-          </span>
+          <span className="mb-1 block text-muted">{t.code}</span>
           <input
             name="code"
             required
@@ -59,7 +60,7 @@ export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
         </label>
       )}
       <label className="block text-sm">
-        <span className="mb-1 block text-muted">Назва</span>
+        <span className="mb-1 block text-muted">{t.name}</span>
         <input
           name="name"
           required
@@ -68,7 +69,7 @@ export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
         />
       </label>
       <label className="block text-sm">
-        <span className="mb-1 block text-muted">Адреса сайту</span>
+        <span className="mb-1 block text-muted">{t.baseUrl}</span>
         <input
           name="baseUrl"
           type="url"
@@ -78,32 +79,28 @@ export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
         />
       </label>
       <label className="block text-sm">
-        <span className="mb-1 block text-muted">Тип отримання даних</span>
+        <span className="mb-1 block text-muted">{t.parseType}</span>
         <select
           name="parseType"
           defaultValue={platform?.parseType ?? 'scraping'}
           className={input}
         >
-          <option value="api">API</option>
-          <option value="scraping">Скрапінг</option>
+          <option value="api">{all.parseTypes.api}</option>
+          <option value="scraping">{all.parseTypes.scraping}</option>
         </select>
       </label>
       <label className="block text-sm">
-        <span className="mb-1 block text-muted">
-          Розклад (cron, київський час; порожньо — лише вручну)
-        </span>
+        <span className="mb-1 block text-muted">{t.schedule}</span>
         <input
           name="cronExpr"
           defaultValue={platform?.cronExpr ?? ''}
           placeholder="0 3 * * *"
           className={`${input} font-mono`}
         />
-        <span className="mt-1 block text-sm text-muted">
-          «0 3 * * *» — щодня о 3:00; «30 2 * * 1-5» — у будні о 2:30
-        </span>
+        <span className="mt-1 block text-sm text-muted">{t.scheduleHint}</span>
       </label>
       <label className="block text-sm">
-        <span className="mb-1 block text-muted">Ліміт курсів за запуск</span>
+        <span className="mb-1 block text-muted">{t.maxCourses}</span>
         <input
           name="maxCourses"
           type="number"
@@ -121,7 +118,7 @@ export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
           defaultChecked={platform?.isActive ?? true}
           className="size-4 accent-accent"
         />
-        Активне (синхронізується за розкладом, показується в каталозі)
+        {t.active}
       </label>
       {error && (
         <p
@@ -136,7 +133,7 @@ export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
         disabled={pending}
         className="h-10 rounded-lg bg-accent px-5 font-bold text-accent-foreground hover:opacity-90 disabled:opacity-60"
       >
-        {platform ? 'Зберегти' : 'Додати джерело'}
+        {platform ? t.save : t.add}
       </button>
     </form>
   );

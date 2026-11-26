@@ -32,9 +32,6 @@ export function localePath(locale: Locale, path: string): string {
   return path === '/' ? prefix : `${prefix}${path}`;
 }
 
-/** The admin panel is Ukrainian only: `/admin/runs/5` → `/ua/admin/runs/5`. */
-export const adminPath = (path: string): string => localePath('uk', path);
-
 /** The language of an address prefix: `ua`, or `uk` of the internal routes, or `en`. */
 export function segmentLocale(segment: string | undefined): Locale | null {
   if (segment === LOCALE_SEGMENT.uk) return 'uk';

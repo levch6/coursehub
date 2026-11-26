@@ -5,10 +5,6 @@ import { chooseLocale, visitorCountry } from './i18n/negotiate';
 import { countryOf } from './lib/geoip';
 
 const API_URL = process.env.API_URL ?? 'http://localhost:4000';
-/** The path is the prefix or under it: "/admin", "/admin/runs/5". */
-const under = (pathname: string, prefix: string) =>
-  pathname === prefix || pathname.startsWith(`${prefix}/`);
-
 /**
  * The access token lives 15 minutes. When its cookie is gone but the refresh
  * token is still there, renew the pair before rendering: server components then
@@ -61,7 +57,7 @@ const OLD_LOCALE_COOKIE = 'lang';
  * Languages: every page is under its language's prefix, `/ua` (served from the
  * internal `/uk/...` routes) or `/en`. An address without one goes to the
  * visitor's language: the one picked with the switch, else by the country of
- * their IP address. The admin panel is Ukrainian only.
+ * their IP address. The admin panel has both languages too.
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -75,12 +71,8 @@ export async function proxy(request: NextRequest) {
   };
   const segment = pathname.split('/')[1];
   const rest = pathname.slice(segment.length + 1);
-  // the internal routes and the admin panel in English are Ukrainian addresses
+  // the internal Ukrainian routes are not addresses
   if (segment === 'uk') return redirectTo(localePath('uk', rest || '/'), 308);
-  if (segment === 'admin' || (segment === 'en' && under(rest, '/admin'))) {
-    const admin = segment === 'admin' ? pathname : rest;
-    return redirectTo(localePath('uk', admin), 308);
-  }
   const locale = segmentLocale(segment);
   if (!locale) {
     // differs per visitor, so a temporary redirect; the query string stays

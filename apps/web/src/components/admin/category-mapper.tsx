@@ -3,6 +3,8 @@
 import type { CategoryNode, UnmappedCategory } from '@coursehub/contracts';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useLocale, useMessages } from '@/i18n/client';
+import { categoryName } from '@/i18n/locales';
 import { api } from '@/lib/client-api';
 
 export function CategoryMapper({
@@ -13,6 +15,9 @@ export function CategoryMapper({
   categories: CategoryNode[];
 }) {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useMessages().admin.unmapped;
+  const name = (c: { name: string; nameEn: string }) => categoryName(c, locale);
   const [slug, setSlug] = useState('');
   const [status, setStatus] = useState<string | null>(null);
   return (
@@ -20,16 +25,16 @@ export function CategoryMapper({
       <select
         value={slug}
         onChange={(e) => setSlug(e.target.value)}
-        aria-label={`Категорія для «${item.name}»`}
+        aria-label={t.categoryFor(item.name)}
         className="h-9 rounded-lg border border-border bg-card px-2 text-sm"
       >
-        <option value="">Оберіть категорію…</option>
+        <option value="">{t.choose}</option>
         {categories.map((root) => (
-          <optgroup key={root.slug} label={root.name}>
-            <option value={root.slug}>{root.name}</option>
+          <optgroup key={root.slug} label={name(root)}>
+            <option value={root.slug}>{name(root)}</option>
             {root.children.map((child) => (
               <option key={child.slug} value={child.slug}>
-                {root.name} › {child.name}
+                {name(root)} › {name(child)}
               </option>
             ))}
           </optgroup>
@@ -52,7 +57,7 @@ export function CategoryMapper({
         }}
         className="h-9 rounded-lg bg-accent px-3 text-sm font-bold text-accent-foreground disabled:opacity-50"
       >
-        Зіставити
+        {t.map}
       </button>
       {status && (
         <span role="alert" className="text-sm text-danger">

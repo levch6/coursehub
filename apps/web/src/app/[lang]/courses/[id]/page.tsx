@@ -462,7 +462,7 @@ function Sidebar({
         <p className="mt-3 text-sm text-muted">
           {t.course.updated(f.date(course.lastSeenAt))}
         </p>
-        {/* the admin's control example stays in Ukrainian, like the admin panel */}
+        {/* the admin's control example on live data */}
         {viewer.user?.role === 'admin' && (course.priceUah ?? 0) > 0 && (
           <SimulatePriceDrop courseId={course.id} />
         )}

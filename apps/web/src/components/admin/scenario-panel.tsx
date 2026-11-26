@@ -3,37 +3,14 @@
 import type { FixtureScenario } from '@coursehub/contracts';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { adminPath } from '@/i18n/locales';
+import { useLocalePath, useMessages } from '@/i18n/client';
 import { api } from '@/lib/client-api';
 
-const SCENARIOS: Array<{
-  scenario: FixtureScenario;
-  label: string;
-  effect: string;
-}> = [
-  {
-    scenario: 'price-drop',
-    label: 'Зниження ціни',
-    effect:
-      'кожен третій курс з ціною дешевшає на 30 %: хто стежить за ним, отримує лист',
-  },
-  {
-    scenario: 'errors',
-    label: 'Збої сторінок',
-    effect:
-      '40 % курсів не завантажуються: спрацьовує stop-loss, каталог не змінюється',
-  },
-  {
-    scenario: 'empty',
-    label: 'Порожній список',
-    effect:
-      'джерело не повертає жодного курсу: запуск відхилено, каталог не змінюється',
-  },
-  {
-    scenario: 'shrink',
-    label: 'Різке скорочення',
-    effect: 'список у 20 разів менший: запуск відхилено як зламаний',
-  },
+const SCENARIOS: FixtureScenario[] = [
+  'price-drop',
+  'errors',
+  'empty',
+  'shrink',
 ];
 
 /**
@@ -42,6 +19,9 @@ const SCENARIOS: Array<{
  */
 export function ScenarioPanel({ code, live }: { code: string; live: boolean }) {
   const router = useRouter();
+  const link = useLocalePath();
+  const all = useMessages().admin;
+  const t = all.scenarios;
   const [state, setState] = useState<{
     pending?: FixtureScenario;
     error?: string;
@@ -55,7 +35,7 @@ export function ScenarioPanel({ code, live }: { code: string; live: boolean }) {
         `/admin/platforms/${code}/sync`,
         { scenario },
       );
-      router.push(adminPath(`/admin/runs/${runId}`));
+      router.push(link(`/admin/runs/${runId}`));
     } catch (e) {
       setState({ error: (e as Error).message });
     }
@@ -63,28 +43,22 @@ export function ScenarioPanel({ code, live }: { code: string; live: boolean }) {
 
   return (
     <section className="mt-6 max-w-xl note-frame bg-card p-6">
-      <h2 className="text-lg font-bold">Контрольні сценарії</h2>
-      <p className="mt-1 text-sm text-muted">
-        Запуск на демо-даних джерела, ніби платформа поводиться інакше. Він
-        змінює каталог як звичайний запуск, тож після показу запустіть джерело
-        без сценарію.
-      </p>
+      <h2 className="text-lg font-bold">{t.heading}</h2>
+      <p className="mt-1 text-sm text-muted">{t.intro}</p>
       {live ? (
-        <p className="mt-3 text-sm">
-          Це джерело читає живий сайт: сценарії доступні лише для джерел на
-          демо-даних. Зниження ціни на живих даних показує кнопка «Імітувати
-          зниження ціни» на сторінці платного курсу (її бачить лише адмін).
-        </p>
+        <p className="mt-3 text-sm">{t.liveNote}</p>
       ) : (
         <ul className="mt-4 space-y-3">
-          {SCENARIOS.map(({ scenario, label, effect }) => (
+          {SCENARIOS.map((scenario) => (
             <li
               key={scenario}
               className="flex items-start justify-between gap-4 text-sm"
             >
               <span>
-                <span className="font-bold">{label}</span>
-                <span className="block text-muted">{effect}</span>
+                <span className="font-bold">{t.items[scenario].label}</span>
+                <span className="block text-muted">
+                  {t.items[scenario].effect}
+                </span>
               </span>
               <button
                 type="button"
@@ -92,7 +66,7 @@ export function ScenarioPanel({ code, live }: { code: string; live: boolean }) {
                 onClick={() => run(scenario)}
                 className="shrink-0 h-9 rounded-lg border border-border-strong px-3 text-sm font-bold transition-colors hover:border-foreground disabled:opacity-50"
               >
-                {state.pending === scenario ? 'Запуск…' : 'Запустити'}
+                {state.pending === scenario ? all.starting : t.run}
               </button>
             </li>
           ))}

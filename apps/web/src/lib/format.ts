@@ -115,10 +115,3 @@ export function formatter(locale: Locale): Formatter {
  */
 export const platformInk = (code: string) =>
   `var(--platform-${code}, var(--muted))`;
-
-// The admin panel is Ukrainian only: its shorthands.
-const ukFormat = formatter('uk');
-export const formatUah = ukFormat.uah;
-export const formatCount = ukFormat.count;
-export const formatShortDateTime = ukFormat.shortDateTime;
-export const formatDateTime = ukFormat.dateTime;

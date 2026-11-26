@@ -29,6 +29,19 @@ const EXACT: Record<string, string> = {
   'Некоректний пошуковий запит': 'Invalid search query',
   'Запит з іншого сайту відхилено': 'A request from another site was refused',
   'Курс не знайдено': 'Course not found',
+  // the admin panel
+  'Ліміт курсів: ціле число від 1 до 100 000':
+    'Course limit: a whole number from 1 to 100,000',
+  'Вкажіть назву джерела (до 100 символів)':
+    'Enter the source name (up to 100 characters)',
+  'Вкажіть коректну адресу сайту': 'Enter a valid site address',
+  'Розклад занадто довгий': 'The schedule is too long',
+  'Код: 2–40 малих латинських літер, цифр або дефісів':
+    'Code: 2–40 lowercase Latin letters, digits or hyphens',
+  'Знижка: ціле число відсотків від 5 до 90':
+    'Discount: a whole percentage from 5 to 90',
+  'Джерело або категорію не знайдено': 'Source or category not found',
+  'У курсу немає ціни, яку можна знизити': 'The course has no price to lower',
 };
 
 const PATTERNS: Array<[RegExp, (...groups: string[]) => string]> = [
@@ -58,6 +71,30 @@ const PATTERNS: Array<[RegExp, (...groups: string[]) => string]> = [
   [/^Поле «(.+)» задовге$/, (f) => `The field “${f}” is too long`],
   [/^Недопустиме значення поля «(.+)»$/, (f) => `Invalid value of “${f}”`],
   [/^Некоректне значення поля «(.+)»$/, (f) => `Invalid value of “${f}”`],
+  // the admin panel
+  [/^Тип джерела: (.+)$/, (types) => `Source type: ${types}`],
+  [/^Сценарій: (.+)$/, (names) => `Scenario: ${names}`],
+  [
+    /^Невірний cron-вираз «(.+)» \(приклад: .+\)$/,
+    (cron) =>
+      `Invalid cron expression “${cron}” (example: “0 3 * * *”, daily at 3:00)`,
+  ],
+  [
+    /^Джерело з кодом «(.+)» уже є$/,
+    (code) => `A source with the code “${code}” already exists`,
+  ],
+  [/^Джерело (\d+) не знайдено$/, (id) => `Source ${id} not found`],
+  [/^Запуск (.+) не знайдено$/, (id) => `Run ${id} not found`],
+  [/^Платформу «(.+)» не знайдено$/, (code) => `Platform “${code}” not found`],
+  [/^Платформа (.+) вимкнена$/, (name) => `${name} is switched off`],
+  [
+    /^Синхронізація (.+) вже триває$/,
+    (name) => `A sync of ${name} is already running`,
+  ],
+  [
+    /^Не вдалося поставити в чергу: (.+)$/,
+    (detail) => `Could not queue the run: ${detail}`,
+  ],
 ];
 
 export function apiErrorInEnglish(message: string): string {

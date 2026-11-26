@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { formatUah } from './format';
+import { formatter } from './format';
+
+const formatUah = formatter('uk').uah;
 import { comparablePrice, priceView, uahInWords } from './price';
 
 describe('uahInWords', () => {

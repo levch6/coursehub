@@ -4,10 +4,14 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { PlatformForm } from '@/components/admin/platform-form';
 import { ScenarioPanel } from '@/components/admin/scenario-panel';
+import { messages } from '@/i18n/messages';
+import { getLocale } from '@/i18n/server';
 import { requireAdmin } from '@/lib/admin';
 import { getAsViewer } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'Джерело даних' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: messages[await getLocale()].admin.platform.title };
+}
 
 export default function PlatformPage({
   params,
@@ -31,11 +35,12 @@ async function Platform({ params }: { params: Promise<{ id: string }> }) {
           (p) => String(p.id) === id,
         );
   if (id !== 'new' && !platform) notFound();
+  const t = messages[await getLocale()].admin.platform;
   return (
     <>
       <div className="max-w-xl note-frame bg-card p-6">
         <h2 className="mb-4 text-2xl font-bold">
-          {platform ? `Джерело: ${platform.name}` : 'Нове джерело даних'}
+          {platform ? t.heading(platform.name) : t.newHeading}
         </h2>
         <PlatformForm platform={platform} />
       </div>

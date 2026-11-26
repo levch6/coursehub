@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { adminPath, localePath } from '@/i18n/locales';
+import { localePath } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
 import { getViewer } from '@/lib/session';
@@ -17,10 +17,12 @@ export async function UserMenu() {
   const t = messages[locale].account;
   return (
     <div className="flex items-center gap-1 text-sm sm:gap-2">
-      {/* the admin works from a desktop: on a phone the header keeps its width;
-          the admin panel is Ukrainian only */}
+      {/* the admin works from a desktop: on a phone the header keeps its width */}
       {user.role === 'admin' && (
-        <Link href={adminPath('/admin')} className={`hidden sm:flex ${link}`}>
+        <Link
+          href={localePath(locale, '/admin')}
+          className={`hidden sm:flex ${link}`}
+        >
           {t.admin}
         </Link>
       )}

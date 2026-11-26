@@ -4,14 +4,17 @@ import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
 import { RunNowButton } from '@/components/admin/run-now-button';
 import { RunStatus } from '@/components/admin/run-status';
-import { adminPath } from '@/i18n/locales';
+import { localePath } from '@/i18n/locales';
+import { messages } from '@/i18n/messages';
+import { runMessageInEnglish } from '@/i18n/run-messages';
+import { getLocale } from '@/i18n/server';
 import { requireAdmin } from '@/lib/admin';
-import { formatCount, formatShortDateTime } from '@/lib/format';
+import { formatter } from '@/lib/format';
 import { getAsViewer } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'Адмінка' };
-
-const when = (iso: string | null) => (iso ? formatShortDateTime(iso) : '—');
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: messages[await getLocale()].admin.title };
+}
 
 export default function AdminPage() {
   return (
@@ -51,26 +54,37 @@ async function Dashboard() {
   ]);
   if (!dashboard || !platforms) return null;
   const { scraper } = dashboard;
+  const locale = await getLocale();
+  const all = messages[locale].admin;
+  const t = all.dashboard;
+  const f = formatter(locale);
+  const when = (iso: string | null) => (iso ? f.shortDateTime(iso) : '—');
+  const link = (path: string) => localePath(locale, path);
+  const message = (text: string | null) =>
+    text && locale === 'en' ? runMessageInEnglish(text) : text;
 
   return (
     <div className="space-y-8">
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Tile
-          label="Курсів у каталозі"
-          value={formatCount(dashboard.courses.active)}
-          hint={`застарілих: ${dashboard.courses.stale}`}
+          label={t.coursesInCatalog}
+          value={f.count(dashboard.courses.active)}
+          hint={t.stale(f.count(dashboard.courses.stale))}
         />
         <Tile
-          label="Активні джерела"
-          value={`${dashboard.platforms.active} з ${dashboard.platforms.total}`}
+          label={t.activeSources}
+          value={t.ofTotal(
+            dashboard.platforms.active,
+            dashboard.platforms.total,
+          )}
         />
         <Tile
-          label="Помилок за 24 год"
+          label={t.errors24h}
           value={dashboard.errors24h}
-          hint="на рівні окремих курсів"
+          hint={t.errorsHint}
         />
         <Tile
-          label="Останній успішний синк"
+          label={t.lastSync}
           value={
             <span className="text-lg">
               {when(dashboard.lastSuccessfulSyncAt)}
@@ -78,7 +92,7 @@ async function Dashboard() {
           }
         />
         <Tile
-          label="Вузол скрапера"
+          label={t.scraperNode}
           value={
             <span
               className={`inline-flex items-center gap-2 text-lg ${scraper.online ? 'text-success' : 'text-danger'}`}
@@ -87,28 +101,28 @@ async function Dashboard() {
                 aria-hidden
                 className={`size-2.5 rounded-full ${scraper.online ? 'bg-current' : 'border-2 border-current'}`}
               />
-              {scraper.online ? 'Онлайн' : 'Офлайн'}
+              {scraper.online ? t.online : t.offline}
             </span>
           }
           hint={
             scraper.online
-              ? `режим ${scraper.mode}, сигнал ${when(scraper.lastSeenAt)}`
-              : 'немає сигналу понад хвилину'
+              ? t.onlineHint(scraper.mode ?? '—', when(scraper.lastSeenAt))
+              : t.offlineHint
           }
         />
       </section>
 
       <section>
-        <h2 className="mb-3 text-xl font-bold">Джерела даних</h2>
+        <h2 className="mb-3 text-xl font-bold">{t.sources}</h2>
         <div className="note-frame overflow-x-auto bg-card">
           <table className="w-full min-w-[820px] text-sm">
             <thead className="bg-background/60 text-left text-muted">
               <tr className="border-b border-border">
-                <th className="p-3 font-normal">Джерело</th>
-                <th className="p-3 font-normal">Тип</th>
-                <th className="p-3 font-normal">Розклад</th>
-                <th className="p-3 font-normal">Курсів</th>
-                <th className="p-3 font-normal">Останній запуск</th>
+                <th className="p-3 font-normal">{t.source}</th>
+                <th className="p-3 font-normal">{t.type}</th>
+                <th className="p-3 font-normal">{t.schedule}</th>
+                <th className="p-3 font-normal">{t.courses}</th>
+                <th className="p-3 font-normal">{t.lastRun}</th>
                 <th className="p-3 font-normal" />
               </tr>
             </thead>
@@ -121,51 +135,49 @@ async function Dashboard() {
                   <td className="p-3">
                     <div className="font-bold">{p.name}</div>
                     <div className="text-sm text-muted">
-                      {p.isActive ? p.baseUrl : 'вимкнене'}
+                      {p.isActive ? p.baseUrl : t.switchedOff}
                     </div>
                   </td>
-                  <td className="p-3">
-                    {p.parseType === 'api' ? 'API' : 'Скрапінг'}
-                  </td>
+                  <td className="p-3">{all.parseTypes[p.parseType]}</td>
                   <td className="p-3">
                     <code className="rounded bg-background px-1.5 py-0.5 text-sm">
-                      {p.cronExpr ?? 'вручну'}
+                      {p.cronExpr ?? t.manualOnly}
                     </code>
                     {p.nextRunAt && (
                       <div className="text-sm text-muted">
-                        далі {when(p.nextRunAt)}
+                        {t.next(when(p.nextRunAt))}
                       </div>
                     )}
                   </td>
                   <td className="p-3">
-                    {p.courses}
+                    {f.amount(p.courses)}
                     <div className="text-sm text-muted">
-                      ліміт {p.maxCourses}
+                      {t.limit(f.amount(p.maxCourses))}
                     </div>
                   </td>
                   <td className="p-3">
                     {p.lastRun ? (
                       <Link
-                        href={adminPath(`/admin/runs/${p.lastRun.id}`)}
+                        href={link(`/admin/runs/${p.lastRun.id}`)}
                         className="flex flex-col items-start gap-1 hover:underline"
                       >
-                        <RunStatus status={p.lastRun.status} />
+                        <RunStatus status={p.lastRun.status} locale={locale} />
                         <span className="text-sm text-muted">
                           {when(p.lastRun.createdAt)}
                         </span>
                       </Link>
                     ) : (
-                      <span className="text-muted">ще не було</span>
+                      <span className="text-muted">{t.neverRun}</span>
                     )}
                   </td>
                   <td className="p-3">
                     <div className="flex items-start gap-3">
                       <RunNowButton code={p.code} disabled={!p.isActive} />
                       <Link
-                        href={adminPath(`/admin/platforms/${p.id}`)}
+                        href={link(`/admin/platforms/${p.id}`)}
                         className="flex h-9 items-center text-sm font-bold text-accent underline underline-offset-4"
                       >
-                        Змінити
+                        {t.edit}
                       </Link>
                     </div>
                   </td>
@@ -177,19 +189,17 @@ async function Dashboard() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-xl font-bold">Останні запуски</h2>
+        <h2 className="mb-3 text-xl font-bold">{t.recentRuns}</h2>
         <div className="note-frame overflow-x-auto bg-card">
           <table className="w-full min-w-[820px] text-sm">
             <thead className="bg-background/60 text-left text-muted">
               <tr className="border-b border-border">
-                <th className="p-3 font-normal">Коли</th>
-                <th className="p-3 font-normal">Джерело</th>
-                <th className="p-3 font-normal">Запуск</th>
-                <th className="p-3 font-normal">Статус</th>
-                <th className="p-3 font-normal">
-                  Знайдено / нових / змінених / помилок
-                </th>
-                <th className="p-3 font-normal">Повідомлення</th>
+                <th className="p-3 font-normal">{t.when}</th>
+                <th className="p-3 font-normal">{t.source}</th>
+                <th className="p-3 font-normal">{t.run}</th>
+                <th className="p-3 font-normal">{t.status}</th>
+                <th className="p-3 font-normal">{t.counts}</th>
+                <th className="p-3 font-normal">{t.message}</th>
               </tr>
             </thead>
             <tbody>
@@ -200,7 +210,7 @@ async function Dashboard() {
                 >
                   <td className="p-3 whitespace-nowrap">
                     <Link
-                      href={adminPath(`/admin/runs/${run.id}`)}
+                      href={link(`/admin/runs/${run.id}`)}
                       className="hover:underline"
                     >
                       {when(run.createdAt)}
@@ -208,16 +218,18 @@ async function Dashboard() {
                   </td>
                   <td className="p-3">{run.platform.name}</td>
                   <td className="p-3 text-muted">
-                    {run.trigger === 'cron' ? 'розклад' : 'вручну'}
+                    {run.trigger === 'cron' ? t.byCron : t.byHand}
                   </td>
                   <td className="p-3">
-                    <RunStatus status={run.status} />
+                    <RunStatus status={run.status} locale={locale} />
                   </td>
                   <td className="p-3 tabular-nums">
                     {run.found} / {run.created} / {run.updated} /{' '}
                     {run.errorsCount}
                   </td>
-                  <td className="p-3 text-sm text-muted">{run.message}</td>
+                  <td className="p-3 text-sm text-muted">
+                    {message(run.message)}
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -4,11 +4,16 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { RunStats } from '@/components/admin/run-stats';
 import { RunStatus } from '@/components/admin/run-status';
+import { messages } from '@/i18n/messages';
+import { runMessageInEnglish } from '@/i18n/run-messages';
+import { getLocale } from '@/i18n/server';
 import { requireAdmin } from '@/lib/admin';
-import { formatDateTime } from '@/lib/format';
+import { formatter } from '@/lib/format';
 import { getAsViewer } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'Запуск синхронізації' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: messages[await getLocale()].admin.run.title };
+}
 
 export default function RunPage({
   params,
@@ -30,23 +35,28 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
     : null;
   if (!data) notFound();
   const { run, errors } = data;
+  const locale = await getLocale();
+  const t = messages[locale].admin.run;
+  const f = formatter(locale);
+  const message = (text: string) =>
+    locale === 'en' ? runMessageInEnglish(text) : text;
   const facts: Array<[string, string]> = [
-    ['Джерело', run.platform.name],
-    ['Запуск', run.trigger === 'cron' ? 'за розкладом' : 'вручну'],
-    ['Поставлено в чергу', formatDateTime(run.createdAt)],
-    ['Завершено', run.finishedAt ? formatDateTime(run.finishedAt) : '—'],
-    ['Знайдено', String(run.found)],
-    ['Нових / змінених', `${run.created} / ${run.updated}`],
-    ['Помилок', String(run.errorsCount)],
+    [t.source, run.platform.name],
+    [t.trigger, run.trigger === 'cron' ? t.byCron : t.byHand],
+    [t.queued, f.dateTime(run.createdAt)],
+    [t.finished, run.finishedAt ? f.dateTime(run.finishedAt) : '—'],
+    [t.found, f.amount(run.found)],
+    [t.createdUpdated, `${f.amount(run.created)} / ${f.amount(run.updated)}`],
+    [t.errors, f.amount(run.errorsCount)],
   ];
   return (
     <div className="space-y-6">
       <div className="note-frame bg-card p-6">
         <div className="flex items-center gap-3">
-          <h2 className="text-2xl font-bold">Запуск {run.platform.name}</h2>
-          <RunStatus status={run.status} />
+          <h2 className="text-2xl font-bold">{t.heading(run.platform.name)}</h2>
+          <RunStatus status={run.status} locale={locale} />
         </div>
-        {run.message && <p className="mt-2 text-sm">{run.message}</p>}
+        {run.message && <p className="mt-2 text-sm">{message(run.message)}</p>}
         <dl className="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
           {facts.map(([label, value]) => (
             <div key={label} className="flex justify-between gap-4">
@@ -56,18 +66,20 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
           ))}
         </dl>
       </div>
-      {run.stats && <RunStats stats={run.stats} />}
+      {run.stats && <RunStats stats={run.stats} locale={locale} />}
       <section>
-        <h2 className="mb-3 text-lg font-bold">Помилки ({errors.length})</h2>
+        <h2 className="mb-3 text-lg font-bold">
+          {t.errorsHeading(errors.length)}
+        </h2>
         {errors.length === 0 ? (
-          <p className="text-sm text-muted">Помилок немає.</p>
+          <p className="text-sm text-muted">{t.noErrors}</p>
         ) : (
           <div className="overflow-x-auto note-frame bg-card">
             <table className="w-full min-w-[640px] text-sm">
               <thead className="text-left text-muted">
                 <tr className="border-b border-border">
-                  <th className="p-3 font-normal">Курс</th>
-                  <th className="p-3 font-normal">Помилка</th>
+                  <th className="p-3 font-normal">{t.course}</th>
+                  <th className="p-3 font-normal">{t.error}</th>
                 </tr>
               </thead>
               <tbody>
@@ -79,7 +91,7 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
                     <td className="p-3 font-mono text-xs">
                       {e.externalId ?? e.url ?? '—'}
                     </td>
-                    <td className="p-3">{e.message}</td>
+                    <td className="p-3">{message(e.message)}</td>
                   </tr>
                 ))}
               </tbody>

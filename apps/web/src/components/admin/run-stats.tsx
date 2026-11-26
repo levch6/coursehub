@@ -1,77 +1,68 @@
 import type { ScrapeRunStats } from '@coursehub/contracts';
-
-const FIELD_LABELS: Record<string, string> = {
-  description: 'Опис',
-  syllabus: 'Програма',
-  language: 'Мова',
-  level: 'Рівень',
-  durationText: 'Тривалість',
-  rating: 'Рейтинг',
-  ratingsCount: 'Кількість оцінок',
-  instructors: 'Викладачі',
-  institution: 'Заклад',
-  imageUrl: 'Зображення',
-  categories: 'Категорії',
-  hasCertificate: 'Сертифікат',
-  isFree: 'Безкоштовність',
-  price: 'Ціна',
-  listPrice: 'Ціна до знижки',
-  startDate: 'Дата старту',
-};
-
-const number = new Intl.NumberFormat('uk-UA');
-const percent = new Intl.NumberFormat('uk-UA', {
-  style: 'percent',
-  maximumFractionDigits: 0,
-});
-
-function duration(ms: number): string {
-  const seconds = Math.round(ms / 1000);
-  if (seconds < 60) return `${seconds} с`;
-  const minutes = Math.floor(seconds / 60);
-  return `${minutes} хв ${seconds % 60} с`;
-}
-
-function size(bytes: number): string {
-  if (bytes < 1024 * 1024)
-    return `${number.format(Math.round(bytes / 1024))} КБ`;
-  return `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} МБ`;
-}
+import { INTL_LOCALE, type Locale } from '@/i18n/locales';
+import { messages } from '@/i18n/messages';
 
 /** What the scraper measured during a run: requests, pace per host, errors, field coverage. */
-export function RunStats({ stats }: { stats: ScrapeRunStats }) {
+export function RunStats({
+  stats,
+  locale,
+}: {
+  stats: ScrapeRunStats;
+  locale: Locale;
+}) {
+  const t = messages[locale].admin.stats;
+  const number = new Intl.NumberFormat(INTL_LOCALE[locale]);
+  const oneDecimal = new Intl.NumberFormat(INTL_LOCALE[locale], {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  const percent = new Intl.NumberFormat(INTL_LOCALE[locale], {
+    style: 'percent',
+    maximumFractionDigits: 0,
+  });
+  const duration = (ms: number) => {
+    const seconds = Math.round(ms / 1000);
+    if (seconds < 60) return t.seconds(String(seconds));
+    return t.minutes(String(Math.floor(seconds / 60)), String(seconds % 60));
+  };
+  const size = (bytes: number) =>
+    bytes < 1024 * 1024
+      ? t.kb(number.format(Math.round(bytes / 1024)))
+      : t.mb(oneDecimal.format(bytes / 1024 / 1024));
   const statuses = Object.entries(stats.statuses)
     .map(
       ([status, count]) =>
-        `${status === 'network' ? 'мережа' : status}: ${number.format(count)}`,
+        `${status === 'network' ? t.network : status}: ${number.format(count)}`,
     )
     .join(', ');
   const facts: Array<[string, string]> = [
     [
-      'Дані',
+      t.data,
       stats.mode === 'live'
         ? stats.proxyDown === 'list-only'
-          ? 'проксі не відповів: список перевірено напряму, ціни й деталі з попереднього запуску'
+          ? t.proxyListOnly
           : stats.proxyDown === 'stop'
-            ? 'проксі не відповів, а напряму платформа нас не пускає'
-            : `живі, з платформи${stats.viaProxy ? ', через проксі' : ''}`
-        : 'збережені демо-дані',
+            ? t.proxyStop
+            : stats.viaProxy
+              ? t.liveViaProxy
+              : t.live
+        : t.demo,
     ],
-    ['Тривалість', duration(stats.durationMs)],
+    [t.duration, duration(stats.durationMs)],
     [
-      'Запитів',
-      `${number.format(stats.requests)} (повторів: ${number.format(stats.retries)})`,
+      t.requests,
+      t.requestsValue(
+        number.format(stats.requests),
+        number.format(stats.retries),
+      ),
     ],
-    ['Відповіді', statuses || '—'],
-    ['Середній час відповіді', `${number.format(stats.avgLatencyMs)} мс`],
-    ['Обсяг', size(stats.bytes)],
+    [t.responses, statuses || '—'],
+    [t.latency, t.ms(number.format(stats.avgLatencyMs))],
+    [t.volume, size(stats.bytes)],
     ...(stats.reused
-      ? ([
-          [
-            'Без перечитування',
-            `${number.format(stats.reused)} (дані з попередніх запусків)`,
-          ],
-        ] as Array<[string, string]>)
+      ? ([[t.reused, t.reusedValue(number.format(stats.reused))]] as Array<
+          [string, string]
+        >)
       : []),
   ];
   const hosts = Object.entries(stats.hosts);
@@ -79,7 +70,7 @@ export function RunStats({ stats }: { stats: ScrapeRunStats }) {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-bold">Статистика скрапера</h2>
+      <h2 className="text-lg font-bold">{t.heading}</h2>
       <dl className="grid gap-x-8 gap-y-2 note-frame bg-card p-6 text-sm sm:grid-cols-2">
         {facts.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4">
@@ -92,12 +83,12 @@ export function RunStats({ stats }: { stats: ScrapeRunStats }) {
       {hosts.length > 0 && (
         <div className="overflow-x-auto note-frame bg-card">
           <table className="w-full text-sm">
-            <caption className="p-3 text-left font-bold">Сайти</caption>
+            <caption className="p-3 text-left font-bold">{t.hosts}</caption>
             <thead className="text-left text-muted">
               <tr className="border-y border-border">
-                <th className="p-3 font-normal">Хост</th>
-                <th className="p-3 text-right font-normal">Запитів</th>
-                <th className="p-3 text-right font-normal">Пауза наприкінці</th>
+                <th className="p-3 font-normal">{t.host}</th>
+                <th className="p-3 text-right font-normal">{t.hostRequests}</th>
+                <th className="p-3 text-right font-normal">{t.lastDelay}</th>
               </tr>
             </thead>
             <tbody>
@@ -108,7 +99,7 @@ export function RunStats({ stats }: { stats: ScrapeRunStats }) {
                     {number.format(h.requests)}
                   </td>
                   <td className="p-3 text-right">
-                    {(h.delayMs / 1000).toFixed(1).replace('.', ',')} с
+                    {t.seconds(oneDecimal.format(h.delayMs / 1000))}
                   </td>
                 </tr>
               ))}
@@ -119,7 +110,7 @@ export function RunStats({ stats }: { stats: ScrapeRunStats }) {
 
       {stats.topErrors.length > 0 && (
         <div className="note-frame bg-card p-6 text-sm">
-          <h3 className="mb-2 font-bold">Найчастіші помилки</h3>
+          <h3 className="mb-2 font-bold">{t.topErrors}</h3>
           <ul className="space-y-1">
             {stats.topErrors.map((e) => (
               <li key={e.message} className="flex justify-between gap-4">
@@ -135,15 +126,12 @@ export function RunStats({ stats }: { stats: ScrapeRunStats }) {
 
       {coverage.length > 0 && (
         <div className="note-frame bg-card p-6 text-sm">
-          <h3 className="mb-1 font-bold">Заповненість полів</h3>
-          <p className="mb-3 text-muted">
-            Частка отриманих курсів, у яких платформа віддала поле. Різке
-            падіння означає, що змінився формат даних.
-          </p>
+          <h3 className="mb-1 font-bold">{t.coverage}</h3>
+          <p className="mb-3 text-muted">{t.coverageHint}</p>
           <dl className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
             {coverage.map(([field, share]) => (
               <div key={field} className="flex justify-between gap-4">
-                <dt className="text-muted">{FIELD_LABELS[field] ?? field}</dt>
+                <dt className="text-muted">{t.fields[field] ?? field}</dt>
                 <dd>{percent.format(share)}</dd>
               </div>
             ))}

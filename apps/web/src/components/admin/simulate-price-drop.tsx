@@ -3,8 +3,9 @@
 import type { PriceDropSimulation } from '@coursehub/contracts';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useLocale, useMessages } from '@/i18n/client';
 import { api } from '@/lib/client-api';
-import { formatUah } from '@/lib/format';
+import { formatter } from '@/lib/format';
 
 const PERCENT = 20;
 
@@ -15,6 +16,9 @@ const PERCENT = 20;
  */
 export function SimulatePriceDrop({ courseId }: { courseId: number }) {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useMessages().admin.simulate;
+  const uah = formatter(locale).uah;
   const [state, setState] = useState<{
     pending: boolean;
     done?: PriceDropSimulation;
@@ -23,13 +27,8 @@ export function SimulatePriceDrop({ courseId }: { courseId: number }) {
 
   return (
     <section className="mt-5 border-t border-border pt-4 text-sm">
-      <h2 className="font-bold">Контрольний приклад</h2>
-      <p className="mt-1 text-muted">
-        Ціна знизиться на {PERCENT}% так, ніби це побачила синхронізація, і ті,
-        хто стежить за курсом, отримають лист. Щоб побачити лист самому, спершу
-        додайте курс в обране. Наступна синхронізація платформи поверне справжню
-        ціну.
-      </p>
+      <h2 className="font-bold">{t.heading}</h2>
+      <p className="mt-1 text-muted">{t.intro(PERCENT)}</p>
       <button
         type="button"
         disabled={state.pending}
@@ -49,14 +48,14 @@ export function SimulatePriceDrop({ courseId }: { courseId: number }) {
         }}
         className="mt-3 h-9 w-full rounded-lg border border-border-strong bg-card px-3 font-bold transition-colors hover:border-foreground disabled:opacity-50"
       >
-        {state.pending ? 'Знижуємо…' : `Імітувати зниження ціни на ${PERCENT}%`}
+        {state.pending ? t.pending : t.button(PERCENT)}
       </button>
       <p role="status" className="mt-2 text-muted">
         {state.done &&
-          `${formatUah(state.done.oldPriceUah)} → ${formatUah(state.done.newPriceUah)}. ` +
+          `${uah(state.done.oldPriceUah)} → ${uah(state.done.newPriceUah)}. ` +
             (state.done.watchers > 0
-              ? `Стежать зі сповіщеннями: ${state.done.watchers}; листи йдуть за їхнім розкладом.`
-              : 'Ніхто не стежить за цим курсом зі сповіщеннями, тож листа не буде.')}
+              ? t.watchers(state.done.watchers)
+              : t.noWatchers)}
       </p>
       {state.error && (
         <p role="alert" className="mt-2 text-danger">

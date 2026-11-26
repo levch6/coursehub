@@ -1,0 +1,86 @@
+/**
+ * Messages of sync runs and per-course errors are stored in Ukrainian, built
+ * from a few templates of the core (`sync/run-evaluation.ts`,
+ * `sync/ingest.service.ts`, `normalization/normalize-course.ts`); the English
+ * admin panel shows them through this table. The scraper's own details inside
+ * them are English already. Anything unknown stays as stored.
+ */
+const courses = (count: string) =>
+  `${count} ${count === '1' ? 'course' : 'courses'}`;
+const runs = (count: string) => `${count} ${count === '1' ? 'run' : 'runs'}`;
+
+/** The reasons the scraper stops a run (`STOP_REASONS` of the core). */
+const STOP_REASONS: Record<string, string> = {
+  'Джерело заблокувало скрапер': 'The source blocked the scraper',
+  'Джерело змінило формат даних': 'The source changed its data format',
+  'Запуск перевищив бюджет запитів': 'The run exceeded its request budget',
+  'robots.txt не дозволяє продовжити': 'robots.txt does not allow going on',
+  'Джерело недоступне': 'The source is unavailable',
+};
+
+const PATTERNS: Array<[RegExp, (...groups: string[]) => string]> = [
+  [
+    /^(.+?): ([\s\S]*)\. Каталог не змінено\.$/,
+    (reason, detail) =>
+      STOP_REASONS[reason]
+        ? `${STOP_REASONS[reason]}: ${detail}. The catalog was not changed.`
+        : `${reason}: ${detail}. The catalog was not changed.`,
+  ],
+  [
+    /^Джерело не повернуло жодного курсу, а в каталозі їх (\d+): ймовірно, змінилася структура сайту$/,
+    (count) =>
+      `The source returned no courses while the catalog has ${count}: the site's structure has probably changed`,
+  ],
+  [
+    /^Жоден курс не оброблено успішно \((\d+) з (\d+) з помилками\)$/,
+    (errors, found) =>
+      `No course was processed successfully (${errors} of ${found} with errors)`,
+  ],
+  [
+    /^Stop-loss: помилки у (\S+) курсів \((\d+) з (\d+)\), поріг (\S+)$/,
+    (share, errors, total, threshold) =>
+      `Stop-loss: errors in ${share} of courses (${errors} of ${total}), threshold ${threshold}`,
+  ],
+  [
+    /^Знайдено лише (\d+) курс\S*, а в каталозі (\d+): щонайменше вдесятеро менше, ймовірно, зламався список курсів$/,
+    (found, catalog) =>
+      `Only ${courses(found)} found while the catalog has ${catalog}: at least ten times fewer, the course list is probably broken`,
+  ],
+  [
+    /^Приховано як застарілі: (\d+) курс\S* \((\d+) запуск\S* поспіль не потрапляли в перші (\d+) курс\S* платформи, тобто в ліміт джерела, або зникли з неї\)$/,
+    (count, missed, cap) =>
+      `Hidden as stale: ${courses(count)} (for ${runs(missed)} in a row not among the platform's first ${cap}, the source's limit, or gone from it)`,
+  ],
+  [
+    /^Приховано як застарілі: (\d+) курс\S* \(не траплялися на платформі (\d+) запуск\S* поспіль\)$/,
+    (count, missed) =>
+      `Hidden as stale: ${courses(count)} (not seen on the platform for ${runs(missed)} in a row)`,
+  ],
+  [
+    /^Немає результату понад (\d+) год: вузол скрапера не відповів$/,
+    (hours) => `No result for over ${hours} h: the scraper node did not answer`,
+  ],
+  [/^Помилка скрапера: ([\s\S]*)$/, (detail) => `Scraper error: ${detail}`],
+  [
+    /^Не вдалося обробити пачку #(\d+): ([\s\S]*)$/,
+    (batch, detail) => `Could not process batch #${batch}: ${detail}`,
+  ],
+  [
+    /^Нормалізація: ([\s\S]*)$/,
+    (detail) => `Normalization: ${runMessageInEnglish(detail)}`,
+  ],
+  [
+    /^курс без externalId, url або назви$/,
+    () => 'a course without an externalId, URL or title',
+  ],
+  [/^невідомий код валюти (.+)$/, (code) => `unknown currency code ${code}`],
+  [/^немає курсу НБУ для (.+)$/, (code) => `no NBU rate for ${code}`],
+];
+
+export function runMessageInEnglish(message: string): string {
+  for (const [pattern, english] of PATTERNS) {
+    const match = pattern.exec(message);
+    if (match) return english(...match.slice(1));
+  }
+  return message;
+}
