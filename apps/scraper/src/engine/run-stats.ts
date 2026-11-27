@@ -15,6 +15,7 @@ export class RunStats {
   private readonly statuses: Record<string, number> = {};
   private readonly hosts = new Map<string, number>();
   private readonly errors = new Map<string, number>();
+  private listingGaps = 0;
 
   constructor(private readonly startedAt: number) {}
 
@@ -38,6 +39,12 @@ export class RunStats {
   recordError(error: unknown): void {
     const key = groupKey(error);
     this.errors.set(key, (this.errors.get(key) ?? 0) + 1);
+  }
+
+  /** A page of the course list that failed: the listing of this run is incomplete. */
+  recordListingGap(error: unknown): void {
+    this.listingGaps++;
+    this.recordError(error);
   }
 
   snapshot(
@@ -65,6 +72,7 @@ export class RunStats {
         .slice(0, TOP_ERRORS)
         .map(([message, count]) => ({ message, count })),
       coverage,
+      ...(this.listingGaps > 0 && { listingGaps: this.listingGaps }),
     };
   }
 }

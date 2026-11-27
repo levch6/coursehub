@@ -101,6 +101,22 @@ export function missedTickProblems(
   });
 }
 
+/** Scheduled runs in a row with an incomplete list before the owner hears of it. */
+export const INCOMPLETE_LISTING_RUNS = 3;
+
+/**
+ * A list read only in part marks no course missing (one bad night must not
+ * hide courses), so a page that fails every night would keep gone courses in
+ * the catalog for good: said once a day while it lasts.
+ */
+export function incompleteListingProblems(platforms: string[]): OpsProblem[] {
+  return platforms.map((platform) => ({
+    key: `incomplete:${platform}`,
+    quietSeconds: DAY,
+    text: `Список курсів ${platform} неповний ${INCOMPLETE_LISTING_RUNS} нічні запуски поспіль (частина сторінок списку з помилками): курси, що зникли з платформи, не ховаються, доки список не прочитається повністю`,
+  }));
+}
+
 export function diskProblem(
   server: 'ядра' | 'скрапера',
   usedPercent: number | null,

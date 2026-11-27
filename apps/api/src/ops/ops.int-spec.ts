@@ -147,6 +147,39 @@ describe('ops alerts (PostgreSQL + Redis)', () => {
     expect(sent.at(-1)!.text).toContain('Вузол скрапера не подає ознак життя');
   });
 
+  it('writes when the list of a platform was incomplete three scheduled runs in a row', async () => {
+    const partial = async (at: string) => {
+      const saved = await run('ok', 'cron', new Date(at));
+      await ds.query(
+        `UPDATE scrape_runs SET stats = '{"listingGaps": 1}' WHERE id = $1`,
+        [saved.id],
+      );
+    };
+    await partial('2026-11-25T00:00:00Z');
+    await partial('2026-11-26T00:00:00Z');
+    await run('ok', 'cron', new Date('2026-11-27T00:00:00Z'));
+    // two partial nights and a whole one: nothing to say
+    expect(await service().check(now)).toBe(0);
+
+    await resetDatabase(ds);
+    platformId = (
+      await ds.getRepository(Platform).save({
+        code: 'demo',
+        name: 'Demo',
+        baseUrl: 'https://example.org',
+        parseType: 'api',
+        cronExpr: '0 2 * * *',
+      })
+    ).id;
+    await partial('2026-11-25T00:00:00Z');
+    await partial('2026-11-26T00:00:00Z');
+    await partial('2026-11-27T00:00:00Z');
+    expect(await service().check(now)).toBe(1);
+    expect(sent[0].text).toContain(
+      'Список курсів demo неповний 3 нічні запуски поспіль',
+    );
+  });
+
   it('only logs without an address, and stays quiet about it afterwards', async () => {
     await run('failed', 'cron', new Date('2026-11-27T00:00:00Z'));
     expect(await service({}).check(now)).toBe(1);

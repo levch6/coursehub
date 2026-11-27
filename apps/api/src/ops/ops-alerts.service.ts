@@ -16,6 +16,8 @@ import {
   backupProblem,
   badRunProblems,
   diskProblem,
+  INCOMPLETE_LISTING_RUNS,
+  incompleteListingProblems,
   missedTickProblems,
   scraperSilenceProblem,
   type FinishedRun,
@@ -66,6 +68,7 @@ export class OpsAlertsService {
       await Promise.all([
         this.badRuns(now),
         this.missedTicks(now),
+        this.incompleteListings(),
         this.scraperNode(now),
         this.measureDisk().then((used) => diskProblem('ядра', used)),
         this.newestBackup().then((newest) => backupProblem(newest, now)),
@@ -129,6 +132,23 @@ export class OpsAlertsService {
        GROUP BY p.id`,
     );
     return missedTickProblems(platforms, now);
+  }
+
+  /** Platforms whose last scheduled runs all read their list only in part. */
+  private async incompleteListings(): Promise<OpsProblem[]> {
+    const rows: { code: string }[] = await this.dataSource.query(
+      `SELECT code FROM (
+         SELECT p.code, r.status, coalesce((r.stats->>'listingGaps')::int, 0) AS gaps,
+                row_number() OVER (PARTITION BY p.id ORDER BY r.created_at DESC) AS n
+         FROM scrape_runs r JOIN platforms p ON p.id = r.platform_id
+         WHERE r.trigger = 'cron' AND r.finished_at IS NOT NULL
+       ) recent
+       WHERE n <= $1
+       GROUP BY code
+       HAVING count(*) = $1 AND bool_and(status = 'ok' AND gaps > 0)`,
+      [INCOMPLETE_LISTING_RUNS],
+    );
+    return incompleteListingProblems(rows.map((row) => row.code));
   }
 
   /** The node's heartbeat lives a minute in Redis; its disk comes with it. */

@@ -100,13 +100,12 @@ describe('DiiaAdapter', () => {
         ? new Response('missing', { status: 404 })
         : new Response(body, { status: 200 });
     }) as typeof globalThis.fetch;
-    return new DiiaAdapter({
-      http: new HttpClient({
-        fetch,
-        clock: new FakeClock(),
-        random: () => 0.5,
-      }),
+    const http = new HttpClient({
+      fetch,
+      clock: new FakeClock(),
+      random: () => 0.5,
     });
+    return Object.assign(new DiiaAdapter({ http }), { http });
   };
 
   it('walks the catalog pages, skipping a missing one, and fetches a series page', async () => {
@@ -123,6 +122,8 @@ describe('DiiaAdapter', () => {
     const diia = adapter(pages);
     const refs = await diia.discover();
     expect(refs.map((r) => r.externalId)).toEqual(['496', '463', '462']);
+    // the missing page is a gap in the list
+    expect(diia.http.stats.snapshot(0, () => 0).listingGaps).toBe(1);
     expect((await diia.fetchDetails(refs[0])).categories).toEqual([
       'Громадянське суспільство',
     ]);

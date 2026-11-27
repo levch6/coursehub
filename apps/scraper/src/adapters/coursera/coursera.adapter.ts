@@ -63,9 +63,10 @@ export class CourseraAdapter implements SourceAdapter {
         watch.ok();
         topics.push(topic);
       } catch (error) {
-        // one odd or missing topic page is not a reason to drop the run
+        // one odd or missing topic page is not a reason to drop the run, but
+        // its courses were not seen: the core marks none missing after it
         if (error instanceof RunStopError) throw error;
-        http.stats.recordError(error);
+        http.stats.recordListingGap(error);
       }
     }
 

@@ -56,8 +56,9 @@ export class UdemyAdapter implements SourceAdapter {
             if (!found.has(item.id)) found.set(item.id, item);
         } catch (error) {
           if (error instanceof RunStopError) throw error;
-          // one failed category page: the category stops here, the others go on
-          http.stats.recordError(error);
+          // one failed category page: the category stops here, the others go on;
+          // the listing is incomplete, so the core marks no course missing
+          http.stats.recordListingGap(error);
           totalPages.set(category.id, 0);
         }
       }

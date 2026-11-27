@@ -227,7 +227,7 @@ async function Dashboard() {
                     {run.found} / {run.created} / {run.updated} /{' '}
                     {run.errorsCount}
                   </td>
-                  <td className="p-3 text-sm text-muted">
+                  <td className="p-3 text-sm whitespace-pre-line text-muted">
                     {message(run.message)}
                   </td>
                 </tr>

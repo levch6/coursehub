@@ -131,6 +131,12 @@ export interface ScrapeRunStats {
   coverage: Record<string, number>;
   /** Listed courses whose details were kept from an earlier run instead of re-read. */
   reused?: number;
+  /**
+   * Pages of the course list that failed (a topic, category or catalog page):
+   * the run cannot tell a course gone from the platform from one on a page it
+   * did not read, so the core marks no course missing after it.
+   */
+  listingGaps?: number;
   /** The run went through the platform's outbound proxy (an owner decision per source). */
   viaProxy?: boolean;
   /**

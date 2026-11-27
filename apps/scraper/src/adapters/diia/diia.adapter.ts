@@ -43,7 +43,8 @@ export class DiiaAdapter implements SourceAdapter {
       } catch (error) {
         // the first page tells how many there are: without it the run cannot go on
         if (error instanceof RunStopError || page === 1) throw error;
-        http.stats.recordError(error);
+        // a later page failed: its courses were not seen, none is marked missing
+        http.stats.recordListingGap(error);
       }
     }
     return [...found.values()].slice(0, limit).map((item) => ({

@@ -58,7 +58,11 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
           </h2>
           <RunStatus status={run.status} locale={locale} />
         </div>
-        {run.message && <p className="mt-2 text-sm">{message(run.message)}</p>}
+        {run.message && (
+          <p className="mt-2 text-sm whitespace-pre-line">
+            {message(run.message)}
+          </p>
+        )}
         <dl className="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
           {facts.map(([label, value]) => (
             <div key={label} className="flex justify-between gap-4">

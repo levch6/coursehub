@@ -151,7 +151,12 @@ describe('CourseraAdapter', () => {
       clock: new FakeClock(),
       random: () => 0.5,
     });
-    return { adapter: new CourseraAdapter({ http }), requested, languages };
+    return {
+      adapter: new CourseraAdapter({ http }),
+      requested,
+      languages,
+      http,
+    };
   };
   const pages = {
     '/robots.txt': 'User-agent: *\nDisallow: /api/\nDisallow: /search\n',
@@ -182,13 +187,18 @@ describe('CourseraAdapter', () => {
     expect([...languages].filter((l) => l !== 'uk,en;q=0.8')).toEqual(['en']);
   });
 
-  it('skips a missing topic page instead of failing the run', async () => {
-    const { adapter } = site({
+  it('skips a missing topic page instead of failing the run, noting a gap in the list', async () => {
+    const { adapter, http } = site({
       ...pages,
       '/browse/computer-science/software-development':
         undefined as unknown as string,
     });
     expect(await adapter.discover()).toHaveLength(5);
+    expect(http.stats.snapshot(0, () => 0).listingGaps).toBe(1);
+    // a complete list has no gaps
+    const whole = site(pages);
+    await whole.adapter.discover();
+    expect(whole.http.stats.snapshot(0, () => 0).listingGaps).toBeUndefined();
   });
 
   it('fetches a course page, and stops the run when pages keep lacking the course data', async () => {

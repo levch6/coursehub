@@ -407,6 +407,54 @@ describe('sync pipeline (PostgreSQL)', () => {
     expect(after.get('c4')!.missedRuns).toBe(1);
   });
 
+  it('keeps a known course whose page failed to read, instead of counting it as gone', async () => {
+    await sync(courses(5));
+    // c5 is listed again, but its page did not parse this time
+    const run = await sync(courses(4), {
+      errors: [
+        {
+          externalId: 'c5',
+          url: 'https://example.org/c5',
+          message: 'no schema.org Course on https://example.org/c5',
+        },
+      ],
+    });
+    expect(run.status).toBe('ok');
+    expect(run.message).toBe(
+      'Не вдалося прочитати 1 курс з каталогу: лишаються з даними попереднього запуску й не вважаються зниклими',
+    );
+    const c5 = (await catalog()).find((c) => c.externalId === 'c5')!;
+    expect(c5).toMatchObject({
+      title: 'Course 5',
+      missedRuns: 0,
+      isStale: false,
+    });
+  });
+
+  it('marks no course missing after a list read only in part, and says so', async () => {
+    await sync(courses(5));
+    const runId = await newRun();
+    // two listing pages failed: c4 and c5 were on them
+    const [batch] = batches(runId, courses(3), [], 10);
+    await ingest.handleBatch({
+      ...batch,
+      stats: { ...stats, listingGaps: 2 },
+    });
+    const run = await ds
+      .getRepository(ScrapeRun)
+      .findOneByOrFail({ id: runId });
+    expect(run.status).toBe('ok');
+    expect(run.message).toBe(
+      'Список курсів прочитано не повністю (2 сторінки списку з помилками): зниклі курси цього разу не позначались',
+    );
+    expect((await catalog()).every((c) => c.missedRuns === 0)).toBe(true);
+
+    // a complete list counts them missing again
+    await sync(courses(3));
+    const after = new Map((await catalog()).map((c) => [c.externalId, c]));
+    expect(after.get('c4')!.missedRuns).toBe(1);
+  });
+
   it('a run that only saw known courses is still a successful run', async () => {
     await sync(courses(2));
     const runId = await newRun();

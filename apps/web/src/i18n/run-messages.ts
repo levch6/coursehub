@@ -73,12 +73,27 @@ const PATTERNS: Array<[RegExp, (...groups: string[]) => string]> = [
     /^курс без externalId, url або назви$/,
     () => 'a course without an externalId, URL or title',
   ],
+  [
+    /^Не вдалося прочитати (\d+) курс\S* з каталогу: лишаються з даними попереднього запуску й не вважаються зниклими$/,
+    (count) =>
+      `Could not read ${courses(count)} of the catalog: they keep the data of the previous run and are not counted as gone`,
+  ],
+  [
+    /^Список курсів прочитано не повністю \((\d+) сторін\S* списку з помилками\): зниклі курси цього разу не позначались$/,
+    (count) =>
+      `The course list was read only in part (${count} ${count === '1' ? 'listing page' : 'listing pages'} failed): no course was marked gone this time`,
+  ],
   [/^невідомий код валюти (.+)$/, (code) => `unknown currency code ${code}`],
   [/^адреса курсу не http\(s\)$/, () => "the course's address is not http(s)"],
   [/^немає курсу НБУ для (.+)$/, (code) => `no NBU rate for ${code}`],
 ];
 
+/** A run message may hold several notes, one per line: each is translated on its own. */
 export function runMessageInEnglish(message: string): string {
+  return message.split('\n').map(translateLine).join('\n');
+}
+
+function translateLine(message: string): string {
   for (const [pattern, english] of PATTERNS) {
     const match = pattern.exec(message);
     if (match) return english(...match.slice(1));

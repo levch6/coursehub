@@ -272,32 +272,55 @@ export class IngestService {
             );
           }
         }
+        // listed, but their page failed to read: present on the platform, kept
+        // with the data of the last good read, never counted as missing
+        const unread: string[] = (
+          await manager.query(
+            `SELECT DISTINCT external_id FROM scrape_errors
+             WHERE run_id = $1 AND external_id IS NOT NULL`,
+            [runId],
+          )
+        ).map((row: { external_id: string }) => row.external_id);
+        const [{ count: keptUnread }]: { count: number }[] =
+          await manager.query(
+            `SELECT count(*)::int AS count FROM courses
+             WHERE platform_id = $1 AND external_id = ANY($2)`,
+            [run.platformId, unread],
+          );
+        // a list read only in part cannot tell a course gone from one on a page it missed
+        const listingGaps = run.stats?.listingGaps ?? 0;
         const result = await commitCourses(
           manager,
           run.platformId,
           staged.map((item) => item.data),
           {
             seenAt: finishedAt,
-            markMissing: true,
-            alsoSeen: run.seenExternalIds,
+            markMissing: listingGaps === 0,
+            alsoSeen: [...run.seenExternalIds, ...unread],
           },
         );
         priceChangedIds = result.priceChangedIds;
         run.status = 'ok';
         run.created = result.created;
         run.updated = result.updated;
-        run.message =
-          result.staled > 0
-            ? staleMessage(
-                result.staled,
-                run.found >= maxCourses ? maxCourses : null,
-              )
-            : null;
+        // one line per note: the admin panel shows them as lines and translates each
+        const notes = [
+          result.staled > 0 &&
+            staleMessage(
+              result.staled,
+              run.found >= maxCourses ? maxCourses : null,
+            ),
+          keptUnread > 0 &&
+            `Не вдалося прочитати ${coursesCount(keptUnread)} з каталогу: лишаються з даними попереднього запуску й не вважаються зниклими`,
+          listingGaps > 0 &&
+            `Список курсів прочитано не повністю (${listingGaps} ${pluralUk(listingGaps, 'сторінка', 'сторінки', 'сторінок')} списку з помилками): зниклі курси цього разу не позначались`,
+        ].filter((note): note is string => typeof note === 'string');
+        run.message = notes.length > 0 ? notes.join('\n') : null;
         await manager.update(Platform, run.platformId, {
           lastRunAt: finishedAt,
         });
         this.logger.log(
-          `run ${runId}: ok, ${result.created} new, ${result.updated} changed, ${result.unchanged} unchanged, ${run.seenExternalIds.length} kept without re-reading, ${result.priceChangedIds.length} price changes, ${result.rebased} rebased to another currency, ${result.staled} stale`,
+          `run ${runId}: ok, ${result.created} new, ${result.updated} changed, ${result.unchanged} unchanged, ${run.seenExternalIds.length} kept without re-reading, ${result.priceChangedIds.length} price changes, ${result.rebased} rebased to another currency, ${result.staled} stale, ${keptUnread} kept unread, ${listingGaps} listing gaps`,
         );
       } else {
         run.status = 'failed';

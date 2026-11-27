@@ -100,7 +100,7 @@ describe('UdemyAdapter', () => {
       clock: new FakeClock(),
       random: () => 0.5,
     });
-    return { adapter: new UdemyAdapter({ http }), requested };
+    return { adapter: new UdemyAdapter({ http }), requested, http };
   }
 
   const page = (categoryId: number, ids: number[], totalPage = 2) => ({
@@ -135,8 +135,8 @@ describe('UdemyAdapter', () => {
     });
   });
 
-  it('skips a failing category and stops when every category is exhausted', async () => {
-    const { adapter } = site((url) => {
+  it('skips a failing category, noting a gap in the list, and stops when every category is exhausted', async () => {
+    const { adapter, http } = site((url) => {
       const category = Number(url.searchParams.get('category_id'));
       if (category === 294) return undefined;
       return page(
@@ -147,6 +147,7 @@ describe('UdemyAdapter', () => {
     });
     const refs = await adapter.discover(500);
     expect(refs).toHaveLength(CATEGORIES.length - 1);
+    expect(http.stats.snapshot(0, () => 0).listingGaps).toBe(1);
   });
 
   it('fetches a course with its price', async () => {

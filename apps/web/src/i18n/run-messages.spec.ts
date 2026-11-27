@@ -50,6 +50,22 @@ describe('runMessageInEnglish', () => {
     ).toBe('Normalization: unknown currency code "XYZ"');
   });
 
+  it('translates every line of a run with several notes', () => {
+    expect(
+      runMessageInEnglish(
+        [
+          'Не вдалося прочитати 2 курси з каталогу: лишаються з даними попереднього запуску й не вважаються зниклими',
+          'Список курсів прочитано не повністю (1 сторінка списку з помилками): зниклі курси цього разу не позначались',
+        ].join('\n'),
+      ),
+    ).toBe(
+      [
+        'Could not read 2 courses of the catalog: they keep the data of the previous run and are not counted as gone',
+        'The course list was read only in part (1 listing page failed): no course was marked gone this time',
+      ].join('\n'),
+    );
+  });
+
   it('leaves the scraper’s English and anything unknown as it is', () => {
     expect(
       runMessageInEnglish('no schema.org Course on https://example.org/x'),
