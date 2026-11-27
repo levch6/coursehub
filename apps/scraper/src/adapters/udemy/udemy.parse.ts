@@ -130,7 +130,8 @@ const money = (price: z.infer<typeof Price>): Money => ({
 /**
  * A course from the detail endpoint. The price is what a visitor pays now
  * (with the current deal); the list price is the one before it. Prices follow
- * the visitor's region: the scraper server is in Poland, so they come in PLN.
+ * the visitor's region: details are read through the Ukrainian proxy only, so
+ * they come as Ukrainians see them (USD).
  */
 export function toRawCourse(json: unknown, scrapedAt: string): RawCourse {
   const result = Course.safeParse(json);
@@ -179,7 +180,6 @@ export function toRawCourse(json: unknown, scrapedAt: string): RawCourse {
     listPrice: discounted ? money(c.discount!.list_price!) : null,
     scrapedAt,
     raw: {
-      region: 'PL',
       discountPercent: discounted
         ? (c.discount?.discount_percent ?? null)
         : null,

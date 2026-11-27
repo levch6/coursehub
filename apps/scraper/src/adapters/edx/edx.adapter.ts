@@ -17,8 +17,8 @@ import {
 /**
  * edX (its catalog API is for partners only): course pages from the sitemap,
  * round-robin across the biggest subjects, details from each page's
- * schema.org Course. robots.txt asks for `Crawl-delay: 10`, which the engine
- * honours, so 300 courses take about 50 minutes.
+ * schema.org Course. The pace is set in `LIVE_HTTP_OPTIONS`; with the
+ * incremental refresh a night reads only new courses and a seventh of the rest.
  */
 export class EdxAdapter implements SourceAdapter {
   readonly platform = 'edx';

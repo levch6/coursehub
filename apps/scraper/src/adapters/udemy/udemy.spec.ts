@@ -50,7 +50,6 @@ describe('Udemy parsing', () => {
       price: { amount: 69.99, currency: 'PLN' },
       listPrice: { amount: 89.99, currency: 'PLN' },
       raw: {
-        region: 'PL',
         discountPercent: 22,
         dealEnds: '2026-11-27T23:00:00Z',
       },
