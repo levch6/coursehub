@@ -19,6 +19,7 @@ export const en: Messages = {
     searchPlaceholder: 'Find a course',
     searchLabel: 'Search courses',
     theme: 'Switch theme',
+    privacy: 'Privacy Policy',
   },
   language: {
     other: 'Українська',
@@ -345,6 +346,11 @@ export const en: Messages = {
     letterLanguage: 'Email language',
     save: 'Save',
     saved: 'Saved',
+    deleteTitle: 'Delete account',
+    deleteLead:
+      'Your account, saved courses, settings and letter history are gone at once and for good, and from backups within 14 days. The courses in the catalog stay.',
+    deletePassword: 'Password to confirm',
+    deleteSubmit: 'Delete my account for good',
   },
   auth: {
     login: 'Sign in',
@@ -361,6 +367,8 @@ export const en: Messages = {
     submitLogin: 'Sign in',
     haveAccount: 'Have an account? Sign in',
     forgot: 'Forgot your password?',
+    privacyBefore: 'How we handle your data: see the ',
+    privacyLink: 'privacy policy',
   },
   password: {
     forgotTitle: 'Reset your password',

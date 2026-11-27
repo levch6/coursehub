@@ -109,6 +109,19 @@ export function AuthForm({
         {pending ? t.wait : register ? t.submitRegister : t.submitLogin}
       </button>
 
+      {register && (
+        <p className="text-sm text-muted">
+          {t.privacyBefore}
+          <Link
+            href={link('/privacy')}
+            className="text-foreground underline underline-offset-4"
+          >
+            {t.privacyLink}
+          </Link>
+          .
+        </p>
+      )}
+
       <div className="flex justify-between text-sm">
         {register ? (
           <button

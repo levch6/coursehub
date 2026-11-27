@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useLocalePath, useMessages } from '@/i18n/client';
 import { api } from '@/lib/client-api';
@@ -228,5 +228,61 @@ export function ChangePasswordForm() {
         {t.change}
       </button>
     </form>
+  );
+}
+
+/**
+ * Deletes the account after the password is typed again. Folded away by
+ * default: nobody should reach the button by accident.
+ */
+export function DeleteAccountForm() {
+  const t = useMessages().profile;
+  const router = useRouter();
+  const link = useLocalePath();
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setPending(true);
+    setError(null);
+    try {
+      await api('DELETE', '/me', { password: form.get('password') });
+      router.push(link('/'));
+      router.refresh();
+    } catch (e) {
+      setError((e as Error).message);
+      setPending(false);
+    }
+  }
+
+  return (
+    <details className="group">
+      <summary className="cursor-pointer text-lg font-semibold tracking-[-0.015em] text-danger">
+        {t.deleteTitle}
+      </summary>
+      <form onSubmit={submit} className="mt-4 space-y-3">
+        <p className="text-sm leading-relaxed text-muted">{t.deleteLead}</p>
+        <label className="block text-sm">
+          <span className="mb-1.5 block font-medium">{t.deletePassword}</span>
+          <input
+            name="password"
+            type="password"
+            required
+            autoComplete="current-password"
+            className={input}
+          />
+        </label>
+        {error && <Message kind="error">{error}</Message>}
+        <button
+          type="submit"
+          disabled={pending}
+          className="h-11 w-full rounded-xl border border-danger px-5 font-medium text-danger transition-colors hover:bg-danger hover:text-background disabled:opacity-60 sm:w-auto"
+        >
+          {t.deleteSubmit}
+        </button>
+      </form>
+    </details>
   );
 }

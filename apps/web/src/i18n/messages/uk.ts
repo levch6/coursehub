@@ -24,6 +24,7 @@ export const uk = {
     searchPlaceholder: 'Знайти курс',
     searchLabel: 'Пошук курсів',
     theme: 'Змінити тему',
+    privacy: 'Політика конфіденційності',
   },
   language: {
     /** The link to the other language, written in that language. */
@@ -359,6 +360,11 @@ export const uk = {
     letterLanguage: 'Мова листів',
     save: 'Зберегти',
     saved: 'Збережено',
+    deleteTitle: 'Видалення акаунта',
+    deleteLead:
+      'Акаунт, обране, налаштування й історія листів зникнуть одразу й назавжди, з резервних копій — протягом 14 днів. Курси в каталозі лишаються.',
+    deletePassword: 'Пароль для підтвердження',
+    deleteSubmit: 'Видалити акаунт назавжди',
   },
   auth: {
     login: 'Вхід',
@@ -375,6 +381,8 @@ export const uk = {
     submitLogin: 'Увійти',
     haveAccount: 'Вже є акаунт? Увійти',
     forgot: 'Забули пароль?',
+    privacyBefore: 'Як ми обробляємо ваші дані — у ',
+    privacyLink: 'політиці конфіденційності',
   },
   password: {
     forgotTitle: 'Відновлення пароля',

@@ -87,6 +87,9 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
                 <Link href={link('/compare')} className="hover:text-foreground">
                   {t.nav.compare}
                 </Link>
+                <Link href={link('/privacy')} className="hover:text-foreground">
+                  {t.nav.privacy}
+                </Link>
               </nav>
               <p className="leading-relaxed">
                 CourseHub

@@ -30,6 +30,9 @@ const EXACT: Record<string, string> = {
   'Запит з іншого сайту відхилено': 'A request from another site was refused',
   'Курс не знайдено': 'Course not found',
   'Джерело не знайдено': 'Source not found',
+  'Пароль невірний': 'Wrong password',
+  'Це єдиний адміністратор: спершу призначте іншого':
+    'This is the only admin: make someone else an admin first',
   // the admin panel
   'Ліміт курсів: ціле число від 1 до 100 000':
     'Course limit: a whole number from 1 to 100,000',

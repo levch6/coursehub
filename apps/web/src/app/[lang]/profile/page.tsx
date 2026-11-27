@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { LogoutButton } from '@/components/logout-button';
-import { ChangePasswordForm } from '@/components/password-forms';
+import {
+  ChangePasswordForm,
+  DeleteAccountForm,
+} from '@/components/password-forms';
 import { ProfileForm } from '@/components/profile-form';
 import { localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
@@ -47,6 +50,9 @@ async function Profile({ locale }: { locale: Locale }) {
         <ChangePasswordForm />
       </section>
       <LogoutButton className="h-11 rounded-xl border border-line-2 px-5 font-medium transition-colors hover:border-line-3 hover:bg-surface-2" />
+      <section className="rounded-2xl border border-line bg-surface p-6">
+        <DeleteAccountForm />
+      </section>
     </div>
   );
 }
