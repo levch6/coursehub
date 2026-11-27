@@ -139,6 +139,53 @@ describe('HTTP API (AppModule, role api)', () => {
     ).toBe(404);
   });
 
+  it('deletes an account on its password, signs it out and lets nobody sign in as it', async () => {
+    const { email, cookie } = await signUp();
+    const wrong = await call('DELETE', '/me', {
+      cookie,
+      body: { password: 'not-mine1' },
+    });
+    expect(wrong.status).toBe(400);
+    expect(await wrong.json()).toMatchObject({ message: 'Пароль невірний' });
+
+    const deleted = await call('DELETE', '/me', {
+      cookie,
+      body: { password: 'secret123' },
+    });
+    expect(deleted.status).toBe(204);
+    // both session cookies are cleared in this browser
+    expect(setCookie(deleted, 'access_token')).toMatch(
+      /Expires=Thu, 01 Jan 1970/,
+    );
+    expect(setCookie(deleted, 'refresh_token')).toMatch(
+      /Expires=Thu, 01 Jan 1970/,
+    );
+    expect(await ds.getRepository(User).countBy({ email })).toBe(0);
+    // a token still held elsewhere signs in again instead of failing
+    expect((await call('GET', '/me', { cookie })).status).toBe(401);
+    expect(
+      (
+        await call('POST', '/auth/login', {
+          body: { email, password: 'secret123' },
+        })
+      ).status,
+    ).toBe(401);
+  });
+
+  it('keeps the only admin from deleting the account', async () => {
+    const { email } = await signUp();
+    await ds.getRepository(User).update({ email }, { role: 'admin' });
+    const login = await call('POST', '/auth/login', {
+      body: { email, password: 'secret123' },
+    });
+    const res = await call('DELETE', '/me', {
+      cookie: cookiesOf(login),
+      body: { password: 'secret123' },
+    });
+    expect(res.status).toBe(409);
+    expect(await ds.getRepository(User).countBy({ email })).toBe(1);
+  });
+
   it('asks to sign in without a session', async () => {
     const { cookie } = await signUp();
     const res = await call('GET', '/me');

@@ -5,9 +5,15 @@ import { Redis } from 'ioredis';
 import type { DataSource } from 'typeorm';
 import { loadEnvFiles } from '../config/env.js';
 import type { Mail, MailService } from '../mail/mail.service.js';
+import { commitCourses } from '../catalog/catalog-writer.js';
+import { Course } from '../catalog/entities/course.entity.js';
+import { Platform } from '../catalog/entities/platform.entity.js';
+import { normalizeCourse } from '../normalization/index.js';
 import { createTestDataSource, resetDatabase } from '../test/test-database.js';
 import { PasswordResetToken } from '../users/entities/password-reset-token.entity.js';
 import { User } from '../users/entities/user.entity.js';
+import { Notification } from '../wishlist/entities/notification.entity.js';
+import { WishlistItem } from '../wishlist/entities/wishlist-item.entity.js';
 import { AuthService } from './auth.service.js';
 import { RefreshTokenStore } from './refresh-token.store.js';
 import { TokensService } from './tokens.service.js';
@@ -180,6 +186,56 @@ describe('auth (PostgreSQL + Redis)', () => {
     );
     await auth.forgotPassword('nobody@example.com');
     expect(await repo.count()).toBe(0);
+  });
+
+  it('deletes an account with everything tied to it', async () => {
+    const { user } = await register();
+    await auth.forgotPassword('olena@example.com');
+    const platform = await ds.getRepository(Platform).save({
+      code: 'demo',
+      name: 'Demo',
+      baseUrl: 'https://example.org',
+      parseType: 'api',
+    });
+    await ds.transaction((manager) =>
+      commitCourses(
+        manager,
+        platform.id,
+        [
+          normalizeCourse(
+            {
+              externalId: 'c1',
+              url: 'https://example.org/c1',
+              title: 'Course 1',
+              scrapedAt: '2026-11-27T00:00:00.000Z',
+              raw: {},
+            },
+            {},
+          ),
+        ],
+        { seenAt: new Date(), markMissing: false },
+      ),
+    );
+    const course = await ds
+      .getRepository(Course)
+      .findOneByOrFail({ externalId: 'c1' });
+    await ds
+      .getRepository(WishlistItem)
+      .save({ userId: user.id, courseId: course.id, basePriceUah: 100 });
+    await ds.getRepository(Notification).save({
+      userId: user.id,
+      courseId: course.id,
+      type: 'price_drop',
+      payload: {},
+    });
+
+    await auth.deleteAccount(user.id, 'secret123');
+    expect(await ds.getRepository(User).countBy({ id: user.id })).toBe(0);
+    expect(await ds.getRepository(WishlistItem).count()).toBe(0);
+    expect(await ds.getRepository(Notification).count()).toBe(0);
+    expect(await ds.getRepository(PasswordResetToken).count()).toBe(0);
+    // the course itself stays: it belongs to the catalog
+    expect(await ds.getRepository(Course).count()).toBe(1);
   });
 
   it('changes the password only with the current one', async () => {

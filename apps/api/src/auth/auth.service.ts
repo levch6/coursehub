@@ -208,6 +208,30 @@ export class AuthService {
     return this.users.findOneByOrFail({ id: userId });
   }
 
+  /**
+   * Deletes the account and, by cascade, its wishlist, the history of its price
+   * letters and its password reset links; its refresh tokens stop working with
+   * it (they name a user that no longer exists). The last admin cannot leave:
+   * nobody could run the admin panel after that.
+   */
+  async deleteAccount(userId: string, password: string): Promise<void> {
+    const user = await this.users.findOneBy({ id: userId });
+    if (!user) throw new UnauthorizedException(SESSION_ENDED);
+    if (!(await verifyPassword(password, user.passwordHash))) {
+      throw new BadRequestException('Пароль невірний');
+    }
+    if (
+      user.role === 'admin' &&
+      (await this.users.countBy({ role: 'admin' })) === 1
+    ) {
+      throw new ConflictException(
+        'Це єдиний адміністратор: спершу призначте іншого',
+      );
+    }
+    await this.users.delete({ id: userId });
+    this.logger.log(`account ${userId} deleted by its owner`);
+  }
+
   /** A new password logs the user out everywhere: older refresh tokens stop working. */
   private async setPassword(
     users: Repository<User>,

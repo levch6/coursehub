@@ -1,5 +1,9 @@
 import type { WishlistEntry } from '@coursehub/contracts';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { toCourseCard } from '../catalog/course.mapper.js';
 import { joinEnglishTitle } from '../translation/english-title.js';
@@ -56,12 +60,20 @@ export class WishlistService {
       .getRepository(Course)
       .findOneBy({ id: courseId });
     if (!course) throw new NotFoundException(`Курс ${courseId} не знайдено`);
-    await this.items
-      .createQueryBuilder()
-      .insert()
-      .values({ userId, courseId, basePriceUah: course.priceUah })
-      .orIgnore()
-      .execute();
+    try {
+      await this.items
+        .createQueryBuilder()
+        .insert()
+        .values({ userId, courseId, basePriceUah: course.priceUah })
+        .orIgnore()
+        .execute();
+    } catch (error) {
+      // the account was deleted while a token of it lived on another device
+      if ((error as { code?: string }).code === '23503') {
+        throw new UnauthorizedException('Сесія завершилась, увійдіть знову');
+      }
+      throw error;
+    }
   }
 
   async setAlert(userId: string, courseId: number, alertEnabled: boolean) {

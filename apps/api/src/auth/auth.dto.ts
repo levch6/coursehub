@@ -112,6 +112,13 @@ export class ChangePasswordDto {
   newPassword: string;
 }
 
+/** Deleting the account asks for the password again: a session left open is not enough. */
+export class DeleteAccountDto {
+  @IsString({ message: 'Вкажіть пароль' })
+  @MaxPasswordBytes()
+  password: string;
+}
+
 export class UpdateProfileDto {
   @IsOptional()
   @IsString()

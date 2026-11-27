@@ -2,21 +2,27 @@ import type { UserProfile } from '@coursehub/contracts';
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Patch,
   Post,
   Req,
   Res,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { DataSource } from 'typeorm';
-import { setAuthCookies } from '../auth/auth-cookies.js';
+import { clearAuthCookies, setAuthCookies } from '../auth/auth-cookies.js';
 import { REFRESH_COOKIE } from '../auth/auth.constants.js';
-import { ChangePasswordDto, UpdateProfileDto } from '../auth/auth.dto.js';
+import {
+  ChangePasswordDto,
+  DeleteAccountDto,
+  UpdateProfileDto,
+} from '../auth/auth.dto.js';
 import { AuthGuard, CurrentUser, type AuthUser } from '../auth/auth.guard.js';
 import { AuthService } from '../auth/auth.service.js';
 import { TokensService } from '../auth/tokens.service.js';
@@ -40,11 +46,33 @@ export class UsersController {
 
   @Get()
   async profile(@CurrentUser() user: AuthUser): Promise<UserProfile> {
-    return toUserProfile(
-      await this.dataSource
-        .getRepository(User)
-        .findOneByOrFail({ id: user.id }),
-    );
+    return toUserProfile(await this.account(user.id));
+  }
+
+  /**
+   * The account and everything tied to it, at its owner's request (the right to
+   * erasure). The password is asked again; this browser's cookies go with it.
+   */
+  @Delete()
+  @HttpCode(204)
+  @UseGuards(UserThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  async remove(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: DeleteAccountDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    await this.auth.deleteAccount(user.id, dto.password);
+    clearAuthCookies(res, this.secure);
+  }
+
+  /** A token of a deleted account may live on another device for minutes: it signs in again. */
+  private async account(id: string): Promise<User> {
+    const found = await this.dataSource.getRepository(User).findOneBy({ id });
+    if (!found) {
+      throw new UnauthorizedException('Сесія завершилась, увійдіть знову');
+    }
+    return found;
   }
 
   @Patch()
@@ -63,7 +91,7 @@ export class UsersController {
         ...(dto.locale && { locale: dto.locale }),
       },
     );
-    return toUserProfile(await users.findOneByOrFail({ id: user.id }));
+    return toUserProfile(await this.account(user.id));
   }
 
   /** Other sessions end; this one gets fresh tokens. */
