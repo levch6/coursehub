@@ -68,6 +68,7 @@ export class SyncService {
 
     try {
       const known = await this.knownCourses(platform.id);
+      const failing = await this.failingCourses(platform.id);
       await this.scrape.add(
         'sync',
         {
@@ -78,6 +79,7 @@ export class SyncService {
           maxCourses: platform.maxCourses,
           ...(fixtureScenario && { fixtureScenario }),
           ...(Object.keys(known).length > 0 && { known }),
+          ...(failing.length > 0 && { failing }),
         },
         { jobId: run.id },
       );
@@ -106,6 +108,24 @@ export class SyncService {
     return Object.fromEntries(
       rows.map((r) => [r.external_id, new Date(r.fetched_at).toISOString()]),
     );
+  }
+
+  /**
+   * Courses whose details failed in one of the platform's last three finished
+   * runs: the scraper reads them last and does not take their failing again
+   * for a changed format. Three runs, because a run stopped early read only a
+   * few of them.
+   */
+  private async failingCourses(platformId: number): Promise<string[]> {
+    const rows: { external_id: string }[] = await this.dataSource.query(
+      `SELECT DISTINCT e.external_id FROM scrape_errors e
+       WHERE e.external_id IS NOT NULL AND e.run_id IN (
+         SELECT id FROM scrape_runs
+         WHERE platform_id = $1 AND finished_at IS NOT NULL
+         ORDER BY created_at DESC LIMIT 3)`,
+      [platformId],
+    );
+    return rows.map((r) => r.external_id);
   }
 
   /** Closes an open run as failed; staged courses are discarded. Idempotent. */

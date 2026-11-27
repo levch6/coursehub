@@ -3,7 +3,8 @@ import { FixtureAdapter } from './adapters/fixture.adapter.js';
 import { HttpStatusError, RunStopError } from './engine/errors.js';
 import { HttpClient } from './engine/http-client.js';
 import { FakeClock } from './engine/testing.js';
-import { planRefresh, runScrape } from './scrape-run.js';
+import { FormatWatch } from './engine/validate.js';
+import { failingLast, planRefresh, runScrape } from './scrape-run.js';
 
 const course = (n: number): RawCourse => ({
   externalId: `c${n}`,
@@ -273,6 +274,57 @@ describe('runScrape', () => {
     adapter.discover = () => Promise.reject(new Error('bug'));
 
     await expect(collect(adapter)).rejects.toThrow('bug');
+  });
+
+  it('reads courses that failed lately last, and their failing again stops nothing', async () => {
+    // like Coursera on a quiet night: a dozen pages that never parse, listed first
+    const adapter = new FixtureAdapter(
+      'demo',
+      Array.from({ length: 14 }, (_, i) => course(i + 1)),
+    );
+    const watch = new FormatWatch('course pages without data');
+    const broken = new Set(Array.from({ length: 12 }, (_, i) => `c${i + 1}`));
+    const fetchDetails = adapter.fetchDetails.bind(adapter);
+    adapter.fetchDetails = async (ref) => {
+      if (broken.has(ref.externalId)) {
+        throw watch.fail(`no data on ${ref.url}`, ref.url, ref.failedBefore);
+      }
+      watch.ok();
+      return fetchDetails(ref);
+    };
+
+    const batches = await collect(
+      adapter,
+      { ...job, failing: [...broken] },
+      50,
+    );
+    const last = batches.at(-1)!;
+    expect(last.stopped).toBeUndefined();
+    expect(last.items.map((c) => c.externalId)).toEqual(['c13', 'c14']);
+    expect(last.errors).toHaveLength(12);
+
+    // without what failed before, the same night reads as a changed format
+    const stopped = await collect(adapter, job, 50);
+    expect(stopped.at(-1)!.stopped?.kind).toBe('contract');
+  });
+
+  it('orders failing courses after the rest, keeping each group in its order', () => {
+    const refs = ['a', 'b', 'c', 'd'].map((id) => ({
+      externalId: id,
+      url: `https://example.org/${id}`,
+    }));
+    expect(failingLast(refs, undefined)).toBe(refs);
+    expect(
+      failingLast(refs, ['a', 'c', 'zz']).map((r) => [
+        r.externalId,
+        r.failedBefore ?? false,
+      ]),
+    ).toEqual([
+      ['b', false],
+      ['d', false],
+      ['a', true],
+      ['c', true],
+    ]);
   });
 
   describe('incremental refresh', () => {

@@ -7,6 +7,11 @@ export interface ExternalCourseRef {
   url: string;
   /** What the listing already says about the course (an API record, a card); spares a request when it is enough. */
   listing?: unknown;
+  /**
+   * Set by the run: the course's details failed in a recent run too, so its
+   * failing again tells nothing about a change of the source's format.
+   */
+  failedBefore?: boolean;
 }
 
 /**

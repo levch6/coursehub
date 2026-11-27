@@ -83,8 +83,13 @@ export class FormatWatch {
     this.inRow = 0;
   }
 
-  /** Records a failure and returns the error to throw: a `RunStopError` once the limit is reached. */
-  fail(message: string, url?: string): Error {
+  /**
+   * Records a failure and returns the error to throw: a `RunStopError` once the
+   * limit is reached. An `expected` failure (a page that failed in a recent run
+   * as well) is no evidence of a new format: it neither counts nor resets.
+   */
+  fail(message: string, url?: string, expected = false): Error {
+    if (expected) return new Error(message);
     this.inRow++;
     if (this.inRow >= this.limit) {
       return new RunStopError(

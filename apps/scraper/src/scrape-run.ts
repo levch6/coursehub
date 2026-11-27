@@ -163,11 +163,12 @@ export async function* runScrape(
             .map((ref) => ref.externalId),
         }
       : planRefresh(refs, job.known, adapter.refreshDays);
+  const toRead = failingLast(fetch, job.failing);
   reused = seen.length;
   http?.limitRequests(
-    Math.ceil(fetch.length * (adapter.requestsPerCourse ?? 1) * 1.25) + 50,
+    Math.ceil(toRead.length * (adapter.requestsPerCourse ?? 1) * 1.25) + 50,
   );
-  const chunks = chunk(fetch, batchSize);
+  const chunks = chunk(toRead, batchSize);
   // the final batch: how many were listed, and which were kept without re-reading
   const closing = { discovered: refs.length, ...(seen.length > 0 && { seen }) };
 
@@ -224,6 +225,26 @@ export function planRefresh(
     fetch: [...fresh, ...old.slice(0, due)],
     seen: old.slice(due).map((ref) => ref.externalId),
   };
+}
+
+/**
+ * Courses that failed in a recent run go last and are marked: a source with a
+ * few pages that never parse (Coursera has a couple dozen without schema.org
+ * Course) would otherwise open a quiet night with them, and ten of them in a
+ * row would read as a changed format and stop the run.
+ */
+export function failingLast(
+  refs: ExternalCourseRef[],
+  failing: string[] | undefined,
+): ExternalCourseRef[] {
+  if (!failing?.length) return refs;
+  const failed = new Set(failing);
+  return [
+    ...refs.filter((ref) => !failed.has(ref.externalId)),
+    ...refs
+      .filter((ref) => failed.has(ref.externalId))
+      .map((ref) => ({ ...ref, failedBefore: true })),
+  ];
 }
 
 /** Counts, per optional field, how many courses have it filled. */

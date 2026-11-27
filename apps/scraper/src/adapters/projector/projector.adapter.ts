@@ -52,7 +52,11 @@ export class ProjectorAdapter implements SourceAdapter {
     // videos and professium programs use an older template with Open Graph tags only
     const meta = page ? undefined : parseMeta(html);
     if (!page && !meta) {
-      throw this.pages.fail(`no course data on ${ref.url}`, ref.url);
+      throw this.pages.fail(
+        `no course data on ${ref.url}`,
+        ref.url,
+        ref.failedBefore,
+      );
     }
     this.pages.ok();
     return toRawCourse(product, page, new Date().toISOString(), meta);

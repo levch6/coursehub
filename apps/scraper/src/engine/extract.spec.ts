@@ -111,4 +111,16 @@ describe('validate', () => {
     expect(watch.fail('c')).not.toBeInstanceOf(RunStopError);
     expect(watch.fail('d')).toBeInstanceOf(RunStopError);
   });
+
+  it('does not count pages known to fail towards a changed format, nor reset the count', () => {
+    const watch = new FormatWatch('pages without data', 3);
+    expect(watch.fail('a')).not.toBeInstanceOf(RunStopError);
+    for (let i = 0; i < 20; i++) {
+      expect(watch.fail('known', undefined, true)).not.toBeInstanceOf(
+        RunStopError,
+      );
+    }
+    expect(watch.fail('b')).not.toBeInstanceOf(RunStopError);
+    expect(watch.fail('c')).toBeInstanceOf(RunStopError);
+  });
 });

@@ -35,6 +35,12 @@ export interface ScrapeJob {
    * new courses and the oldest share of these; the rest come back in `seen`.
    */
   known?: Record<string, string>;
+  /**
+   * Courses whose details failed in one of the platform's last runs (a page
+   * without its course data, say). They are read last, and their failing again
+   * is no sign that the source changed its format.
+   */
+  failing?: string[];
 }
 
 export const FIXTURE_SCENARIOS = [

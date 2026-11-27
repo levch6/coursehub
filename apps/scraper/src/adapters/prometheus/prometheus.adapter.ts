@@ -111,7 +111,13 @@ export class PrometheusAdapter implements SourceAdapter {
       return toRawCourse(run, { url: aboutUrl(run.id) }, scrapedAt);
     }
     const page = parseCoursePage(response.body);
-    if (!page) throw this.pages.fail(`no course data on ${landed}`, landed);
+    if (!page) {
+      throw this.pages.fail(
+        `no course data on ${landed}`,
+        landed,
+        ref.failedBefore,
+      );
+    }
     this.pages.ok();
     return toRawCourse(
       run,

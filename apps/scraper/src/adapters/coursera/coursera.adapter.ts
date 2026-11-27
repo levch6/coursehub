@@ -87,7 +87,11 @@ export class CourseraAdapter implements SourceAdapter {
       new Date().toISOString(),
     );
     if (!course)
-      throw this.pages.fail(`no schema.org Course on ${ref.url}`, ref.url);
+      throw this.pages.fail(
+        `no schema.org Course on ${ref.url}`,
+        ref.url,
+        ref.failedBefore,
+      );
     this.pages.ok();
     return course;
   }

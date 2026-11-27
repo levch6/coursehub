@@ -60,7 +60,13 @@ export class DiiaAdapter implements SourceAdapter {
       ref.listing as Item,
       new Date().toISOString(),
     );
-    if (!course) throw this.pages.fail(`no course data on ${ref.url}`, ref.url);
+    if (!course) {
+      throw this.pages.fail(
+        `no course data on ${ref.url}`,
+        ref.url,
+        ref.failedBefore,
+      );
+    }
     this.pages.ok();
     return course;
   }

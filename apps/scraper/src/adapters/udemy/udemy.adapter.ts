@@ -81,6 +81,7 @@ export class UdemyAdapter implements SourceAdapter {
       throw this.details.fail(
         error instanceof Error ? error.message : String(error),
         ref.url,
+        ref.failedBefore,
       );
     }
     this.details.ok();
