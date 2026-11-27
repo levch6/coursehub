@@ -19,7 +19,7 @@ variable "zone" {
 }
 
 variable "core_enabled" {
-  description = "Create the core server (site, API, database, search). Off until shortly before the defense."
+  description = "Create the core server (site, API, database, search)."
   type        = bool
   default     = false
 }

@@ -53,7 +53,7 @@ pnpm install
 prek install      # git hooks: форматування, лінт, typecheck, секрети, формат комітів
 pnpm infra:up      # PostgreSQL, Redis, Elasticsearch, Mailpit; чекає, поки всі стануть healthy
 pnpm db:migrate    # схема бази (міграції TypeORM)
-pnpm db:seed       # демо-дані: 5 платформ, 264 курси (повторний запуск не дублює їх і не скидає налаштувань джерел з адмінки)
+pnpm db:seed       # демо-дані: 7 платформ, 271 курс (повторний запуск не дублює їх і не скидає налаштувань джерел з адмінки)
 pnpm search:reindex  # пошуковий індекс з бази (воркер також будує його сам, якщо індексу немає)
 pnpm dev           # contracts (watch), api + worker, scraper, web
 ```
@@ -169,4 +169,8 @@ pnpm --filter @coursehub/api fixtures:generate        # перегенерува
 pnpm demo:prune    # прибрати демо-курси платформ, які вже читаються наживо
 ```
 
-CI (GitHub Actions) запускає format:check, lint, typecheck, test, test:integration (PostgreSQL і Redis у service-контейнерах, Elasticsearch з українським аналізатором збирається з `infra/elasticsearch`), build, перевірку міграцій (`db:check`), перевірку Dockerfile і compose-файлів та збирання трьох Docker-образів на кожен push у `main` та на pull request. Actions і образи закріплені за SHA та digest; Dependabot раз на місяць пропонує оновлення (не молодші за тиждень).
+CI (GitHub Actions) запускає format:check, lint, typecheck, test, test:integration (PostgreSQL і Redis у service-контейнерах, Elasticsearch з українським аналізатором збирається з `infra/elasticsearch`), build, перевірку міграцій (`db:check`), перевірку Dockerfile і compose-файлів та збирання трьох Docker-образів на push у `main` та на pull request; перший крок дивиться, що змінилось, і запускає лише потрібне (зміна лише в `*.md` — нічого, лише в `infra/tofu` чи `infra/ansible` — тільки перевірку інфраструктури). Actions і образи закріплені за SHA та digest; Dependabot раз на місяць пропонує оновлення (не молодші за тиждень).
+
+## Ліцензія
+
+Усі права застережено (див. [LICENSE](LICENSE)): код відкритий для перегляду, але не для використання, копіювання чи поширення без письмового дозволу автора.

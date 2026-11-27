@@ -14,7 +14,7 @@ const SCENARIOS: FixtureScenario[] = [
 ];
 
 /**
- * Demo scenarios for the defense: the source's demo data replayed as if the
+ * Demo scenarios: the source's demo data replayed as if the
  * platform misbehaved. The scraper node refuses them for sources read live.
  */
 export function ScenarioPanel({ code, live }: { code: string; live: boolean }) {

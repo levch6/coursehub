@@ -9,7 +9,7 @@ ssh_public_key_files = {
 # Your current IP: curl -s https://ifconfig.me
 admin_source_ranges = ["203.0.113.7/32"]
 
-core_enabled = false
+core_enabled = true
 
 # false stops the core server between test rounds (disk and IPs stay)
 core_running = true

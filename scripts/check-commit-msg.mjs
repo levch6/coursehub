@@ -14,8 +14,6 @@ const TYPES = [
   'ci',
   'chore',
   'perf',
-  'style',
-  'revert',
 ];
 const HEADER = new RegExp(`^(${TYPES.join('|')})(\\([a-z0-9-]+\\))?!?: (.+)$`);
 const MAX_LENGTH = 100;
