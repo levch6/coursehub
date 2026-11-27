@@ -36,9 +36,14 @@ repos:
     hooks:
       - id: local-only-paths
         name: nothing local-only
-        entry: docs/, AGENTS.md, CLAUDE.md, DESIGN.md, PRODUCT.md, .agents/ and .claude/ stay on this machine and are never committed
+        entry: docs/ stays on this machine and is never committed
         language: fail
-        files: (^(docs/|AGENTS\.md$|CLAUDE\.md$|\.agents/|\.claude/)|(^|/)(DESIGN|PRODUCT)\.md$)
+        files: ^docs/
+      # what else stays on this machine is listed in this clone's .git/info/exclude, not here
+      - id: local-only-excluded
+        name: nothing from .git/info/exclude
+        entry: node scripts/check-local-only.mjs
+        language: system
       - id: no-env-files
         name: no .env files
         entry: .env files hold secrets; commit only the .example files

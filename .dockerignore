@@ -3,16 +3,10 @@
 **/.next
 **/coverage
 **/*.tsbuildinfo
-.git
-.github
-.env
-.env.*
+# every entry at the root that starts with a dot: git, CI, editor and tool settings, local
+# state and the .env files with secrets; no image needs any of them
+.*
 docs
-AGENTS.md
-CLAUDE.md
-.agents
-.claude
-.playwright-mcp
 # server-side data and local caches: not part of any image
 backups
 .cache
@@ -22,11 +16,5 @@ backups
 infra
 compose*.yaml
 **/*.md
+LICENSE
 scripts
-.pre-commit-config.yaml
-.gitattributes
-.editorconfig
-.prettierrc
-.prettierignore
-.vscode
-.nvmrc

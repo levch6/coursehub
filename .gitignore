@@ -34,15 +34,10 @@ pnpm-debug.log*
 # local scraper caches (raw HTML/JSON while developing adapters)
 .cache/
 
-# local-only: project docs and coding agent files
+# local-only: project docs (other files of this machine are listed in .git/info/exclude)
 /docs/
-/AGENTS.md
-/CLAUDE.md
-/.agents/
-/.claude/
 
-# browser automation output (screenshots, traces)
-.playwright-mcp/
+# browser test output (reports, traces)
 playwright-report/
 test-results/
 
