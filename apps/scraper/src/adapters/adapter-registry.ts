@@ -51,7 +51,7 @@ export class AdapterRegistry {
    * platforms without a live adapter yet) replays its fixtures.
    */
   async prepare(job: ScrapeJob): Promise<PreparedRun> {
-    const { platform, fixtureScenario, baseUrl } = job;
+    const { platform, fixtureScenario } = job;
     if (!/^[a-z0-9-]+$/.test(platform)) {
       throw new Error(`invalid platform code "${platform}"`);
     }
@@ -92,7 +92,7 @@ export class AdapterRegistry {
         ...(archive && { onResponse: (response) => archive.save(response) }),
       });
       return {
-        adapter: live({ http, baseUrl }),
+        adapter: live({ http }),
         http,
         archive,
         ...(proxyDown && { proxyDown }),

@@ -41,6 +41,4 @@ export interface SourceAdapter {
 export interface AdapterContext {
   /** The only way to the network: pace, robots.txt, retries, blocks, budget (ADR-0012). */
   http: HttpClient;
-  /** platforms.base_url as the admin set it. */
-  baseUrl?: string;
 }
