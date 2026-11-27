@@ -22,7 +22,7 @@ const geistMono = Geist_Mono({
   subsets: ['latin', 'cyrillic'],
 });
 
-/** Ukrainian at the bare paths, English under /en: both prerendered. */
+/** Both languages prerendered: Ukrainian under /ua (the internal /uk routes), English under /en. */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ lang: locale }));
 }
