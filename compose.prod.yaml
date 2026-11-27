@@ -78,6 +78,10 @@ services:
       # the visitor's country picks the language of an address without one; Ansible keeps the
       # file (DB-IP Lite, monthly) in ./geoip
       GEOIP_COUNTRY_DB: /geoip/country.mmdb
+      # the privacy policy: the controller of personal data and where to write about it
+      SITE_OWNER: ${SITE_OWNER:-}
+      SITE_OWNER_LATIN: ${SITE_OWNER_LATIN:-}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
     volumes: ['./geoip:/geoip:ro']
     depends_on: [api]
     healthcheck:
