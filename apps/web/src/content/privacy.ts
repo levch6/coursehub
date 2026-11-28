@@ -125,7 +125,7 @@ export const PRIVACY: Record<Locale, PrivacyPolicy> = {
           {
             list: [
               'Google Cloud — сервери сайту й бази даних у Варшаві (Польща).',
-              'Resend (Plus Five Five, Inc., США) — доставляє листи: отримує адресу одержувача й текст листа.',
+              'Resend (Plus Five Five, Inc., США) — доставляє листи з інфраструктури в Ірландії (ЄС): отримує адресу одержувача й текст листа.',
               'Cloudflare — DNS домену й пересилання листів, надісланих на {email}. Трафік сайту через Cloudflare не проходить.',
               'Google (Gmail) — скринька, куди надходять листи на {email}.',
               'Google Cloud Translation — перекладає описи курсів; ваших даних не отримує.',
@@ -138,7 +138,7 @@ export const PRIVACY: Record<Locale, PrivacyPolicy> = {
       {
         title: '5. Передача за межі України та ЄС',
         blocks: [
-          'Сервери сайту розташовані в ЄС. Листи доставляє Resend зі США, тож адреса одержувача й текст листа обробляються там — лише для доставки, за угодою Resend про обробку даних зі стандартними договірними умовами ЄС (рішення Європейської комісії 2021/914). Resend сертифікований за EU-U.S. Data Privacy Framework. Відстеження відкриттів і переходів у наших листах вимкнене.',
+          'Сервери сайту розташовані в ЄС, і листи Resend надсилає теж з ЄС (Ірландія). Проте Resend — компанія зі США, і службові дані листів (адреса одержувача, журнал доставки) можуть оброблятися там — лише для доставки, за угодою Resend про обробку даних зі стандартними договірними умовами ЄС (рішення Європейської комісії 2021/914). Resend сертифікований за EU-U.S. Data Privacy Framework. Відстеження відкриттів і переходів у наших листах вимкнене.',
           'Листи, які ви надсилаєте нам на {email}, пересилає Cloudflare у скриньку Gmail; вони теж можуть оброблятися в США.',
         ],
       },
@@ -327,7 +327,7 @@ export const PRIVACY: Record<Locale, PrivacyPolicy> = {
           {
             list: [
               'Google Cloud: the servers of the site and the database, in Warsaw (Poland).',
-              'Resend (Plus Five Five, Inc., USA): delivers our letters and receives the recipient address and the text of the letter.',
+              'Resend (Plus Five Five, Inc., USA): delivers our letters from its infrastructure in Ireland (EU) and receives the recipient address and the text of the letter.',
               'Cloudflare: the domain DNS and the forwarding of messages sent to {email}. Site traffic does not pass through Cloudflare.',
               'Google (Gmail): the mailbox that receives messages sent to {email}.',
               'Google Cloud Translation: translates course descriptions and receives none of your data.',
@@ -340,7 +340,7 @@ export const PRIVACY: Record<Locale, PrivacyPolicy> = {
       {
         title: '5. Transfers outside Ukraine and the EU',
         blocks: [
-          'The servers of the site are in the EU. Resend delivers letters from the USA, so the recipient address and the text of a letter are processed there, for delivery only, under the Resend data processing addendum with the EU Standard Contractual Clauses (European Commission Decision 2021/914). Resend is certified under the EU-U.S. Data Privacy Framework. Open and click tracking is off for our letters.',
+          'The servers of the site are in the EU, and Resend sends our letters from the EU too (Ireland). Resend is a US company, though, and the service data of a letter (the recipient address, the delivery log) may be processed in the USA, for delivery only, under the Resend data processing addendum with the EU Standard Contractual Clauses (European Commission Decision 2021/914). Resend is certified under the EU-U.S. Data Privacy Framework. Open and click tracking is off for our letters.',
           'Messages you send to {email} are forwarded by Cloudflare to a Gmail mailbox and may be processed in the USA as well.',
         ],
       },
