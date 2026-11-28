@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import type { CourseCard, DealsResponse } from '@coursehub/contracts';
 import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
@@ -16,6 +17,11 @@ import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
 import { formatter } from '@/lib/format';
 import { comparablePrice, priceView } from '@/lib/price';
+import { languageAlternates } from '@/lib/seo';
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { alternates: languageAlternates(await getLocale(), '/') };
+}
 
 /** The real search the hero plays: a misspelling, as a visitor would type it. */
 const demo = (locale: Locale) =>

@@ -2,10 +2,36 @@ import type { NextConfig } from 'next';
 import { COVER_SOURCES } from './src/lib/covers';
 
 const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
+const isDev = process.env.NODE_ENV === 'development';
+
+/**
+ * Pages may load scripts, styles, images, fonts and data from the site itself
+ * only, may not be framed, and may not post forms or set a <base> elsewhere.
+ * Inline scripts stay allowed: Next.js streams its data in inline scripts, and
+ * a nonce would make every page render per request (the guide: Partial
+ * Prerendering is incompatible with nonces). Course covers come through our
+ * image optimizer, so img-src needs no platform. The API sets its own policy.
+ */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
 
 const nextConfig: NextConfig = {
   // a self-contained server for the Docker image
   output: 'standalone',
+  // no "X-Powered-By: Next.js" telling the stack to anyone who asks
+  poweredByHeader: false,
+  // the public address, fixed at build time (see src/lib/site.ts)
+  env: { SITE_URL: process.env.SITE_URL ?? '' },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -28,6 +54,16 @@ const nextConfig: NextConfig = {
   // the reverse proxy routes /api to the API before it reaches Next.js
   async rewrites() {
     return [{ source: '/api/:path*', destination: `${apiUrl}/api/:path*` }];
+  },
+  async headers() {
+    return [
+      {
+        source: '/((?!api/).*)',
+        headers: [
+          { key: 'Content-Security-Policy', value: contentSecurityPolicy },
+        ],
+      },
+    ];
   },
 };
 

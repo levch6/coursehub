@@ -11,6 +11,7 @@ import { LocaleProvider } from '@/i18n/client';
 import { isLocale, LOCALES, localePath } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import '../globals.css';
+import { SITE_URL } from '@/lib/site';
 
 // Geist and Geist Mono (Vercel, OFL), both with Cyrillic; the mono draws the ASCII
 const geist = Geist({
@@ -31,6 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await lang();
   const t = messages[isLocale(locale) ? locale : 'uk'].meta;
   return {
+    metadataBase: new URL(SITE_URL),
     title: { default: t.title, template: '%s | CourseHub' },
     description: t.description,
   };

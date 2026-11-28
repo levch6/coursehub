@@ -1,8 +1,12 @@
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Suspense } from 'react';
 import { NavLinks } from '@/components/site-nav';
 import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
+import { NOINDEX } from '@/lib/seo';
+
+export const metadata: Metadata = { robots: NOINDEX };
 
 export default async function AdminLayout({
   children,

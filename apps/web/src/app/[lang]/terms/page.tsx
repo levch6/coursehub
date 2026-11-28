@@ -2,10 +2,16 @@ import type { Metadata } from 'next';
 import { LegalPage } from '@/components/legal-page';
 import { TERMS } from '@/content/terms';
 import { getLocale } from '@/i18n/server';
+import { languageAlternates } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const doc = TERMS[await getLocale()];
-  return { title: doc.title, description: doc.summary[0] };
+  const locale = await getLocale();
+  const doc = TERMS[locale];
+  return {
+    title: doc.title,
+    description: doc.summary[0],
+    alternates: languageAlternates(locale, '/terms'),
+  };
 }
 
 export default async function TermsPage() {

@@ -3,9 +3,13 @@ import { Suspense } from 'react';
 import { ResetPasswordForm } from '@/components/password-forms';
 import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
+import { NOINDEX } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: messages[await getLocale()].password.resetTitle };
+  return {
+    title: messages[await getLocale()].password.resetTitle,
+    robots: NOINDEX,
+  };
 }
 
 export default function Page() {

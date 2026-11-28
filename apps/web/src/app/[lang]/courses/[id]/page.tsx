@@ -25,6 +25,7 @@ import { getCourse, getPriceHistory } from '@/lib/api';
 import { courseJsonLd, jsonLdScript } from '@/lib/course-json-ld';
 import { formatter } from '@/lib/format';
 import { getViewer } from '@/lib/session';
+import { languageAlternates, snippet } from '@/lib/seo';
 
 /** Descriptions longer than this fold behind «Читати далі». */
 const LONG_DESCRIPTION = 520;
@@ -42,10 +43,10 @@ export async function generateMetadata({
   return course
     ? {
         title: courseTitle(course, locale),
-        description:
-          course.descriptionTranslation?.text ??
-          course.description ??
-          undefined,
+        description: snippet(
+          course.descriptionTranslation?.text ?? course.description,
+        ),
+        alternates: languageAlternates(locale, `/courses/${course.id}`),
         // link previews in messengers show the cover
         ...(course.imageUrl && { openGraph: { images: [course.imageUrl] } }),
       }

@@ -15,9 +15,10 @@ import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
 import { formatter } from '@/lib/format';
 import { getAsViewer, getViewer } from '@/lib/session';
+import { NOINDEX } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: messages[await getLocale()].wishlist.title };
+  return { title: messages[await getLocale()].wishlist.title, robots: NOINDEX };
 }
 
 export default async function WishlistPage() {

@@ -18,9 +18,13 @@ import { getCompared } from '@/lib/api';
 import { formatter } from '@/lib/format';
 import { comparablePrice, priceView } from '@/lib/price';
 import type { SearchParams } from '@/lib/search-params';
+import { NOINDEX } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: messages[await getLocale()].comparePage.title };
+  return {
+    title: messages[await getLocale()].comparePage.title,
+    robots: NOINDEX,
+  };
 }
 
 export default async function ComparePage({

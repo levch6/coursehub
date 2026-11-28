@@ -11,9 +11,10 @@ import { localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
 import { getViewer } from '@/lib/session';
+import { NOINDEX } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: messages[await getLocale()].profile.title };
+  return { title: messages[await getLocale()].profile.title, robots: NOINDEX };
 }
 
 export default async function ProfilePage() {

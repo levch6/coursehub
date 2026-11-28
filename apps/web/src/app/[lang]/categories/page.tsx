@@ -6,9 +6,14 @@ import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
 import { getCategories } from '@/lib/api';
 import { formatter } from '@/lib/format';
+import { languageAlternates } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: messages[await getLocale()].categories.title };
+  const locale = await getLocale();
+  return {
+    title: messages[locale].categories.title,
+    alternates: languageAlternates(locale, '/categories'),
+  };
 }
 
 /** Rendered whole before the response starts, so the topic links work without JavaScript. */

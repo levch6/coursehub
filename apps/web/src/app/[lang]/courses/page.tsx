@@ -26,9 +26,14 @@ import {
   type SearchParams,
   values,
 } from '@/lib/search-params';
+import { languageAlternates } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: messages[await getLocale()].catalog.title };
+  const locale = await getLocale();
+  return {
+    title: messages[locale].catalog.title,
+    alternates: languageAlternates(locale, '/courses'),
+  };
 }
 
 /**
