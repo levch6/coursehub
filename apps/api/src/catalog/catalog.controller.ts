@@ -6,6 +6,7 @@ import type {
   CourseListResponse,
   DealsResponse,
   PricePoint,
+  SitemapCourse,
 } from '@coursehub/contracts';
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { Transform } from 'class-transformer';
@@ -75,6 +76,12 @@ export class CatalogController {
   @Get('compare')
   compare(@Query() query: CompareQuery): Promise<ComparedCourse[]> {
     return this.catalog.compare(query.ids);
+  }
+
+  /** Every visible course with the date its data changed, for the site's sitemap.xml. */
+  @Get('sitemap')
+  sitemap(): Promise<SitemapCourse[]> {
+    return this.catalog.sitemap();
   }
 
   /** Recent price drops and the deepest current discounts, for the home page. */

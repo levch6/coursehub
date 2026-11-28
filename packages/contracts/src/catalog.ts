@@ -217,3 +217,10 @@ export interface SearchSuggestions {
   institutions: InstitutionFacet[];
   platforms: PlatformRef[];
 }
+
+/** A visible course for the site map: its page and when its data last changed. */
+export interface SitemapCourse {
+  id: number;
+  /** ISO 8601. */
+  updatedAt: string;
+}

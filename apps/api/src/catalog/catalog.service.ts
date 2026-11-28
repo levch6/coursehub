@@ -8,6 +8,7 @@ import type {
   CourseListResponse,
   CourseSort,
   DealsResponse,
+  SitemapCourse,
 } from '@coursehub/contracts';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -325,6 +326,18 @@ export class CatalogService {
     return this.withRelations()
       .where('c.isStale = false')
       .andWhere('p.isActive = true');
+  }
+
+  /** Every visible course, for the site's map: only what a sitemap entry needs. */
+  async sitemap(): Promise<SitemapCourse[]> {
+    const rows = await this.visibleForCounts()
+      .select(['c.id AS id', 'c.updatedAt AS "updatedAt"'])
+      .orderBy('c.id')
+      .getRawMany<{ id: number; updatedAt: Date }>();
+    return rows.map((row) => ({
+      id: row.id,
+      updatedAt: new Date(row.updatedAt).toISOString(),
+    }));
   }
 
   /** The courses the counts are about: like visibleCourses(), without loading relations. */

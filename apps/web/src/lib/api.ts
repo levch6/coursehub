@@ -7,6 +7,7 @@ import type {
   CourseListResponse,
   DealsResponse,
   SearchResponse,
+  SitemapCourse,
 } from '@coursehub/contracts';
 import { cache } from 'react';
 
@@ -50,6 +51,10 @@ export const searchCourses = cache((query: string) =>
 export const getCourse = cache((id: number, lang: string) =>
   get<CourseDetail>(`/courses/${id}?lang=${lang}`),
 );
+
+/** Every visible course with the date its data changed (sitemap.xml). */
+export const getSitemapCourses = () =>
+  getOrThrow<SitemapCourse[]>('/courses/sitemap');
 
 export const getFilters = cache(() =>
   getOrThrow<CatalogFilters>('/courses/filters'),

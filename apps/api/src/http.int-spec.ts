@@ -112,6 +112,12 @@ describe('HTTP API (AppModule, role api)', () => {
     );
   });
 
+  it('lists the visible courses for the sitemap, routed before the course id', async () => {
+    const res = await call('GET', '/courses/sitemap');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual([]);
+  });
+
   it('routes the home page deals before the course id and bounds the limit', async () => {
     const res = await call('GET', '/courses/deals?limit=3');
     expect(res.status).toBe(200);

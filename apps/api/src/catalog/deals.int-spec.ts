@@ -95,4 +95,20 @@ describe('deals for the home page (PostgreSQL)', () => {
     expect(discounts.map((c) => c.id)).toEqual([ids.discounted]);
     expect(discounts[0].listPriceUah).toBe(1000);
   });
+
+  it('lists every visible course for the sitemap, a stale one left out', async () => {
+    await ds.query(
+      `UPDATE courses SET is_stale = true WHERE external_id = 'plain'`,
+    );
+    const entries = await catalog.sitemap();
+    expect(entries.map((e) => e.id).sort()).toEqual(
+      ['dropped', 'old-drop', 'risen', 'discounted']
+        .map((id) => ids[id])
+        .sort(),
+    );
+    expect(Date.parse(entries[0].updatedAt)).not.toBeNaN();
+    await ds.query(
+      `UPDATE courses SET is_stale = false WHERE external_id = 'plain'`,
+    );
+  });
 });
