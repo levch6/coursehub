@@ -31,6 +31,9 @@ FROM deps AS build-web
 # Next.js bakes rewrites at build time: the browser's /api calls inside the
 # compose network go to the api service (Caddy normally routes /api before Next)
 ARG API_URL=http://api:4000
+# the public address for absolute links in metadata, robots.txt and sitemap.xml (compose passes
+# APP_URL from the server's .env); empty in CI and local builds: the local address
+ARG SITE_URL=
 RUN pnpm --filter "@coursehub/web..." run build
 
 FROM base AS api
