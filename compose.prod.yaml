@@ -65,7 +65,12 @@ services:
   web:
     image: coursehub/web
     # the public address goes into the build: metadata, robots.txt and sitemap.xml need it
-    build: { context: ., target: web, args: { SITE_URL: '${APP_URL:-}' } }
+    # (https://<DOMAIN>, as APP_URL above; empty without a domain: the local address)
+    build:
+      context: .
+      target: web
+      args:
+        SITE_URL: '${DOMAIN:+https://${DOMAIN}}'
     <<: *node
     # Next.js keeps its runtime cache (optimized images, fetch cache) in .next/cache. A tmpfs
     # counts towards mem_limit and cannot be swapped out: sized so that a full cache and the
