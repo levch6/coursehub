@@ -22,8 +22,21 @@
 	@public not host localhost
 	header @public >Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
+	# Browsers that skip the icon link ask for /favicon.ico; the site's icon is an SVG
+	redir /favicon.ico /icon.svg permanent
+
 	handle /api/* {
 		reverse_proxy api:4000
+	}
+	# A file name the site does not serve (scanners asking for /.env or /wp-login.php,
+	# /apple-touch-icon.png) gets its 404 here: Next.js would try to cache each such 404
+	# on its read-only disk and log a stack trace for every one
+	@stray {
+		path_regexp \.[^/]+$
+		not path /_next/* /icon.svg /robots.txt /sitemap.xml /api/*
+	}
+	handle @stray {
+		respond 404
 	}
 	# Outside, the health check says only whether the site works; which services stand
 	# behind it, and how fast each answers, stays for the checks inside the stack
