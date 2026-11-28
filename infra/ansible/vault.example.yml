@@ -13,7 +13,7 @@ coursehub_core_mail_from: 'CourseHub <no-reply@example.org>'
 # Where the worker writes about failed or missed runs, full disks, a missing backup
 coursehub_core_alert_email: owner@example.org
 # The controller of personal data named by the privacy policy, in Ukrainian and in Latin letters;
-# the policy's address for requests is privacy@<coursehub_domain> (forwarded by the DNS provider)
+# the site's addresses are privacy@ and contact@<coursehub_domain> (forwarded by the DNS provider)
 coursehub_owner_name: Ім'я Прізвище
 coursehub_owner_name_latin: Name Surname
 vault_smtp_user: ''
