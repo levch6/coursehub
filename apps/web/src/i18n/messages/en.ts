@@ -20,6 +20,7 @@ export const en: Messages = {
     searchLabel: 'Search courses',
     theme: 'Switch theme',
     privacy: 'Privacy Policy',
+    terms: 'Terms of Use',
   },
   language: {
     other: 'Українська',
@@ -367,7 +368,9 @@ export const en: Messages = {
     submitLogin: 'Sign in',
     haveAccount: 'Have an account? Sign in',
     forgot: 'Forgot your password?',
-    privacyBefore: 'How we handle your data: see the ',
+    termsBefore: 'By signing up you agree to the ',
+    termsLink: 'terms of use',
+    privacyBefore: '. How we handle your data: see the ',
     privacyLink: 'privacy policy',
   },
   password: {

@@ -111,6 +111,13 @@ export function AuthForm({
 
       {register && (
         <p className="text-sm text-muted">
+          {t.termsBefore}
+          <Link
+            href={link('/terms')}
+            className="text-foreground underline underline-offset-4"
+          >
+            {t.termsLink}
+          </Link>
           {t.privacyBefore}
           <Link
             href={link('/privacy')}

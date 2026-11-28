@@ -1,27 +1,14 @@
 import type { Locale } from '@/i18n/locales';
+import type { LegalDocument } from './legal';
 
 /**
- * The privacy policy, in both site languages. Who the controller is and where
- * to write come from the server's settings (`SITE_OWNER`, `SITE_OWNER_LATIN`,
- * `CONTACT_EMAIL`), not from the repository: `{owner}` and `{email}` in the
- * texts are replaced when the page is served.
+ * The privacy policy, in both site languages (placeholders: see `legal.ts`).
  *
  * Every statement here describes what the code and the servers do. When the
  * site starts to keep, send or show personal data differently, this text
  * changes in the same commit, together with `updated`.
  */
-export type PrivacyBlock =
-  string | { list: string[] } | { table: { head: string[]; rows: string[][] } };
-
-export interface PrivacyPolicy {
-  title: string;
-  updated: string;
-  summaryTitle: string;
-  summary: string[];
-  sections: { title: string; blocks: PrivacyBlock[] }[];
-}
-
-export const PRIVACY: Record<Locale, PrivacyPolicy> = {
+export const PRIVACY: Record<Locale, LegalDocument> = {
   uk: {
     title: 'Політика конфіденційності',
     updated: 'Редакція від 28 листопада 2026 року',
@@ -51,7 +38,7 @@ export const PRIVACY: Record<Locale, PrivacyPolicy> = {
                 [
                   'Пошта, пароль (лише bcrypt-хеш), імʼя (необовʼязково), мова листів, частота листів',
                   'Акаунт, вхід, листи, які ви замовили',
-                  'Виконання договору: ви користуєтеся сервісом на цих умовах (ст. 6(1)(b) GDPR; п. 3 ч. 1 ст. 11 Закону України «Про захист персональних даних»)',
+                  'Виконання договору — {terms:умов використання} (ст. 6(1)(b) GDPR; п. 3 ч. 1 ст. 11 Закону України «Про захист персональних даних»)',
                 ],
                 [
                   'Обране: курси, ціна на момент додавання, чи ввімкнено сповіщення; історія надісланих листів про ціни',
@@ -253,7 +240,7 @@ export const PRIVACY: Record<Locale, PrivacyPolicy> = {
                 [
                   'Email, password (a bcrypt hash only), name (optional), letter language, letter frequency',
                   'Your account, signing in, the letters you asked for',
-                  'Performance of a contract: you use the service on these terms (Art. 6(1)(b) GDPR; Art. 11(1)(3) of the Law of Ukraine "On Personal Data Protection")',
+                  'Performance of a contract, the {terms:terms of use} (Art. 6(1)(b) GDPR; Art. 11(1)(3) of the Law of Ukraine "On Personal Data Protection")',
                 ],
                 [
                   'Saved courses: the course, its price when saved, whether alerts are on; the history of price letters sent',

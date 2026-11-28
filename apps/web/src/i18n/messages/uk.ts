@@ -25,6 +25,7 @@ export const uk = {
     searchLabel: 'Пошук курсів',
     theme: 'Змінити тему',
     privacy: 'Політика конфіденційності',
+    terms: 'Умови використання',
   },
   language: {
     /** The link to the other language, written in that language. */
@@ -381,7 +382,9 @@ export const uk = {
     submitLogin: 'Увійти',
     haveAccount: 'Вже є акаунт? Увійти',
     forgot: 'Забули пароль?',
-    privacyBefore: 'Як ми обробляємо ваші дані — у ',
+    termsBefore: 'Реєструючись, ви погоджуєтеся з ',
+    termsLink: 'умовами використання',
+    privacyBefore: '. Як ми обробляємо ваші дані — у ',
     privacyLink: 'політиці конфіденційності',
   },
   password: {
