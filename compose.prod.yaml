@@ -62,7 +62,12 @@ services:
       # showing the old one to the container
       - ./infra/caddy:/etc/caddy:ro
       - caddy-data:/data
-    depends_on: [web, api]
+    # the site is served once both answer their health checks, not while they start
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
 
   web:
     image: coursehub/web
@@ -180,24 +185,32 @@ services:
     restart: unless-stopped
     logging: *logging
     mem_limit: 256m
+    # The password goes in through a config file written at start, not as an argument: an
+    # argument shows in `ps` on the host and in `docker inspect`. The image's own entrypoint
+    # then drops root and runs redis-server as the redis user.
     # maxmemory below the container limit: when full, BullMQ gets an error on
     # write instead of the kernel killing Redis (an AOF rewrite forks the process)
-    command: redis-server --appendonly yes --maxmemory 192mb --maxmemory-policy noeviction --requirepass ${REDIS_PASSWORD}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        umask 077
+        printf 'requirepass "%s"\n' "$$REDIS_PASSWORD" > /tmp/redis.conf
+        chown redis:redis /tmp/redis.conf
+        exec docker-entrypoint.sh redis-server /tmp/redis.conf --appendonly yes --maxmemory 192mb --maxmemory-policy noeviction
     ports:
       # private address only: the scraper node reaches the queues through it
       - '${REDIS_PUBLISH:-127.0.0.1:6379}:6379'
     volumes:
       - redis-data:/data
     healthcheck:
-      test:
-        [
-          'CMD-SHELL',
-          'redis-cli -a "$${REDIS_PASSWORD}" --no-auth-warning ping',
-        ]
+      # redis-cli takes the password from REDISCLI_AUTH, not from an argument
+      test: ['CMD-SHELL', 'redis-cli ping | grep -q PONG']
       interval: 5s
       retries: 20
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
 
   elasticsearch:
     # the version lives in infra/elasticsearch/Dockerfile (Dependabot bumps it); building on
