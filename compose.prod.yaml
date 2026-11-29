@@ -5,10 +5,12 @@
 #   docker compose -f compose.prod.yaml up -d --build
 name: coursehub-prod
 
-# a full disk turns the Elasticsearch index read-only: cap every container's log
+# logs go to the system journal: they outlive a container recreated by a deploy, and the journal
+# is capped in size and age (roles/base: a full disk turns the Elasticsearch index read-only).
+# `docker compose logs` still reads them; older ones: journalctl CONTAINER_NAME=coursehub-prod-worker-1
 x-logging: &logging
-  driver: json-file
-  options: { max-size: 10m, max-file: '3' }
+  driver: journald
+  options: { tag: '{{.Name}}' }
 
 # no container may gain privileges (setuid binaries, file capabilities)
 x-no-new-privileges: &no-new-privileges

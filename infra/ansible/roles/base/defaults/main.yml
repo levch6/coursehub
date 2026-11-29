@@ -14,6 +14,11 @@ base_sysctl:
   vm.swappiness: 10
 base_sysctl_extra: {}
 
+# The system journal (container logs included): at most this much disk, entries at most this old.
+# The privacy policy states the age (apps/web/src/content/privacy.ts, "Server logs").
+base_journal_max_use: 1G
+base_journal_max_age: 14day
+
 # Security updates install themselves; a reboot they need happens at this time (UTC), after the
 # nightly backup and syncs. Containers come back by their restart policy.
 base_auto_reboot: true

@@ -64,6 +64,30 @@
   loop_control:
     label: '{{ item.key }}'
 
+# Container logs go to the journal (compose files: logging driver journald), so they outlive a
+# container recreated by a deploy; the journal keeps them on disk, capped in size and age.
+- name: Create the journal's drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Keep the journal on disk, capped
+  ansible.builtin.copy:
+    dest: /etc/systemd/journald.conf.d/10-coursehub.conf
+    content: |
+      # Managed by Ansible (infra/ansible/roles/base)
+      [Journal]
+      Storage=persistent
+      SystemMaxUse={{ base_journal_max_use }}
+      MaxRetentionSec={{ base_journal_max_age }}
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart the journal
+
 - name: Harden the SSH server (key-only, no root, no forwarding)
   ansible.builtin.copy:
     dest: /etc/ssh/sshd_config.d/10-coursehub.conf

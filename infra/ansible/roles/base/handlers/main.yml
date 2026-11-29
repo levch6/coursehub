@@ -2,6 +2,11 @@
   ansible.builtin.systemd_service:
     daemon_reload: true
 
+- name: Restart the journal
+  ansible.builtin.systemd_service:
+    name: systemd-journald
+    state: restarted
+
 - name: Reload SSH
   ansible.builtin.systemd_service:
     name: ssh

@@ -148,7 +148,7 @@ export const PRIVACY: Record<Locale, LegalDocument> = {
                 ['Лічильники спроб за IP', '1 хвилина, лише в памʼяті'],
                 [
                   'Технічні журнали',
-                  'Перезаписуються автоматично, зазвичай за кілька днів',
+                  'До 14 днів, потім видаляються автоматично',
                 ],
                 [
                   'Дані листів у Resend',
@@ -345,10 +345,7 @@ export const PRIVACY: Record<Locale, LegalDocument> = {
                 ['Password reset links', 'Valid for 1 hour, then deleted'],
                 ['Session', 'Up to 30 days or until you sign out'],
                 ['Sign-in attempt counters by IP', '1 minute, in memory only'],
-                [
-                  'Server logs',
-                  'Overwritten automatically, usually within days',
-                ],
+                ['Server logs', 'Up to 14 days, then deleted automatically'],
                 [
                   'Letter data at Resend',
                   'While we use Resend; after the contract ends, Resend deletes it within 90 days',
