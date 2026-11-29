@@ -14,8 +14,14 @@ import { proxiedFetch } from './proxy.js';
 import { ALLOW_ALL, parseRobotsTxt, type Robots } from './robots.js';
 import { RunStats } from './run-stats.js';
 
-export const USER_AGENT =
-  'CourseHubBot/0.1 (non-commercial course aggregator; metadata only)';
+/**
+ * Who the bot is and where its page is (`+URL`, as crawlers do): the site's
+ * /bot page, from `SCRAPER_BOT_URL` in the server's settings (the domain is not
+ * in the repository). Never a personal address.
+ */
+export const userAgent = (botUrl = process.env.SCRAPER_BOT_URL): string =>
+  `CourseHubBot/0.1 (${botUrl ? `+${botUrl}; ` : ''}non-commercial course aggregator; metadata only)`;
+export const USER_AGENT = userAgent();
 export const PRODUCT_TOKEN = 'CourseHubBot';
 
 /** Redirects followed per request (RFC 9309 asks at least five for robots.txt). */

@@ -9,6 +9,7 @@ import {
   HttpClient,
   parseRetryAfter,
   USER_AGENT,
+  userAgent,
 } from './http-client.js';
 import { FakeClock } from './testing.js';
 
@@ -77,6 +78,15 @@ describe('HttpClient', () => {
       'https://site.org/b',
     ]);
     expect(calls[1].headers['user-agent']).toBe(USER_AGENT);
+  });
+
+  it('links its User-Agent to the page about the bot when the server names it', () => {
+    expect(userAgent('https://site.example/bot')).toBe(
+      'CourseHubBot/0.1 (+https://site.example/bot; non-commercial course aggregator; metadata only)',
+    );
+    expect(userAgent('')).toBe(
+      'CourseHubBot/0.1 (non-commercial course aggregator; metadata only)',
+    );
   });
 
   it('parses JSON and reports a non-JSON answer', async () => {

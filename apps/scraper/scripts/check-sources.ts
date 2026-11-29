@@ -15,9 +15,11 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { constants, gunzipSync } from 'node:zlib';
 
+// the engine's User-Agent (src/engine/http-client.ts), kept here so the script runs on its own
+const BOT_URL = process.env.SCRAPER_BOT_URL;
 const USER_AGENT =
   process.env.SCRAPER_USER_AGENT ??
-  'CourseHubBot/0.1 (non-commercial course aggregator; metadata only)';
+  `CourseHubBot/0.1 (${BOT_URL ? `+${BOT_URL}; ` : ''}non-commercial course aggregator; metadata only)`;
 const MIN_GAP_MS = 1000;
 const JITTER_MS = 500;
 const TIMEOUT_MS = 20_000;

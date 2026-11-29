@@ -26,6 +26,8 @@ services:
       REDIS_URL: ${REDIS_URL:?set REDIS_URL in .env (see .env.scraper.example)}
       SCRAPER_BATCH_SIZE: ${SCRAPER_BATCH_SIZE:-50}
       SCRAPER_MODE: ${SCRAPER_MODE:-live}
+      # https://<domain>/bot: the User-Agent links to the page about the bot
+      SCRAPER_BOT_URL: ${SCRAPER_BOT_URL:-}
       # raw responses of the last two runs per platform, for debugging and test samples
       SCRAPER_RAW_DIR: /var/lib/coursehub/raw
       # an outbound proxy for one platform (SCRAPER_PROXY_<CODE>), only where the owner decided so
