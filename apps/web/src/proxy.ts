@@ -123,12 +123,10 @@ export async function proxy(request: NextRequest) {
     response = NextResponse.next(init);
   } else {
     const url = request.nextUrl.clone();
-    url.pathname = `/${locale}${rest}`;
-    // the page renders its not-found screen; the status is set here
-    response = NextResponse.rewrite(url, {
-      ...init,
-      ...(missing && { status: 404 }),
-    });
+    // a status given to a rewrite does not reach a prerendered page: a path
+    // only the catch-all `[...rest]` takes is a 404 from the build on
+    url.pathname = `/${locale}${missing ? '/courses/missing/course' : rest}`;
+    response = NextResponse.rewrite(url, init);
   }
   if (request.cookies.has(OLD_LOCALE_COOKIE))
     response.cookies.delete(OLD_LOCALE_COOKIE);
