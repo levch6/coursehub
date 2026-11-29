@@ -14,6 +14,8 @@ export function configureHttpApp(app: NestExpressApplication): void {
   app.use(
     crossSiteGuard(
       app.get(ConfigService).get<string>('APP_URL') ?? 'http://localhost:3000',
+      // signed links posted by mail clients, without cookies
+      ['/api/unsubscribe'],
     ),
   );
   app.use(cookieParser());

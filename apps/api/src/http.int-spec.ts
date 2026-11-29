@@ -11,6 +11,7 @@ import {
   testDatabaseUrl,
 } from './test/test-database.js';
 import { User } from './users/entities/user.entity.js';
+import { unsubscribeToken } from './alerts/unsubscribe.js';
 
 /**
  * The real API module graph over HTTP (test database, local Redis and
@@ -124,6 +125,41 @@ describe('HTTP API (AppModule, role api)', () => {
     expect(await res.text()).toBe('');
     expect((await call('HEAD', '/courses/abc')).status).toBe(404);
     expect((await call('HEAD', '/courses/99999999999')).status).toBe(404);
+  });
+
+  it('unsubscribes from price letters by the signed link, in one click from any site', async () => {
+    const { cookie } = await signUp();
+    const { id } = (await (await call('GET', '/me', { cookie })).json()) as {
+      id: string;
+    };
+    const token = unsubscribeToken(id, process.env.JWT_ACCESS_SECRET!);
+    const post = (query: string) =>
+      fetch(`${base}/unsubscribe?${query}`, {
+        method: 'POST',
+        // a webmail page posting it from the browser is another site
+        headers: {
+          'content-type': 'application/x-www-form-urlencoded',
+          'sec-fetch-site': 'cross-site',
+        },
+        body: 'List-Unsubscribe=One-Click',
+      });
+
+    expect((await post(`u=${id}&t=${token}x`)).status).toBe(404);
+    expect((await post(`u=${id}`)).status).toBe(404);
+    expect((await post(`u=not-a-uuid&t=${token}`)).status).toBe(404);
+    const res = await post(`u=${id}&t=${token}`);
+    expect(res.status).toBe(200);
+    const me = (await (await call('GET', '/me', { cookie })).json()) as {
+      notifFrequency: string;
+    };
+    expect(me.notifFrequency).toBe('never');
+
+    // opened in a browser instead: the setting is in the profile
+    const opened = await fetch(`${base}/unsubscribe?u=${id}&t=${token}`, {
+      redirect: 'manual',
+    });
+    expect(opened.status).toBe(303);
+    expect(opened.headers.get('location')).toMatch(/\/profile$/);
   });
 
   it('routes the home page deals before the course id and bounds the limit', async () => {

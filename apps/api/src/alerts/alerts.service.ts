@@ -11,6 +11,7 @@ import {
   type Locale,
 } from '../i18n/letters.js';
 import { MailService } from '../mail/mail.service.js';
+import { unsubscribeHeaders } from './unsubscribe.js';
 
 interface PriceDrop {
   id: number;
@@ -42,6 +43,7 @@ const escapeHtml = (text: string) =>
 export class AlertsService {
   private readonly logger = new Logger(AlertsService.name);
   private readonly appUrl: string;
+  private readonly secret: string;
 
   constructor(
     private readonly dataSource: DataSource,
@@ -49,6 +51,7 @@ export class AlertsService {
     config: ConfigService,
   ) {
     this.appUrl = config.get<string>('APP_URL') ?? 'http://localhost:3000';
+    this.secret = config.getOrThrow<string>('JWT_ACCESS_SECRET');
   }
 
   /**
@@ -154,6 +157,8 @@ export class AlertsService {
     const footer = t.dropFooter(url('/profile'));
     return {
       to: drops[0].email,
+      // the mail client's own "Unsubscribe" button, one click (RFC 8058)
+      headers: unsubscribeHeaders(this.appUrl, drops[0].user_id, this.secret),
       subject,
       text: `${intro}\n\n${lines.map((l) => l.text).join('\n\n')}\n\n${footer}`,
       html: `<p>${intro}</p><ul>${lines.map((l) => l.html).join('')}</ul><p>${footer}</p>`,

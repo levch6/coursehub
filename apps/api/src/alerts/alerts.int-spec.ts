@@ -13,6 +13,7 @@ import { User } from '../users/entities/user.entity.js';
 import { Notification } from '../wishlist/entities/notification.entity.js';
 import { WishlistItem } from '../wishlist/entities/wishlist-item.entity.js';
 import { AlertsService } from './alerts.service.js';
+import { isUnsubscribeToken, stopPriceLetters } from './unsubscribe.js';
 
 const course = (price: number): RawCourse => ({
   externalId: 'python',
@@ -78,6 +79,7 @@ describe('price alerts (PostgreSQL)', () => {
     } as unknown as MailService;
     const config = {
       get: () => 'http://localhost:3000',
+      getOrThrow: () => 'http://localhost:3000',
     } as unknown as ConfigService;
     alerts = new AlertsService(ds, mail, config);
     platformId = (
@@ -94,7 +96,7 @@ describe('price alerts (PostgreSQL)', () => {
   });
 
   it('control example: saved → price drops on sync → notification and email', async () => {
-    await subscribe('olena@example.com', 'instant');
+    const user = await subscribe('olena@example.com', 'instant');
 
     const changed = await sync(700);
     expect(changed).toEqual([courseId]);
@@ -115,6 +117,21 @@ describe('price alerts (PostgreSQL)', () => {
       .getRepository(Notification)
       .findOneByOrFail({});
     expect(notification.sentAt).toBeInstanceOf(Date);
+    // the mail client's own unsubscribe button, signed for this reader
+    const link = /^<(.+)>$/.exec(sent[0].headers!['List-Unsubscribe'])![1];
+    const url = new URL(link);
+    expect(url.pathname).toBe('/api/unsubscribe');
+    expect(url.searchParams.get('u')).toBe(user.id);
+    expect(
+      isUnsubscribeToken(
+        user.id,
+        url.searchParams.get('t')!,
+        'http://localhost:3000',
+      ),
+    ).toBe(true);
+    expect(sent[0].headers!['List-Unsubscribe-Post']).toBe(
+      'List-Unsubscribe=One-Click',
+    );
   });
 
   it('writes to an English reader in English, with the English title and links', async () => {
@@ -256,5 +273,26 @@ describe('price alerts (PostgreSQL)', () => {
     expect(sent[0].to).toBe('daily@example.com');
     // the digest is sent once
     expect(await alerts.sendDue('daily')).toBe(0);
+  });
+
+  it('drops the waiting digest of a reader who unsubscribes, keeping what was sent', async () => {
+    const reader = await subscribe('weekly@example.com', 'weekly');
+    await alerts.checkPriceDrops(await sync(800));
+    await ds.query(
+      `INSERT INTO notifications (user_id, course_id, type, payload, sent_at)
+       SELECT user_id, course_id, type, payload, now() - interval '30 days' FROM notifications`,
+    );
+    const notifications = ds.getRepository(Notification);
+    expect(await notifications.countBy({ userId: reader.id })).toBe(2);
+
+    await stopPriceLetters(ds, reader.id);
+    expect(
+      (await ds.getRepository(User).findOneByOrFail({ id: reader.id }))
+        .notifFrequency,
+    ).toBe('never');
+    const left = await notifications.findBy({ userId: reader.id });
+    expect(left).toHaveLength(1);
+    expect(left[0].sentAt).toBeInstanceOf(Date);
+    expect(await alerts.sendDue('weekly')).toBe(0);
   });
 });

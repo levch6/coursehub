@@ -29,6 +29,7 @@ import { TokensService } from '../auth/tokens.service.js';
 import { UserThrottlerGuard } from '../auth/user-throttler.guard.js';
 import { User } from './entities/user.entity.js';
 import { toUserProfile } from './user-profile.js';
+import { stopPriceLetters } from '../alerts/unsubscribe.js';
 
 @Controller('me')
 @UseGuards(AuthGuard)
@@ -91,6 +92,10 @@ export class UsersController {
         ...(dto.locale && { locale: dto.locale }),
       },
     );
+    // drops waiting for a digest would never be sent
+    if (dto.notifFrequency === 'never') {
+      await stopPriceLetters(this.dataSource, user.id);
+    }
     return toUserProfile(await this.account(user.id));
   }
 

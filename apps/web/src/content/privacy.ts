@@ -11,7 +11,7 @@ import type { LegalDocument } from './legal';
 export const PRIVACY: Record<Locale, LegalDocument> = {
   uk: {
     title: 'Політика конфіденційності',
-    updated: 'Редакція від 28 листопада 2026 року',
+    updated: 'Редакція від 29 листопада 2026 року',
     summaryTitle: 'Коротко',
     summary: [
       'Ми зберігаємо мінімум: вашу пошту, пароль (лише у вигляді хешу), імʼя, якщо ви його вказали, ваше обране й налаштування листів.',
@@ -185,7 +185,7 @@ export const PRIVACY: Record<Locale, LegalDocument> = {
               'дізнатися, які дані про вас ми маємо, і отримати їх копію в машиночитаному форматі (JSON);',
               'виправити дані: імʼя, мову й частоту листів, пароль — у профілі;',
               'видалити акаунт разом з усіма даними — кнопкою «Видалити акаунт» у профілі;',
-              'вимкнути листи — частота «Не надсилати листи» в профілі або вимикач біля курсу в обраному;',
+              'вимкнути листи — кнопка «Відписатися» у вашій поштовій програмі, частота «Не надсилати листи» в профілі або вимикач біля курсу в обраному;',
               'обмежити обробку чи заперечити проти неї;',
               'поскаржитися: в Україні — Уповноваженому Верховної Ради України з прав людини; в ЄС — органу із захисту даних у вашій країні.',
             ],
@@ -213,7 +213,7 @@ export const PRIVACY: Record<Locale, LegalDocument> = {
   },
   en: {
     title: 'Privacy Policy',
-    updated: 'Version of 28 November 2026',
+    updated: 'Version of 29 November 2026',
     summaryTitle: 'In short',
     summary: [
       'We keep the minimum: your email, your password (as a hash only), your name if you gave one, your saved courses and your letter settings.',
@@ -384,7 +384,7 @@ export const PRIVACY: Record<Locale, LegalDocument> = {
               'know what data we hold about you and get a copy in a machine-readable format (JSON);',
               'correct your data: name, letter language and frequency, password, in your profile;',
               'delete your account with all its data, with "Delete account" in your profile;',
-              'stop the letters: frequency "Do not send letters" in your profile, or the switch next to a saved course;',
+              'stop the letters: the "Unsubscribe" button of your mail app, frequency "Do not send letters" in your profile, or the switch next to a saved course;',
               'restrict or object to the processing;',
               'complain: in Ukraine, to the Ukrainian Parliament Commissioner for Human Rights; in the EU, to the data protection authority of your country.',
             ],

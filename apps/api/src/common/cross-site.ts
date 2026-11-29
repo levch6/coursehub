@@ -27,11 +27,21 @@ export function isCrossSiteRequest(
   return false;
 }
 
-/** Rejects cross-site writes with 403 before they reach any route. */
-export function crossSiteGuard(appUrl: string): RequestHandler {
+/**
+ * Rejects cross-site writes with 403 before they reach any route. `exempt`:
+ * paths that read no cookies and carry their own proof (a signed link).
+ */
+export function crossSiteGuard(
+  appUrl: string,
+  exempt: string[] = [],
+): RequestHandler {
   const appOrigin = new URL(appUrl).origin;
   return (req, res, next) => {
-    if (!isCrossSiteRequest(req.method, req.headers, appOrigin)) return next();
+    if (
+      exempt.includes(req.path) ||
+      !isCrossSiteRequest(req.method, req.headers, appOrigin)
+    )
+      return next();
     res.status(403).json({
       statusCode: 403,
       message: 'Запит з іншого сайту відхилено',
