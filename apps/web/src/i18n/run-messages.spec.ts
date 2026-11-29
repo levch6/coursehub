@@ -38,6 +38,16 @@ describe('runMessageInEnglish', () => {
     );
   });
 
+  it('translates the note about pages that keep failing', () => {
+    expect(
+      runMessageInEnglish(
+        'Сторінок курсів, що не розбирались 3 запуски поспіль, пропущено: 23 (наступна спроба через тиждень)',
+      ),
+    ).toBe(
+      'Course pages that failed 3 runs in a row, skipped: 23 (the next try is in a week)',
+    );
+  });
+
   it('translates why a lost run was closed', () => {
     expect(
       runMessageInEnglish('Від вузла скрапера нічого не надходило понад 2 год'),

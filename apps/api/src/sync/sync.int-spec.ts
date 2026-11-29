@@ -4,6 +4,7 @@ import type { DataSource } from 'typeorm';
 import { Platform } from '../catalog/entities/platform.entity.js';
 import { createTestDataSource, resetDatabase } from '../test/test-database.js';
 import { ScrapeError } from './entities/scrape-error.entity.js';
+import { ScrapeFailingPage } from './entities/scrape-failing-page.entity.js';
 import { ScrapeRunItem } from './entities/scrape-run-item.entity.js';
 import { ScrapeRun } from './entities/scrape-run.entity.js';
 import { SyncService } from './sync.service.js';
@@ -93,6 +94,52 @@ describe('starting a sync (PostgreSQL)', () => {
     await finishedRun(1, []);
     await sync.start('demo', 'cron');
     expect(jobs[0].failing).toBeUndefined();
+  });
+
+  it('hands the scraper the resting pages to skip, reads their retries last, forgets the long gone', async () => {
+    const pages = ds.getRepository(ScrapeFailingPage);
+    const day = 86_400_000;
+    await pages.save([
+      // rests until next week
+      {
+        platformId,
+        externalId: 'resting',
+        failures: 3,
+        retryAfter: new Date(Date.now() + 3 * day),
+        lastMessage: 'no data',
+      },
+      // its week is over: read again tonight, last
+      {
+        platformId,
+        externalId: 'due',
+        failures: 3,
+        retryAfter: new Date(Date.now() - day),
+        lastMessage: 'no data',
+      },
+      // failed once: read as usual, last
+      {
+        platformId,
+        externalId: 'once',
+        failures: 1,
+        retryAfter: null,
+        lastMessage: 'no data',
+      },
+    ]);
+    await pages.save({
+      platformId,
+      externalId: 'gone',
+      failures: 3,
+      retryAfter: new Date(Date.now() + day),
+      lastMessage: 'no data',
+    });
+    await ds.query(
+      `UPDATE scrape_failing_pages SET updated_at = now() - interval '31 days' WHERE external_id = 'gone'`,
+    );
+
+    await sync.start('demo', 'cron');
+    expect(jobs[0].skip).toEqual(['resting']);
+    expect(jobs[0].failing?.sort()).toEqual(['due', 'once', 'resting']);
+    expect(await pages.existsBy({ externalId: 'gone' })).toBe(false);
   });
 
   describe('closing lost runs', () => {

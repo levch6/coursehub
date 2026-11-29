@@ -91,6 +91,11 @@ const PATTERNS: Array<[RegExp, (...groups: string[]) => string]> = [
     (count) =>
       `The course list was read only in part (${count} ${count === '1' ? 'listing page' : 'listing pages'} failed): no course was marked gone this time`,
   ],
+  [
+    /^Сторінок курсів, що не розбирались 3 запуски поспіль, пропущено: (\d+) \(наступна спроба через тиждень\)$/,
+    (count) =>
+      `Course pages that failed 3 runs in a row, skipped: ${count} (the next try is in a week)`,
+  ],
   [/^невідомий код валюти (.+)$/, (code) => `unknown currency code ${code}`],
   [/^адреса курсу не http\(s\)$/, () => "the course's address is not http(s)"],
   [/^немає курсу НБУ для (.+)$/, (code) => `no NBU rate for ${code}`],

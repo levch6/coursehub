@@ -8,6 +8,7 @@ import { PlatformCategoryMap } from '../catalog/entities/platform-category-map.e
 import { Platform } from '../catalog/entities/platform.entity.js';
 import { ExchangeRate } from '../rates/entities/exchange-rate.entity.js';
 import { ScrapeError } from '../sync/entities/scrape-error.entity.js';
+import { ScrapeFailingPage } from '../sync/entities/scrape-failing-page.entity.js';
 import { ScrapeRunItem } from '../sync/entities/scrape-run-item.entity.js';
 import { ScrapeRun } from '../sync/entities/scrape-run.entity.js';
 import {
@@ -35,6 +36,7 @@ export const ENTITIES = [
   ScrapeRun,
   ScrapeRunItem,
   ScrapeError,
+  ScrapeFailingPage,
   CourseTranslation,
   TranslationUsage,
 ];

@@ -6,7 +6,7 @@ import type {
   ScrapeStopKind,
 } from '@coursehub/contracts';
 import { Injectable, Logger } from '@nestjs/common';
-import { DataSource, In } from 'typeorm';
+import { DataSource, In, type EntityManager } from 'typeorm';
 import {
   commitCourses,
   STALE_AFTER_MISSED_RUNS,
@@ -131,6 +131,12 @@ export class IngestService {
           ['runId', 'externalId'],
         );
       }
+      await countPageOutcomes(
+        manager,
+        runId,
+        batch.errors,
+        items.map((item) => item.externalId),
+      );
       if (errors.length > 0) {
         await manager.insert(
           ScrapeError,
@@ -290,6 +296,7 @@ export class IngestService {
           );
         // a list read only in part cannot tell a course gone from one on a page it missed
         const listingGaps = run.stats?.listingGaps ?? 0;
+        const skipped = run.stats?.skipped ?? 0;
         const result = await commitCourses(
           manager,
           run.platformId,
@@ -315,6 +322,8 @@ export class IngestService {
             `Не вдалося прочитати ${coursesCount(keptUnread)} з каталогу: лишаються з даними попереднього запуску й не вважаються зниклими`,
           listingGaps > 0 &&
             `Список курсів прочитано не повністю (${listingGaps} ${pluralUk(listingGaps, 'сторінка', 'сторінки', 'сторінок')} списку з помилками): зниклі курси цього разу не позначались`,
+          skipped > 0 &&
+            `Сторінок курсів, що не розбирались 3 запуски поспіль, пропущено: ${skipped} (наступна спроба через тиждень)`,
         ].filter((note): note is string => typeof note === 'string');
         run.message = notes.length > 0 ? notes.join('\n') : null;
         await manager.update(Platform, run.platformId, {
@@ -345,4 +354,57 @@ function staleMessage(count: number, cap: number | null): string {
   return cap !== null
     ? `Приховано як застарілі: ${coursesCount(count)} (${runs} не потрапляли в перші ${coursesCount(cap)} платформи, тобто в ліміт джерела, або зникли з неї)`
     : `Приховано як застарілі: ${coursesCount(count)} (не траплялися на платформі ${runs})`;
+}
+
+/** Failures in a row after which a page rests a week. */
+export const FAILURES_BEFORE_REST = 3;
+
+/**
+ * Keeps the count of pages that keep failing (`scrape_failing_pages`, R-52):
+ * a failed page counts one more, and after three in a row rests a week; a page
+ * read again leaves the list. Pages only: a course whose data failed to
+ * normalize was read and is not counted.
+ */
+async function countPageOutcomes(
+  manager: EntityManager,
+  runId: string,
+  failed: ScrapeItemError[],
+  read: string[],
+): Promise<void> {
+  const byId = new Map(
+    failed.filter((e) => e.externalId).map((e) => [e.externalId!, e] as const),
+  );
+  if (byId.size > 0) {
+    const pages = [...byId.values()];
+    await manager.query(
+      `INSERT INTO scrape_failing_pages
+         (platform_id, external_id, url, failures, last_message)
+       SELECT r.platform_id, p.external_id, p.url, 1, p.message
+       FROM scrape_runs r,
+         unnest($2::text[], $3::text[], $4::text[]) AS p(external_id, url, message)
+       WHERE r.id = $1
+       ON CONFLICT (platform_id, external_id) DO UPDATE SET
+         failures = scrape_failing_pages.failures + 1,
+         url = EXCLUDED.url,
+         last_message = EXCLUDED.last_message,
+         retry_after = CASE WHEN scrape_failing_pages.failures + 1 >= $5
+           THEN now() + interval '7 days' END,
+         updated_at = now()`,
+      [
+        runId,
+        pages.map((e) => e.externalId),
+        pages.map((e) => e.url ?? null),
+        pages.map((e) => e.message),
+        FAILURES_BEFORE_REST,
+      ],
+    );
+  }
+  if (read.length > 0) {
+    await manager.query(
+      `DELETE FROM scrape_failing_pages
+       WHERE platform_id = (SELECT platform_id FROM scrape_runs WHERE id = $1)
+         AND external_id = ANY($2)`,
+      [runId, read],
+    );
+  }
 }

@@ -76,6 +76,8 @@ export class SyncService {
 
     try {
       const known = await this.knownCourses(platform.id);
+      // first: it forgets the long gone pages, which the failing list then leaves out
+      const skip = await this.restingPages(platform.id);
       const failing = await this.failingCourses(platform.id);
       await this.scrape.add(
         'sync',
@@ -87,6 +89,7 @@ export class SyncService {
           ...(fixtureScenario && { fixtureScenario }),
           ...(Object.keys(known).length > 0 && { known }),
           ...(failing.length > 0 && { failing }),
+          ...(skip.length > 0 && { skip }),
         },
         { jobId: run.id },
       );
@@ -124,12 +127,34 @@ export class SyncService {
    * few of them.
    */
   private async failingCourses(platformId: number): Promise<string[]> {
+    // and every page that keeps failing: its weekly retry is read last too
     const rows: { external_id: string }[] = await this.dataSource.query(
-      `SELECT DISTINCT e.external_id FROM scrape_errors e
+      `SELECT e.external_id FROM scrape_errors e
        WHERE e.external_id IS NOT NULL AND e.run_id IN (
          SELECT id FROM scrape_runs
          WHERE platform_id = $1 AND finished_at IS NOT NULL
-         ORDER BY created_at DESC LIMIT 3)`,
+         ORDER BY created_at DESC LIMIT 3)
+       UNION
+       SELECT external_id FROM scrape_failing_pages WHERE platform_id = $1`,
+      [platformId],
+    );
+    return rows.map((r) => r.external_id);
+  }
+
+  /**
+   * Pages that failed three runs in a row and rest until their weekly retry
+   * (R-52): the scraper skips them and reports them as seen. A page no run has
+   * listed for a month (gone from the platform) is forgotten.
+   */
+  private async restingPages(platformId: number): Promise<string[]> {
+    await this.dataSource.query(
+      `DELETE FROM scrape_failing_pages
+       WHERE platform_id = $1 AND updated_at < now() - interval '30 days'`,
+      [platformId],
+    );
+    const rows: { external_id: string }[] = await this.dataSource.query(
+      `SELECT external_id FROM scrape_failing_pages
+       WHERE platform_id = $1 AND retry_after > now()`,
       [platformId],
     );
     return rows.map((r) => r.external_id);

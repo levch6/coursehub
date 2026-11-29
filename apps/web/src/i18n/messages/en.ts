@@ -498,6 +498,9 @@ export const en: Messages = {
       mb: (mb) => `${mb} MB`,
       reused: 'Not read again',
       reusedValue: (count) => `${count} (data from earlier runs)`,
+      skipped: 'Skipped pages',
+      skippedValue: (count) =>
+        `${count} (failed 3 runs in a row, retried weekly)`,
       hosts: 'Sites',
       host: 'Host',
       hostRequests: 'Requests',

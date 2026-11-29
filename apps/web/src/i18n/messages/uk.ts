@@ -514,6 +514,9 @@ export const uk = {
       mb: (mb: string) => `${mb} МБ`,
       reused: 'Без перечитування',
       reusedValue: (count: string) => `${count} (дані з попередніх запусків)`,
+      skipped: 'Пропущені сторінки',
+      skippedValue: (count: string) =>
+        `${count} (не розбирались 3 запуски поспіль, повтор щотижня)`,
       hosts: 'Сайти',
       host: 'Хост',
       hostRequests: 'Запитів',

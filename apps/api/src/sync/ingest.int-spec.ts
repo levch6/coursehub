@@ -15,6 +15,7 @@ import type { AlertsQueue } from '../alerts/alerts.queue.js';
 import type { SearchIndexQueue } from '../search/search-index.queue.js';
 import { createTestDataSource, resetDatabase } from '../test/test-database.js';
 import { ScrapeError } from './entities/scrape-error.entity.js';
+import { ScrapeFailingPage } from './entities/scrape-failing-page.entity.js';
 import { ScrapeRunItem } from './entities/scrape-run-item.entity.js';
 import { ScrapeRun } from './entities/scrape-run.entity.js';
 import { IngestService } from './ingest.service.js';
@@ -614,5 +615,61 @@ describe('sync pipeline (PostgreSQL)', () => {
     expect(
       await ds.getRepository(Course).countBy({ platformId: other.id }),
     ).toBe(4);
+  });
+
+  describe('pages that keep failing', () => {
+    const noData = (n: number): ScrapeItemError => ({
+      externalId: `c${n}`,
+      url: `https://example.org/c${n}`,
+      message: `no schema.org Course on https://example.org/c${n}`,
+    });
+    const page = (externalId: string) =>
+      ds.getRepository(ScrapeFailingPage).findOneBy({ platformId, externalId });
+
+    it('rests a page a week after three failures in a row, and forgets it once it reads', async () => {
+      await sync(courses(3), { errors: [noData(9)] });
+      expect(await page('c9')).toMatchObject({ failures: 1, retryAfter: null });
+      await sync(courses(3), { errors: [noData(9)] });
+      await sync(courses(3), { errors: [noData(9)] });
+      const resting = (await page('c9'))!;
+      expect(resting.failures).toBe(3);
+      const week = resting.retryAfter!.getTime() - Date.now();
+      expect(week).toBeGreaterThan(6.9 * 86_400_000);
+      expect(week).toBeLessThan(7.1 * 86_400_000);
+      expect(resting.lastMessage).toContain('no schema.org Course');
+
+      // the weekly retry works: the page leaves the list
+      await sync([...courses(3), course(9)]);
+      expect(await page('c9')).toBeNull();
+    });
+
+    it('notes the pages the scraper skipped, one line the admin panel translates', async () => {
+      const runId = await newRun();
+      const [last] = batches(runId, courses(2), [], 10);
+      await ingest.handleBatch({
+        ...last,
+        seen: ['c9'],
+        stats: {
+          mode: 'live',
+          requests: 2,
+          retries: 0,
+          bytes: 0,
+          statuses: {},
+          avgLatencyMs: 0,
+          durationMs: 0,
+          hosts: {},
+          topErrors: [],
+          coverage: {},
+          skipped: 1,
+        },
+      });
+      const run = await ds
+        .getRepository(ScrapeRun)
+        .findOneByOrFail({ id: runId });
+      expect(run.status).toBe('ok');
+      expect(run.message).toBe(
+        'Сторінок курсів, що не розбирались 3 запуски поспіль, пропущено: 1 (наступна спроба через тиждень)',
+      );
+    });
   });
 });

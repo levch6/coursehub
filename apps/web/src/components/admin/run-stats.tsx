@@ -64,6 +64,11 @@ export function RunStats({
           [string, string]
         >)
       : []),
+    ...(stats.skipped
+      ? ([[t.skipped, t.skippedValue(number.format(stats.skipped))]] as Array<
+          [string, string]
+        >)
+      : []),
   ];
   const hosts = Object.entries(stats.hosts);
   const coverage = Object.entries(stats.coverage);
