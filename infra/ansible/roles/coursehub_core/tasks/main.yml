@@ -22,73 +22,8 @@
   diff: false
   register: coursehub_core_env
 
-# The visitor's country picks the site's language for an address without one. The database is a
-# local file, so visitors' addresses never leave the server: DB-IP "IP to Country Lite" (CC BY 4.0;
-# the site's footer links back to db-ip.com, as its licence asks). DB-IP publishes a new file in the
-# first days of each month: this month's when it is out, else last month's. The site reopens the
-# file when it changes.
-- name: Make the folder for the IP-to-country database
-  ansible.builtin.file:
-    path: '{{ coursehub_dir }}/geoip'
-    state: directory
-    owner: '{{ admin_user }}'
-    group: '{{ admin_user }}'
-    mode: '0755'
-
-- name: Name this month's and last month's IP-to-country databases
-  ansible.builtin.set_fact:
-    coursehub_core_geoip_months:
-      - "{{ now(utc=true, fmt='%Y-%m') }}"
-      # the first of this month minus a day
-      - "{{ '%Y-%m' | strftime((now(utc=true, fmt='%s') | int) - (now(utc=true, fmt='%d') | int) * 86400, utc=true) }}"
-
-- name: Download the IP-to-country database
-  block:
-    - name: Download this month's IP-to-country database
-      ansible.builtin.get_url:
-        url: https://download.db-ip.com/free/dbip-country-lite-{{ coursehub_core_geoip_months[0] }}.mmdb.gz
-        dest: '{{ coursehub_dir }}/geoip/dbip-country-lite-{{ coursehub_core_geoip_months[0] }}.mmdb.gz'
-        mode: '0644'
-      register: coursehub_core_geoip_download
-  rescue:
-    - name: Download last month's IP-to-country database (this month's is not out yet)
-      ansible.builtin.get_url:
-        url: https://download.db-ip.com/free/dbip-country-lite-{{ coursehub_core_geoip_months[1] }}.mmdb.gz
-        dest: '{{ coursehub_dir }}/geoip/dbip-country-lite-{{ coursehub_core_geoip_months[1] }}.mmdb.gz'
-        mode: '0644'
-      register: coursehub_core_geoip_download
-
-- name: Name the unpacked IP-to-country database
-  ansible.builtin.set_fact:
-    coursehub_core_geoip_file: "{{ coursehub_core_geoip_download.dest | regex_replace('\\.gz$', '') }}"
-
-- name: Unpack the IP-to-country database
-  ansible.builtin.shell:
-    cmd: gunzip -c "$file.gz" > "$file.tmp" && mv "$file.tmp" "$file"
-    creates: '{{ coursehub_core_geoip_file }}'
-  environment:
-    file: '{{ coursehub_core_geoip_file }}'
-
-- name: Point the site at the IP-to-country database
-  ansible.builtin.file:
-    # relative: the link resolves inside the container too
-    src: '{{ coursehub_core_geoip_file | basename }}'
-    dest: '{{ coursehub_dir }}/geoip/country.mmdb'
-    state: link
-
-- name: Find older IP-to-country databases
-  ansible.builtin.find:
-    paths: '{{ coursehub_dir }}/geoip'
-    patterns: ['dbip-country-lite-*']
-  register: coursehub_core_geoip_files
-
-- name: Remove older IP-to-country databases
-  ansible.builtin.file:
-    path: '{{ item.path }}'
-    state: absent
-  loop: "{{ coursehub_core_geoip_files.files | rejectattr('path', 'search', coursehub_core_geoip_file | basename) | list }}"
-  loop_control:
-    label: '{{ item.path | basename }}'
+- name: Keep the IP-to-country database current
+  ansible.builtin.include_tasks: geoip.yml
 
 # Built on every run: the layer cache makes an unchanged checkout a no-op (the same image, nothing
 # recreated). Building only when this run's checkout changed missed code checked out by a run

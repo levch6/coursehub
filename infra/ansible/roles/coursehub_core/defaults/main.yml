@@ -6,3 +6,6 @@ coursehub_core_mail_from: 'CourseHub <no-reply@coursehub.local>'
 # the last build, about 3 GB. Layers the images themselves use (another 3 GB) are not counted
 # and never removed.
 coursehub_core_build_cache_limit: 4gb
+
+# DB-IP's download page: it names the current IP-to-country database and gives its SHA-1.
+coursehub_core_geoip_page: https://db-ip.com/db/download/ip-to-country-lite

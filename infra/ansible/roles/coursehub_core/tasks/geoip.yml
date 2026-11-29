@@ -1,0 +1,85 @@
+# The visitor's country picks the site's language for an address without one. The database is a
+# local file, so visitors' addresses never leave the server: DB-IP "IP to Country Lite" (CC BY 4.0;
+# the site's footer links back to db-ip.com, as its licence asks). DB-IP publishes a new file in the
+# first days of each month; its download page names the current one and its SHA-1, and every deploy
+# of the core takes that file, checked against that sum. Without the page the site keeps the file it
+# has (or picks the language from the browser alone): the language is a convenience, not a reason to
+# stop a deploy. The site reopens the file when it changes.
+- name: Make the folder for the IP-to-country database
+  ansible.builtin.file:
+    path: '{{ coursehub_dir }}/geoip'
+    state: directory
+    owner: '{{ admin_user }}'
+    group: '{{ admin_user }}'
+    mode: '0755'
+
+- name: Read which IP-to-country database DB-IP publishes now, with its checksum
+  ansible.builtin.uri:
+    url: '{{ coursehub_core_geoip_page }}'
+    return_content: true
+  register: coursehub_core_geoip_listing
+  ignore_errors: true
+
+- name: Name the published database and its SHA-1
+  ansible.builtin.set_fact:
+    coursehub_core_geoip_published: >-
+      {{ (coursehub_core_geoip_listing.content | default(''))
+         | regex_findall(coursehub_core_geoip_pattern) | first | default([]) | list }}
+  vars:
+    # the MMDB block of the page: its SHA1SUM, then its download link
+    coursehub_core_geoip_pattern: >-
+      SHA1SUM</dt>\s*<dd[^>]*>([0-9a-f]{40})</dd>\s*</dl>\s*<div[^>]*>\s*<a href='(https://download\.db-ip\.com/free/dbip-country-lite-[0-9-]+\.mmdb\.gz)'
+
+- name: Say that the database stays as it is
+  ansible.builtin.debug:
+    msg: >-
+      DB-IP's download page could not be read or has changed ({{ coursehub_core_geoip_page }}):
+      the IP-to-country database stays as it is. Check the page and the pattern in this role.
+  when: coursehub_core_geoip_published | length != 2
+
+- name: Update the IP-to-country database
+  when: coursehub_core_geoip_published | length == 2
+  vars:
+    coursehub_core_geoip_sha1: '{{ coursehub_core_geoip_published[0] }}'
+    coursehub_core_geoip_url: '{{ coursehub_core_geoip_published[1] }}'
+    coursehub_core_geoip_file: "{{ coursehub_dir }}/geoip/{{ coursehub_core_geoip_url | basename | regex_replace('\\.gz$', '') }}"
+  block:
+    - name: Download the IP-to-country database
+      ansible.builtin.get_url:
+        url: '{{ coursehub_core_geoip_url }}'
+        dest: '{{ coursehub_core_geoip_file }}.gz'
+        mode: '0644'
+
+    # DB-IP's sum is of the unpacked file: a corrupt or swapped download stops the deploy
+    - name: Unpack the IP-to-country database and check it against DB-IP's SHA-1
+      ansible.builtin.shell:
+        cmd: >-
+          gunzip -c "$file.gz" > "$file.tmp"
+          && test "$(sha1sum "$file.tmp")" = "$sha1  $file.tmp"
+          && mv "$file.tmp" "$file"
+          || { rm -f "$file.tmp" "$file.gz"; echo "the database does not match DB-IP's SHA-1 $sha1" >&2; exit 1; }
+        creates: '{{ coursehub_core_geoip_file }}'
+      environment:
+        file: '{{ coursehub_core_geoip_file }}'
+        sha1: '{{ coursehub_core_geoip_sha1 }}'
+
+    - name: Point the site at the IP-to-country database
+      ansible.builtin.file:
+        # relative: the link resolves inside the container too
+        src: '{{ coursehub_core_geoip_file | basename }}'
+        dest: '{{ coursehub_dir }}/geoip/country.mmdb'
+        state: link
+
+    - name: Find older IP-to-country databases
+      ansible.builtin.find:
+        paths: '{{ coursehub_dir }}/geoip'
+        patterns: ['dbip-country-lite-*']
+      register: coursehub_core_geoip_files
+
+    - name: Remove older IP-to-country databases
+      ansible.builtin.file:
+        path: '{{ item.path }}'
+        state: absent
+      loop: "{{ coursehub_core_geoip_files.files | rejectattr('path', 'search', coursehub_core_geoip_file | basename) | list }}"
+      loop_control:
+        label: '{{ item.path | basename }}'
