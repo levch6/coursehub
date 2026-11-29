@@ -111,4 +111,15 @@ describe('deals for the home page (PostgreSQL)', () => {
       `UPDATE courses SET is_stale = false WHERE external_id = 'plain'`,
     );
   });
+
+  it('knows whether a course exists, a stale one included (its page stays reachable)', async () => {
+    await ds.query(
+      `UPDATE courses SET is_stale = true WHERE external_id = 'plain'`,
+    );
+    expect(await catalog.exists(ids.plain)).toBe(true);
+    expect(await catalog.exists(ids.plain + 100_000)).toBe(false);
+    await ds.query(
+      `UPDATE courses SET is_stale = false WHERE external_id = 'plain'`,
+    );
+  });
 });

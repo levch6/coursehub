@@ -78,6 +78,11 @@ export class CatalogService {
     };
   }
 
+  /** Whether `detail(id)` would find the course (stale ones included). */
+  exists(id: number): Promise<boolean> {
+    return this.courses.existsBy({ id });
+  }
+
   async detail(id: number, lang: SiteLanguage = 'uk'): Promise<CourseDetail> {
     // stale courses stay reachable by a direct link (e.g. from a wishlist)
     const course = await this.withRelations()

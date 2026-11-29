@@ -8,7 +8,14 @@ import type {
   PricePoint,
   SitemapCourse,
 } from '@coursehub/contracts';
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Head,
+  NotFoundException,
+  Param,
+  Query,
+} from '@nestjs/common';
 import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -94,6 +101,18 @@ export class CatalogController {
   @Get(':id/prices')
   async prices(@Param('id', COURSE_ID) id: number): Promise<PricePoint[]> {
     return (await priceHistories(this.dataSource, [id])).get(id)!;
+  }
+
+  /**
+   * Whether a course exists, without its page: the site asks before rendering
+   * `/courses/<id>`, so a missing course gets a real 404 (a streamed page has
+   * already answered 200 when it finds out). Declared before `GET :id`, which
+   * would answer HEAD too, doing all the work of the page.
+   */
+  @Head(':id')
+  async exists(@Param('id', COURSE_ID) id: number): Promise<void> {
+    if (!(await this.catalog.exists(id)))
+      throw new NotFoundException('Курс не знайдено');
   }
 
   @Get(':id')

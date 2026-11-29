@@ -50,6 +50,32 @@ async function refreshSession(
   return { headers, setCookies };
 }
 
+/** PostgreSQL's `integer`: a larger id is no course. */
+const MAX_ID = 2_147_483_647;
+
+/**
+ * A course page of a course that does not exist. The page streams, so by the
+ * time it calls `notFound()` the status has gone out as 200; asking the API
+ * first makes the answer a real 404. When the API does not answer, the page
+ * is rendered as usual and shows what it can.
+ */
+export async function missingCourse(
+  rest: string,
+  ask: (id: number) => Promise<Response | null> = askApi,
+): Promise<boolean> {
+  const match = /^\/courses\/([^/]+)\/?$/.exec(rest);
+  if (!match) return false;
+  const id = /^[1-9]\d{0,9}$/.test(match[1]) ? Number(match[1]) : 0;
+  if (id < 1 || id > MAX_ID) return true;
+  return (await ask(id))?.status === 404;
+}
+
+const askApi = (id: number) =>
+  fetch(`${API_URL}/api/courses/${id}`, {
+    method: 'HEAD',
+    signal: AbortSignal.timeout(3000),
+  }).catch(() => null);
+
 /** The cookie the earlier scheme set on every visit; it is not a choice. */
 const OLD_LOCALE_COOKIE = 'lang';
 
@@ -87,15 +113,22 @@ export async function proxy(request: NextRequest) {
     return redirectTo(localePath(visitor, pathname), 307);
   }
 
-  const { headers, setCookies } = await refreshSession(request);
+  const [{ headers, setCookies }, missing] = await Promise.all([
+    refreshSession(request),
+    missingCourse(rest),
+  ]);
   const init = headers ? { request: { headers } } : undefined;
   let response: NextResponse;
-  if (locale === 'en') {
+  if (locale === 'en' && !missing) {
     response = NextResponse.next(init);
   } else {
     const url = request.nextUrl.clone();
-    url.pathname = `/uk${rest}`;
-    response = NextResponse.rewrite(url, init);
+    url.pathname = `/${locale}${rest}`;
+    // the page renders its not-found screen; the status is set here
+    response = NextResponse.rewrite(url, {
+      ...init,
+      ...(missing && { status: 404 }),
+    });
   }
   if (request.cookies.has(OLD_LOCALE_COOKIE))
     response.cookies.delete(OLD_LOCALE_COOKIE);

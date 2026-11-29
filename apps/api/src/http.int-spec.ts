@@ -118,6 +118,14 @@ describe('HTTP API (AppModule, role api)', () => {
     expect(await res.json()).toEqual([]);
   });
 
+  it('answers HEAD for a course with its existence alone', async () => {
+    const res = await call('HEAD', '/courses/1');
+    expect(res.status).toBe(404);
+    expect(await res.text()).toBe('');
+    expect((await call('HEAD', '/courses/abc')).status).toBe(404);
+    expect((await call('HEAD', '/courses/99999999999')).status).toBe(404);
+  });
+
   it('routes the home page deals before the course id and bounds the limit', async () => {
     const res = await call('GET', '/courses/deals?limit=3');
     expect(res.status).toBe(200);
