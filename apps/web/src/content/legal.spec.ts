@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLACEHOLDER, type LegalBlock, type LegalDocument } from './legal';
+import { BOT } from './bot';
 import { PRIVACY } from './privacy';
 import { TERMS } from './terms';
 
@@ -26,6 +27,7 @@ const all = (doc: LegalDocument) =>
 describe.each([
   ['privacy policy', PRIVACY],
   ['terms of use', TERMS],
+  ['bot page', BOT],
 ])('%s', (_, doc) => {
   it('says the same in both languages: sections, lists and tables match', () => {
     expect(doc.en.summary).toHaveLength(doc.uk.summary.length);

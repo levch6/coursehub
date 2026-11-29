@@ -9,6 +9,7 @@ export const SITEMAP_PAGES = [
   '/categories',
   '/privacy',
   '/terms',
+  '/bot',
 ];
 
 /**
