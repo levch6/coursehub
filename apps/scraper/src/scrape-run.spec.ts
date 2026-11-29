@@ -4,7 +4,7 @@ import { HttpStatusError, RunStopError } from './engine/errors.js';
 import { HttpClient } from './engine/http-client.js';
 import { FakeClock } from './engine/testing.js';
 import { FormatWatch } from './engine/validate.js';
-import { failingLast, planRefresh, runScrape } from './scrape-run.js';
+import { failingLast, holdBack, planRefresh, runScrape } from './scrape-run.js';
 
 const course = (n: number): RawCourse => ({
   externalId: `c${n}`,
@@ -306,6 +306,28 @@ describe('runScrape', () => {
     // without what failed before, the same night reads as a changed format
     const stopped = await collect(adapter, job, 50);
     expect(stopped.at(-1)!.stopped?.kind).toBe('contract');
+  });
+
+  it('does not read pages waiting for their weekly retry, and reports them as seen', async () => {
+    const adapter = new FixtureAdapter('demo', [1, 2, 3, 4].map(course));
+    const read: string[] = [];
+    const fetchDetails = adapter.fetchDetails.bind(adapter);
+    adapter.fetchDetails = (ref) => {
+      read.push(ref.externalId);
+      return fetchDetails(ref);
+    };
+    const batches = await collect(
+      adapter,
+      // c9 is not listed any more: nothing to say about it
+      { ...job, skip: ['c2', 'c4', 'c9'] },
+      50,
+    );
+    expect(read).toEqual(['c1', 'c3']);
+    const last = batches.at(-1)!;
+    expect(last).toMatchObject({ discovered: 4, seen: ['c2', 'c4'] });
+    expect(last.stats!.skipped).toBe(2);
+    expect(last.stats!.reused).toBeUndefined();
+    expect(holdBack([], undefined)).toEqual({ read: [], held: [] });
   });
 
   it('orders failing courses after the rest, keeping each group in its order', () => {

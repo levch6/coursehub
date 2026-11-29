@@ -39,6 +39,11 @@ export interface ScrapeJob {
    * is no sign that the source changed its format.
    */
   failing?: string[];
+  /**
+   * Courses whose page failed three runs in a row and waits for its weekly
+   * retry: not read this run, reported as seen (listed, so not gone).
+   */
+  skip?: string[];
 }
 
 export const FIXTURE_SCENARIOS = [
@@ -129,6 +134,8 @@ export interface ScrapeRunStats {
   coverage: Record<string, number>;
   /** Listed courses whose details were kept from an earlier run instead of re-read. */
   reused?: number;
+  /** Listed courses not read because their page keeps failing (`ScrapeJob.skip`). */
+  skipped?: number;
   /**
    * Pages of the course list that failed (a topic, category or catalog page):
    * the run cannot tell a course gone from the platform from one on a page it

@@ -99,6 +99,7 @@ export async function* runScrape(
     ...extra,
   });
   let reused = 0;
+  let skipped = 0;
   const stats = (): ScrapeRunStats => ({
     ...(http
       ? http.stats.snapshot(
@@ -109,6 +110,7 @@ export async function* runScrape(
       : fixtureStats!.snapshot(clock.now(), () => 0, coverage.shares())),
     mode: http ? 'live' : 'fixture',
     ...(reused > 0 && { reused }),
+    ...(skipped > 0 && { skipped }),
     ...(http?.viaProxy && { viaProxy: true }),
     ...(proxyDown && { proxyDown }),
   });
@@ -154,7 +156,7 @@ export async function* runScrape(
   ].slice(0, job.maxCourses);
   // without the proxy only the listing is trusted: known courses are confirmed,
   // their region's prices stay; new ones wait for a run through the proxy
-  const { fetch, seen } =
+  const planned =
     proxyDown === 'list-only'
       ? {
           fetch: [],
@@ -163,8 +165,11 @@ export async function* runScrape(
             .map((ref) => ref.externalId),
         }
       : planRefresh(refs, job.known, adapter.refreshDays);
-  const toRead = failingLast(fetch, job.failing);
-  reused = seen.length;
+  const { read, held } = holdBack(planned.fetch, job.skip);
+  const seen = [...planned.seen, ...held];
+  const toRead = failingLast(read, job.failing);
+  reused = planned.seen.length;
+  skipped = held.length;
   http?.limitRequests(
     Math.ceil(toRead.length * (adapter.requestsPerCourse ?? 1) * 1.25) + 50,
   );
@@ -224,6 +229,26 @@ export function planRefresh(
   return {
     fetch: [...fresh, ...old.slice(0, due)],
     seen: old.slice(due).map((ref) => ref.externalId),
+  };
+}
+
+/**
+ * Courses whose page failed three runs in a row wait for their weekly retry
+ * (the core keeps the count): not read, and reported as seen, since the listing
+ * still has them. Without this, two dozen Coursera pages without course data
+ * wrote the same errors every night and hid the new ones.
+ */
+export function holdBack(
+  refs: ExternalCourseRef[],
+  skip: string[] | undefined,
+): { read: ExternalCourseRef[]; held: string[] } {
+  if (!skip?.length) return { read: refs, held: [] };
+  const resting = new Set(skip);
+  return {
+    read: refs.filter((ref) => !resting.has(ref.externalId)),
+    held: refs
+      .filter((ref) => resting.has(ref.externalId))
+      .map((ref) => ref.externalId),
   };
 }
 
