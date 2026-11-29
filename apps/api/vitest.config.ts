@@ -5,5 +5,17 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['src/**/*.spec.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: [
+        'src/**/*.spec.ts',
+        'src/**/*.int-spec.ts',
+        'src/test/**',
+        'src/database/migrations/**',
+      ],
+      reporter: ['text-summary', 'json-summary'],
+      reportsDirectory: 'coverage/unit',
+    },
   },
 });

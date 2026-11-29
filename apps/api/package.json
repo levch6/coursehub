@@ -17,6 +17,7 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:integration": "vitest run --config vitest.config.integration.ts",
+    "test:integration:cov": "vitest run --config vitest.config.integration.ts --coverage",
     "fixtures:generate": "node scripts/generate-fixtures.ts",
     "db:migrate": "nest build && typeorm migration:run -d dist/database/data-source.js",
     "db:revert": "nest build && typeorm migration:revert -d dist/database/data-source.js",
