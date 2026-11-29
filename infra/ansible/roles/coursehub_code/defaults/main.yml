@@ -1,1 +1,9 @@
 coursehub_code_deploy_key: '/home/{{ admin_user }}/.ssh/coursehub_deploy'
+
+# The CI jobs the deployed commit must have passed (the ruleset's required checks of main).
+coursehub_code_required_checks:
+  - lint, test and build
+  - infrastructure code
+  - docker images
+# Deploy without looking at CI (a hotfix while GitHub is down): -e coursehub_code_allow_unchecked=true
+coursehub_code_allow_unchecked: false

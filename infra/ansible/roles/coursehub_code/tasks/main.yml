@@ -15,6 +15,7 @@
   become: false
   register: coursehub_code_known_keys
   changed_when: false
+  check_mode: false # a read, needed by --check runs too
 
 - name: Register the deploy key on GitHub (read-only)
   ansible.builtin.command:
@@ -44,6 +45,7 @@
   become: false
   run_once: true
   register: coursehub_code_github_meta
+  check_mode: false # a read, needed by --check runs too
 
 - name: Trust GitHub's host keys
   ansible.builtin.known_hosts:
@@ -64,6 +66,50 @@
     group: '{{ admin_user }}'
     mode: '0750'
 
+# Only what CI passed is deployed: the commit's checks on GitHub must all be finished and green
+# (a skipped job is fine: CI skips what a change does not touch). Pushes go straight to main, so
+# this is where the ruleset's required checks actually hold.
+- name: Find the commit to deploy
+  ansible.builtin.command: gh api "repos/{{ coursehub_github_repo }}/commits/{{ coursehub_version }}" --jq .sha
+  delegate_to: localhost
+  become: false
+  run_once: true
+  register: coursehub_code_target
+  changed_when: false
+  check_mode: false # a read, needed by --check runs too
+
+- name: Read its CI checks
+  ansible.builtin.command:
+    argv:
+      - gh
+      - api
+      - 'repos/{{ coursehub_github_repo }}/commits/{{ coursehub_code_target.stdout }}/check-runs'
+      - --jq
+      - '[.check_runs[] | {name, status, conclusion}]'
+  delegate_to: localhost
+  become: false
+  run_once: true
+  register: coursehub_code_checks
+  changed_when: false
+  check_mode: false # a read, needed by --check runs too
+  when: not coursehub_code_allow_unchecked | bool
+
+- name: Refuse a commit whose CI is missing, running or red
+  ansible.builtin.assert:
+    that:
+      - coursehub_code_required_checks | difference(coursehub_code_check_list | map(attribute='name')) | length == 0
+      - coursehub_code_check_list | rejectattr('status', 'equalto', 'completed') | list | length == 0
+      - coursehub_code_check_list | rejectattr('conclusion', 'in', ['success', 'skipped', 'neutral']) | list | length == 0
+    fail_msg: >-
+      CI of {{ coursehub_code_target.stdout[:7] }} is not green yet:
+      {{ coursehub_code_check_list | map(attribute='name') | zip(coursehub_code_check_list | map(attribute='conclusion')) | list }}.
+      Wait for it, or deploy anyway with -e coursehub_code_allow_unchecked=true
+    quiet: true
+  vars:
+    coursehub_code_check_list: '{{ coursehub_code_checks.stdout | from_json }}'
+  run_once: true
+  when: not coursehub_code_allow_unchecked | bool
+
 - name: Check out the code
   ansible.builtin.git:
     repo: '{{ coursehub_repo }}'
@@ -72,3 +118,11 @@
     key_file: '{{ coursehub_code_deploy_key }}'
   become: false
   register: coursehub_code_checkout
+
+- name: Deploy only the commit whose CI was checked
+  ansible.builtin.assert:
+    that: coursehub_code_checkout.after == coursehub_code_target.stdout
+    fail_msg: >-
+      {{ coursehub_version }} moved to {{ coursehub_code_checkout.after[:7] }} during the deploy
+      (checked {{ coursehub_code_target.stdout[:7] }}): run again once its CI is green
+    quiet: true
