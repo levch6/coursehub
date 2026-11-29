@@ -275,6 +275,31 @@ describe('price alerts (PostgreSQL)', () => {
     expect(await alerts.sendDue('daily')).toBe(0);
   });
 
+  it('keeps a digest the mail server refused for the next run', async () => {
+    await subscribe('daily@example.com', 'daily');
+    await alerts.checkPriceDrops(await sync(800));
+    let refuse = true;
+    const flaky = {
+      send: async (m: Mail) => {
+        if (refuse) throw new Error('421 try again later');
+        sent.push(m);
+      },
+    } as unknown as MailService;
+    const config = {
+      get: () => 'http://localhost:3000',
+      getOrThrow: () => 'http://localhost:3000',
+    } as unknown as ConfigService;
+    const flakyAlerts = new AlertsService(ds, flaky, config);
+
+    expect(await flakyAlerts.sendDue('daily')).toBe(0);
+    const [waiting] = await ds.getRepository(Notification).find();
+    expect(waiting.sentAt).toBeNull();
+
+    refuse = false;
+    expect(await flakyAlerts.sendDue('daily')).toBe(1);
+    expect(sent.map((m) => m.to)).toEqual(['daily@example.com']);
+  });
+
   it('drops the waiting digest of a reader who unsubscribes, keeping what was sent', async () => {
     const reader = await subscribe('weekly@example.com', 'weekly');
     await alerts.checkPriceDrops(await sync(800));
