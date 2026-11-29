@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DataSource, IsNull, MoreThan, type Repository } from 'typeorm';
+import { isUniqueViolation } from '../common/sql.js';
 import { MailService } from '../mail/mail.service.js';
 import { PasswordResetToken } from '../users/entities/password-reset-token.entity.js';
 import { User } from '../users/entities/user.entity.js';
@@ -47,17 +48,22 @@ export class AuthService {
     dto: RegisterDto,
     locale: Locale = 'uk',
   ): Promise<{ user: User; tokens: IssuedTokens }> {
-    if (await this.users.existsBy({ email: dto.email })) {
-      throw new ConflictException('Користувач з таким email уже існує');
-    }
-    const user = await this.users.save(
-      this.users.create({
-        email: dto.email,
-        passwordHash: await hashPassword(dto.password),
-        fullName: dto.fullName?.trim() || null,
-        locale,
-      }),
-    );
+    const taken = () =>
+      new ConflictException('Користувач з таким email уже існує');
+    if (await this.users.existsBy({ email: dto.email })) throw taken();
+    const user = await this.users
+      .save(
+        this.users.create({
+          email: dto.email,
+          passwordHash: await hashPassword(dto.password),
+          fullName: dto.fullName?.trim() || null,
+          locale,
+        }),
+      )
+      .catch((error: unknown) => {
+        // two requests raced past the check above (a double click)
+        throw isUniqueViolation(error) ? taken() : error;
+      });
     return {
       user,
       tokens: await this.tokens.issue(user, dto.remember ?? false),

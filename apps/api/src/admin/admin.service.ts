@@ -30,6 +30,7 @@ import { ScrapeError } from '../sync/entities/scrape-error.entity.js';
 import { ScrapeRun } from '../sync/entities/scrape-run.entity.js';
 import { nextRun, safeNextRun, SyncSchedules } from '../sync/sync-schedules.js';
 import type { CreatePlatformDto, UpdatePlatformDto } from './admin.dto.js';
+import { isUniqueViolation } from '../common/sql.js';
 
 const toRunSummary = (run: ScrapeRun): ScrapeRunSummary => ({
   id: run.id,
@@ -171,12 +172,15 @@ export class AdminService {
   async createPlatform(dto: CreatePlatformDto): Promise<AdminPlatform> {
     checkCron(dto.cronExpr);
     const repo = this.dataSource.getRepository(Platform);
-    if (await repo.existsBy({ code: dto.code })) {
-      throw new ConflictException(`Джерело з кодом «${dto.code}» уже є`);
-    }
-    const platform = await repo.save(
-      repo.create({ ...dto, cronExpr: dto.cronExpr ?? null }),
-    );
+    const taken = () =>
+      new ConflictException(`Джерело з кодом «${dto.code}» уже є`);
+    if (await repo.existsBy({ code: dto.code })) throw taken();
+    const platform = await repo
+      .save(repo.create({ ...dto, cronExpr: dto.cronExpr ?? null }))
+      .catch((error: unknown) => {
+        // two requests raced past the check above (a double click)
+        throw isUniqueViolation(error) ? taken() : error;
+      });
     await this.schedules.apply(platform);
     return (await this.platforms()).find((p) => p.id === platform.id)!;
   }

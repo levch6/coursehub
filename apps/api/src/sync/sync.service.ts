@@ -11,7 +11,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Queue } from 'bullmq';
-import { DataSource, In, QueryFailedError } from 'typeorm';
+import { DataSource, In } from 'typeorm';
+import { isUniqueViolation } from '../common/sql.js';
 import { Platform } from '../catalog/entities/platform.entity.js';
 import { ScrapeRunItem } from './entities/scrape-run-item.entity.js';
 import { ScrapeRun, type ScrapeStatus } from './entities/scrape-run.entity.js';
@@ -23,10 +24,6 @@ export const RUN_TIMEOUT_HOURS = 6;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isRunId = (value: string) => UUID.test(value);
-
-const isUniqueViolation = (error: unknown) =>
-  error instanceof QueryFailedError &&
-  (error.driverError as { code?: string }).code === '23505';
 
 /** Starts sync runs and closes them when something outside the pipeline fails. */
 @Injectable()

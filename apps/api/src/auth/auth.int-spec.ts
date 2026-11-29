@@ -1,4 +1,4 @@
-import { UnauthorizedException } from '@nestjs/common';
+import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Redis } from 'ioredis';
@@ -77,6 +77,17 @@ describe('auth (PostgreSQL + Redis)', () => {
       .findOneByOrFail({ email: 'olena@example.com' });
     expect(stored.passwordHash).toMatch(/^\$2[aby]\$12\$/);
     expect(stored.passwordHash).not.toContain('secret123');
+  });
+
+  it('answers a sign-up that raced past the email check with a conflict, not a 500', async () => {
+    await register();
+    // the second request of a double click: the check saw no such user yet
+    const users = (auth as unknown as { users: { existsBy: () => unknown } })
+      .users;
+    users.existsBy = () => Promise.resolve(false);
+    await expect(
+      auth.register({ email: 'olena@example.com', password: 'secret123' }),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 
   it('rejects a second account with the same email', async () => {

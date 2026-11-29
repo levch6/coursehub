@@ -1,3 +1,5 @@
+import { QueryFailedError } from 'typeorm';
+
 /** Escapes LIKE wildcards in user input. */
 export const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 
@@ -15,3 +17,11 @@ export async function updateReturning<T>(
     Array.isArray(result) && Array.isArray(result[0]) ? result[0] : result;
   return rows as T[];
 }
+
+/**
+ * A unique constraint said no: two requests raced past the existence check
+ * (a double click on "Sign up"), and the second one is a conflict, not a 500.
+ */
+export const isUniqueViolation = (error: unknown) =>
+  error instanceof QueryFailedError &&
+  (error.driverError as { code?: string }).code === '23505';
