@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   backupProblem,
+  ratesProblem,
   badRunProblems,
   diskProblem,
   lastTick,
@@ -74,5 +75,14 @@ describe('ops problems', () => {
     expect(
       scraperSilenceProblem(new Date('2026-11-27T07:00:00Z'), now)[0].key,
     ).toBe('scraper-silent');
+  });
+
+  it('warns about NBU rates older than four days, daily while they last', () => {
+    expect(ratesProblem(null, now)).toEqual([]);
+    expect(ratesProblem('2026-11-24', now)).toEqual([]);
+    const [stale] = ratesProblem('2026-11-20', now);
+    expect(stale.key).toBe('rates');
+    expect(stale.quietSeconds).toBe(86_400);
+    expect(stale.text).toContain('з 2026-11-20');
   });
 });

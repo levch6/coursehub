@@ -180,6 +180,15 @@ describe('ops alerts (PostgreSQL + Redis)', () => {
     );
   });
 
+  it('writes when the NBU rates stopped updating', async () => {
+    await run('ok', 'cron', new Date('2026-11-27T00:00:00Z'));
+    await ds.query(
+      `INSERT INTO exchange_rates (currency, rate_date, rate_uah) VALUES ('USD', '2026-11-20', 41.5), ('EUR', '2026-11-19', 48.1)`,
+    );
+    expect(await service().check(now)).toBe(1);
+    expect(sent[0].text).toContain('Курси НБУ не оновлювалися з 2026-11-20');
+  });
+
   it('only logs without an address, and stays quiet about it afterwards', async () => {
     await run('failed', 'cron', new Date('2026-11-27T00:00:00Z'));
     expect(await service({}).check(now)).toBe(1);

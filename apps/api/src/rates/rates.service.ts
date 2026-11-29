@@ -6,7 +6,7 @@ import { ExchangeRate } from './entities/exchange-rate.entity.js';
 import { NBU_RATES_URL, parseNbuRates } from './nbu.js';
 
 /** The NBU publishes daily (not on holidays): older than this means the job is failing. */
-const STALE_RATES_MS = 4 * 24 * 60 * 60 * 1000;
+export const STALE_RATES_MS = 4 * 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class RatesService {

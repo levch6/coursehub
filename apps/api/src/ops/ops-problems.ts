@@ -1,4 +1,5 @@
 import { CronExpressionParser } from 'cron-parser';
+import { STALE_RATES_MS } from '../rates/rates.service.js';
 import { SCHEDULE_TZ } from '../sync/sync-schedules.js';
 
 /**
@@ -169,6 +170,23 @@ export function scraperSilenceProblem(
       key: 'scraper-silent',
       quietSeconds: DAY,
       text: `Вузол скрапера не подає ознак життя з ${silentSince.toISOString()}: запуски за розкладом пропускатимуться`,
+    },
+  ];
+}
+
+/**
+ * `newest`: the date of the newest NBU rate, null before the first download.
+ * Prices in other currencies are converted at the newest rate there is, so a
+ * daily download that keeps failing only shows as prices drifting.
+ */
+export function ratesProblem(newest: string | null, now: Date): OpsProblem[] {
+  if (!newest || now.getTime() - Date.parse(newest) <= STALE_RATES_MS)
+    return [];
+  return [
+    {
+      key: 'rates',
+      quietSeconds: DAY,
+      text: `Курси НБУ не оновлювалися з ${newest}: щоденне завантаження не вдається (docker compose -f compose.prod.yaml logs worker), ціни у валютах перераховуються за старим курсом`,
     },
   ];
 }

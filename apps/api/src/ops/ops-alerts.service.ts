@@ -19,6 +19,7 @@ import {
   INCOMPLETE_LISTING_RUNS,
   incompleteListingProblems,
   missedTickProblems,
+  ratesProblem,
   scraperSilenceProblem,
   type FinishedRun,
   type OpsProblem,
@@ -36,7 +37,8 @@ const escapeHtml = (text: string) =>
 /**
  * Tells the owner what goes wrong while nobody looks at the admin panel: a
  * scheduled run that failed, was blocked or aborted, a scheduled run that never
- * started, a silent scraper node, a filling disk, a missing nightly backup.
+ * started, a silent scraper node, a filling disk, a missing nightly backup,
+ * NBU rates that stopped updating.
  * One letter per check for everything new; whether the site answers at all is
  * watched from outside (an uptime check in infra/tofu), since a dead core
  * cannot write.
@@ -72,6 +74,7 @@ export class OpsAlertsService {
         this.scraperNode(now),
         this.measureDisk().then((used) => diskProblem('ядра', used)),
         this.newestBackup().then((newest) => backupProblem(newest, now)),
+        this.newestRate().then((newest) => ratesProblem(newest, now)),
       ])
     ).flat();
     const fresh: OpsProblem[] = [];
@@ -110,6 +113,13 @@ export class OpsAlertsService {
       text: `${problems.map((p) => p.text).join('\n\n')}\n\nАдмінка: ${admin}\n\n${footer}`,
       html: `${problems.map((p) => `<p>${escapeHtml(p.text).replace(/\n/g, '<br>')}</p>`).join('')}<p><a href="${admin}">Адмінка</a></p><p>${footer}</p>`,
     };
+  }
+
+  private async newestRate(): Promise<string | null> {
+    const [row]: { newest: string | null }[] = await this.dataSource.query(
+      `SELECT max(rate_date)::text AS newest FROM exchange_rates`,
+    );
+    return row.newest;
   }
 
   private async badRuns(now: Date): Promise<OpsProblem[]> {
