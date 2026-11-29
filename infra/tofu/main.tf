@@ -127,7 +127,8 @@ resource "google_compute_instance" "server" {
 }
 
 # Daily crash-consistent snapshots of both boot disks, kept 14 days, stored in the region.
-# 01:00 UTC is after the nightly pg_dump of the core server.
+# 01:00 UTC is half an hour after the core's nightly pg_dump (00:30 UTC, compose.prod.yaml),
+# so every snapshot carries that night's dump: the copy of the database off the server.
 resource "google_compute_resource_policy" "daily_snapshots" {
   name   = "coursehub-daily"
   region = var.region

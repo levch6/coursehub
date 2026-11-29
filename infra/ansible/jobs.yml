@@ -4,10 +4,43 @@
 #   ansible-playbook jobs.yml --tags prune-demo  remove demo courses of platforms read live, then reindex
 #   ansible-playbook jobs.yml --tags translate   translate English course descriptions now, then reindex
 #   ansible-playbook jobs.yml --tags admin -e coursehub_admin_email=<email>   make a user an admin
+#   ansible-playbook jobs.yml --tags restore-test   restore the newest dump into a scratch database
 # They live outside the roles: a role tag (site.yml --tags app) would select them too.
 - name: One-off jobs on the core server
   hosts: core
   gather_facts: false
+  vars:
+    # Run in the backup container (it has the dumps and the PostgreSQL client):
+    # the newest dump goes into a scratch database, which is compared table by
+    # table with the live one and dropped. Fails when the dump does not restore,
+    # its tables differ from the live ones, or it holds no courses. The live
+    # database has moved on since the dump, so counts are shown, not compared.
+    coursehub_restore_test: |
+      set -eu
+      f=$(ls -1 /backups/coursehub-*.dump | sort | tail -n 1)
+      db=coursehub_restore_test
+      dropdb --if-exists "$db"
+      createdb "$db"
+      trap 'dropdb --if-exists "$db"' EXIT
+      pg_restore --exit-on-error --no-owner --dbname="$db" "$f"
+      age=$(( ($(date +%s) - $(stat -c %Y "$f")) / 3600 ))
+      echo "restored $f ($(du -h "$f" | cut -f1), ${age} h old)"
+      tables="select tablename from pg_tables where schemaname = 'public' order by 1"
+      psql -tA -d "$db" -c "$tables" > /tmp/restored
+      psql -tA -c "$tables" > /tmp/live
+      if ! cmp -s /tmp/restored /tmp/live; then
+        echo 'the tables differ (dump | live):'; diff /tmp/restored /tmp/live || true
+        exit 1
+      fi
+      printf '%-28s %10s %10s\n' table restored live
+      while read -r t; do
+        printf '%-28s %10s %10s\n' "$t" \
+          "$(psql -tA -d "$db" -c "select count(*) from \"$t\"")" \
+          "$(psql -tA -c "select count(*) from \"$t\"")"
+      done < /tmp/restored
+      courses=$(psql -tA -d "$db" -c 'select count(*) from courses')
+      [ "$courses" -gt 0 ] || { echo 'the dump holds no courses'; exit 1; }
+      echo "restore test passed: $(wc -l < /tmp/restored) tables, $courses courses"
   tasks:
     - name: Load the demo catalog
       ansible.builtin.command: docker compose -f compose.prod.yaml run --rm api node dist/database/seed.js
@@ -60,3 +93,29 @@
       become: false
       changed_when: true
       tags: [never, admin]
+
+    - name: Restore the newest dump into a scratch database and compare it with the live one
+      ansible.builtin.command:
+        argv:
+          [
+            docker,
+            compose,
+            -f,
+            compose.prod.yaml,
+            exec,
+            -T,
+            backup,
+            sh,
+            -c,
+            '{{ coursehub_restore_test }}',
+          ]
+        chdir: '{{ coursehub_dir }}'
+      become: false
+      changed_when: false
+      register: coursehub_restore_result
+      tags: [never, restore-test]
+
+    - name: Show the restore test
+      ansible.builtin.debug:
+        var: coursehub_restore_result.stdout_lines
+      tags: [never, restore-test]
