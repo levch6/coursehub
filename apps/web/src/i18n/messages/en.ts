@@ -11,6 +11,7 @@ export const en: Messages = {
     description: `Courses from ${PLATFORMS} in one catalog: search, filters, comparison, prices in hryvnias at the National Bank rate, and an email when a course gets cheaper.`,
   },
   nav: {
+    skipToContent: 'Skip to content',
     main: 'Main navigation',
     footer: 'Footer navigation',
     catalog: 'Catalog',
@@ -108,6 +109,7 @@ export const en: Messages = {
     save: 'Save',
     reason: 'Sign in to save the course and get an email when its price drops.',
     alert: 'Email me when the price drops',
+    failed: 'Could not save: check your connection and try again',
   },
   search: {
     placeholderShort: 'Python, design…',

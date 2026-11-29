@@ -57,8 +57,17 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
       </head>
       <body className="flex min-h-full flex-col">
         <LocaleProvider locale={locale}>
+          {/* the first stop of the keyboard: past the header to the page itself */}
+          <a
+            href="#content"
+            className="sr-only rounded-lg bg-foreground font-medium text-background focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5"
+          >
+            {t.nav.skipToContent}
+          </a>
           <SiteHeader locale={locale} />
-          <div className="flex-1">{children}</div>
+          <div id="content" tabIndex={-1} className="flex-1 outline-none">
+            {children}
+          </div>
           <footer className="mt-32 border-t border-line text-sm text-dim">
             <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-[2fr_1fr_1fr] sm:px-6">
               <div className="max-w-prose space-y-3">
