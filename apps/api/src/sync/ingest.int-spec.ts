@@ -563,6 +563,8 @@ describe('sync pipeline (PostgreSQL)', () => {
     await ingest.handleBatch(first);
     let run = await ds.getRepository(ScrapeRun).findOneByOrFail({ id: runId });
     expect(run.status).toBe('running');
+    // every accepted batch is a sign of life: the lost-run check counts from it
+    expect(Date.now() - run.lastActivityAt!.getTime()).toBeLessThan(60_000);
 
     await ingest.handleBatch(second);
     run = await ds.getRepository(ScrapeRun).findOneByOrFail({ id: runId });

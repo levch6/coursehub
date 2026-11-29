@@ -38,6 +38,20 @@ describe('runMessageInEnglish', () => {
     );
   });
 
+  it('translates why a lost run was closed', () => {
+    expect(
+      runMessageInEnglish('Від вузла скрапера нічого не надходило понад 2 год'),
+    ).toBe('Nothing came from the scraper node for over 2 h');
+    expect(runMessageInEnglish('Завдання зникло з черги скрапера')).toBe(
+      "The job disappeared from the scraper's queue",
+    );
+    expect(
+      runMessageInEnglish(
+        'Немає результату понад 6 год: вузол скрапера не відповів',
+      ),
+    ).toBe('No result for over 6 h: the scraper node did not answer');
+  });
+
   it('translates per-course errors of the normalization, inside a run message too', () => {
     expect(runMessageInEnglish('немає курсу НБУ для PLN')).toBe(
       'no NBU rate for PLN',

@@ -4,6 +4,7 @@ import type { DataSource } from 'typeorm';
 import { Platform } from '../catalog/entities/platform.entity.js';
 import { createTestDataSource, resetDatabase } from '../test/test-database.js';
 import { ScrapeError } from './entities/scrape-error.entity.js';
+import { ScrapeRunItem } from './entities/scrape-run-item.entity.js';
 import { ScrapeRun } from './entities/scrape-run.entity.js';
 import { SyncService } from './sync.service.js';
 
@@ -12,6 +13,12 @@ describe('starting a sync (PostgreSQL)', () => {
   let jobs: ScrapeJob[];
   let sync: SyncService;
   let platformId: number;
+  /** What the scrape queue knows about each job, by run id. */
+  let queued: Map<
+    string,
+    { state: string; failedReason?: string; processedOn?: number }
+  >;
+  let removed: string[];
 
   beforeAll(async () => {
     ds = await createTestDataSource();
@@ -21,10 +28,22 @@ describe('starting a sync (PostgreSQL)', () => {
   beforeEach(async () => {
     await resetDatabase(ds);
     jobs = [];
+    queued = new Map();
+    removed = [];
     const queue = {
       add: (_name: string, job: ScrapeJob) => {
         jobs.push(job);
         return Promise.resolve();
+      },
+      getJob: (id: string) => {
+        const job = queued.get(id);
+        return Promise.resolve(
+          job && { ...job, getState: () => Promise.resolve(job.state) },
+        );
+      },
+      remove: (id: string) => {
+        removed.push(id);
+        return Promise.resolve(1);
       },
     } as unknown as Queue<ScrapeJob>;
     sync = new SyncService(ds, queue);
@@ -74,5 +93,115 @@ describe('starting a sync (PostgreSQL)', () => {
     await finishedRun(1, []);
     await sync.start('demo', 'cron');
     expect(jobs[0].failing).toBeUndefined();
+  });
+
+  describe('closing lost runs', () => {
+    const HOUR = 3_600_000;
+    const ago = (hours: number) => new Date(Date.now() - hours * HOUR);
+
+    /** An open run created `hoursAgo`, with one staged course. */
+    const openRun = async (
+      hoursAgo: number,
+      extra: Partial<ScrapeRun> = {},
+      platform = platformId,
+    ) => {
+      const run = await ds.getRepository(ScrapeRun).save({
+        platformId: platform,
+        trigger: 'cron',
+        status: 'running',
+        createdAt: ago(hoursAgo),
+        ...extra,
+      });
+      await ds
+        .getRepository(ScrapeRunItem)
+        .save({ runId: run.id, externalId: 'staged', data: {} });
+      return run.id;
+    };
+    const runOf = (id: string) =>
+      ds.getRepository(ScrapeRun).findOneByOrFail({ id });
+    const staged = (runId: string) =>
+      ds.getRepository(ScrapeRunItem).countBy({ runId });
+
+    it('fails a run whose job failed while the event went unheard (a worker restart)', async () => {
+      const id = await openRun(1);
+      queued.set(id, { state: 'failed', failedReason: 'job stalled' });
+
+      expect(await sync.closeLostRuns()).toBe(1);
+      const run = await runOf(id);
+      expect(run.status).toBe('failed');
+      expect(run.message).toBe('Помилка скрапера: job stalled');
+      expect(run.finishedAt).not.toBeNull();
+      expect(await staged(id)).toBe(0);
+      expect(removed).toEqual([id]);
+    });
+
+    it('aborts a run whose job is gone from the queue', async () => {
+      const id = await openRun(1, { status: 'queued' });
+      await sync.closeLostRuns();
+      expect(await runOf(id)).toMatchObject({
+        status: 'aborted',
+        message: 'Завдання зникло з черги скрапера',
+      });
+    });
+
+    it('aborts a taken run silent for two hours, counted from its last batch', async () => {
+      const silent = await openRun(5, { lastActivityAt: ago(2.5) });
+      queued.set(silent, { state: 'active', processedOn: ago(5).getTime() });
+      const other = await ds.getRepository(Platform).save({
+        code: 'slow',
+        name: 'Slow',
+        baseUrl: 'https://example.org',
+        parseType: 'api',
+      });
+      // started long ago, but its last batch came half an hour back
+      const busy = await openRun(5, { lastActivityAt: ago(0.5) }, other.id);
+      queued.set(busy, { state: 'active', processedOn: ago(5).getTime() });
+
+      expect(await sync.closeLostRuns()).toBe(1);
+      expect(await runOf(silent)).toMatchObject({
+        status: 'aborted',
+        message: 'Від вузла скрапера нічого не надходило понад 2 год',
+      });
+      expect((await runOf(busy)).status).toBe('running');
+      expect(await staged(busy)).toBe(1);
+    });
+
+    it('aborts a run no node took for six hours, and takes its job off the queue', async () => {
+      const id = await openRun(7, { status: 'queued' });
+      queued.set(id, { state: 'waiting' });
+      await sync.closeLostRuns();
+      expect(await runOf(id)).toMatchObject({
+        status: 'aborted',
+        message: 'Немає результату понад 6 год: вузол скрапера не відповів',
+      });
+      expect(removed).toEqual([id]);
+    });
+
+    it('leaves alone a run waiting its turn, a working one and one being enqueued', async () => {
+      const waiting = await openRun(3, { status: 'queued' });
+      queued.set(waiting, { state: 'waiting' });
+      expect(await sync.closeLostRuns()).toBe(0);
+      await ds.getRepository(ScrapeRun).update(waiting, {
+        status: 'running',
+        lastActivityAt: ago(0.2),
+      });
+      queued.set(waiting, { state: 'active', processedOn: ago(3).getTime() });
+      expect(await sync.closeLostRuns()).toBe(0);
+      await ds.getRepository(ScrapeRun).delete(waiting);
+
+      // its job is added a moment after the row
+      const fresh = await openRun(0.01, { status: 'queued' });
+      expect(await sync.closeLostRuns()).toBe(0);
+      expect((await runOf(fresh)).status).toBe('queued');
+      expect(removed).toEqual([]);
+    });
+
+    it('lets Run Now start at once after a failure the core missed', async () => {
+      const id = await openRun(1);
+      queued.set(id, { state: 'failed', failedReason: 'boom' });
+      const run = await sync.start('demo', 'manual');
+      expect(run.id).not.toBe(id);
+      expect((await runOf(id)).status).toBe('failed');
+    });
   });
 });

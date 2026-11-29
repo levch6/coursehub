@@ -90,6 +90,10 @@ export class ScrapeRun {
   @Column('int', { nullable: true })
   batchesTotal: number | null;
 
+  /** When the last batch was accepted: a run silent for too long is lost. */
+  @Column('timestamptz', { nullable: true })
+  lastActivityAt: Date | null;
+
   /** Indexes of processed ingest batches: guards against double processing on retries. */
   @Column('int', { array: true, default: () => "'{}'" })
   receivedBatches: number[];

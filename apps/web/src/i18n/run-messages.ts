@@ -60,6 +60,14 @@ const PATTERNS: Array<[RegExp, (...groups: string[]) => string]> = [
     /^Немає результату понад (\d+) год: вузол скрапера не відповів$/,
     (hours) => `No result for over ${hours} h: the scraper node did not answer`,
   ],
+  [
+    /^Від вузла скрапера нічого не надходило понад (\d+) год$/,
+    (hours) => `Nothing came from the scraper node for over ${hours} h`,
+  ],
+  [
+    /^Завдання зникло з черги скрапера$/,
+    () => "The job disappeared from the scraper's queue",
+  ],
   [/^Помилка скрапера: ([\s\S]*)$/, (detail) => `Scraper error: ${detail}`],
   [
     /^Не вдалося обробити пачку #(\d+): ([\s\S]*)$/,

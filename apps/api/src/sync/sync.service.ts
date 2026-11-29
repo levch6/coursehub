@@ -19,8 +19,19 @@ import { ScrapeRun, type ScrapeStatus } from './entities/scrape-run.entity.js';
 
 export const OPEN_RUN_STATUSES: ScrapeStatus[] = ['queued', 'running'];
 
-/** A run still open after this long is lost (the scraper node is offline or crashed). */
-export const RUN_TIMEOUT_HOURS = 6;
+/** A run the scraper node has not taken after this long is lost (the node is offline). */
+export const QUEUE_TIMEOUT_HOURS = 6;
+/**
+ * A run taken by the scraper but silent this long is lost (the node died and
+ * nothing failed its job). The longest quiet stretch of a live run is a batch
+ * of 50 courses at the slowest pace, under an hour.
+ */
+export const IDLE_TIMEOUT_HOURS = 2;
+/** A run this young may still be waiting for its job to be added. */
+const ENQUEUE_GRACE_MS = 2 * 60_000;
+const HOUR_MS = 3_600_000;
+
+type LostRun = { status: 'failed' | 'aborted'; message: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isRunId = (value: string) => UUID.test(value);
@@ -48,7 +59,7 @@ export class SyncService {
     if (!platform.isActive) {
       throw new ConflictException(`Платформа ${platform.name} вимкнена`);
     }
-    await this.abortTimedOut(platform.id);
+    await this.closeLostRuns(platform.id);
 
     const runs = this.dataSource.getRepository(ScrapeRun);
     let run: ScrapeRun;
@@ -127,14 +138,79 @@ export class SyncService {
   /** Closes an open run as failed; staged courses are discarded. Idempotent. */
   async failRun(runId: string, message: string): Promise<void> {
     if (!isRunId(runId)) return;
-    await this.dataSource.transaction(async (manager) => {
+    await this.closeRun(runId, { status: 'failed', message });
+  }
+
+  private async closeRun(runId: string, { status, message }: LostRun) {
+    return this.dataSource.transaction(async (manager) => {
       const result = await manager.update(
         ScrapeRun,
         { id: runId, status: In(OPEN_RUN_STATUSES) },
-        { status: 'failed', message, finishedAt: new Date() },
+        { status, message, finishedAt: new Date() },
       );
       if (result.affected) await manager.delete(ScrapeRunItem, { runId });
+      return Boolean(result.affected);
     });
+  }
+
+  /**
+   * Closes the open runs that can no longer finish, of every platform (the ops
+   * job, every 15 minutes) or of one (before it starts). The scrape queue knows
+   * what became of each job even when the core missed its event, e.g. a failure
+   * while this worker restarted; a node that is gone leaves only silence. The
+   * job leaves the queue too, so a node coming back does not run it for nothing.
+   * Returns how many runs were closed.
+   */
+  async closeLostRuns(platformId?: number, now = new Date()): Promise<number> {
+    const open = await this.dataSource.getRepository(ScrapeRun).findBy({
+      status: In(OPEN_RUN_STATUSES),
+      ...(platformId !== undefined && { platformId }),
+    });
+    let closed = 0;
+    for (const run of open) {
+      const lost = await this.lost(run, now.getTime());
+      if (!lost || !(await this.closeRun(run.id, lost))) continue;
+      closed++;
+      // an active job is locked by its worker; it then fails or ends on its own
+      await this.scrape.remove(run.id).catch(() => undefined);
+    }
+    return closed;
+  }
+
+  private async lost(run: ScrapeRun, now: number): Promise<LostRun | null> {
+    const created = run.createdAt.getTime();
+    if (now - created < ENQUEUE_GRACE_MS) return null;
+    const job = await this.scrape.getJob(run.id);
+    if (!job) {
+      return { status: 'aborted', message: 'Завдання зникло з черги скрапера' };
+    }
+    const state = await job.getState();
+    if (state === 'failed') {
+      return {
+        status: 'failed',
+        message: `Помилка скрапера: ${job.failedReason}`,
+      };
+    }
+    if (state === 'active' || state === 'completed') {
+      const last = Math.max(
+        created,
+        job.processedOn ?? 0,
+        run.lastActivityAt?.getTime() ?? 0,
+      );
+      return now - last > IDLE_TIMEOUT_HOURS * HOUR_MS
+        ? {
+            status: 'aborted',
+            message: `Від вузла скрапера нічого не надходило понад ${IDLE_TIMEOUT_HOURS} год`,
+          }
+        : null;
+    }
+    // still waiting for the node
+    return now - created > QUEUE_TIMEOUT_HOURS * HOUR_MS
+      ? {
+          status: 'aborted',
+          message: `Немає результату понад ${QUEUE_TIMEOUT_HOURS} год: вузол скрапера не відповів`,
+        }
+      : null;
   }
 
   findRuns(ids: string[]): Promise<ScrapeRun[]> {
@@ -142,20 +218,5 @@ export class SyncService {
       where: { id: In(ids) },
       relations: { platform: true },
     });
-  }
-
-  private async abortTimedOut(platformId: number): Promise<void> {
-    await this.dataSource
-      .createQueryBuilder()
-      .update(ScrapeRun)
-      .set({
-        status: 'aborted',
-        message: `Немає результату понад ${RUN_TIMEOUT_HOURS} год: вузол скрапера не відповів`,
-        finishedAt: () => 'now()',
-      })
-      .where('platform_id = :platformId', { platformId })
-      .andWhere('status IN (:...open)', { open: OPEN_RUN_STATUSES })
-      .andWhere(`created_at < now() - interval '${RUN_TIMEOUT_HOURS} hours'`)
-      .execute();
   }
 }

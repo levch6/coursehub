@@ -98,6 +98,7 @@ export class IngestService {
         .set({
           status: 'running',
           startedAt: () => 'COALESCE(started_at, now())',
+          lastActivityAt: () => 'now()',
           errorsCount: () => 'errors_count + :errors',
           receivedBatches: () => 'array_append(received_batches, :batchIndex)',
           ...(final && {
