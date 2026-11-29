@@ -313,6 +313,37 @@ describe('HTTP API (AppModule, role api)', () => {
     expect((await login({ 'sec-fetch-site': 'same-origin' })).status).toBe(401);
   });
 
+  it('limits every route per client IP from outside, never the site itself', async () => {
+    const from = (ip?: string, path = '/categories') =>
+      call('GET', path, ip ? { headers: { 'x-forwarded-for': ip } } : {});
+    for (let i = 0; i < 120; i++) {
+      expect((await from('203.0.113.7')).status).toBe(200);
+    }
+    const refused = await from('203.0.113.7');
+    expect(refused.status).toBe(429);
+    expect(await refused.json()).toMatchObject({
+      message: 'Забагато запитів: зачекайте хвилину',
+    });
+    expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0);
+
+    // another visitor, another route of the same one, the site's own rendering
+    expect((await from('203.0.113.8')).status).toBe(200);
+    expect((await from('203.0.113.7', '/courses/sitemap')).status).toBe(200);
+    expect((await from()).status).toBe(200);
+  });
+
+  it('keeps ten sign-in attempts a minute per client IP', async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 11; i++) {
+      const res = await call('POST', '/auth/login', {
+        body: { email: 'nobody@example.com', password: 'secret123' },
+        headers: { 'x-forwarded-for': '203.0.113.9' },
+      });
+      statuses.push(res.status);
+    }
+    expect(statuses).toEqual([...Array<number>(10).fill(401), 429]);
+  });
+
   it('limits password change attempts per user', async () => {
     const { cookie } = await signUp();
     const attempt = () =>

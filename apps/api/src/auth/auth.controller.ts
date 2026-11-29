@@ -8,10 +8,9 @@ import {
   Req,
   Res,
   UnauthorizedException,
-  UseGuards,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { localeOf } from '../i18n/letters.js';
 import { toUserProfile } from '../users/user-profile.js';
@@ -25,9 +24,8 @@ import {
 } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
 
-/** Brute-force protection: 10 attempts per minute per client IP. */
+/** Brute-force protection: 10 attempts per minute per client IP (the global guard). */
 @Controller('auth')
-@UseGuards(ThrottlerGuard)
 @Throttle({ default: { limit: 10, ttl: 60_000 } })
 export class AuthController {
   private readonly secure: boolean;
