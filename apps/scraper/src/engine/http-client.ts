@@ -18,6 +18,9 @@ export const USER_AGENT =
   'CourseHubBot/0.1 (non-commercial course aggregator; metadata only)';
 export const PRODUCT_TOKEN = 'CourseHubBot';
 
+/** Redirects followed per request (RFC 9309 asks at least five for robots.txt). */
+const MAX_REDIRECTS = 5;
+
 /** Scrapy's RETRY_HTTP_CODES without 429 (a refusal, handled on its own). */
 const RETRYABLE = new Set([408, 500, 502, 503, 504, 522, 524]);
 
@@ -205,10 +208,18 @@ export class HttpClient {
     return robots;
   }
 
+  /**
+   * One URL through the rules: its host's robots.txt (for a page), the host's
+   * pace, retries, refusals, blocks. A redirect is followed here, not by fetch,
+   * so the new address goes through the same rules: another host is read only
+   * as its own robots.txt allows and at its own pace. A redirect of robots.txt
+   * itself is followed too, and its rules apply to the asking site (RFC 9309).
+   */
   private async request(
     url: URL,
     headers: Record<string, string>,
     mode: Mode,
+    redirects = 0,
   ): Promise<FetchedResponse> {
     if (mode === 'page' && !(await this.robotsFor(url)).isAllowed(url)) {
       throw new DisallowedError(url.href);
@@ -228,7 +239,7 @@ export class HttpClient {
             'accept-language': 'uk,en;q=0.8',
             ...headers,
           },
-          redirect: 'follow',
+          redirect: 'manual',
           signal: AbortSignal.timeout(this.opts.timeoutMs),
         });
         body = await response.text();
@@ -257,6 +268,21 @@ export class HttpClient {
       const status = response.status;
       this.networkErrors.set(host, 0);
       this.stats.recordResponse(host, status, body.length, latencyMs);
+
+      const location = response.headers.get('location');
+      if (status >= 300 && status < 400 && location) {
+        release({ latencyMs, ok: true });
+        if (redirects >= MAX_REDIRECTS) {
+          throw new Error(
+            `more than ${MAX_REDIRECTS} redirects from ${url.href}`,
+          );
+        }
+        const next = new URL(location, url);
+        if (next.protocol !== 'https:' && next.protocol !== 'http:') {
+          throw new Error(`a redirect to ${next.protocol} from ${url.href}`);
+        }
+        return this.request(next, headers, mode, redirects + 1);
+      }
       const fetched: FetchedResponse = {
         url: response.url || url.href,
         status,

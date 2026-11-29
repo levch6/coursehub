@@ -23,7 +23,8 @@ function fakeSite(routes: Record<string, Answer[]>) {
       url: url.href,
       headers: init?.headers as Record<string, string>,
     });
-    const queue = routes[url.pathname + url.search];
+    // a route names a path on any host, or a full address
+    const queue = routes[url.href] ?? routes[url.pathname + url.search];
     if (!queue) return new Response('not found', { status: 404 });
     const answer = queue.length > 1 ? queue.shift()! : queue[0];
     if (answer instanceof Error) throw answer;
@@ -240,6 +241,74 @@ describe('HttpClient', () => {
         'unavailable',
       );
     });
+  });
+
+  it('follows a redirect through the rules of the new host: its robots.txt and its pace', async () => {
+    const redirect = (to: string) => status(301, '', { location: to });
+    const { http, calls } = client({
+      '/old': [redirect('/new')],
+      '/new': [ok('moved here')],
+      '/away': [redirect('https://other.org/page')],
+      '/closed': [redirect('https://other.org/private/page')],
+      'https://other.org/robots.txt': robots(
+        'User-agent: *\nCrawl-delay: 4\nDisallow: /private/\n',
+      ),
+      'https://other.org/page': [ok('there')],
+    });
+
+    const same = await http.getText('https://site.org/old');
+    expect(same).toMatchObject({
+      url: 'https://site.org/new',
+      body: 'moved here',
+    });
+
+    const away = await http.getText('https://site.org/away');
+    expect(away).toMatchObject({
+      url: 'https://other.org/page',
+      body: 'there',
+    });
+    // the other host's robots.txt was read before its page, and its pace applies
+    expect(calls.map((c) => c.url)).toContain('https://other.org/robots.txt');
+    expect(
+      calls.findIndex((c) => c.url === 'https://other.org/robots.txt'),
+    ).toBeLessThan(calls.findIndex((c) => c.url === 'https://other.org/page'));
+    expect(http.delayOf('other.org')).toBeGreaterThanOrEqual(4000);
+
+    await expect(
+      http.getText('https://site.org/closed'),
+    ).rejects.toBeInstanceOf(DisallowedError);
+    expect(calls.map((c) => c.url)).not.toContain(
+      'https://other.org/private/page',
+    );
+  });
+
+  it('gives up on a redirect loop and on a redirect out of http', async () => {
+    const { http } = client({
+      '/loop': [status(302, '', { location: '/loop' })],
+      '/mail': [status(302, '', { location: 'mailto:someone@site.org' })],
+    });
+    await expect(http.getText('https://site.org/loop')).rejects.toThrow(
+      'more than 5 redirects',
+    );
+    await expect(http.getText('https://site.org/mail')).rejects.toThrow(
+      'a redirect to mailto:',
+    );
+  });
+
+  it('follows a redirected robots.txt and applies its rules to the asking site', async () => {
+    const { http } = client({
+      '/robots.txt': [
+        status(301, '', { location: 'https://www.site.org/robots.txt' }),
+      ],
+      'https://www.site.org/robots.txt': robots(
+        'User-agent: *\nDisallow: /no/\n',
+      ),
+      '/yes': [ok('fine')],
+    });
+    expect((await http.getText('https://site.org/yes')).body).toBe('fine');
+    await expect(http.getText('https://site.org/no/x')).rejects.toBeInstanceOf(
+      DisallowedError,
+    );
   });
 
   it('stops the run when the request budget is spent', async () => {
