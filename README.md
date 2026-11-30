@@ -1,176 +1,461 @@
+<div align="center">
+
 # CourseHub
 
-Агрегатор онлайн-курсів: курси з Coursera, Udemy, edX, Дія.Освіти, Projector, EdEra та інших платформ в одному каталозі з нечітким пошуком, порівнянням і відстеженням цін.
+**Every online course. One search.**
 
-## Структура
+Courses from Coursera, Udemy, edX, Prometheus, EdEra, Projector and Diia.Osvita in one catalog:<br>
+search that forgives typos, prices in hryvnias with their history, comparison and price-drop emails.
 
+**English** · [Українська](README.uk.md)
+
+[![CI](../../actions/workflows/ci.yml/badge.svg?branch=main)](../../actions/workflows/ci.yml)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-171717?logo=nextdotjs&logoColor=white)
+![NestJS 12](https://img.shields.io/badge/NestJS-12-171717?logo=nestjs&logoColor=white)
+![TypeScript 6](https://img.shields.io/badge/TypeScript-6-171717?logo=typescript&logoColor=white)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-171717?logo=postgresql&logoColor=white)
+![Elasticsearch 9](https://img.shields.io/badge/Elasticsearch-9-171717?logo=elasticsearch&logoColor=white)
+![Redis 8](https://img.shields.io/badge/Redis-8-171717?logo=redis&logoColor=white)
+
+[Features](#features) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Project structure](#project-structure) · [Quick start](#quick-start) · [In depth](#in-depth) · [Deployment](#deployment)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/home-en-dark.webp">
+  <img src=".github/assets/home-en-light.webp" alt="The CourseHub home page: the mistyped query “pyton” is read as “python” and drawn in ASCII characters" width="100%">
+</picture>
+
+</div>
+
+## Features
+
+| Feature                          | What it does                                                                                                                                                                                |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Search that forgives typos**   | `pyton` finds Python and `програмуваня` finds програмування. English and Ukrainian morphology, suggestions as you type, filters with live counts. If Elasticsearch is down, SQL takes over. |
+| **Prices in one currency**       | Every price is converted to hryvnias at the National Bank of Ukraine rate. A price a platform does not publish is shown as unknown, never guessed.                                          |
+| **Price history and alerts**     | Each price change becomes a point on the course's chart. When a saved course gets cheaper, an email arrives at once or in a daily or weekly digest, with one-click unsubscribe.             |
+| **Side-by-side comparison**      | Up to four courses in one table, with the best values marked. No account needed.                                                                                                            |
+| **The same course elsewhere**    | A course found on several platforms links to its other copies, so their terms can be compared.                                                                                              |
+| **Two equal languages**          | Ukrainian and English interface, admin panel and emails. Course descriptions are machine-translated, with the original one click away.                                                      |
+| **A catalog that updates alone** | Every source has its own nightly schedule. A broken source never damages the catalog or stops the other sources.                                                                            |
+| **Admin panel**                  | Sources and their schedules, manual runs, statistics and errors of every run, category mapping.                                                                                             |
+| **Privacy by default**           | No analytics, ads or third-party scripts. Guests get no cookies unless they switch the language. Users can delete their account themselves.                                                 |
+| **Light and dark themes**        | Black and white, with ASCII as the signature. Works on phones. The catalog and course pages work without JavaScript, and animations respect `prefers-reduced-motion`.                       |
+
+## Screenshots
+
+Taken on the live site; they follow your GitHub theme.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset=".github/assets/search-en-dark.webp">
+        <img src=".github/assets/search-en-light.webp" alt="Search results for “pyton” with the typo fixed, filters and their counts">
+      </picture>
+      <p align="center"><b>Search</b>: typo fixed, filters with counts</p>
+    </td>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset=".github/assets/course-en-dark.webp">
+        <img src=".github/assets/course-en-light.webp" alt="A course page with its price in hryvnias and a chart of the price history">
+      </picture>
+      <p align="center"><b>Course</b>: price in hryvnias and its history</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset=".github/assets/compare-en-dark.webp">
+        <img src=".github/assets/compare-en-light.webp" alt="Four Python courses from four platforms in a comparison table">
+      </picture>
+      <p align="center"><b>Comparison</b>: four platforms, best values marked</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src=".github/assets/mobile-en.webp" alt="The home page, search results and a course page on a phone, in light and dark themes">
+      <p align="center"><b>On a phone</b>: light and dark</p>
+    </td>
+  </tr>
+</table>
+
+<sub>Course titles, descriptions and covers belong to the platforms and the course authors.</sub>
+
+## Architecture
+
+```mermaid
+flowchart LR
+  visitor(["Visitor"]) --> caddy
+
+  subgraph coreServer["Core server"]
+    caddy["Caddy<br/>TLS"] --> web["web<br/>Next.js"]
+    caddy -->|"/api"| api["api<br/>NestJS"]
+    web --> api
+    api --> pg[("PostgreSQL")]
+    api --> es[("Elasticsearch")]
+    api --> redis[("Redis<br/>BullMQ")]
+    redis <--> worker["worker<br/>NestJS"]
+    worker --> pg
+    worker --> es
+  end
+
+  subgraph scraperServer["Scraper server"]
+    scraper["scraper<br/>NestJS"]
+  end
+
+  redis -->|"scrape"| scraper
+  scraper -->|"ingest"| redis
+  scraper --> platforms(["Course platforms"])
+  worker --> services(["NBU rates,<br/>Google Translation"])
+  worker --> mail(["Email"])
+  api --> mail
 ```
-apps/api           NestJS: HTTP API + воркер черг (APP_ROLE=api | worker | all)
-apps/scraper       NestJS: вузол скрапера — бере джоби `scrape`, віддає пачки курсів у `ingest`
-apps/web           Next.js (App Router) + Tailwind
-packages/contracts Спільні типи й константи: черги ядра й скрапера (ScrapeJob, IngestBatch, RawCourse), відповіді API (каталог, акаунт, адмінка), імена cookie сесії
-fixtures/          Демо-дані: платформи, курси НБУ, курси у форматі RawCourse (сіди й FixtureAdapter)
-infra/             Образ Elasticsearch з українським аналізатором, Caddyfile
-compose.yaml       PostgreSQL, Redis, Elasticsearch, Mailpit для локальної розробки
-Dockerfile         Образи api, scraper і web (один рецепт, різні --target)
-compose.prod.yaml           Основний сервер: Caddy, web, api, worker, PostgreSQL, Redis, Elasticsearch, бекап
-compose.scraper.yaml        Сервер скрапера
-.env.example, .env.production.example, .env.scraper.example  Змінні середовища для розробки й обох серверів
+
+The scraper talks to the core only through two Redis queues over a private network. It has no access to PostgreSQL or Elasticsearch, so it runs on its own server.
+
+1. **Start.** The core puts a job in the `scrape` queue, on schedule or when an admin clicks "Run now".
+2. **Scrape.** The scraper reads the course list and the course pages, then sends courses in batches to the `ingest` queue.
+3. **Stage.** The worker normalizes each batch (language, level, duration, price in hryvnias) into a staging table.
+4. **Decide.** The catalog changes only after the whole run succeeds. Too many errors, an empty list or a list ten times shorter than the catalog rejects the run.
+5. **Publish.** The worker updates the catalog, the price history and the search index, then sends price-drop emails and translates new texts.
+
+### Stack
+
+| Part           | Technologies                                                                |
+| -------------- | --------------------------------------------------------------------------- |
+| Site           | Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4         |
+| API and worker | NestJS 12, TypeORM 1, BullMQ 6                                              |
+| Scraper        | NestJS 12, a custom HTTP engine, zod                                        |
+| Data           | PostgreSQL 18, Elasticsearch 9 with a Ukrainian analyzer, Redis 8           |
+| Tooling        | TypeScript 6, pnpm workspaces, Vitest, oxlint, ESLint, Prettier, prek       |
+| Infrastructure | Docker Compose, Caddy, OpenTofu and Ansible on Google Cloud, GitHub Actions |
+
+## Project structure
+
+The main folders:
+
+```text
+coursehub/
+├── apps/
+│   ├── api/                    NestJS: HTTP API and queue worker (APP_ROLE=api | worker | all)
+│   │   └── src/
+│   │       ├── admin/          sources, runs, category mapping
+│   │       ├── alerts/         price-drop notifications, digests, one-click unsubscribe
+│   │       ├── auth/ users/    sessions, sign-up, profile, account deletion
+│   │       ├── catalog/        courses, price history, comparison, deals
+│   │       ├── database/       TypeORM data source, migrations, seed
+│   │       ├── normalization/  raw platform data into catalog fields
+│   │       ├── ops/            operational alerts by email
+│   │       ├── rates/          National Bank of Ukraine exchange rates
+│   │       ├── search/         Elasticsearch index and queries, SQL fallback
+│   │       ├── sync/           runs: schedules, staging, stop-loss, recovery of lost runs
+│   │       ├── translation/    machine translation within a monthly budget
+│   │       ├── wishlist/       saved courses
+│   │       └── cli/            terminal commands: sync, reindex, translate, make-admin
+│   ├── scraper/                NestJS: takes `scrape` jobs, returns batches of courses
+│   │   ├── src/
+│   │   │   ├── adapters/       one folder per platform, plus a fixture adapter for demo data
+│   │   │   └── engine/         HTTP client, robots.txt, adaptive pace, statistics, raw archive
+│   │   └── scripts/            what platforms allow from the current IP
+│   └── web/                    Next.js site and admin panel
+│       └── src/
+│           ├── app/[lang]/     every page, in both languages
+│           ├── components/     interface, ASCII graphics, price chart, admin panel
+│           ├── content/        privacy policy, terms of use, page about the bot
+│           ├── i18n/           dictionaries and language detection
+│           ├── lib/            API clients, formatting, SEO
+│           └── proxy.ts        language routing, session renewal, 404 for missing courses
+├── packages/
+│   └── contracts/              types and constants shared by the api, scraper and web
+├── fixtures/                   demo platforms, courses, categories and exchange rates
+├── infra/
+│   ├── ansible/                server setup and deployment
+│   ├── caddy/                  reverse proxy
+│   ├── elasticsearch/          image with the Ukrainian analyzer
+│   └── tofu/                   Google Cloud: network, servers, snapshots, monitoring
+├── scripts/                    checks for the git hooks and CI
+├── .github/                    CI, Dependabot, README screenshots
+├── Dockerfile                  api, scraper and web images (one file, three targets)
+├── compose.yaml                local PostgreSQL, Redis, Elasticsearch and Mailpit
+├── compose.prod.yaml           core server
+└── compose.scraper.yaml        scraper server
 ```
 
-Скрапер спілкується з ядром лише через Redis (черги BullMQ) і не має доступу до PostgreSQL та Elasticsearch, тож працює на окремому сервері. Локально (`SCRAPER_MODE=fixture`) він відтворює демо-дані з `fixtures/courses/<platform>.json` через `FixtureAdapter`; на сервері (`SCRAPER_MODE=live`) платформи з живим адаптером читаються з самих сайтів.
+## Quick start
 
-## Джерела й скрапер
-
-| Платформа  | Звідки дані                                                                                                               | Що є                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Coursera   | сторінки тем із sitemap (популярні курси) і schema.org `Course` сторінки курсу                                            | рейтинг, рівень, програма, викладачі, тип доступу                      |
-| Udemy      | JSON сторінок категорій і деталі курсу, які читає сам сайт                                                                | ціна й знижка для України (через проксі), рейтинг, кількість студентів |
-| edX        | sitemap (найбільші теми) і schema.org `Course` сторінки курсу                                                             | ціна сертифіката, розклад, університет, викладачі                      |
-| Projector  | дані Next.js сторінки каталогу і сторінки курсу                                                                           | ціни в гривнях, дата старту                                            |
-| Дія.Освіта | стан Nuxt сторінок каталогу й серіалу (читається як дані, не виконується)                                                 | тема, програма, експерти, тривалість за балами ЄКТС                    |
-| EdEra      | публічний список курсів її LMS (весь каталог за два запити) і теми з REST API її сайту на WordPress, зіставлені за назвою | ціни в гривнях, тривалість, кількість слухачів, сертифікат             |
-| Prometheus | список курсів Open edX, сторінка кожного курсу на сайті й ціни пакетів PLUS із публічного Store API WooCommerce           | тема, тривалість, мова, ціни в гривнях, дата старту                    |
-
-Два джерела ходять через окремий вихідний проксі з українською адресою (`SCRAPER_PROXY_<КОД>`): Prometheus, бо відхиляє адреси дата-центрів, і Udemy, бо показує ціну за регіоном відвідувача. Темп і robots.txt ті самі. Перед запуском проксі перевіряється; якщо він не відповідає, Prometheus зупиняється зі статусом «недоступне», а Udemy лише підтверджує список курсів напряму й лишає ціни з останнього запуску через проксі. Ціна курсу в іншій валюті — нова основа ціни: історія починається заново, листа про зниження немає. Рушій скрапера (`apps/scraper/src/engine`) спільний для всіх адаптерів:
-
-- robots.txt за RFC 9309, разом із `Crawl-delay`;
-- адаптивна пауза на хост (не менша за мінімум джерела й `Crawl-delay`, росте разом із часом відповіді), один запит до хоста одночасно;
-- повтори тимчасових помилок з наростаючою паузою, `Retry-After`; сторінка перевірки чи блок (401, 403, Cloudflare) зупиняє джерело зі статусом «Заблоковано», окремим від помилки;
-- бюджет запитів запуску, перевірка формату даних (zod; зміна формату зупиняє запуск, а не псує каталог);
-- статистика запуску (запити за статусами, пауза на хост, найчастіші помилки, заповненість полів) у адмінці;
-- інкрементальне оновлення: список курсів щоразу, сторінки курсів, ціни яких не змінюються щодня, — нові одразу, решта раз на тиждень.
-
-Перший успішний живий запуск платформи прибирає її демо-курси; `pnpm demo:prune` робить це для всіх платформ одразу.
-
-## Запуск
-
-Потрібно: Node.js 26 (LTS), pnpm 12, Docker (виділити ≥ 4 ГБ RAM — Elasticsearch), для git hooks — [prek](https://prek.j178.dev) і hadolint (`brew install prek hadolint`). npm у репозиторії відмовляється працювати (`devEngines`): лише pnpm.
+You need **Node.js 26**, **pnpm 12** and **Docker** with at least 4 GB of memory for Elasticsearch. The git hooks need [prek](https://prek.j178.dev) and hadolint (`brew install prek hadolint`). Use pnpm only: npm refuses to run in this repository (`devEngines`).
 
 ```bash
 cp .env.example .env
 pnpm install
-prek install      # git hooks: форматування, лінт, typecheck, секрети, формат комітів
-pnpm infra:up      # PostgreSQL, Redis, Elasticsearch, Mailpit; чекає, поки всі стануть healthy
-pnpm db:migrate    # схема бази (міграції TypeORM)
-pnpm db:seed       # демо-дані: 7 платформ, 271 курс (повторний запуск не дублює їх і не скидає налаштувань джерел з адмінки)
-pnpm search:reindex  # пошуковий індекс з бази (воркер також будує його сам, якщо індексу немає)
-pnpm dev           # contracts (watch), api + worker, scraper, web
+prek install          # git hooks: formatting, lint, types, secrets, commit messages
+pnpm infra:up         # PostgreSQL, Redis, Elasticsearch, Mailpit; waits until they are healthy
+pnpm db:migrate       # database schema
+pnpm db:seed          # demo data: 7 platforms, 271 courses (safe to repeat)
+pnpm search:reindex   # search index (the worker also builds it when it is missing)
+pnpm dev              # contracts, api + worker, scraper, web
 ```
 
-| Що                       | Адреса                            |
-| ------------------------ | --------------------------------- |
-| Сайт                     | http://localhost:3000             |
-| API каталогу             | http://localhost:4000/api/courses |
-| API, стан залежностей    | http://localhost:4000/health      |
-| Mailpit (локальна пошта) | http://localhost:8025             |
-| Elasticsearch            | http://localhost:9200             |
+| Service                      | Address                           |
+| ---------------------------- | --------------------------------- |
+| Site                         | http://localhost:3000             |
+| Catalog API                  | http://localhost:4000/api/courses |
+| Health of the API's services | http://localhost:4000/health      |
+| Mailpit (local email)        | http://localhost:8025             |
+| Elasticsearch                | http://localhost:9200             |
 
-## Синхронізація
+To open the admin panel, sign up on the site, run `pnpm user:admin <email>` and sign in again. Locally the scraper replays the demo data in `fixtures/` (`SCRAPER_MODE=fixture`) and never contacts the platforms.
 
-Запуск синку (при запущеному `pnpm dev`): ядро ставить джобу в чергу `scrape`, скрапер віддає курси пачками в `ingest`, воркер ядра нормалізує їх у проміжну таблицю й записує в каталог лише після успішного завершення всього запуску.
+<details>
+<summary><b>All commands</b></summary>
 
 ```bash
-pnpm sync prometheus                 # синк однієї платформи
-pnpm sync coursera:errors edx        # два запуски (скрапер бере їх по черзі), перший з імітацією збоїв
+# quality
+pnpm check                 # format:check, lint, typecheck and unit tests
+pnpm test                  # unit tests (api, scraper, web)
+pnpm test:integration      # on real PostgreSQL, Elasticsearch and Redis, HTTP tests included
+pnpm lint
+pnpm typecheck
+pnpm format                # Prettier
+pnpm build
+
+# data
+pnpm sync prometheus                 # one run; `pnpm dev` must be running
+pnpm sync coursera:errors edx        # two runs, the first with simulated failures
+pnpm demo:prune                      # remove demo courses of platforms already read live
+pnpm search:reindex
+
+# database
+pnpm db:revert             # undo the last migration
+pnpm db:check              # entities match migrations (after pnpm build)
+pnpm --filter @coursehub/api db:generate src/database/migrations/<Name>
+pnpm --filter @coursehub/api fixtures:generate
+
+# sources
+pnpm check:sources -- --label vm --out sources.json   # what platforms allow from this IP
+pnpm raw:pull <platform> [--failed]                   # raw responses of the latest live run
+
+pnpm infra:down            # stop the containers; the data stays in the volumes
 ```
 
-Сценарії `FixtureAdapter` (імітують поведінку справжнього джерела; в адмінці — панель «Контрольні сценарії» на сторінці джерела; з живим вузлом вони доступні лише для платформ на демо-даних):
+</details>
 
-| Сценарій     | Що відбувається                           | Очікуваний результат                           |
-| ------------ | ----------------------------------------- | ---------------------------------------------- |
-| `price-drop` | кожен третій платний курс дешевшає на 30% | `ok`, нові знімки в історії цін                |
-| `errors`     | 40% сторінок курсів відповідають помилкою | `failed` (stop-loss > 30%), каталог не змінено |
-| `empty`      | список курсів порожній                    | `failed`, каталог не змінено                   |
-| `shrink`     | у списку лише 5% курсів                   | `failed`, каталог не змінено                   |
+## In depth
 
-Курси, яких не бачили 3 успішні синки поспіль, приховуються як застарілі (не видаляються). На платформі, де курсів більше за ліміт джерела, каталог означає «поточні перші N курсів»: курс, що випав за ліміт, ховається так само, а повідомлення запуску називає обидві можливі причини. Застарілий курс лишається доступним за посиланням і в обраному з позначкою, що його ціна більше не відстежується. Курс НБУ воркер оновлює щодня о 16:00 за Києвом і при старті. Після кожного успішного синку воркер оновлює документи платформи в пошуковому індексі.
+<details>
+<summary><b>Data sources and the scraper</b></summary>
 
-Збій одного курсу (немає назви, невідомий код валюти, курс повторюється в списку) записується як помилка цього курсу і не зупиняє запуск; рішення про весь запуск ухвалює stop-loss. Синки за розкладом пропускаються, поки вузол скрапера офлайн (немає heartbeat), щоб у черзі не накопичувались повні сканування; ручний запуск ставиться в чергу. Якщо вузол упав посеред запуску, запуск закривається як `failed`, а не повторюється з половини.
+<br>
 
-## Пошук
+| Platform    | Where the data comes from                                                                                                  | What it gives                                                  |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Coursera    | topic pages from the sitemap (popular courses) and schema.org `Course` on the course page                                  | rating, level, syllabus, instructors, type of access           |
+| Udemy       | the JSON of category pages and course details that the site itself reads                                                   | price and discount for Ukraine (via a proxy), rating, students |
+| edX         | the sitemap (largest topics) and schema.org `Course` on the course page                                                    | certificate price, schedule, university, instructors           |
+| Projector   | the Next.js data of the catalog page and course pages                                                                      | prices in hryvnias, start date                                 |
+| Diia.Osvita | the Nuxt state of the catalog and series pages (read as data, never executed)                                              | topic, syllabus, experts, duration from ECTS credits           |
+| EdEra       | the public course list of its LMS (the whole catalog in two requests) and topics from its WordPress site, matched by title | prices in hryvnias, duration, number of students, certificate  |
+| Prometheus  | the Open edX course list, each course's page on the site and PLUS bundle prices from the public WooCommerce Store API      | topic, duration, language, prices in hryvnias, start date      |
 
-`GET /api/search` (Elasticsearch): нечіткий пошук з виправленням помилок (`pyton` → Python, `програмуваня` → програмування), англійський і український морфологічні аналізатори (точний збіг слів важить більше за виправлений), запити зі словами з різних полів (`python кпі`, `python coursera`), фільтри, сортування й лічильники фасетів для поточного запиту. Курси вимкнених в адмінці джерел у пошуку й лічильниках не показуються. `GET /api/search/suggest?q=` — підказки під час введення: курси, заклади, платформи. Якщо Elasticsearch недоступний або відповідає довше 1,5 с, пошук переходить на SQL (`degraded: true`), сайт продовжує працювати.
+The bot introduces itself as `CourseHubBot` and links to the site's `/bot` page. That page explains what the bot reads, how fast, and how to block it. Every adapter uses the same engine (`apps/scraper/src/engine`):
 
-Повна перебудова індексу (`pnpm search:reindex`) заповнює новий індекс і перемикає на нього alias `courses`, тож пошук під час перебудови не зупиняється.
+- robots.txt as defined by RFC 9309, `Crawl-delay` included;
+- one request at a time per host, with an adaptive pause: never below the source's minimum or `Crawl-delay`, and longer when responses slow down;
+- redirects that go through the new host's own robots.txt and pace;
+- growing pauses between retries of temporary errors, and support for `Retry-After`. A challenge page or a block (401, 403, Cloudflare) stops the source as "Blocked", a status separate from errors;
+- a request budget for every run and checks of the data format (zod). A changed format stops the run instead of damaging the catalog;
+- statistics for every run in the admin panel: requests by status, pause per host, most common errors, how many courses have each field;
+- incremental updates: the course list is read every time. Where prices do not change daily, new courses are read at once and the rest once a week;
+- a page that fails three runs in a row is skipped for a week and then tried again. Meanwhile its course is not treated as gone from the platform.
 
-## Мови
+Two sources use their own outbound proxy with a Ukrainian address (`SCRAPER_PROXY_<CODE>`): Prometheus, because it refuses data-center addresses, and Udemy, because its prices depend on the visitor's region. Their pace and robots.txt rules stay the same. The proxy is checked before each run. If it does not answer, Prometheus stops as "unavailable", while Udemy only confirms its course list directly and keeps the prices from the last run through the proxy. If a price arrives in a different currency, its history starts over and no price-drop email is sent.
 
-Кожна сторінка має мовний префікс: українською `/ua/...`, англійською `/en/...`, адмінка теж (`/ua/admin`, `/en/admin`). Повідомлення запусків і помилки API приходять українською; англійська версія показує їх англійською за таблицями шаблонів (`apps/web/src/i18n/run-messages.ts`, `api-errors.ts`). Адреса без префікса (`/`, `/courses?q=python`, старі посилання) веде на мову відвідувача: обрану перемикачем (cookie `chosen_lang`), інакше за країною IP-адреси — Україна → українська, решта світу → англійська. Країну визначає локальна база DB-IP «IP to Country Lite» (CC BY 4.0, посилання на db-ip.com у футері), тож адреса відвідувача нікуди не передається; без бази (`GEOIP_COUNTRY_DB` порожня, локальний запуск) вирішують мови браузера. Усі сторінки — один маршрут `apps/web/src/app/[lang]` (`/ua` обслуговує внутрішній `/uk`), тексти інтерфейсу — у словниках `apps/web/src/i18n/messages` (англійський типізований українським, тож пропущений переклад ламає збірку). Листи (відновлення пароля, зниження ціни) пишуться мовою, обраною в профілі.
+A platform's first successful live run removes its demo courses. `pnpm demo:prune` does this for all platforms at once.
 
-Машинний переклад (Google Cloud Translation): описи англійською — українською для української версії, українські — англійською для англійської, іншими мовами (іспанська, французька…) — обома; текст, який уже мовою версії (мову курсу платформа вказала хибно), не показується як переклад; назви українською — лише англійською (англійська версія показує їх англійською з оригіналом на сторінці курсу, українська лишає назви платформ). Перекладаються лише нові або змінені описи (зберігається SHA-256 оригіналу), не більше `TRANSLATE_MONTHLY_CHARS` символів на місяць; сторінка курсу показує переклад з оригіналом одним кліком, пошук індексує обидва переклади. Без `GOOGLE_TRANSLATE_API_KEY` переклад вимкнено.
+</details>
 
-## Теми й дублікати
+<details>
+<summary><b>Synchronization and demo scenarios</b></summary>
 
-Категорії платформ («Data Science» на Coursera, «Development» на Udemy, «Програмування» на Prometheus…) зводяться до спільного дерева тем (`fixtures/categories.json`) через таблицю відповідностей (`fixtures/category-map.json`, у БД `platform_category_map`). Курс без жодної відомої категорії потрапляє в «Інше», а невідомі назви видно адміну (`GET /api/admin/categories/unmapped`). Фільтр за розділом включає його підрозділи; розділ разом із підрозділом звужує вибір до підрозділу.
+<br>
 
-Той самий курс на різних платформах (точний збіг нормалізованої назви й викладачів) не приховується: на сторінці курсу є блок «Цей курс є й на інших платформах», щоб порівняти умови.
+An error in one course (no title, an unknown currency, a duplicate in the list) is recorded for that course and does not stop the run; the stop-loss decides about the run as a whole. A course missing from three successful runs in a row is hidden as stale, not deleted. It can still be opened by its link and from saved courses, marked as no longer tracked. Runs that could not read the whole course list mark no course as missing.
 
-## Акаунти
+If a platform has more courses than the source's limit, the catalog holds its current first N courses. A course that falls outside the limit is hidden in the same way, and the run's message names both possible reasons.
 
-Реєстрація, вхід («Запамʼятати мене»), вихід, відновлення пароля листом (локально листи видно в Mailpit: http://localhost:8025), профіль із частотою сповіщень, обране з відстеженням ціни та порівняння до 4 курсів. Гість може шукати й порівнювати; вхід потрібен лише в момент дії «Стежити за ціною» (модальне вікно, після входу дія продовжується).
+Scheduled runs are skipped while the scraper is offline (no heartbeat), so full scans do not pile up in the queue; manual runs are queued. If the scraper dies during a run, the run is closed as failed, not resumed halfway. Every 15 minutes the worker also checks open runs against the queue and closes the lost ones. Exchange rates are updated every day at 16:00 Kyiv time and when the worker starts.
 
-Сесія: access JWT (15 хв) і refresh JWT (30 днів з «Запамʼятати мене», інакше до закриття браузера, але не довше доби) в httpOnly-cookie з `SameSite=Lax`; кожне оновлення сесії видає нову пару токенів, а використаний refresh-токен сервер запамʼятовує в Redis. Вихід відкликає refresh-токен цієї сесії на сервері, тож скопійована cookie теж перестає працювати. Якщо вже використаний refresh-токен приходить знову (після 30-секундного вікна для паралельних запитів однієї сторінки), це ознака копії в чужих руках, і всі сесії користувача завершуються. Зміна чи скидання пароля завершує всі інші сесії. Після відкликання чинний access-токен доживає щонайбільше 15 хв. Запити, що змінюють дані, зі сторінок інших сайтів відхиляються за заголовками `Sec-Fetch-Site` і `Origin` (додатково до `SameSite=Lax`). Паролі зберігаються лише як bcrypt-хеші (cost 12; до 72 байтів, тобто 36 кириличних символів), токен відновлення одноразовий, діє 1 годину й зберігається хешем. Обмеження: вхід і реєстрація — 10 спроб на хвилину з IP, зміна пароля — 5 на хвилину для акаунта.
+The `FixtureAdapter` can imitate the behaviour of a real source. Use `pnpm sync <platform>:<scenario>` or the scenario panel on the source's page in the admin panel. With a live scraper, scenarios are available only for platforms on demo data.
 
-## Історія цін і сповіщення
+| Scenario     | What happens                             | Expected result                                   |
+| ------------ | ---------------------------------------- | ------------------------------------------------- |
+| `price-drop` | every third paid course gets 30% cheaper | `ok`, new points in the price history             |
+| `errors`     | 40% of course pages answer with an error | `failed` (stop-loss above 30%), catalog untouched |
+| `empty`      | the course list is empty                 | `failed`, catalog untouched                       |
+| `shrink`     | the list has only 5% of the courses      | `failed`, catalog untouched                       |
 
-Знімок ціни зберігається, коли платформа змінює ціну (рух курсу НБУ сам по собі не рахується). На сторінці курсу й в обраному є графік історії цін з підказками й таблицею. Після кожного синку воркер перевіряє обране: якщо курс став дешевшим, ніж на момент додавання, і про цю ціну ще не повідомляли, створюється сповіщення. Лист надсилається одразу або в щоденному (9:00) / щотижневому (понеділок 9:00) дайджесті — за налаштуванням у профілі.
+</details>
 
-Перевірити локально: додайте курс Udemy в обране, виконайте `pnpm sync udemy:price-drop` і відкрийте Mailpit (http://localhost:8025). На сервері те саме робить сценарій «Зниження ціни» в адмінці для платформи на демо-даних. Курс, прибраний з обраного й доданий знову, відстежується від нової ціни.
+<details>
+<summary><b>Search</b></summary>
 
-## Адмінка
+<br>
 
-`/admin` — дашборд (курси, активні джерела, помилки за добу, останній успішний синк, стан вузла скрапера за heartbeat у Redis), джерела даних з розкладом (cron, київський час), лімітом курсів і кнопкою «Запустити зараз», журнал запусків з помилками окремих курсів, зіставлення незіставлених категорій. Розклад кожного активного джерела — job scheduler BullMQ, який запускає той самий синк, що й «Запустити зараз». Вимкнене джерело одразу зникає з каталогу й пошуку.
+`GET /api/search` runs on Elasticsearch:
 
-Адміністратором стає зареєстрований користувач: `pnpm user:admin <email>` (і повторний вхід).
+- fuzzy matching, with exact words ranked above corrected ones;
+- English and Ukrainian analyzers;
+- queries whose words come from different fields (`python coursera`, `python кпі`);
+- filters, sorting and facet counts for the current query.
 
-## Деплой
+Courses of switched-off sources do not appear in results or counts. `GET /api/search/suggest?q=` suggests courses, institutions and platforms as you type.
 
-Два стеки на двох серверах; між ними лише Redis через приватну мережу (внутрішня мережа хмарного провайдера, Tailscale чи WireGuard). Контейнери застосунку працюють без root, без Linux capabilities і з файловою системою лише для читання.
+If Elasticsearch is down or takes longer than 1.5 seconds, search switches to SQL (`degraded: true`) and the site keeps working. A full rebuild (`pnpm search:reindex`) fills a new index and then points the `courses` alias at it, so search never stops.
 
-**Основний сервер** (Ubuntu LTS, 2 vCPU / 4 ГБ RAM: Elasticsearch займає до 1,5 ГБ, з них heap 768 МБ), Docker з compose:
+</details>
+
+<details>
+<summary><b>Languages and machine translation</b></summary>
+
+<br>
+
+Every page, the admin panel included, has a language prefix: `/ua/...` or `/en/...`. An address without one leads to the visitor's language:
+
+1. the language chosen with the switch (the `chosen_lang` cookie);
+2. otherwise by the country of the IP address: Ukrainian for Ukraine, English for the rest of the world;
+3. without a country database (`GEOIP_COUNTRY_DB` is empty, as in local runs), the browser's languages decide.
+
+The country comes from a local copy of DB-IP "IP to Country Lite" (CC BY 4.0, with a link in the footer), so the address is never sent to anyone. The deployment checks the file against the SHA-1 published by DB-IP.
+
+Interface texts are in `apps/web/src/i18n/messages`. The English dictionary is typed by the Ukrainian one, so a missing translation breaks the build. Run messages and API errors arrive in Ukrainian, and the English site translates them with pattern tables (`run-messages.ts`, `api-errors.ts`). Emails use the language chosen in the profile.
+
+Google Cloud Translation translates:
+
+- English descriptions into Ukrainian, and Ukrainian ones into English;
+- descriptions in other languages into both;
+- Ukrainian titles into English. The English site shows the translation, with the original on the course page; the Ukrainian site keeps the platforms' titles.
+
+Only new or changed texts are sent (a SHA-256 of the original is stored), up to `TRANSLATE_MONTHLY_CHARS` characters a month. If a platform labelled a course with the wrong language and its text is already in the target language, it is not shown as a translation. Search indexes translations too. Without `GOOGLE_TRANSLATE_API_KEY` translation is off.
+
+</details>
+
+<details>
+<summary><b>Topics and duplicates</b></summary>
+
+<br>
+
+Platform categories ("Data Science" on Coursera, "Development" on Udemy, "Програмування" on Prometheus) map to one topic tree (`fixtures/categories.json`, `fixtures/category-map.json`, the `platform_category_map` table). A course with no known category goes to "Other", and admins see the unmapped names. Filtering by a topic includes its subtopics; choosing a topic together with one of its subtopics narrows the results to the subtopic.
+
+The same course on several platforms (an exact match of the normalized title and instructors) is not hidden. Its page links to the other copies so that their terms can be compared.
+
+</details>
+
+<details>
+<summary><b>Accounts and security</b></summary>
+
+<br>
+
+Guests can search and compare. Signing in is needed only to follow a price: a dialog opens, and the action continues after sign-in. An account includes a password reset by email, a profile with the email frequency and language, saved courses, and deletion by the user (the password is asked again).
+
+- **Sessions.** An access JWT (15 minutes) and a refresh JWT are stored in `httpOnly`, `SameSite=Lax` cookies. With "Remember me" the refresh token lasts 30 days; otherwise until the browser closes, for a day at most. Every renewal issues a new pair, and Redis remembers used refresh tokens. If a used token appears again after a 30-second window for parallel requests, it may have been stolen, so all of the user's sessions end. Signing out revokes the session's refresh token. Changing or resetting the password ends all other sessions. After a revocation, an access token that is still valid works for at most 15 more minutes.
+- **Passwords.** Stored only as bcrypt hashes (cost 12, up to 72 bytes, which is 36 Cyrillic letters). A reset token works once, for one hour, and is stored as a hash.
+- **Requests from other sites.** Requests that change data are rejected by their `Sec-Fetch-Site` and `Origin` headers, on top of `SameSite=Lax`.
+- **Rate limits.** Every API route accepts 120 requests a minute from one IP address. Stricter limits cover sign-up and sign-in (10), password resets (3), and password changes and account deletion (5, also counted per account). The site's own server-side rendering is not counted.
+- **Headers.** Pages have a Content-Security-Policy that allows resources from the site itself only.
+
+</details>
+
+<details>
+<summary><b>Price history and alerts</b></summary>
+
+<br>
+
+A price point is saved when the platform changes its price; a change in the exchange rate alone does not count. Course pages and saved courses show a chart of the price history and a table of its values.
+
+After every run the worker checks saved courses. If a course costs less than when it was saved, and this price has not been reported yet, a notification is created. The email is sent at once, in a daily digest (9:00) or in a weekly one (Monday, 9:00), as set in the profile. Emails support one-click unsubscribe in mail apps (RFC 8058). A course that is removed and saved again is tracked from its new price.
+
+To try it locally, save a Udemy course, run `pnpm sync udemy:price-drop` and open Mailpit (http://localhost:8025).
+
+</details>
+
+<details>
+<summary><b>Admin panel and monitoring</b></summary>
+
+<br>
+
+The admin panel (`/ua/admin`, `/en/admin`) has:
+
+- a dashboard: courses, active sources, errors in the last 24 hours, the latest successful run and the state of the scraper;
+- sources, each with a cron schedule (Kyiv time), a course limit and a "Run now" button. A source that is switched off disappears from the catalog and search at once;
+- a log of runs with their statistics and the errors of individual courses;
+- mapping of unmapped categories.
+
+Every 15 minutes the worker looks for failed, blocked or missing scheduled runs, a silent scraper, course lists that stay incomplete, full disks, old backups and outdated exchange rates. It emails problems to `ALERT_EMAIL`: a one-off problem once, a lasting one once a day. If the address is empty, problems are only logged. An uptime check in Google Cloud watches the site and its certificate from outside.
+
+</details>
+
+<details>
+<summary><b>Search engines</b></summary>
+
+<br>
+
+`robots.txt`, a bilingual `sitemap.xml` with all public pages and courses, canonical and hreflang links, and schema.org `Course` markup on course pages. Sign-in, personal and admin pages are marked `noindex`. The page of a missing course returns a real 404.
+
+</details>
+
+## Deployment
+
+There are two Docker Compose stacks on two servers, connected only by Redis over a private network (the cloud provider's internal network, Tailscale or WireGuard). Application containers run without root or Linux capabilities, on a read-only file system.
+
+The project's servers are created with OpenTofu and configured with Ansible; see [`infra/README.md`](infra/README.md) (in Ukrainian). Ansible deploys a commit only after its CI has passed. The stacks can also be started by hand.
+
+<details>
+<summary><b>Core server by hand</b></summary>
+
+<br>
+
+Ubuntu LTS with 2 vCPUs, 4 GB of memory (Elasticsearch takes up to 1.5 GB, 768 MB of it heap) and Docker with Compose:
 
 ```bash
 git clone <repo> coursehub && cd coursehub
-cp .env.production.example .env      # домен, паролі, JWT-секрети, SMTP (як згенерувати — у файлі)
-# Elasticsearch потребує більше memory map areas, ніж дає Ubuntu за замовчуванням
+cp .env.production.example .env      # domain, passwords, JWT secrets, SMTP (the file explains how to generate them)
+# Elasticsearch needs more memory map areas than Ubuntu allows by default
 sudo sysctl -w vm.max_map_count=262144 && echo 'vm.max_map_count=262144' | sudo tee /etc/sysctl.d/99-elasticsearch.conf
 docker compose -f compose.prod.yaml up -d --build
-# демо-дані (за потреби) і пошуковий індекс:
+# demo data (optional), the search index and the first admin:
 docker compose -f compose.prod.yaml run --rm api node dist/database/seed.js
 docker compose -f compose.prod.yaml run --rm api node dist/cli/search-reindex.js
 docker compose -f compose.prod.yaml run --rm api node dist/cli/make-admin.js <email>
 ```
 
-Паролі PostgreSQL і Redis підставляються в URL підключень як є, тому генеруйте їх через `openssl rand -hex 32` (у base64 трапляється `/`, і URL не розбирається); API і скрапер на старті перевіряють URL, а в production відмовляються стартувати зі слабкими чи однаковими JWT-секретами. `APP_URL` виводиться з `DOMAIN`.
+- **Secrets.** Generate the PostgreSQL and Redis passwords with `openssl rand -hex 32`. They go into connection URLs as they are, and the `/` found in base64 breaks a URL. The API and the scraper check these URLs at startup. In production the API also refuses weak or identical JWT secrets. `APP_URL` is built from `DOMAIN`.
+- **TLS and migrations.** Caddy gets a certificate for `DOMAIN` and adds HSTS and basic security headers. A one-off `migrate` service applies migrations before `api` and `worker` start.
+- **Backups.** Every night at 00:30 UTC `backup` runs `pg_dump` into `./backups` and keeps the dumps for 7 days. Each dump is first written to a `.tmp` file, so a failed one never replaces a good one; failures appear in `docker compose -f compose.prod.yaml logs backup`. Dumps are stored on the same disk as the database, so copy them off the server. In the project's cloud, a disk snapshot taken half an hour later does this, and `ansible-playbook jobs.yml --tags restore-test` checks that the newest dump can be restored.
+- **Logs and memory.** Containers log to the system journal, so logs survive a new deployment. Ansible limits the journal to 1 GB and 14 days; without it, set the limits in `journald.conf`. Every service has a memory limit.
+- **Monitoring.** Point an uptime monitor at `https://<domain>/health`. `docker compose ps` shows the health checks of `api` and `web`.
+- **Updates.** Run `git pull && docker compose -f compose.prod.yaml up -d --build`. Building the images takes 1–2 GB of memory, so a 4 GB server needs 2–4 GB of swap.
 
-Caddy сам отримує TLS-сертифікат для `DOMAIN` і додає HSTS та базові security-заголовки. Міграції застосовує одноразовий сервіс `migrate` перед стартом `api` і `worker`. Щоночі о 03:00 UTC `backup` робить `pg_dump` у `./backups` (зберігаються 7 днів; дамп спершу пишеться у `.tmp`, тож невдалий не затирає вдалий; збої видно в `docker compose -f compose.prod.yaml logs backup`). Бекапи лежать на тому ж диску, тож для справжнього сервера варто копіювати їх назовні. Логи контейнерів ротуються (3 × 10 МБ), памʼять кожного сервісу обмежена. Моніторинг доступності: `https://<домен>/health` (наприклад, UptimeRobot); `docker compose ps` показує стан healthcheck-ів api і web. Оновлення: `git pull && docker compose -f compose.prod.yaml up -d --build`; збірка образів займає 1–2 ГБ памʼяті, тож на сервері з 4 ГБ потрібен swap на 2–4 ГБ.
+</details>
 
-**Сервер скрапера**: `cp .env.scraper.example .env` (у `REDIS_URL` — пароль Redis і приватна IP основного сервера), потім `docker compose -f compose.scraper.yaml up -d --build`. `SCRAPER_MODE=live` (за замовчуванням у `compose.scraper.yaml`): платформи з живим адаптером читаються з сайтів, решта відтворює демо-дані. Перезапускайте вузол, лише коли немає відкритого запуску: обірваний запуск закривається як `failed`. На основному сервері `REDIS_PUBLISH` має вказувати на приватну IP (не на публічний інтерфейс).
+<details>
+<summary><b>Scraper server by hand</b></summary>
 
-## Команди
+<br>
 
 ```bash
-pnpm check         # те, що й git hooks та перший крок CI: format:check, lint, typecheck, test
-pnpm lint          # oxlint (api, scraper, contracts), eslint (web)
-pnpm typecheck
-pnpm test          # unit-тести (vitest: api, scraper, web)
-pnpm test:integration  # інтеграційні тести на PostgreSQL (база coursehub_test), Elasticsearch (alias courses-test) і Redis, зокрема HTTP-тести всього API
-pnpm build
-pnpm format        # prettier
-pnpm infra:down    # зупинити контейнери (дані лишаються у volumes)
-
-pnpm db:revert                                        # відкотити останню міграцію
-pnpm db:check                                         # сутності й міграції збігаються (після pnpm build)
-pnpm check:sources -- --label vm --out sources.json  # що дозволяють платформи з цієї IP: API, robots.txt, sitemap, JSON-LD, захист від ботів
-pnpm raw:pull <platform> [--failed]    # сирі відповіді останнього живого запуску (або ті, що зламали розбір) з вузла скрапера в .cache/raw/
-pnpm --filter @coursehub/api db:generate src/database/migrations/<Name>  # міграція зі змін у сутностях
-pnpm --filter @coursehub/api fixtures:generate        # перегенерувати демо-курси
-pnpm demo:prune    # прибрати демо-курси платформ, які вже читаються наживо
+cp .env.scraper.example .env         # REDIS_URL: the Redis password and the core server's private IP
+docker compose -f compose.scraper.yaml up -d --build
 ```
 
-CI (GitHub Actions) запускає format:check, lint, typecheck, test, test:integration (PostgreSQL і Redis у service-контейнерах, Elasticsearch з українським аналізатором збирається з `infra/elasticsearch`), build, перевірку міграцій (`db:check`), перевірку Dockerfile і compose-файлів та збирання трьох Docker-образів на push у `main` та на pull request; перший крок дивиться, що змінилось, і запускає лише потрібне (зміна лише в `*.md` — нічого, лише в `infra/tofu` чи `infra/ansible` — тільки перевірку інфраструктури). Actions і образи закріплені за SHA та digest; Dependabot раз на місяць пропонує оновлення (не молодші за тиждень).
+On the core server set `REDIS_PUBLISH` to its private IP, never to a public interface. With `SCRAPER_MODE=live` (the default in `compose.scraper.yaml`), platforms that have a live adapter are read from their sites and the rest replay demo data. Restart the scraper only when no run is open: an interrupted run is closed as failed.
 
-## Ліцензія
+</details>
 
-Усі права застережено (див. [LICENSE](LICENSE)): код відкритий для перегляду, але не для використання, копіювання чи поширення без письмового дозволу автора.
+## Quality
+
+- **Tests.** Unit tests cover the logic, and integration tests run on real PostgreSQL, Elasticsearch and Redis, with HTTP tests of the whole API. Adapters are tested on saved page samples, without the network. CI measures the API's test coverage and shows it in the run's summary.
+- **CI.** GitHub Actions checks known vulnerabilities, formatting, lint and types, then runs the tests, the build and the migration check, and builds the three Docker images. It also checks the Dockerfile, the Compose files and the infrastructure code. The first job finds what has changed and runs only the checks needed; changes only to Markdown files or README screenshots run nothing else.
+- **Dependencies.** Actions and images are pinned by SHA or digest. Dependabot proposes updates once a month, after the releases are at least a week old.
+- **Git hooks.** Before each commit, prek checks formatting, lint, types, secrets and the commit message.
+
+## License
+
+All rights reserved (see [LICENSE](LICENSE)). The code is published for viewing only. It may not be used, copied or distributed without the author's written permission.
