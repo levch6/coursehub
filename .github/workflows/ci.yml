@@ -15,9 +15,10 @@ concurrency:
 # Actions and service images are pinned to commit SHAs and digests (a tag can be moved);
 # Dependabot bumps the pin and the version comment together.
 jobs:
-  # Which parts a push or pull request touches. Text (*.md) needs no job, the infrastructure code
-  # only its own; a change to the workflows runs everything. The other jobs are skipped by `if`,
-  # which a required check counts as passed (unlike a workflow skipped by `paths`).
+  # Which parts a push or pull request touches. Text (*.md) and the README's pictures need no job,
+  # the infrastructure code only its own; a change to the workflows runs everything. The other
+  # jobs are skipped by `if`, which a required check counts as passed (unlike a workflow skipped
+  # by `paths`).
   changes:
     name: what changed
     runs-on: ubuntu-latest
@@ -43,7 +44,7 @@ jobs:
           has() { grep -qE "$1" <<< "$files"; }
           app=false
           infra=false
-          if grep -vqE '\.md$|^infra/(tofu|ansible)/|^\.github/dependabot\.yml$' <<< "$files"; then app=true; fi
+          if grep -vqE '\.md$|^\.github/assets/|^infra/(tofu|ansible)/|^\.github/dependabot\.yml$' <<< "$files"; then app=true; fi
           if has '^infra/(tofu|ansible)/'; then infra=true; fi
           if has '^\.github/workflows/'; then app=true; infra=true; fi
           printf 'app=%s\ninfra=%s\n' "$app" "$infra" | tee -a "$GITHUB_OUTPUT"

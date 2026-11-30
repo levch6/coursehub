@@ -4,6 +4,7 @@
 
 *.ico binary
 *.png binary
+*.webp binary
 
 # Lockfile and generated demo data: collapsed in GitHub diffs, left out of language stats.
 pnpm-lock.yaml linguist-generated
