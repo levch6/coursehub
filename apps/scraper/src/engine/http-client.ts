@@ -232,7 +232,9 @@ export class HttpClient {
     }
     const host = url.host;
     for (let attempt = 1; ; attempt++) {
-      this.spend(url);
+      // the budget counts the pages asked for; their redirects (at most five
+      // each) are part of the page, and still wait for the host's pace
+      if (redirects === 0) this.spend(url);
       const release = await this.throttle.acquire(host);
       const started = this.clock.now();
       let response: Response;

@@ -329,6 +329,27 @@ describe('HttpClient', () => {
     expect(await stopKind(http.getText('https://site.org/a'))).toBe('budget');
   });
 
+  it('spends the budget once on a page behind redirects (Prometheus has three per course)', async () => {
+    const to = (code: number, location: string) =>
+      status(code, '', { location });
+    const { http } = client({
+      '/course/1': [to(301, '/course/1/')],
+      '/course/1/': [to(301, '/courses/one')],
+      '/courses/one': [to(302, '/courses/one/about')],
+      '/courses/one/about': [ok('the course')],
+    });
+    await http.getText('https://site.org/course/1');
+    http.limitRequests(2);
+    expect((await http.getText('https://site.org/course/1')).body).toBe(
+      'the course',
+    );
+    await http.getText('https://site.org/course/1');
+    // still a limit: the third page is over it
+    expect(await stopKind(http.getText('https://site.org/course/1'))).toBe(
+      'budget',
+    );
+  });
+
   it('records statistics per status and host', async () => {
     const { http, clock } = client({
       '/a': [ok('12345')],
