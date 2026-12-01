@@ -163,7 +163,7 @@ services:
         condition: service_completed_successfully
 
   postgres:
-    image: postgres:18.6-alpine3.24@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
+    image: postgres:19.0-alpine3.24@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
     <<: *no-new-privileges
     restart: unless-stopped
     logging: *logging
@@ -180,7 +180,7 @@ services:
       retries: 20
 
   redis:
-    image: redis:8.10.3-alpine3.23@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3
+    image: redis:8.12.0-alpine3.23@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
     <<: *no-new-privileges
     restart: unless-stopped
     logging: *logging
@@ -244,7 +244,7 @@ services:
   # good one; failures show up in `docker compose -f compose.prod.yaml logs backup`.
   # Restore test: `ansible-playbook jobs.yml --tags restore-test`
   backup:
-    image: postgres:18.6-alpine3.24@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
+    image: postgres:19.0-alpine3.24@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
     <<: *no-new-privileges
     restart: unless-stopped
     logging: *logging
