@@ -157,6 +157,17 @@ services:
       BACKUP_DIR: /backups
     volumes:
       - ./backups:/backups:ro
+    # no HTTP port: the worker touches this file every 20 s after a ping of Redis
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'test $$(( $$(date +%s) - $$(stat -c %Y /tmp/coursehub-worker-alive) )) -lt 90',
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
     depends_on:
       <<: *app-deps
       migrate:

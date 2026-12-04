@@ -1,4 +1,4 @@
-import { statfs } from 'node:fs/promises';
+import { statfs, writeFile } from 'node:fs/promises';
 import {
   SCRAPER_HEARTBEAT_KEY,
   SCRAPER_HEARTBEAT_TTL_SECONDS,
@@ -14,6 +14,9 @@ import { ConfigService } from '@nestjs/config';
 import { Redis } from 'ioredis';
 
 const INTERVAL_MS = (SCRAPER_HEARTBEAT_TTL_SECONDS / 3) * 1000;
+/** Touched after every beat that reached the core: the container's health check reads it. */
+export const SCRAPER_ALIVE_FILE =
+  process.env.SCRAPER_ALIVE_FILE ?? '/tmp/coursehub-scraper-alive';
 
 /** Tells the core (admin dashboard) that this scraper node is alive. */
 @Injectable()
@@ -57,6 +60,7 @@ export class HeartbeatService
         'EX',
         SCRAPER_HEARTBEAT_TTL_SECONDS,
       );
+      await writeFile(SCRAPER_ALIVE_FILE, heartbeat.at);
     } catch (error) {
       this.logger.warn(`heartbeat failed: ${String(error)}`);
     }

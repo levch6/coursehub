@@ -6,6 +6,7 @@ import { OpsProcessor } from '../ops/ops.processor.js';
 import { QueuesModule } from '../queues/queues.module.js';
 import { RatesModule } from '../rates/rates.module.js';
 import { RatesProcessor } from '../rates/rates.processor.js';
+import { RedisModule } from '../redis/redis.module.js';
 import { SearchIndexModule } from '../search/search-index.module.js';
 import { SearchProcessor } from '../search/search.processor.js';
 import { SyncScheduleProcessor } from '../sync/sync-schedule.processor.js';
@@ -14,6 +15,7 @@ import { TranslationModule } from '../translation/translation.module.js';
 import { TranslationProcessor } from '../translation/translation.processor.js';
 import { IngestProcessor } from './ingest.processor.js';
 import { ScrapeEventsListener } from './scrape-events.listener.js';
+import { WorkerAliveService } from './worker-alive.service.js';
 
 /** Queue consumers: loaded by the `worker` role only. */
 @Module({
@@ -25,8 +27,10 @@ import { ScrapeEventsListener } from './scrape-events.listener.js';
     AlertsModule,
     TranslationModule,
     OpsModule,
+    RedisModule,
   ],
   providers: [
+    WorkerAliveService,
     IngestProcessor,
     ScrapeEventsListener,
     RatesProcessor,

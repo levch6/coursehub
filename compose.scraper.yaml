@@ -35,6 +35,17 @@ services:
       SCRAPER_PROXY_UDEMY: ${SCRAPER_PROXY_UDEMY:-}
     volumes:
       - raw:/var/lib/coursehub/raw
+    # the heartbeat touches this file every 20 s once it has reached the core's Redis
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'test $$(( $$(date +%s) - $$(stat -c %Y /tmp/coursehub-scraper-alive) )) -lt 90',
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
     # the system journal, capped by roles/base: the log of a night's runs outlives the next deploy
     logging:
       driver: journald
