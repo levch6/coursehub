@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { GoogleTranslator } from './google-translator.js';
+import {
+  GoogleTranslator,
+  TranslationRefusedError,
+} from './google-translator.js';
 
 const respond = (translations: object[]) =>
   (() =>
@@ -32,5 +35,26 @@ describe('GoogleTranslator', () => {
     await expect(translator.translate(['a'], 'en', 'uk')).rejects.toThrow(
       'translation failed',
     );
+  });
+
+  it('tells a refused text (400, 413) from a failure of the provider', async () => {
+    const status = (code: number) =>
+      (() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ error: { message: 'no' } }), {
+            status: code,
+          }),
+        )) as unknown as typeof fetch;
+    for (const code of [400, 413])
+      await expect(
+        new GoogleTranslator('key', status(code)).translate(['a'], 'en', 'uk'),
+      ).rejects.toBeInstanceOf(TranslationRefusedError);
+    for (const code of [403, 429, 500, 503]) {
+      const error = await new GoogleTranslator('key', status(code))
+        .translate(['a'], 'en', 'uk')
+        .catch((e: unknown) => e);
+      expect(error).not.toBeInstanceOf(TranslationRefusedError);
+      expect((error as Error).message).toContain(`HTTP ${code}`);
+    }
   });
 });

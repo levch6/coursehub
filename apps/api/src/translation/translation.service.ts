@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
-import { DataSource } from 'typeorm';
-import type { Translator } from './google-translator.js';
+import { DataSource, type EntityManager } from 'typeorm';
+import {
+  TranslationRefusedError,
+  type Translator,
+} from './google-translator.js';
 import type { TranslatedField } from './translation.entities.js';
 
 /** The site's languages: Ukrainian (the default) and English. */
@@ -65,6 +68,8 @@ export interface TranslationPass {
   chars: number;
   /** Descriptions still waiting (budget spent or a provider error). */
   pending: number;
+  /** Texts the provider refused (HTTP 400 or 413): kept untranslated until they change. */
+  refused: number;
   platformIds: number[];
 }
 
@@ -107,6 +112,7 @@ export class TranslationService {
       translated: 0,
       chars: 0,
       pending: 0,
+      refused: 0,
       platformIds: [],
     };
     if (!this.translator) return pass;
@@ -124,11 +130,12 @@ export class TranslationService {
       pass.translated += done.translated;
       pass.chars += done.chars;
       pass.pending += done.pending;
+      pass.refused += done.refused;
     }
     pass.platformIds = [...platforms];
-    if (pass.translated > 0 || pass.pending > 0) {
+    if (pass.translated > 0 || pass.pending > 0 || pass.refused > 0) {
       this.logger.log(
-        `translated ${pass.translated} text(s), ${pass.chars} characters; ${pass.pending} waiting`,
+        `translated ${pass.translated} text(s), ${pass.chars} characters; ${pass.pending} waiting, ${pass.refused} refused`,
       );
     }
     return pass;
@@ -142,7 +149,7 @@ export class TranslationService {
     platforms: Set<number>,
   ): Promise<JobPass> {
     const { field, from, to } = job;
-    const pass: JobPass = { translated: 0, chars: 0, pending: 0 };
+    const pass: JobPass = { translated: 0, chars: 0, pending: 0, refused: 0 };
     const [where, params] = subject(job);
     // `field` is one of TranslatedField, never input: safe in the SQL text
     const pending: { id: number; platform_id: number; text: string }[] =
@@ -158,12 +165,14 @@ export class TranslationService {
       );
     let budget = startBudget;
     let index = 0;
+    // after a refused batch: its texts go one by one, to find the one refused
+    let oneByOne = 0;
     while (index < pending.length) {
       const batch: typeof pending = [];
       let size = 0;
       while (
         index < pending.length &&
-        batch.length < BATCH_TEXTS &&
+        batch.length < (oneByOne > 0 ? 1 : BATCH_TEXTS) &&
         // a long description goes alone rather than never
         (batch.length === 0
           ? pending[index].text.length <= budget
@@ -173,6 +182,7 @@ export class TranslationService {
         batch.push(pending[index++]);
       }
       if (batch.length === 0) break; // the month's budget is spent
+      oneByOne = Math.max(0, oneByOne - batch.length);
       let translations: string[];
       try {
         translations = await translator.translate(
@@ -181,6 +191,23 @@ export class TranslationService {
           to,
         );
       } catch (error) {
+        if (error instanceof TranslationRefusedError) {
+          if (batch.length > 1) {
+            index -= batch.length;
+            oneByOne = batch.length;
+            continue;
+          }
+          // this text alone is refused: kept as it is, like a text already in
+          // the target language (never shown or indexed as a translation), so
+          // that it is not sent again until it changes
+          const [course] = batch;
+          await this.store(course, to, field, course.text, 'refused');
+          this.logger.warn(
+            `course ${course.id}: ${field} into ${to} refused (${error.message}); kept untranslated until it changes`,
+          );
+          pass.refused++;
+          continue;
+        }
         this.logger.error(
           `${error instanceof Error ? error.message : String(error)}; the rest waits for the next pass`,
         );
@@ -194,19 +221,13 @@ export class TranslationService {
           [now, size],
         );
         for (const [i, course] of batch.entries()) {
-          await manager.query(
-            `INSERT INTO course_translations (course_id, lang, field, source_hash, text, provider, translated_at)
-             VALUES ($1, $2, $3, $4, $5, $6, now())
-             ON CONFLICT (course_id, lang, field) DO UPDATE SET source_hash = EXCLUDED.source_hash,
-               text = EXCLUDED.text, provider = EXCLUDED.provider, translated_at = now()`,
-            [
-              course.id,
-              to,
-              field,
-              sha256(course.text),
-              translations[i],
-              translator.provider,
-            ],
+          await this.store(
+            course,
+            to,
+            field,
+            translations[i],
+            translator.provider,
+            manager,
           );
           platforms.add(course.platform_id);
         }
@@ -217,5 +238,22 @@ export class TranslationService {
     }
     pass.pending = pending.length - index;
     return pass;
+  }
+
+  private store(
+    course: { id: number; text: string },
+    lang: string,
+    field: string,
+    text: string,
+    provider: string,
+    manager: Pick<EntityManager, 'query'> = this.dataSource,
+  ) {
+    return manager.query(
+      `INSERT INTO course_translations (course_id, lang, field, source_hash, text, provider, translated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, now())
+       ON CONFLICT (course_id, lang, field) DO UPDATE SET source_hash = EXCLUDED.source_hash,
+         text = EXCLUDED.text, provider = EXCLUDED.provider, translated_at = now()`,
+      [course.id, lang, field, sha256(course.text), text, provider],
+    );
   }
 }

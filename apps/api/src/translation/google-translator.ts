@@ -16,6 +16,18 @@ export interface Translator {
 const ENDPOINT = 'https://translation.googleapis.com/language/translate/v2';
 
 /**
+ * The provider refused the texts themselves (HTTP 400 or 413): sending them
+ * again changes nothing. Any other failure (5xx, 429, a quota, the network)
+ * is the provider's, and the texts wait for the next pass.
+ */
+export class TranslationRefusedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'TranslationRefusedError';
+  }
+}
+
+/**
  * Google Cloud Translation (Basic, NMT). The key is restricted to the core
  * server's IP and to this API; it travels in a header, never in a URL.
  */
@@ -57,9 +69,10 @@ export class GoogleTranslator implements Translator {
     } | null;
     const translations = body?.data?.translations;
     if (!response.ok || !translations || translations.length !== texts.length) {
-      throw new Error(
-        `translation failed: HTTP ${response.status}${body?.error?.message ? ` (${body.error.message})` : ''}`,
-      );
+      const message = `translation failed: HTTP ${response.status}${body?.error?.message ? ` (${body.error.message})` : ''}`;
+      throw response.status === 400 || response.status === 413
+        ? new TranslationRefusedError(message)
+        : new Error(message);
     }
     // "zh-CN", "en": the language part is what the target is compared with
     return translations.map((t, i) =>

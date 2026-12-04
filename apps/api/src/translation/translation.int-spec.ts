@@ -6,7 +6,10 @@ import { Course } from '../catalog/entities/course.entity.js';
 import { Platform } from '../catalog/entities/platform.entity.js';
 import { normalizeCourse } from '../normalization/index.js';
 import { createTestDataSource, resetDatabase } from '../test/test-database.js';
-import type { Translator } from './google-translator.js';
+import {
+  TranslationRefusedError,
+  type Translator,
+} from './google-translator.js';
 import { TranslationService } from './translation.service.js';
 
 const raw = (
@@ -33,6 +36,8 @@ class FakeTranslator implements Translator {
   targets: string[] = [];
   /** Texts it detects as English already: back as they are, like Google's. */
   english = new Set<string>();
+  /** Texts it refuses (HTTP 400): a batch with one of them is refused whole. */
+  refuses = new Set<string>();
   failing = false;
 
   translate(
@@ -42,6 +47,8 @@ class FakeTranslator implements Translator {
   ): Promise<string[]> {
     if (this.failing) return Promise.reject(new Error('HTTP 503'));
     this.calls.push(texts);
+    if (texts.some((t) => this.refuses.has(t)))
+      return Promise.reject(new TranslationRefusedError('HTTP 400'));
     this.sources.push(from);
     this.targets.push(to);
     return Promise.resolve(
@@ -167,6 +174,47 @@ describe('translations (PostgreSQL)', () => {
       pending: 1,
     });
     expect(await service().usedThisMonth()).toBe(0);
+  });
+
+  it('translates around a text the provider refuses, and does not send that one again until it changes', async () => {
+    await sync([
+      raw('a', 'First text.'),
+      raw('b', 'Broken text.'),
+      raw('c', 'Third text.'),
+    ]);
+    translator.refuses.add('Broken text.');
+
+    const pass = await service().translatePending();
+    expect(pass).toMatchObject({ translated: 2, pending: 0, refused: 1 });
+    // the batch was refused whole, then its texts went one by one
+    expect(translator.calls).toEqual([
+      ['First text.', 'Broken text.', 'Third text.'],
+      ['First text.'],
+      ['Broken text.'],
+      ['Third text.'],
+    ]);
+    // only what was translated counts towards the month
+    expect(await service().usedThisMonth()).toBe(
+      'First text.'.length + 'Third text.'.length,
+    );
+    const [kept] = await ds.query(
+      `SELECT text, provider FROM course_translations WHERE course_id = $1`,
+      [await idOf('b')],
+    );
+    expect(kept).toEqual({ text: 'Broken text.', provider: 'refused' });
+
+    translator.calls = [];
+    expect((await service().translatePending()).refused).toBe(0);
+    expect(translator.calls).toEqual([]);
+
+    // a changed text is tried again
+    await sync([
+      raw('a', 'First text.'),
+      raw('b', 'Fixed text.'),
+      raw('c', 'Third text.'),
+    ]);
+    expect((await service().translatePending()).translated).toBe(1);
+    expect(translator.calls).toEqual([['Fixed text.']]);
   });
 
   it('translates Ukrainian titles into English only, shown while they match the title', async () => {
