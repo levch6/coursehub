@@ -1,4 +1,4 @@
-import { disallowAll, parseRobotsTxt } from './robots.js';
+import { disallowAll, matches, parseRobotsTxt } from './robots.js';
 
 const url = (path: string) => new URL(`https://example.org${path}`);
 
@@ -68,6 +68,43 @@ describe('parseRobotsTxt (RFC 9309)', () => {
     expect(robots.isAllowed(url('/catalog?sort=new'))).toBe(true);
     expect(robots.isAllowed(url('/fish.html'))).toBe(false);
     expect(robots.isAllowed(url('/Fish.html'))).toBe(true);
+  });
+
+  it('matches wildcards like the RFC: pieces in order, the end anchored only by $', () => {
+    const cases: [string, string, boolean][] = [
+      ['/', '/anything', true],
+      ['/*', '/', true],
+      ['*', '/a', true],
+      ['/a*b', '/axxb', true],
+      ['/a*b', '/axxbyy', true],
+      ['/a*b$', '/axxbyy', false],
+      ['/a*b$', '/ab', true],
+      ['/a*b*c', '/acb', false],
+      ['/a*b*c', '/abbc', true],
+      ['/a*a$', '/a', false],
+      ['/a*a$', '/aa', true],
+      ['/x$', '/x', true],
+      ['/x$', '/xy', false],
+      ['/*.php$', '/dir/index.php', true],
+      ['/**/b', '/a/b', true],
+    ];
+    for (const [pattern, path, expected] of cases)
+      expect([pattern, path, matches(pattern, path)]).toEqual([
+        pattern,
+        path,
+        expected,
+      ]);
+  });
+
+  it('stays fast on a hostile pattern that would make a regular expression backtrack', () => {
+    const hostile = `/${'a*'.repeat(40)}b`;
+    const robots = parseRobotsTxt(
+      `User-agent: *\nDisallow: ${hostile}\nDisallow: ${hostile}$\n`,
+      'CourseHubBot',
+    );
+    const started = performance.now();
+    expect(robots.isAllowed(url(`/${'a'.repeat(5000)}`))).toBe(true);
+    expect(performance.now() - started).toBeLessThan(100);
   });
 
   it('compares percent-encoded forms (Cyrillic paths, escaped unreserved characters)', () => {

@@ -15,7 +15,6 @@ export interface Robots {
 interface Rule {
   allow: boolean;
   pattern: string;
-  regex: RegExp;
 }
 
 interface Group {
@@ -63,11 +62,7 @@ export function parseRobotsTxt(text: string, productToken: string): Robots {
     if (!current) continue; // rules before any user-agent line belong to no group
     if ((key === 'allow' || key === 'disallow') && value) {
       const pattern = normalize(value);
-      current.rules.push({
-        allow: key === 'allow',
-        pattern,
-        regex: toRegex(pattern),
-      });
+      current.rules.push({ allow: key === 'allow', pattern });
     } else if (key === 'crawl-delay') {
       const seconds = Number(value);
       if (Number.isFinite(seconds) && seconds >= 0)
@@ -91,7 +86,7 @@ export function parseRobotsTxt(text: string, productToken: string): Robots {
       const target = normalize(url.pathname + url.search);
       let best: Rule | undefined;
       for (const rule of rules) {
-        if (!rule.regex.test(target)) continue;
+        if (!matches(rule.pattern, target)) continue;
         if (
           !best ||
           rule.pattern.length > best.pattern.length ||
@@ -105,14 +100,33 @@ export function parseRobotsTxt(text: string, productToken: string): Robots {
   };
 }
 
-/** `*` is any sequence, a trailing `$` anchors the end; everything else is literal. */
-function toRegex(pattern: string): RegExp {
+/**
+ * Whether a rule matches the start of a path: `*` is any sequence, a trailing
+ * `$` anchors the end, everything else is literal. Not a RegExp with `.*`: a
+ * hostile robots.txt with dozens of `*` would make it backtrack for minutes and
+ * stall the scraper. The pieces between the stars are found one after another,
+ * each at its leftmost place, which is enough for a pattern that only needs to
+ * match a prefix: time grows with the path times the pattern, never faster.
+ */
+export function matches(pattern: string, path: string): boolean {
   const anchored = pattern.endsWith('$');
-  const body = (anchored ? pattern.slice(0, -1) : pattern)
-    .split('*')
-    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
-    .join('.*');
-  return new RegExp(`^${body}${anchored ? '$' : ''}`);
+  const pieces = (anchored ? pattern.slice(0, -1) : pattern).split('*');
+  const first = pieces[0];
+  if (!path.startsWith(first)) return false;
+  if (pieces.length === 1) return !anchored || path === first;
+  const last = pieces[pieces.length - 1];
+  // with the end anchored, the last piece sits at the very end
+  const end = anchored ? path.length - last.length : path.length;
+  if (end < first.length) return false;
+  let at = first.length;
+  for (const piece of pieces.slice(1, -1)) {
+    const found = path.indexOf(piece, at);
+    if (found === -1 || found + piece.length > end) return false;
+    at = found + piece.length;
+  }
+  return anchored
+    ? at <= end && path.endsWith(last)
+    : path.indexOf(last, at) !== -1;
 }
 
 /**
