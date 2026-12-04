@@ -2,6 +2,7 @@ import { systemClock, type Clock, type Random } from './clock.js';
 import {
   DisallowedError,
   HttpStatusError,
+  ResponseTooLargeError,
   RunStopError,
   TransientError,
 } from './errors.js';
@@ -65,6 +66,8 @@ export interface HttpClientOptions {
   crawlDelayOverrides?: Record<string, number>;
   /** Network errors in a row that make a host unavailable (Nutch: 5 per queue). */
   maxNetworkErrorsInRow?: number;
+  /** A larger body fails its page unread (the scraper server has 2 GB; the largest page is ~3 MB). */
+  maxBodyBytes?: number;
   /** Every response body, for the raw archive. */
   onResponse?: (response: FetchedResponse) => void;
   /** An outbound HTTP(S) proxy for every request of this client (`proxiedFetch`). */
@@ -94,6 +97,8 @@ export class HttpClient {
   private readonly networkErrors = new Map<string, number>();
   private requests = 0;
   private budget = Number.POSITIVE_INFINITY;
+  private deadline = Number.POSITIVE_INFINITY;
+  private deadlineMs = 0;
   private readonly opts: Required<
     Omit<
       HttpClientOptions,
@@ -128,7 +133,18 @@ export class HttpClient {
       refusalWaitMs: options.refusalWaitMs ?? 60_000,
       maxCrawlDelaySeconds: options.maxCrawlDelaySeconds ?? 60,
       maxNetworkErrorsInRow: options.maxNetworkErrorsInRow ?? 5,
+      maxBodyBytes: options.maxBodyBytes ?? 20_000_000,
     };
+  }
+
+  /**
+   * Ends the run with `deadline` once this much time has passed: a source that
+   * answers slowly but answers would otherwise hold the queue for hours, and the
+   * other platforms wait behind it (one run at a time).
+   */
+  limitTime(ms: number): void {
+    this.deadline = this.clock.now() + ms;
+    this.deadlineMs = ms;
   }
 
   /** Caps the requests of this run from now on (saleVault: planned pages × 1.25 + 50). */
@@ -239,6 +255,7 @@ export class HttpClient {
       const started = this.clock.now();
       let response: Response;
       let body: string;
+      let answered = 0;
       try {
         response = await this.fetchImpl(url, {
           headers: {
@@ -250,9 +267,16 @@ export class HttpClient {
           redirect: 'manual',
           signal: AbortSignal.timeout(this.opts.timeoutMs),
         });
-        body = await response.text();
+        answered = response.status;
+        body = await readBody(response, this.opts.maxBodyBytes, url.href);
       } catch (error) {
         const latencyMs = this.clock.now() - started;
+        if (error instanceof ResponseTooLargeError) {
+          // the host answered: not a network error, and asking again would not help
+          release({ latencyMs, ok: true });
+          this.stats.recordResponse(host, answered, error.bytes, latencyMs);
+          throw error;
+        }
         release({ latencyMs, ok: false });
         this.stats.recordResponse(host, 'network', 0, latencyMs);
         const message = error instanceof Error ? error.message : String(error);
@@ -360,6 +384,13 @@ export class HttpClient {
   }
 
   private spend(url: URL): void {
+    if (this.clock.now() > this.deadline) {
+      throw new RunStopError(
+        'deadline',
+        `the run went past its ${Math.round(this.deadlineMs / 60_000)} min limit`,
+        url.href,
+      );
+    }
     this.requests++;
     if (this.requests > this.budget) {
       throw new RunStopError(
@@ -375,6 +406,42 @@ export class HttpClient {
       this.opts.retryBaseMs * 2 ** (attempt - 1) + this.random() * 1000,
     );
   }
+}
+
+/**
+ * The body as text, refusing more than `max` bytes (decompressed): a declared
+ * length over it is refused unread, and a body without one is cut off once it
+ * passes the limit. `response.text()` would read anything into memory.
+ */
+async function readBody(
+  response: Response,
+  max: number,
+  url: string,
+): Promise<string> {
+  const declared = Number(response.headers.get('content-length'));
+  // not awaited: the cancel of a stream that was teed (a cloned response)
+  // waits for the other branch, and nothing here needs the bytes any more
+  const drop = (stream: { cancel(): Promise<void> } | null | undefined) =>
+    void stream?.cancel().catch(() => undefined);
+  if (declared > max) {
+    drop(response.body);
+    throw new ResponseTooLargeError(declared, max, url);
+  }
+  if (!response.body) return '';
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      drop(reader);
+      throw new ResponseTooLargeError(size, max, url);
+    }
+    chunks.push(value);
+  }
+  return new TextDecoder().decode(Buffer.concat(chunks));
 }
 
 /**

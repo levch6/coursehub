@@ -92,11 +92,12 @@ export const SCRAPE_STOP_KINDS = [
   'budget',
   'robots',
   'unavailable',
+  'deadline',
 ] as const;
 /**
  * Why the scraper stopped a run (ADR-0012): blocked by the site, the response
  * format changed, the request budget ran out, robots.txt is unreachable or asks
- * for too long a delay, the host is unreachable.
+ * for too long a delay, the host is unreachable, the run went past its time.
  */
 export type ScrapeStopKind = (typeof SCRAPE_STOP_KINDS)[number];
 

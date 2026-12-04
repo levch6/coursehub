@@ -38,6 +38,16 @@ describe('runMessageInEnglish', () => {
     );
   });
 
+  it('translates a run stopped for taking too long', () => {
+    expect(
+      runMessageInEnglish(
+        'Запуск триває задовго: the run went past its 120 min limit. Каталог не змінено.',
+      ),
+    ).toBe(
+      'The run took too long: the run went past its 120 min limit. The catalog was not changed.',
+    );
+  });
+
   it('translates the note about pages that keep failing', () => {
     expect(
       runMessageInEnglish(

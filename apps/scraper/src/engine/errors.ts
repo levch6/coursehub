@@ -41,3 +41,17 @@ export class DisallowedError extends Error {
     this.name = 'DisallowedError';
   }
 }
+
+/** A body larger than the client accepts: fails one course, never retried. */
+export class ResponseTooLargeError extends Error {
+  constructor(
+    readonly bytes: number,
+    readonly limit: number,
+    readonly url: string,
+  ) {
+    super(
+      `response larger than ${Math.round(limit / 1_000_000)} MB (${bytes > limit ? `${bytes} bytes` : 'cut off'}) from ${url}`,
+    );
+    this.name = 'ResponseTooLargeError';
+  }
+}

@@ -38,6 +38,7 @@ const STOP_REASONS: Record<ScrapeStopKind, string> = {
   budget: 'Запуск перевищив бюджет запитів',
   robots: 'robots.txt не дозволяє продовжити',
   unavailable: 'Джерело недоступне',
+  deadline: 'Запуск триває задовго',
 };
 
 export const stopMessage = (stop: ScrapeStop): string =>

@@ -16,6 +16,7 @@ const STOP_REASONS: Record<string, string> = {
   'Запуск перевищив бюджет запитів': 'The run exceeded its request budget',
   'robots.txt не дозволяє продовжити': 'robots.txt does not allow going on',
   'Джерело недоступне': 'The source is unavailable',
+  'Запуск триває задовго': 'The run took too long',
 };
 
 const PATTERNS: Array<[RegExp, (...groups: string[]) => string]> = [

@@ -1,6 +1,7 @@
 import {
   DisallowedError,
   HttpStatusError,
+  ResponseTooLargeError,
   RunStopError,
   TransientError,
 } from './errors.js';
@@ -348,6 +349,46 @@ describe('HttpClient', () => {
     expect(await stopKind(http.getText('https://site.org/course/1'))).toBe(
       'budget',
     );
+  });
+
+  it('stops the run with deadline once its time is up', async () => {
+    const { http, clock } = client({ '/a': [ok()] });
+    http.limitTime(60_000);
+    await http.getText('https://site.org/a');
+    clock.time += 61_000;
+    const error = await http
+      .getText('https://site.org/a')
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(RunStopError);
+    expect(error).toMatchObject({
+      kind: 'deadline',
+      message: 'the run went past its 1 min limit',
+    });
+  });
+
+  it('fails a page whose body is too large, unread when its length says so, without retrying', async () => {
+    const big = 'x'.repeat(2_000);
+    const { http, calls } = client(
+      {
+        '/declared': [ok(big, { 'content-length': String(big.length) })],
+        // no length: cut off while reading
+        '/streamed': [() => new Response(new Blob([big]).stream())],
+        '/fits': [ok('x'.repeat(1_000))],
+      },
+      { maxBodyBytes: 1_500 },
+    );
+    for (const path of ['/declared', '/streamed']) {
+      const error = await http
+        .getText(`https://site.org${path}`)
+        .catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ResponseTooLargeError);
+      expect((error as Error).message).toContain('response larger than');
+    }
+    expect((await http.getText('https://site.org/fits')).body).toHaveLength(
+      1_000,
+    );
+    expect(calls.filter((c) => c.url.endsWith('/declared'))).toHaveLength(1);
+    expect(calls.filter((c) => c.url.endsWith('/streamed'))).toHaveLength(1);
   });
 
   it('records statistics per status and host', async () => {
