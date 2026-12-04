@@ -97,6 +97,10 @@ const PATTERNS: Array<[RegExp, (...groups: string[]) => string]> = [
     (count) =>
       `Course pages that failed 3 runs in a row, skipped: ${count} (the next try is in a week)`,
   ],
+  [
+    /^Попередження скрапера: ([\s\S]*)$/,
+    (detail) => `Scraper warning: ${detail}`,
+  ],
   [/^невідомий код валюти (.+)$/, (code) => `unknown currency code ${code}`],
   [/^адреса курсу не http\(s\)$/, () => "the course's address is not http(s)"],
   [/^немає курсу НБУ для (.+)$/, (code) => `no NBU rate for ${code}`],

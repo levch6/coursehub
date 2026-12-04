@@ -16,6 +16,7 @@ export class RunStats {
   private readonly hosts = new Map<string, number>();
   private readonly errors = new Map<string, number>();
   private listingGaps = 0;
+  private readonly warnings: string[] = [];
 
   constructor(private readonly startedAt: number) {}
 
@@ -47,6 +48,11 @@ export class RunStats {
     this.recordError(error);
   }
 
+  /** Something the admin should read on the run, though the run goes on (shown as a note). */
+  recordWarning(message: string): void {
+    if (!this.warnings.includes(message)) this.warnings.push(message);
+  }
+
   snapshot(
     now: number,
     delayOf: (host: string) => number,
@@ -73,6 +79,7 @@ export class RunStats {
         .map(([message, count]) => ({ message, count })),
       coverage,
       ...(this.listingGaps > 0 && { listingGaps: this.listingGaps }),
+      ...(this.warnings.length > 0 && { warnings: [...this.warnings] }),
     };
   }
 }

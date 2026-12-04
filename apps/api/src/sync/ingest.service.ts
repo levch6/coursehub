@@ -298,6 +298,7 @@ export class IngestService {
         // a list read only in part cannot tell a course gone from one on a page it missed
         const listingGaps = run.stats?.listingGaps ?? 0;
         const skipped = run.stats?.skipped ?? 0;
+        const warnings = run.stats?.warnings ?? [];
         const result = await commitCourses(
           manager,
           run.platformId,
@@ -325,6 +326,11 @@ export class IngestService {
             `Список курсів прочитано не повністю (${listingGaps} ${pluralUk(listingGaps, 'сторінка', 'сторінки', 'сторінок')} списку з помилками): зниклі курси цього разу не позначались`,
           skipped > 0 &&
             `Сторінок курсів, що не розбирались 3 запуски поспіль, пропущено: ${skipped} (наступна спроба через тиждень)`,
+          // one line each: the admin panel shows and translates notes line by line
+          ...warnings.map(
+            (warning) =>
+              `Попередження скрапера: ${warning.replace(/\s+/g, ' ')}`,
+          ),
         ].filter((note): note is string => typeof note === 'string');
         run.message = notes.length > 0 ? notes.join('\n') : null;
         await manager.update(Platform, run.platformId, {

@@ -138,6 +138,11 @@ export interface ScrapeRunStats {
   /** Listed courses not read because their page keeps failing (`ScrapeJob.skip`). */
   skipped?: number;
   /**
+   * What an adapter wants the admin to know about a run that still succeeds
+   * (English, technical): the core shows each as a note of the run.
+   */
+  warnings?: string[];
+  /**
    * Pages of the course list that failed (a topic, category or catalog page):
    * the run cannot tell a course gone from the platform from one on a page it
    * did not read, so the core marks no course missing after it.

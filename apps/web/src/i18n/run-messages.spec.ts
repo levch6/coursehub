@@ -38,6 +38,16 @@ describe('runMessageInEnglish', () => {
     );
   });
 
+  it('translates a warning of the scraper', () => {
+    expect(
+      runMessageInEnglish(
+        "Попередження скрапера: the shop's prices did not load (HTTP 503): Prometheus PLUS courses show no price until the next run",
+      ),
+    ).toBe(
+      "Scraper warning: the shop's prices did not load (HTTP 503): Prometheus PLUS courses show no price until the next run",
+    );
+  });
+
   it('translates a run stopped for taking too long', () => {
     expect(
       runMessageInEnglish(

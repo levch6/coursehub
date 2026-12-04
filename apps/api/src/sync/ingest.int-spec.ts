@@ -661,6 +661,9 @@ describe('sync pipeline (PostgreSQL)', () => {
           topErrors: [],
           coverage: {},
           skipped: 1,
+          warnings: [
+            "the shop's prices did not load (HTTP 503 for x):\nPLUS courses show no price",
+          ],
         },
       });
       const run = await ds
@@ -668,7 +671,10 @@ describe('sync pipeline (PostgreSQL)', () => {
         .findOneByOrFail({ id: runId });
       expect(run.status).toBe('ok');
       expect(run.message).toBe(
-        'Сторінок курсів, що не розбирались 3 запуски поспіль, пропущено: 1 (наступна спроба через тиждень)',
+        [
+          'Сторінок курсів, що не розбирались 3 запуски поспіль, пропущено: 1 (наступна спроба через тиждень)',
+          "Попередження скрапера: the shop's prices did not load (HTTP 503 for x): PLUS courses show no price",
+        ].join('\n'),
       );
     });
   });

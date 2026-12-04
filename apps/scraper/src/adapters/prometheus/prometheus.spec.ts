@@ -201,6 +201,34 @@ describe('PrometheusAdapter', () => {
     });
   });
 
+  it('reads every course when the shop does not answer, and says so in a note of the run', async () => {
+    const store =
+      'prometheus.org.ua/wp-json/wc/store/v1/products?per_page=100&page=1';
+    const saved = routes[store];
+    routes[store] = { body: 'gone', status: 410 };
+    try {
+      const prometheus = adapter();
+      const refs = await prometheus.discover();
+      expect(refs).toHaveLength(4);
+      // a PLUS course without its price: "price on the platform" this run
+      expect(await prometheus.fetchDetails(refs[2])).toMatchObject({
+        isFree: false,
+        price: null,
+      });
+      const { warnings } = prometheus['context'].http.stats.snapshot(
+        0,
+        () => 0,
+      );
+      expect(warnings).toEqual([
+        expect.stringMatching(
+          /^the shop's prices did not load \(HTTP 410 .*\): Prometheus PLUS courses show no price until the next run$/,
+        ),
+      ]);
+    } finally {
+      routes[store] = saved;
+    }
+  });
+
   it('keeps a course without its own page, linked to the LMS and free', async () => {
     const prometheus = adapter();
     const refs = await prometheus.discover();

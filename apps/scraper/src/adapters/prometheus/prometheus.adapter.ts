@@ -82,7 +82,11 @@ export class PrometheusAdapter implements SourceAdapter {
       }));
   }
 
-  /** PLUS package prices; without them paid courses show "price on the platform". */
+  /**
+   * PLUS package prices. Without them the run still reads every course, and
+   * the PLUS ones show "price on the platform" until the next run: said in a
+   * note of the run, not only counted among the errors.
+   */
   private async storePrices(): Promise<Map<string, PackagePrice>> {
     const { http } = this.context;
     try {
@@ -97,6 +101,9 @@ export class PrometheusAdapter implements SourceAdapter {
       if (error instanceof RunStopError && error.kind !== 'contract')
         throw error;
       http.stats.recordError(error);
+      http.stats.recordWarning(
+        `the shop's prices did not load (${error instanceof Error ? error.message : String(error)}): Prometheus PLUS courses show no price until the next run`,
+      );
       return new Map();
     }
   }
