@@ -68,3 +68,21 @@ variable "alert_email" {
   type        = string
   default     = ""
 }
+
+variable "billing_account" {
+  description = "Billing account ID (XXXXXX-XXXXXX-XXXXXX) for the monthly budget alert; empty: no budget."
+  type        = string
+  default     = ""
+}
+
+variable "project_number" {
+  description = "Project number, which the budget's filter names the project by (gcloud projects describe)."
+  type        = string
+  default     = ""
+}
+
+variable "budget_monthly_usd" {
+  description = "Monthly budget in US dollars, counted before credits (the trial credit pays the bill today)."
+  type        = number
+  default     = 100
+}

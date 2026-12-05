@@ -18,3 +18,10 @@ scraper_running = true
 # Watching the site from outside (monitoring.tf); empty values: no uptime check, no alerts
 site_domain = "example.org"
 alert_email = "owner@example.org"
+
+# Monthly budget alert (billing.tf); empty billing_account or project_number: no budget.
+#   gcloud billing projects describe <project_id> --format='value(billingAccountName.basename())'
+#   gcloud projects describe <project_id> --format='value(projectNumber)'
+billing_account    = "000000-000000-000000"
+project_number     = "123456789012"
+budget_monthly_usd = 100
