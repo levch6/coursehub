@@ -55,6 +55,10 @@ updates:
     ignore:
       # images built from this repository, not pulled from a registry
       - dependency-name: 'coursehub/*'
+      # a new PostgreSQL major cannot open the old one's data: it needs a dump and a restore,
+      # planned as a step of its own; minor versions still come
+      - dependency-name: postgres
+        update-types: ['version-update:semver-major']
     schedule:
       interval: monthly
     cooldown:
