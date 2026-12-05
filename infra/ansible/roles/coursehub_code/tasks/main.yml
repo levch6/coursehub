@@ -106,7 +106,10 @@
       Wait for it, or deploy anyway with -e coursehub_code_allow_unchecked=true
     quiet: true
   vars:
-    coursehub_code_check_list: '{{ coursehub_code_checks.stdout | from_json }}'
+    # only the required jobs: other check runs of the commit (Dependabot's own) say nothing about CI
+    coursehub_code_check_list: >-
+      {{ coursehub_code_checks.stdout | from_json
+         | selectattr('name', 'in', coursehub_code_required_checks) | list }}
   run_once: true
   when: not coursehub_code_allow_unchecked | bool
 
