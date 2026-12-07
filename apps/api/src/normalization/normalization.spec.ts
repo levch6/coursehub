@@ -192,6 +192,18 @@ describe('normalizeCourse', () => {
     expect(free).toMatchObject({ accessType: 'free', priceUah: 0 });
   });
 
+  it('drops a start date whose year PostgreSQL cannot store', () => {
+    for (const startDate of ['Dec 31, 10000', '-000001-12-31', 'year 12345']) {
+      expect(
+        normalizeCourse({ ...raw, startDate }, rates).nextStartDate,
+      ).toBeNull();
+    }
+    expect(
+      normalizeCourse({ ...raw, startDate: 'Dec 31, 2026' }, rates)
+        .nextStartDate,
+    ).toMatch(/^2026-12-3[01]$/);
+  });
+
   it('rejects a course without a title', () => {
     expect(() => normalizeCourse({ ...raw, title: ' ' }, rates)).toThrow(
       /назви/,
