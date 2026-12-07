@@ -152,7 +152,7 @@ async function LegalBody({
           <h2 className="text-xl font-semibold tracking-[-0.02em]">
             {section.title}
           </h2>
-          {section.blocks.map(block)}
+          {section.blocks.map((item, i) => block(item, i))}
         </section>
       ))}
     </div>

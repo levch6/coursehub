@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useMessages } from '@/i18n/client';
 
-export default function Error({
+export default function ErrorPage({
   error,
   retry,
 }: {

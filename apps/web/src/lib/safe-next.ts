@@ -10,9 +10,9 @@ const LOCAL_PATH = /^\/(?![/\\])/;
 export function safeNext(value: string | null | undefined): string {
   if (!value || !LOCAL_PATH.test(value)) return '/';
   try {
-    const url = new URL(value, 'http://local');
+    const url = new URL(value, 'https://local');
     const path = url.pathname + url.search + url.hash;
-    return url.origin === 'http://local' && LOCAL_PATH.test(path) ? path : '/';
+    return url.origin === 'https://local' && LOCAL_PATH.test(path) ? path : '/';
   } catch {
     return '/';
   }

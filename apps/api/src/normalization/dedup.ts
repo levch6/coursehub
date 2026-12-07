@@ -11,7 +11,10 @@ const normalize = (text: string) =>
  * a title alone ("Introduction to Python") is too common to be sure.
  */
 export function dedupKey(title: string, instructors: string[]): string | null {
-  const people = instructors.map(normalize).filter(Boolean).sort();
+  const people = instructors
+    .map(normalize)
+    .filter(Boolean)
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)); // code units, never the locale
   if (people.length === 0) return null;
   return `${normalize(title)}|${people.join(',')}`;
 }

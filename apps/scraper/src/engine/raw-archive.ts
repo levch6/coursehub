@@ -131,7 +131,9 @@ export class RawArchive {
     } catch {
       return;
     }
-    for (const name of files.sort().reverse().slice(KEEP_FAILURES)) {
+    // names start with the time, so the newest sort last
+    files.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    for (const name of files.reverse().slice(KEEP_FAILURES)) {
       rmSync(join(failedDir, name), { force: true });
     }
   }

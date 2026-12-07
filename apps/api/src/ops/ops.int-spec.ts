@@ -26,9 +26,10 @@ describe('ops alerts (PostgreSQL + Redis)', () => {
     await redis.quit();
   });
 
-  const service = (
-    env: Record<string, string> = { ALERT_EMAIL: 'owner@site.example' },
-  ) => {
+  const ALERTS_ON: Record<string, string> = {
+    ALERT_EMAIL: 'owner@site.example',
+  };
+  const service = (env = ALERTS_ON) => {
     const mail = {
       send: async (m: Mail) => {
         sent.push(m);
