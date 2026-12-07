@@ -9,7 +9,6 @@ import {
   IsIn,
   IsOptional,
   IsString,
-  Matches,
   MaxLength,
   MinLength,
   ValidateBy,
@@ -38,6 +37,23 @@ function MaxPasswordBytes(): PropertyDecorator {
   });
 }
 
+/**
+ * Two single-character searches, linear in the length. Not one pattern with
+ * lookaheads (`(?=.*\p{L})(?=.*\d)`): it backtracks quadratically, and every
+ * rule runs even after the length check fails, so a 100 KB password from the
+ * sign-up form held the API for seven seconds.
+ */
+function HasLettersAndDigits(): PropertyDecorator {
+  return ValidateBy({
+    name: 'hasLettersAndDigits',
+    validator: {
+      validate: (value) =>
+        typeof value === 'string' && /\p{L}/u.test(value) && /\d/.test(value),
+      defaultMessage: () => 'Пароль має містити літери й цифри',
+    },
+  });
+}
+
 function Password(): PropertyDecorator {
   return (target, key) => {
     IsString({ message: 'Вкажіть пароль' })(target, key);
@@ -46,9 +62,7 @@ function Password(): PropertyDecorator {
       key,
     );
     MaxPasswordBytes()(target, key);
-    Matches(/(?=.*\p{L})(?=.*\d)/u, {
-      message: 'Пароль має містити літери й цифри',
-    })(target, key);
+    HasLettersAndDigits()(target, key);
   };
 }
 

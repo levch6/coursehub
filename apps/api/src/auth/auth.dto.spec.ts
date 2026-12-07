@@ -34,6 +34,24 @@ describe('RegisterDto', () => {
     ]);
   });
 
+  it('checks a password of any length in linear time', async () => {
+    // class-validator runs every rule even after the length check fails, and the
+    // body limit lets 100 KB through: a backtracking pattern took seconds here
+    const started = performance.now();
+    const { messages } = await check({
+      email: 'a@b.ua',
+      password: '1'.repeat(100_000),
+    });
+    expect(performance.now() - started).toBeLessThan(200);
+    expect(messages).toContain('Пароль має містити літери й цифри');
+    expect(
+      (await check({ email: 'a@b.ua', password: 'пароль12' })).messages,
+    ).toEqual([]);
+    expect(
+      (await check({ email: 'a@b.ua', password: 'abcdefgh' })).messages,
+    ).toEqual(['Пароль має містити літери й цифри']);
+  });
+
   it('answers in Ukrainian', async () => {
     const { messages } = await check({ email: 'nope', password: 'short' });
     expect(messages).toEqual(
