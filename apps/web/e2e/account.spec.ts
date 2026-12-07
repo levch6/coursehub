@@ -25,7 +25,7 @@ test('a guest saves a course by signing up on the spot, finds it again and delet
   ).toHaveAttribute('aria-pressed', 'true');
 
   await page.goto('/en/wishlist');
-  await expect(page.locator('main')).toContainText(title.split('\n')[0]);
+  await expect(page.locator('main')).toContainText(title);
 
   // a new session sees the same list
   await page.context().clearCookies();
@@ -35,7 +35,7 @@ test('a guest saves a course by signing up on the spot, finds it again and delet
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).not.toHaveURL(/\/login/);
   await page.goto('/en/wishlist');
-  await expect(page.locator('main')).toContainText(title.split('\n')[0]);
+  await expect(page.locator('main')).toContainText(title);
 
   // the owner deletes the account with the password, and it is gone
   await page.goto('/en/profile');

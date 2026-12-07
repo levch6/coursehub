@@ -21,6 +21,6 @@ describe('sitemap', () => {
       },
       expect.objectContaining({ url: 'https://site.example/en/courses/7' }),
     ]);
-    expect(entries[0].url).toBe('https://site.example/ua');
+    expect(entries[0]!.url).toBe('https://site.example/ua');
   });
 });

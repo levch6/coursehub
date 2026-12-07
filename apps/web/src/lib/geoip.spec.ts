@@ -33,7 +33,7 @@ describe('countryOf', () => {
     expect(garbage.countryOf('8.8.8.8')).toBeNull();
 
     expect(errors).toHaveBeenCalledTimes(2);
-    expect(String(errors.mock.calls[0][0])).toContain('missing.mmdb');
+    expect(String(errors.mock.calls[0]![0])).toContain('missing.mmdb');
     rmSync(dir, { recursive: true, force: true });
   });
 });

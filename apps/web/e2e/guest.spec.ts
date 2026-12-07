@@ -21,9 +21,7 @@ test('a guest searches the catalog and opens a course without getting a cookie',
   ).toBeVisible();
 
   const title = await openFirstCourse(page, 'python');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText(
-    title.split('\n')[0],
-  );
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(title);
   const toPlatform = page.getByRole('link', { name: /Go to the course on/ });
   await expect(toPlatform).toHaveAttribute('target', '_blank');
   await expect(toPlatform).toHaveAttribute('rel', /noopener/);

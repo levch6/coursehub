@@ -49,17 +49,19 @@ export function PriceChart({
   useEffect(() => {
     const cv = canvas.current;
     const g = cv?.getContext('2d');
-    if (!cv || !g || steps.length === 0) return;
+    const [firstStep] = steps;
+    const lastStep = steps.at(-1);
+    if (!cv || !g || !firstStep || !lastStep) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mono =
       getComputedStyle(document.body).getPropertyValue('--font-geist-mono') ||
       'monospace';
     const CELL = compact ? 11 : 12;
     const rows = compact ? 6 : 12;
-    const t0 = steps[0].time;
+    const t0 = firstStep.time;
     const t1 = Math.max(
-      until ? Date.parse(until) : steps.at(-1)!.time,
-      steps.at(-1)!.time,
+      until ? Date.parse(until) : lastStep.time,
+      lastStep.time,
       t0 + 86_400_000,
     );
     const prices = steps.map((s) => s.price);
@@ -104,13 +106,16 @@ export function PriceChart({
     const GAP = 3;
     let xs: number[] = [];
     const place = () => {
-      xs = steps.map((s) => colOf(s.time));
-      for (let i = 1; i < xs.length; i++)
-        xs[i] = Math.max(xs[i], xs[i - 1] + GAP);
-      const last = axis + plot - 2;
-      for (let i = xs.length - 1; i >= 0; i--)
-        xs[i] = Math.min(xs[i], i === xs.length - 1 ? last : xs[i + 1] - GAP);
-      xs = xs.map((c) => Math.max(axis, c));
+      // forwards: GAP after the previous change; backwards: GAP before the next one,
+      // the last within the plot
+      let after = -Infinity;
+      let before = axis + plot - 2 + GAP;
+      xs = steps
+        .map((s) => (after = Math.max(colOf(s.time), after + GAP)))
+        .reverse()
+        .map((c) => (before = Math.min(c, before - GAP)))
+        .reverse()
+        .map((c) => Math.max(axis, c));
     };
     const rowOf = (v: number) =>
       Math.round((1 - (v - vmin) / (vmax - vmin || 1)) * (rows - 1));
@@ -126,20 +131,24 @@ export function PriceChart({
       };
       levels.forEach((v, i) => {
         const y = rowOf(v);
-        put(axis - 2 - labels[i].length, y, labels[i], 0.55);
+        const label = labels[i] ?? '';
+        put(axis - 2 - label.length, y, label, 0.55);
         for (let x = axis; x < axis + plot; x += 2) put(x, y, '·', 0.2);
       });
       const end = axis + plot - 1;
       const limit = axis + Math.floor(plot * reveal);
-      const pts = steps.map((s, i) => ({ x: xs[i], y: rowOf(s.price) }));
+      const pts = steps.map((s, i) => ({
+        x: xs[i] ?? axis,
+        y: rowOf(s.price),
+      }));
       pts.forEach((a, i) => {
-        const bx = i + 1 < pts.length ? pts[i + 1].x : end;
+        const b = pts[i + 1];
+        const bx = b ? b.x : end;
         for (let x = a.x; x <= bx && x <= limit; x++) {
           for (let y = a.y + 1; y < rows; y++)
             if ((x + y) % 2 === 0) put(x, y, '.', 0.18);
           put(x, a.y, '─', 0.95);
         }
-        const b = pts[i + 1];
         if (b && b.x <= limit && b.y !== a.y) {
           const up = b.y < a.y;
           for (let y = Math.min(a.y, b.y) + 1; y < Math.max(a.y, b.y); y++)
@@ -153,8 +162,8 @@ export function PriceChart({
       const to = f.shortDate(t1);
       put(axis, rows + 0.45, from, 0.55);
       if (to !== from) put(end - to.length + 1, rows + 0.45, to, 0.55);
-      if (hover >= 0) {
-        const p = pts[hover];
+      const p = pts[hover];
+      if (p) {
         for (let y = 0; y < rows; y++) if (y !== p.y) put(p.x, y, '┆', 0.4);
         put(p.x, p.y, '◉', 1);
       }
@@ -175,16 +184,16 @@ export function PriceChart({
       const r = cv.getBoundingClientRect();
       const x = (e.clientX - r.left) / cw;
       let best = 0;
+      let distance = Infinity;
       xs.forEach((c, i) => {
-        if (Math.abs(c - x) < Math.abs(xs[best] - x)) best = i;
+        if (Math.abs(c - x) < distance) [best, distance] = [i, Math.abs(c - x)];
       });
+      const step = steps[best];
+      const col = xs[best];
+      if (!step || col === undefined) return;
       hover = best;
       draw();
-      setTip({
-        i: best,
-        x: xs[best] * cw,
-        y: rowOf(steps[best].price) * ch,
-      });
+      setTip({ i: best, x: col * cw, y: rowOf(step.price) * ch });
     };
     const onLeave = () => {
       hover = -1;
@@ -217,13 +226,15 @@ export function PriceChart({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, until, compact]);
 
-  if (steps.length === 0) {
+  const [firstStep] = steps;
+  const lastStep = steps.at(-1);
+  if (!firstStep || !lastStep) {
     return <p className="text-sm text-muted">{t.noData}</p>;
   }
 
   const prices = steps.map((s) => s.price);
-  const first = steps[0].price;
-  const last = steps.at(-1)!.price;
+  const first = firstStep.price;
+  const last = lastStep.price;
   const summary = t.summary(
     f.uah(Math.min(...prices)),
     f.uah(Math.max(...prices)),
@@ -241,7 +252,7 @@ export function PriceChart({
         className="block w-full cursor-crosshair touch-none"
         style={{ height: ((compact ? 6 : 12) + 1.6) * 17 }}
       />
-      {active && tip && (
+      {active && (
         <div
           className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+12px)] rounded-lg bg-foreground px-2.5 py-2 text-[0.8125rem] leading-snug whitespace-nowrap text-background tabular-nums shadow-[0_12px_30px_-12px_var(--shadow-deep)]"
           style={{ left: tip.x, top: tip.y }}

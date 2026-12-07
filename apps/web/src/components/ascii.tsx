@@ -115,7 +115,7 @@ export function AsciiEcho({
           let s = 0;
           for (let j = 0; j < S; j++)
             for (let i = 0; i < S; i++)
-              s += px[((yy * S + j) * w + (xx * S + i)) * 4];
+              s += px[((yy * S + j) * w + (xx * S + i)) * 4] ?? 0;
           out[yy * cols + xx] = s / (S * S * 255);
         }
       return out;
@@ -129,9 +129,10 @@ export function AsciiEcho({
         target = next;
         settle = new Float32Array(next.length);
       } else {
-        for (let i = 0; i < next.length; i++)
-          if (Math.abs(next[i] - target[i]) > 0.02 || next[i] > 0.04)
+        next.forEach((value, i) => {
+          if (Math.abs(value - (target[i] ?? 0)) > 0.02 || value > 0.04)
             settle[i] = now + (i % cols) * (900 / cols) + Math.random() * 280;
+        });
         target = next;
       }
       if (still) draw(0);
@@ -143,16 +144,19 @@ export function AsciiEcho({
       g.clearRect(0, 0, W, H);
       g.font = `500 ${cell}px ${mono}`;
       g.textBaseline = 'top';
-      const groups: number[][] = buckets.map(() => []);
-      const glyphs: string[][] = buckets.map(() => []);
+      const bins = buckets.map((limit) => ({
+        limit,
+        pos: [] as number[],
+        glyphs: [] as string[],
+      }));
       for (let y = 0; y < rows; y++)
         for (let x = 0; x < cols; x++) {
           const i = y * cols + x;
-          let v = target[i];
+          let v = target[i] ?? 0;
           let c: string;
-          if (settle[i] > t) {
+          if ((settle[i] ?? 0) > t) {
             if (v < 0.04 && Math.random() < 0.6) continue;
-            c = RAMP[1 + Math.floor(Math.random() * (RAMP.length - 1))];
+            c = RAMP.charAt(1 + Math.floor(Math.random() * (RAMP.length - 1)));
             v = 0.35;
           } else {
             if (v <= 0.04) continue;
@@ -164,26 +168,26 @@ export function AsciiEcho({
               if (d < 9) v -= ((9 - d) / 9) * 0.95;
             }
             if (v <= 0.04) continue;
-            c =
-              RAMP[
-                Math.min(
-                  RAMP.length - 1,
-                  Math.max(1, Math.round(v * (RAMP.length - 1))),
-                )
-              ];
+            c = RAMP.charAt(
+              Math.min(
+                RAMP.length - 1,
+                Math.max(1, Math.round(v * (RAMP.length - 1))),
+              ),
+            );
           }
-          let b = buckets.findIndex((lim) => Math.min(1, v) <= lim);
-          if (b < 0) b = buckets.length - 1;
-          groups[b].push(x * cw, y * ch);
-          glyphs[b].push(c);
+          const bin =
+            bins.find(({ limit }) => Math.min(1, v) <= limit) ?? bins.at(-1);
+          bin?.pos.push(x * cw, y * ch);
+          bin?.glyphs.push(c);
         }
-      groups.forEach((pos, bi) => {
-        if (!pos.length) return;
-        const a = Math.min(1, (0.22 + 0.78 * buckets[bi] ** 1.4) * gain);
+      for (const { limit, pos, glyphs } of bins) {
+        if (!pos.length) continue;
+        const a = Math.min(1, (0.22 + 0.78 * limit ** 1.4) * gain);
         g.fillStyle = `rgb(${ink} / ${a})`;
-        for (let k = 0; k < glyphs[bi].length; k++)
-          g.fillText(glyphs[bi][k], pos[2 * k], pos[2 * k + 1]);
-      });
+        glyphs.forEach((glyph, k) =>
+          g.fillText(glyph, pos[2 * k] ?? 0, pos[2 * k + 1] ?? 0),
+        );
+      }
     };
 
     const loop = (t: number) => {
@@ -206,7 +210,10 @@ export function AsciiEcho({
     host.addEventListener('pointerleave', onLeave);
     addEventListener('themechange', onTheme);
     scheme.addEventListener('change', onTheme);
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    // the newest entry is the canvas's current state
+    const io = new IntersectionObserver(
+      (entries) => (visible = entries.at(-1)?.isIntersecting ?? visible),
+    );
     io.observe(cv);
     const ro = new ResizeObserver(() => {
       if (Math.abs(cv.clientWidth - W) < 1) return;

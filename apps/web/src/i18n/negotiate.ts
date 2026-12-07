@@ -29,9 +29,12 @@ export function prefersUkrainian(acceptLanguage: string | null): boolean {
   const ranked = (acceptLanguage ?? '')
     .split(',')
     .map((part) => {
-      const [tag, ...params] = part.trim().toLowerCase().split(';');
+      const [tag = '', ...params] = part.trim().toLowerCase().split(';');
       const q = params.find((p) => p.trim().startsWith('q='));
-      return { lang: tag.split('-')[0], q: q ? Number(q.trim().slice(2)) : 1 };
+      return {
+        lang: tag.split('-')[0] ?? '',
+        q: q ? Number(q.trim().slice(2)) : 1,
+      };
     })
     .filter(({ lang, q }) => ['uk', 'ru', 'en'].includes(lang) && q > 0)
     .sort((a, b) => b.q - a.q);

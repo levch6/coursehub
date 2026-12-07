@@ -66,14 +66,14 @@ export async function expectAccessible(page: Page): Promise<void> {
   ).toEqual([]);
 }
 
-/** The first course a search finds: tests never depend on a particular title. */
+/** The first course a search finds, and the first line of its title: tests never depend on a particular course. */
 export async function openFirstCourse(
   page: Page,
   query: string,
 ): Promise<string> {
   await page.goto(`/en/courses?q=${encodeURIComponent(query)}`);
   const link = page.locator('main a[href*="/en/courses/"]').first();
-  const title = (await link.innerText()).trim();
+  const [title = ''] = (await link.innerText()).trim().split('\n');
   await link.click();
   await expect(page).toHaveURL(/\/en\/courses\/\d+$/);
   return title;

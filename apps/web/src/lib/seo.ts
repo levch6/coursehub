@@ -32,6 +32,6 @@ export function snippet(text: string | null | undefined, max = 160) {
   const cut = flat.slice(0, max - 1);
   let end = cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : cut.length;
   // no punctuation right before the ellipsis
-  while (end > 0 && ',;:.-–—'.includes(cut[end - 1])) end--;
+  while (end > 0 && ',;:.-–—'.includes(cut.charAt(end - 1))) end--;
   return `${cut.slice(0, end)}…`;
 }

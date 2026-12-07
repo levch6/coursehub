@@ -368,8 +368,8 @@ async function History({
   const t = messages[locale].course;
   const f = formatter(locale);
   const points = (await history).filter((p) => p.priceUah !== null);
-  if (points.length === 0) return null;
   const [point] = points;
+  if (!point) return null;
   return (
     <Section title={t.history}>
       {points.length === 1 ? (

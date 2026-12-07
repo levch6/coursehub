@@ -46,7 +46,7 @@ export function splitLocale(pathname: string): {
   locale: Locale;
   path: string;
 } {
-  const segment = pathname.split('/')[1];
+  const segment = pathname.split('/')[1] ?? '';
   const locale = segmentLocale(segment);
   if (!locale) return { locale: FALLBACK_LOCALE, path: pathname };
   return { locale, path: pathname.slice(segment.length + 1) || '/' };

@@ -35,7 +35,7 @@ async function refreshSession(
     request.cookies.getAll().map((c) => [c.name, c.value]),
   );
   for (const header of setCookies) {
-    const [pair] = header.split(';');
+    const [pair = ''] = header.split(';');
     const separator = pair.indexOf('=');
     const name = pair.slice(0, separator);
     const value = pair.slice(separator + 1);
@@ -65,7 +65,8 @@ export async function missingCourse(
 ): Promise<boolean> {
   const match = /^\/courses\/([^/]+)\/?$/.exec(rest);
   if (!match) return false;
-  const id = /^[1-9]\d{0,9}$/.test(match[1]) ? Number(match[1]) : 0;
+  const [, raw = ''] = match;
+  const id = /^[1-9]\d{0,9}$/.test(raw) ? Number(raw) : 0;
   if (id < 1 || id > MAX_ID) return true;
   return (await ask(id))?.status === 404;
 }
@@ -95,7 +96,7 @@ export async function proxy(request: NextRequest) {
       response.cookies.delete(OLD_LOCALE_COOKIE);
     return response;
   };
-  const segment = pathname.split('/')[1];
+  const segment = pathname.split('/')[1] ?? '';
   const rest = pathname.slice(segment.length + 1);
   // the internal Ukrainian routes are not addresses
   if (segment === 'uk') return redirectTo(localePath('uk', rest || '/'), 308);
