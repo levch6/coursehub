@@ -124,7 +124,16 @@ function cutMarked(description: string | undefined): string | undefined {
     /[.!?…]$/.test(description)
   )
     return description;
-  return `${description.replace(/\s+\S*$/, '')}…`;
+  return `${withoutLastWord(description)}…`;
+}
+
+/** The text without its last word and the spaces before it; trailing spaces only, if it ends with some. */
+export function withoutLastWord(value: string): string {
+  const trimmed = value.trimEnd();
+  if (trimmed !== value) return trimmed;
+  let end = value.length;
+  while (end > 0 && !/\s/.test(value[end - 1])) end--;
+  return end === 0 ? value : value.slice(0, end).trimEnd();
 }
 
 const first = <T>(value: T | T[] | undefined): T | undefined =>

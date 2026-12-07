@@ -150,7 +150,11 @@ export function parseStore(
 }
 
 /** Page addresses compared without the trailing slash. */
-export const normalizeUrl = (url: string): string => url.replace(/\/+$/, '');
+export function normalizeUrl(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === '/') end--;
+  return url.slice(0, end);
+}
 
 /** Breadcrumb links that are sections of the site, not topics. */
 const NOT_TOPICS = new Set(['Курси', 'Prometheus+']);
@@ -167,7 +171,7 @@ export interface CoursePage {
 
 /** Text of a fragment of HTML, one space between words. */
 const plain = (html: string): string =>
-  decodeEntities(html.replace(/<[^>]+>/g, ' '))
+  decodeEntities(html.replace(/<[^<>]+>/g, ' '))
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -183,7 +187,7 @@ export function parseCoursePage(html: string): CoursePage | undefined {
   if (!crumbs && !/<h1[\s>]/.test(html)) return undefined;
   const topics = [
     ...(crumbs ?? '').matchAll(
-      /href="https:\/\/prometheus\.org\.ua\/courses-catalog\/[^"/]+\/?"[^>]*>\s*([^<]+?)\s*</g,
+      /href="https:\/\/prometheus\.org\.ua\/courses-catalog\/[^"/]+\/?"[^>]*>([^<]*)</g,
     ),
   ]
     .map(([, name]) => text(name))
@@ -202,7 +206,7 @@ export function parseCoursePage(html: string): CoursePage | undefined {
   const schedule = plain(
     /<h5[^>]*>\s*Розклад\s*<\/h5>([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? '',
   );
-  const weeks = /(\d+)\s*тиж\p{L}*/u.exec(schedule)?.[0];
+  const weeks = /(?<!\d)(\d+)\s*тиж\p{L}*/u.exec(schedule)?.[0];
   const load =
     /Навантаження\s*[:—–-]?\s*(\d+(?:\s*[-–]\s*\d+)?\s*годин\p{L}*\s*\/\s*тиждень)/u.exec(
       schedule,

@@ -156,7 +156,8 @@ export function parseRobots(text: string): Robots {
   let agents: string[] = [];
   let inRules = false;
   for (const raw of text.split(/\r?\n/)) {
-    const line = raw.replace(/#.*$/, '').trim();
+    const hash = raw.indexOf('#');
+    const line = (hash === -1 ? raw : raw.slice(0, hash)).trim();
     const match = /^([A-Za-z-]+)\s*:\s*(.*)$/.exec(line);
     if (!match) continue;
     const [, key, value] = match;
@@ -240,7 +241,7 @@ export function pageShape(html: string): string[] {
       /<script\b[\s\S]*?<\/script[^>]*>|<style\b[\s\S]*?<\/style[^>]*>/gi,
       ' ',
     )
-    .replace(/<[^>]+>/g, ' ')
+    .replace(/<[^<>]+>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   notes.push(`текст без JS: ${text.length} символів`);

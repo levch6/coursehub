@@ -39,7 +39,10 @@ export function parseRobotsTxt(text: string, productToken: string): Robots {
   let lastWasAgent = false;
 
   for (const rawLine of text.slice(0, MAX_LENGTH).split(/\r\n|\r|\n/)) {
-    const line = rawLine.replace(/#.*$/, '').trim();
+    // not /#.*$/: `.` stops at U+2028, and a line of '#' before one backtracks
+    // quadratically (a hostile robots.txt of 500 KB would stall the run)
+    const hash = rawLine.indexOf('#');
+    const line = (hash === -1 ? rawLine : rawLine.slice(0, hash)).trim();
     const colon = line.indexOf(':');
     if (colon <= 0) continue;
     const key = line.slice(0, colon).trim().toLowerCase();
@@ -140,7 +143,7 @@ function normalize(value: string): string {
     encoded += code > 0x7e || code < 0x21 ? encodeURIComponent(char) : char;
   }
   return encoded.replace(/%([0-9a-fA-F]{2})/g, (_, hex: string) => {
-    const char = String.fromCharCode(parseInt(hex, 16));
+    const char = String.fromCharCode(Number.parseInt(hex, 16));
     return /[A-Za-z0-9\-._~]/.test(char) ? char : `%${hex.toUpperCase()}`;
   });
 }

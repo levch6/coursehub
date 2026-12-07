@@ -78,7 +78,7 @@ export function decodeEntities(text: string): string {
       if (code[0] === '#') {
         const n =
           code[1].toLowerCase() === 'x'
-            ? parseInt(code.slice(2), 16)
+            ? Number.parseInt(code.slice(2), 16)
             : Number(code.slice(1));
         // &#0; would put NUL in the data; past U+10FFFF is no character at all
         if (n === 0) return '';
@@ -92,7 +92,14 @@ export function decodeEntities(text: string): string {
 /** A text field of JSON-LD: decoded, trimmed, undefined when empty. */
 export function text(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
-  const result = decodeEntities(value).replace(/\s+\n/g, '\n').trim();
+  // a run of whitespace that holds line breaks becomes one break (and keeps what
+  // follows the last one); matching whole runs keeps it linear, unlike /\s+\n/
+  const result = decodeEntities(value)
+    .replace(/\s+/g, (run) => {
+      const last = run.lastIndexOf('\n');
+      return last === -1 ? run : `\n${run.slice(last + 1)}`;
+    })
+    .trim();
   return result || undefined;
 }
 
@@ -120,7 +127,7 @@ export function htmlToText(html: string | undefined): string | undefined {
   const plain = html
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
-    .replace(/<[^>]+>/g, '');
+    .replace(/<[^<>]+>/g, '');
   return text(
     plain
       .replace(/[ \t]+/g, ' ')

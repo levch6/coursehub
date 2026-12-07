@@ -92,7 +92,7 @@ const Topic = z.object({ id: z.number(), name: z.string() });
 
 /** A title reduced for matching: no markup, case, apostrophes, "онлайн-курс" or punctuation. */
 export function titleKey(title: string): string {
-  return decodeEntities(title.replace(/<[^>]+>/g, ' '))
+  return decodeEntities(title.replace(/<[^<>]+>/g, ' '))
     .toLowerCase()
     .replace(/[ʼ’'`]/g, '')
     .replace(
