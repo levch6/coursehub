@@ -1,11 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "extends": ["../../oxlint.base.json"],
-  // with noUncheckedIndexedAccess on (tsconfig.json) a missing item is typed as such, so the
-  // rule no longer takes a real guard for an unnecessary one
-  "rules": {
-    "typescript/no-unnecessary-condition": "error"
-  },
   "env": {
     "builtin": true,
     "node": true

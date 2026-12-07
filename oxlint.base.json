@@ -2,13 +2,14 @@
   // Shared by the oxlint configs of the api, the scraper and the contracts; run with --type-aware.
   // On by default and kept: no-floating-promises, await-thenable, no-base-to-string and the rest
   // of the type-aware correctness rules. Added below: promise misuse, unsafe `any`, needless
-  // assertions and conversions. Left off on purpose: no-unnecessary-condition (without
-  // noUncheckedIndexedAccess it calls real guards such as `if (!row)` after `const [row] = ...`
-  // needless), require-await (an async method without await is fine) and strict-void-return
+  // assertions and conversions, conditions that can never change (sound because every
+  // tsconfig has noUncheckedIndexedAccess: a missing item is typed as such). Left off on
+  // purpose: require-await (an async method without await is fine) and strict-void-return
   // (flags idioms like `new Promise((r) => setTimeout(r, ms))`; no-misused-promises covers the
   // dangerous case).
   "rules": {
     "typescript/no-misused-promises": "error",
+    "typescript/no-unnecessary-condition": "error",
     "typescript/only-throw-error": "error",
     "typescript/prefer-promise-reject-errors": "error",
     "typescript/switch-exhaustiveness-check": "error",

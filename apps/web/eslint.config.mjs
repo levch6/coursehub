@@ -37,6 +37,7 @@ const typeAware = {
   '@typescript-eslint/no-unnecessary-type-conversion': 'error',
   '@typescript-eslint/no-unnecessary-template-expression': 'error',
   '@typescript-eslint/no-unnecessary-boolean-literal-compare': 'error',
+  '@typescript-eslint/no-unnecessary-condition': 'error',
 };
 
 const eslintConfig = defineConfig([
