@@ -58,7 +58,7 @@ export function slugify(text: string): string {
   return transliterate(text)
     .replace(/['’ʼ`]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/^-|-$/g, ''); // single dashes by now
 }
 
 /** slugify() that is never empty: a name in another script gets a stable hash. */

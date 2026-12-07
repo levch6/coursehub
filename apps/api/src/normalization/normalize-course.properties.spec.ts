@@ -2,6 +2,7 @@ import type { RawCourse } from '@coursehub/contracts';
 import fc from 'fast-check';
 import { parseDurationHours } from './duration.js';
 import { normalizeCourse } from './normalize-course.js';
+import { slugify } from './slug.js';
 
 /**
  * Property tests: fast-check generates inputs and shrinks a failure to the smallest one.
@@ -121,5 +122,19 @@ describe('normalizeCourse for any source data', () => {
       }),
       { numRuns: 3000 },
     );
+  });
+
+  it('reads 200 KB of hostile text in linear time', () => {
+    // patterns that backtracked took seconds on 40 KB of digits
+    for (const value of [
+      '1'.repeat(200_000),
+      `${'1'.repeat(200_000)} x тиж`,
+      `a${'-'.repeat(200_000)}a`,
+    ]) {
+      const started = performance.now();
+      parseDurationHours(value);
+      slugify(value);
+      expect(performance.now() - started).toBeLessThan(200);
+    }
   });
 });

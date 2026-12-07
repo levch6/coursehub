@@ -1,8 +1,9 @@
 const WEEKS_PER_MONTH = 52 / 12;
 
-// number or range ("2–6"), optional "total", unit, optional "per week" suffix
+// number or range ("2–6"), optional "total", unit, optional "per week" suffix; a match
+// starts at the first digit of a number, or a long run of digits would backtrack quadratically
 const TOKEN =
-  /(\d+(?:\.\d+)?)(?:\s*[–—-]\s*(\d+(?:\.\d+)?))?\s*(?:total\s+|загалом\s+)?(weeks?|wks?|тиж\p{L}*|months?|міс\p{L}*|hours?|hrs?|h|год\p{L}*|minutes?|mins?|m|хв\p{L}*)(?!\p{L})(\s*(?:\/|a|per|на)\s*(?:week|тиж\p{L}*))?/giu;
+  /(?<!\d)(\d+(?:\.\d+)?)(?:\s*[–—-]\s*(\d+(?:\.\d+)?))?\s*(?:total\s+|загалом\s+)?(weeks?|wks?|тиж\p{L}*|months?|міс\p{L}*|hours?|hrs?|h|год\p{L}*|minutes?|mins?|m|хв\p{L}*)(?!\p{L})(\s*(?:\/|a|per|на)\s*(?:week|тиж\p{L}*))?/giu;
 
 type Unit = 'week' | 'month' | 'hour' | 'minute';
 
