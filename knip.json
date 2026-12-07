@@ -1,0 +1,21 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.mjs"]
+    },
+    "apps/api": {
+      "entry": [
+        "src/main.ts",
+        "src/cli/*.ts",
+        "src/database/data-source.ts",
+        "src/database/seed.ts",
+        "src/**/*.int-spec.ts",
+        "scripts/*.ts"
+      ]
+    },
+    "apps/scraper": {
+      "entry": ["src/main.ts", "scripts/*.ts"]
+    }
+  }
+}

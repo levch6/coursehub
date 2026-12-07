@@ -20,10 +20,11 @@
     "dev": "pnpm -r --parallel --stream run dev",
     "build": "pnpm -r run build",
     "lint": "pnpm -r run lint",
+    "knip": "knip",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
     "test:integration": "pnpm --filter @coursehub/api run test:integration",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "check": "pnpm format:check && pnpm lint && pnpm knip && pnpm typecheck && pnpm test",
     "format": "prettier --write --ignore-path .gitignore --ignore-path .prettierignore --ignore-path .git/info/exclude .",
     "format:check": "prettier --check --ignore-path .gitignore --ignore-path .prettierignore --ignore-path .git/info/exclude .",
     "sync": "pnpm --filter @coursehub/api run sync",
@@ -38,6 +39,7 @@
     "demo:prune": "pnpm --filter @coursehub/api run demo:prune"
   },
   "devDependencies": {
+    "knip": "^6.49.0",
     "prettier": "^3.10.1"
   }
 }
