@@ -47,7 +47,8 @@ export function AsciiEcho({
   const api = useRef<{ set: (text: string, scramble: boolean) => void } | null>(
     null,
   );
-  const first = useRef(true);
+  // the newest text: it can change before the fonts load and the drawing starts
+  const latest = useRef(text);
 
   useEffect(() => {
     const cv = canvas.current;
@@ -226,7 +227,7 @@ export function AsciiEcho({
       if (cancelled) return;
       layout();
       api.current = { set };
-      set(text, false);
+      set(latest.current, false);
       ro.observe(cv);
       if (!still) frame = requestAnimationFrame(loop);
     });
@@ -242,14 +243,11 @@ export function AsciiEcho({
       api.current = null;
     };
     // the drawing is set up once; text changes go through `set` below
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, cell, align, gain]);
 
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    latest.current = text;
+    // before the drawing starts, it picks up the newest text itself
     api.current?.set(text, morph);
   }, [text, morph]);
 

@@ -54,6 +54,22 @@ test('an address without a language goes to the visitor’s language', async ({
   expect(await target('/uk/courses', 'en')).toEqual([308, '/ua/courses']);
 });
 
+test('the home page echoes the query even without motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en');
+  // the echo is a canvas: count its painted pixels
+  const painted = () =>
+    page.locator('.ascii-echo canvas').evaluate((canvas: HTMLCanvasElement) => {
+      const context = canvas.getContext('2d');
+      if (!context) return 0;
+      const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+      let count = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i]) count++;
+      return count;
+    });
+  await expect.poll(painted).toBeGreaterThan(1000);
+});
+
 test('a missing course or page answers 404', async ({ page, allowConsole }) => {
   allowConsole.push(/status of 404/);
   for (const path of [
