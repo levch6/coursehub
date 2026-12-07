@@ -28,7 +28,9 @@ export function parseDurationHours(text: string | undefined): number | null {
   let weeks = 0;
   let perWeek = 0;
   let total = 0;
-  for (const [, from, to, unitWord, weekly] of normalized.matchAll(TOKEN)) {
+  for (const [, from, to, unitWord = '', weekly] of normalized.matchAll(
+    TOKEN,
+  )) {
     const value = to ? (Number(from) + Number(to)) / 2 : Number(from);
     const unit = unitOf(unitWord);
     const hours = unit === 'minute' ? value / 60 : value;

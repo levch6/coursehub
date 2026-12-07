@@ -20,11 +20,13 @@ const LANGUAGES: Record<string, string> = {
 /** "English", "Українська", "en-US", "English (US)" → ISO 639-1; unknown → null. */
 export function normalizeLanguage(raw: string | undefined): string | null {
   if (!raw) return null;
-  const key = raw
-    .trim()
-    .toLowerCase()
-    .split(/[\s(,;/]/)[0];
-  if (LANGUAGES[key]) return LANGUAGES[key];
-  const code = key.split(/[-_]/)[0];
+  const key =
+    raw
+      .trim()
+      .toLowerCase()
+      .split(/[\s(,;/]/)[0] ?? '';
+  const named = LANGUAGES[key];
+  if (named) return named;
+  const code = key.split(/[-_]/)[0] ?? '';
   return /^[a-z]{2}$/.test(code) ? code : null;
 }
