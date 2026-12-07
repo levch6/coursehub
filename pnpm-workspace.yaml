@@ -6,9 +6,13 @@ packages:
 overrides:
   body-parser: ^2.4.0
   multer: ^2.5.0
-  # minimatch ReDoS (GHSA-g3hv-75wg-m249) in the web lint toolchain: typescript-eslint moves to ^11.0.1
-  # in 8.73; drop this override once that release is past the cooldown and installed.
-  '@typescript-eslint/typescript-estree>minimatch': ^11.0.1
+  # minimatch advisories up to 11.0.9 (ReDoS, cache bypass, memory) in the lint and build tools only:
+  # typescript-eslint asks for ^10, the Nest CLI pins 11.0.9 exactly. Drop each line once its
+  # package requires ^11.0.10 itself.
+  '@typescript-eslint/typescript-estree>minimatch': ^11.0.10
+  '@nestjs/cli>minimatch': ^11.0.10
+  '@eslint/config-array>minimatch': ^11.0.10
+  'eslint>minimatch': ^11.0.10
 
 # Dependencies may not run install scripts unless listed here (strictDepBuilds fails on new ones).
 # Both only rebuild a native binary when the prebuilt one is missing; the prebuilt ones work.
