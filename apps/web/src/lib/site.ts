@@ -5,6 +5,12 @@
  * it), so the domain never sits in the repository. Elsewhere (local builds,
  * CI) it is the local address.
  */
-export const SITE_URL = (
-  process.env.SITE_URL || 'http://localhost:3000'
-).replace(/\/+$/, '');
+export const SITE_URL = withoutTrailingSlash(
+  process.env.SITE_URL || 'http://localhost:3000',
+);
+
+function withoutTrailingSlash(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === '/') end--;
+  return url.slice(0, end);
+}

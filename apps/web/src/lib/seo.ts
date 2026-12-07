@@ -30,5 +30,8 @@ export function snippet(text: string | null | undefined, max = 160) {
   const flat = text.replace(/\s+/g, ' ').trim();
   if (flat.length <= max) return flat;
   const cut = flat.slice(0, max - 1);
-  return `${cut.slice(0, cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : cut.length).replace(/[,;:.\-–—]+$/, '')}…`;
+  let end = cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : cut.length;
+  // no punctuation right before the ellipsis
+  while (end > 0 && ',;:.-–—'.includes(cut[end - 1])) end--;
+  return `${cut.slice(0, end)}…`;
 }
