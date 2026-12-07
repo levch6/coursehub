@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs';
+import { closeSync, fstatSync, openSync, readFileSync } from 'node:fs';
 import { Reader, type CountryResponse } from 'mmdb-lib';
 
 /**
@@ -22,10 +22,17 @@ function current(): Reader<CountryResponse> | null {
   if (now - checkedAt < RECHECK_MS) return reader;
   checkedAt = now;
   try {
-    const mtime = statSync(file).mtimeMs;
-    if (mtime !== loadedMtime) {
-      reader = new Reader<CountryResponse>(readFileSync(file));
-      loadedMtime = mtime;
+    // the time and the contents come from one open file: a deploy that swaps the
+    // file in between cannot pair the new contents with the old time
+    const fd = openSync(file, 'r');
+    try {
+      const mtime = fstatSync(fd).mtimeMs;
+      if (mtime !== loadedMtime) {
+        reader = new Reader<CountryResponse>(readFileSync(fd));
+        loadedMtime = mtime;
+      }
+    } finally {
+      closeSync(fd);
     }
   } catch (error) {
     // keep the database already loaded; without one the browser's languages decide
