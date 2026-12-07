@@ -124,6 +124,31 @@ jobs:
       - run: pnpm db:check
         env:
           DATABASE_URL: postgresql://coursehub@localhost:5432/coursehub_test
+      # the built site in a browser, in front of the built API on a database migrated and
+      # seeded with the demo data: pages, search, statuses, sign-up and saving, and WCAG 2.2
+      # AA checks (axe) in both themes. JWT secrets are made up for the run and never kept.
+      - name: Install the test browser
+        run: pnpm --filter @coursehub/web exec playwright install --with-deps chromium
+      - name: Browser tests
+        env:
+          APP_ROLE: api
+          DATABASE_URL: postgresql://coursehub@localhost:5432/coursehub
+          REDIS_URL: redis://localhost:6379
+          ELASTICSEARCH_URL: http://localhost:9200
+          APP_URL: http://localhost:3000
+        run: |
+          JWT_ACCESS_SECRET=$(openssl rand -hex 32)
+          JWT_REFRESH_SECRET=$(openssl rand -hex 32)
+          export JWT_ACCESS_SECRET JWT_REFRESH_SECRET
+          pnpm --filter @coursehub/api run db:prepare
+          pnpm test:e2e
+      - name: Keep the traces of failed browser tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces
+          path: apps/web/test-results/
+          retention-days: 7
 
   # infrastructure code: format, validity, misconfigurations and Ansible best practices; the tools
   # run from their official images (pinned by digest) or PyPI (pinned version), no extra actions

@@ -24,6 +24,7 @@
     "db:generate": "nest build && typeorm migration:generate -d dist/database/data-source.js --pretty",
     "db:check": "typeorm migration:generate src/database/migrations/Drift --check -d dist/database/data-source.js",
     "db:seed": "nest build && node dist/database/seed.js",
+    "db:prepare": "typeorm migration:run -d dist/database/data-source.js && node dist/database/seed.js && node dist/cli/search-reindex.js",
     "sync": "nest build && node dist/cli/sync.js",
     "search:reindex": "nest build && node dist/cli/search-reindex.js",
     "user:admin": "nest build && node dist/cli/make-admin.js",
