@@ -21,6 +21,8 @@ export default defineConfig({
       ],
       reporter: ['text-summary', 'json-summary'],
       reportsDirectory: 'coverage/integration',
+      // floors a point under the coverage of 2026-12-07: raise them as it grows, never lower them
+      thresholds: { statements: 75, branches: 64, functions: 68, lines: 76 },
     },
   },
 });

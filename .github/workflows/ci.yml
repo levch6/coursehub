@@ -104,9 +104,9 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
-      # the api's tests measure coverage (a table in the run's summary); no threshold yet
-      - run: pnpm -r --filter '!@coursehub/api' run test
-      - run: pnpm --filter @coursehub/api run test:cov
+      # unit tests measure coverage and fail under the floors in each vitest config
+      # (a table in the run's summary); the api's integration tests below do the same
+      - run: pnpm -r run test:cov
       - name: Wait for Elasticsearch
         run: timeout 180 sh -c 'until curl -fs "localhost:9200/_cluster/health?wait_for_status=green&timeout=5s"; do sleep 3; done'
       - run: pnpm --filter @coursehub/api run test:integration:cov

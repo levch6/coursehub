@@ -8,6 +8,7 @@
     "start": "next start --port 3000",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "test:cov": "vitest run --coverage",
     "lint": "eslint"
   },
   "dependencies": {
@@ -22,6 +23,7 @@
     "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "^10",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",

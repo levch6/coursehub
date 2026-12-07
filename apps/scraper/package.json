@@ -13,6 +13,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "oxlint --type-aware src/ scripts/ --deny-warnings",
     "test": "vitest run",
+    "test:cov": "vitest run --coverage",
     "check:sources": "node scripts/check-sources.ts",
     "raw:pull": "node scripts/pull-raw.ts",
     "test:watch": "vitest"
@@ -36,6 +37,7 @@
     "@nestjs/schematics": "^12.0.17",
     "@nestjs/testing": "^12.6.3",
     "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
     "oxlint": "^1.95.0",
     "oxlint-tsgolint": "7.0.2009",
     "source-map-support": "^0.5.21",
