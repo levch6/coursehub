@@ -251,6 +251,11 @@ export function pageShape(html: string): string[] {
 // The platforms
 
 const json = (value: unknown): Json => (isObject(value) ? value : {});
+/** A number or a string from a JSON answer, else the placeholder. */
+const shown = (value: unknown, missing = '?'): string =>
+  typeof value === 'number' || typeof value === 'string'
+    ? String(value)
+    : missing;
 const list = (value: unknown): Json[] =>
   Array.isArray(value) ? value.filter(isObject) : [];
 
@@ -261,7 +266,7 @@ const openEdx = (origin: string): ApiCheck => ({
     const results = list(json(body).results);
     const count = json(json(body).pagination).count;
     return [
-      `${results.length} курсів у відповіді, усього: ${String(count ?? '?')}`,
+      `${results.length} курсів у відповіді, усього: ${shown(count)}`,
       ...(results[0] ? [`напр.: ${String(results[0].name)}`] : []),
     ];
   },
@@ -285,7 +290,7 @@ export const PLATFORMS: Platform[] = [
           const elements = list(json(body).elements);
           const total = json(json(body).paging).total;
           return [
-            `${elements.length} курсів у відповіді, усього: ${String(total ?? '?')}`,
+            `${elements.length} курсів у відповіді, усього: ${shown(total)}`,
             ...(elements[0] ? [`напр.: ${String(elements[0].name)}`] : []),
           ];
         },
@@ -340,7 +345,7 @@ export const PLATFORMS: Platform[] = [
         check: 'api-2.0 (internal)',
         url: 'https://www.udemy.com/api-2.0/courses/567828/?fields[course]=title,price,is_paid',
         summarize: (body) => [
-          `${String(json(body).title ?? '?')}: ${String(json(body).price ?? 'ціни немає')}`,
+          `${shown(json(body).title)}: ${shown(json(body).price, 'ціни немає')}`,
         ],
       },
     ],

@@ -64,7 +64,8 @@ function checkSecrets(config: Record<string, unknown>): void {
   if (config.JWT_ACCESS_SECRET === config.JWT_REFRESH_SECRET) {
     throw new Error('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must differ');
   }
-  if (!String(config.APP_URL ?? '').startsWith('https://')) {
+  const appUrl = config.APP_URL;
+  if (typeof appUrl !== 'string' || !appUrl.startsWith('https://')) {
     throw new Error(
       'APP_URL must be the public https:// address in production (links in emails, secure cookies)',
     );

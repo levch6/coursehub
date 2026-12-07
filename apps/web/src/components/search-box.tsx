@@ -88,7 +88,7 @@ export function SearchBox({
   useEffect(() => {
     if (text.length < MIN_LENGTH || (demo !== undefined && !typed)) return;
     const controller = new AbortController();
-    const timer = setTimeout(async () => {
+    const load = async () => {
       try {
         const res = await fetch(
           `/api/search/suggest?q=${encodeURIComponent(text)}`,
@@ -98,7 +98,8 @@ export function SearchBox({
       } catch {
         // aborted by a newer keystroke, or offline: no suggestions
       }
-    }, DEBOUNCE_MS);
+    };
+    const timer = setTimeout(() => void load(), DEBOUNCE_MS);
     return () => {
       clearTimeout(timer);
       controller.abort();

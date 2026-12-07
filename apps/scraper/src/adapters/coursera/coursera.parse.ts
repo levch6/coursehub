@@ -145,14 +145,11 @@ export function parseCoursePage(
   if (!parsed.success) return undefined;
   const ld = parsed.data;
 
-  const instances = list(
-    ld.hasCourseInstance as
-      Record<string, unknown> | Record<string, unknown>[] | undefined,
-  );
+  const instances = list(ld.hasCourseInstance);
   const instructors = [
     ...new Set(
       instances
-        .flatMap((i) => list(i.instructor as unknown))
+        .flatMap((i) => list(i.instructor))
         .map((p) => Person.safeParse(p))
         .filter((r) => r.success)
         .map((r) => r.data.name.trim()),

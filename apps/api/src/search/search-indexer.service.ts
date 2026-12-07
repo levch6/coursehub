@@ -40,7 +40,8 @@ export class SearchIndexer {
   async ensureIndex(): Promise<void> {
     if (await this.es.indices.existsAlias({ name: this.alias })) {
       const mappings = await this.es.indices.getMapping({ index: this.alias });
-      const version = Object.values(mappings)[0]?.mappings._meta?.version;
+      const version: unknown =
+        Object.values(mappings)[0]?.mappings._meta?.version;
       if (version === COURSES_MAPPING_VERSION) return;
       this.logger.log(
         `index mapping v${String(version)} is outdated (v${COURSES_MAPPING_VERSION}): rebuilding`,

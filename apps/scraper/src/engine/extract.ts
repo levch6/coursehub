@@ -18,12 +18,15 @@ export function jsonLdObjects(html: string): JsonObject[] {
     } catch {
       continue;
     }
-    const queue = Array.isArray(value) ? [...value] : [value];
+    const queue: unknown[] = Array.isArray(value)
+      ? [...(value as unknown[])]
+      : [value];
     while (queue.length) {
       const item = queue.shift();
       if (!isObject(item)) continue;
       objects.push(item);
-      if (Array.isArray(item['@graph'])) queue.push(...item['@graph']);
+      const graph = item['@graph'];
+      if (Array.isArray(graph)) queue.push(...(graph as unknown[]));
     }
   }
   return objects;

@@ -2,9 +2,10 @@
 
 import type { AdminPlatform } from '@coursehub/contracts';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { useLocalePath, useMessages } from '@/i18n/client';
 import { api } from '@/lib/client-api';
+import { formText } from '@/lib/form';
 
 const input =
   'h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm focus:border-line-3';
@@ -18,7 +19,7 @@ export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const body = {
@@ -26,7 +27,7 @@ export function PlatformForm({ platform }: { platform?: AdminPlatform }) {
       name: form.get('name'),
       baseUrl: form.get('baseUrl'),
       parseType: form.get('parseType'),
-      cronExpr: String(form.get('cronExpr') ?? ''),
+      cronExpr: formText(form, 'cronExpr'),
       maxCourses: Number(form.get('maxCourses')),
       isActive: form.get('isActive') === 'on',
     };

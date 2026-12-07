@@ -13,22 +13,22 @@ type DateInput = string | number | Date;
 
 export interface Formatter {
   /** 1 234 ₴ */
-  uah(amount: number): string;
+  uah: (amount: number) => string;
   /** A price in the platform's own currency: «39,99 PLN». */
-  money(amount: number, currency: string): string;
+  money: (amount: number, currency: string) => string;
   /** The number alone, for layouts that set the hryvnia sign apart. */
-  amount(amount: number): string;
-  count(count: number): string;
-  rating(rating: number): string;
-  date(value: DateInput): string;
-  shortDate(value: DateInput): string;
-  shortDateTime(value: DateInput): string;
-  dateTime(value: DateInput): string;
-  hours(hours: number): string;
+  amount: (amount: number) => string;
+  count: (count: number) => string;
+  rating: (rating: number) => string;
+  date: (value: DateInput) => string;
+  shortDate: (value: DateInput) => string;
+  shortDateTime: (value: DateInput) => string;
+  dateTime: (value: DateInput) => string;
+  hours: (hours: number) => string;
   /** A language code in the page's language: «Англійська», «English». */
-  language(code: string): string;
+  language: (code: string) => string;
   /** «12 курсів», «12 courses». */
-  courses(n: number): string;
+  courses: (n: number) => string;
 }
 
 function create(locale: Locale): Formatter {

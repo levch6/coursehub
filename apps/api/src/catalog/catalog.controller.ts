@@ -40,7 +40,12 @@ const COURSE_ID = new ParseIdPipe('Курс не знайдено');
 class CompareQuery {
   /** ?ids=3,17,42 */
   @Transform(({ value }: { value: unknown }) =>
-    String(value ?? '')
+    (Array.isArray(value)
+      ? value.join(',')
+      : typeof value === 'string'
+        ? value
+        : ''
+    )
       .split(',')
       .filter(Boolean)
       .map(Number),

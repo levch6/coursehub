@@ -140,7 +140,7 @@ export class AlertsService {
     const locale: Locale = localeOf(drops[0].locale);
     const t = LETTERS[locale];
     const url = (path: string) => `${this.appUrl}${sitePath(locale, path)}`;
-    const uah = (amount: number) => formatUah(Number(amount), locale);
+    const uah = (amount: number) => formatUah(amount, locale);
     // the English site shows Ukrainian titles in English: so does its letter
     const title = (payload: PriceDrop['payload']) =>
       (locale === 'en' && payload.titleEn) || payload.title;

@@ -6,8 +6,9 @@ import {
   type UserProfile,
 } from '@coursehub/contracts';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { api } from '@/lib/client-api';
+import { formText } from '@/lib/form';
 import { useMessages } from '@/i18n/client';
 
 /** Each language named in itself. */
@@ -26,14 +27,14 @@ export function ProfileForm({ user }: { user: UserProfile }) {
   const [status, setStatus] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setPending(true);
     setStatus(null);
     try {
       await api('PATCH', '/me', {
-        fullName: String(form.get('fullName') ?? ''),
+        fullName: formText(form, 'fullName'),
         notifFrequency: form.get('notifFrequency') as NotificationFrequency,
         locale: form.get('locale') as UserProfile['locale'],
       });

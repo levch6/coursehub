@@ -2,7 +2,7 @@
 
 import type { UserProfile } from '@coursehub/contracts';
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { useLocalePath, useMessages } from '@/i18n/client';
 import { api } from '@/lib/client-api';
 
@@ -27,7 +27,7 @@ export function AuthForm({
   const [pending, setPending] = useState(false);
   const register = mode === 'register';
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setPending(true);

@@ -416,7 +416,7 @@ function Sidebar({
 }) {
   const f = formatter(locale);
   const saved = viewer.savedIds.has(course.id);
-  const facts: Array<[string, ReactNode]> = [
+  const facts: Array<[string, string | false | null | undefined]> = [
     [t.course.facts.access, t.access[course.accessType]],
     [
       t.course.facts.certificate,

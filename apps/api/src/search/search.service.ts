@@ -74,6 +74,8 @@ export class SearchService {
         : [],
     ]);
     const query = {
+      // a DTO's own fields are its data; the prototype only carries validation decorators
+      // oxlint-disable-next-line typescript/no-misused-spread
       ...input,
       category: refineCategories(input.category, categories),
     };

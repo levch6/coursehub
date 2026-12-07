@@ -3,14 +3,14 @@
 import type { CourseSort } from '@coursehub/contracts';
 import { COURSE_SORTS } from '@coursehub/contracts';
 import Form from 'next/form';
-import type { ChangeEvent, FormEvent, ReactNode } from 'react';
+import type { ChangeEvent, SubmitEvent, ReactNode } from 'react';
 import { useMessages } from '@/i18n/client';
 
 /**
  * Keeps the URL clean (no "priceMin=&ratingMin="): empty fields are disabled
  * for the moment the form data is collected, so they are not submitted.
  */
-function skipEmptyFields(event: FormEvent<HTMLFormElement>) {
+function skipEmptyFields(event: SubmitEvent<HTMLFormElement>) {
   const empty = Array.from(event.currentTarget.elements).filter(
     (el): el is HTMLInputElement | HTMLSelectElement =>
       (el instanceof HTMLInputElement || el instanceof HTMLSelectElement) &&

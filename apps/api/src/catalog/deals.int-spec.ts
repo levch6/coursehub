@@ -101,10 +101,10 @@ describe('deals for the home page (PostgreSQL)', () => {
       `UPDATE courses SET is_stale = true WHERE external_id = 'plain'`,
     );
     const entries = await catalog.sitemap();
-    expect(entries.map((e) => e.id).sort()).toEqual(
+    expect(entries.map((e) => e.id).sort((a, b) => a - b)).toEqual(
       ['dropped', 'old-drop', 'risen', 'discounted']
         .map((id) => ids[id])
-        .sort(),
+        .sort((a, b) => a - b),
     );
     expect(Date.parse(entries[0].updatedAt)).not.toBeNaN();
     await ds.query(

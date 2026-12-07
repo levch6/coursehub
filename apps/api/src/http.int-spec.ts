@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { DataSource } from 'typeorm';
 import { AppModule } from './app.module.js';
@@ -35,7 +36,8 @@ describe('HTTP API (AppModule, role api)', () => {
     app = moduleRef.createNestApplication<NestExpressApplication>();
     configureHttpApp(app as NestExpressApplication);
     await app.listen(0, '127.0.0.1');
-    base = `http://127.0.0.1:${(app.getHttpServer().address() as AddressInfo).port}/api`;
+    const server: Server = app.getHttpServer();
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
   });
 
   afterAll(async () => {

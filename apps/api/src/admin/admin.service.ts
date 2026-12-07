@@ -176,6 +176,8 @@ export class AdminService {
       new ConflictException(`Джерело з кодом «${dto.code}» уже є`);
     if (await repo.existsBy({ code: dto.code })) throw taken();
     const platform = await repo
+      // a DTO's own fields are its data; the prototype only carries validation decorators
+      // oxlint-disable-next-line typescript/no-misused-spread
       .save(repo.create({ ...dto, cronExpr: dto.cronExpr ?? null }))
       .catch((error: unknown) => {
         // two requests raced past the check above (a double click)

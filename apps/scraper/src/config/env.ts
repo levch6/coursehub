@@ -12,6 +12,10 @@ export function loadEnvFiles(paths = ['.env', '../../.env']): void {
   }
 }
 
+/** An environment value as text: variables are strings, or absent. */
+const text = (value: unknown): string =>
+  typeof value === 'string' ? value : '';
+
 export const SCRAPER_MODES = ['fixture', 'live'] as const;
 /** fixture: replay saved demo data (local); live: real adapters go to the network (the scraper server). */
 export type ScraperMode = (typeof SCRAPER_MODES)[number];
@@ -25,7 +29,7 @@ export function validateEnv(
     );
   }
   // the message never echoes the URL: it holds the Redis password
-  if (!URL.canParse(String(config.REDIS_URL))) {
+  if (!URL.canParse(text(config.REDIS_URL))) {
     throw new Error(
       'REDIS_URL is not a valid URL: percent-encode special characters in the password',
     );
@@ -36,7 +40,7 @@ export function validateEnv(
       `SCRAPER_BATCH_SIZE must be a positive integer, got "${String(config.SCRAPER_BATCH_SIZE)}"`,
     );
   }
-  const mode = String(config.SCRAPER_MODE || 'fixture');
+  const mode = text(config.SCRAPER_MODE) || 'fixture';
   if (!(SCRAPER_MODES as readonly string[]).includes(mode)) {
     throw new Error(
       `SCRAPER_MODE must be ${SCRAPER_MODES.join(' or ')}, got "${mode}"`,
@@ -45,7 +49,7 @@ export function validateEnv(
   for (const [key, value] of Object.entries(config)) {
     // the message names the variable, never its value: it holds a password
     if (key.startsWith('SCRAPER_PROXY_') && value) {
-      const url = URL.canParse(String(value)) ? new URL(String(value)) : null;
+      const url = URL.canParse(text(value)) ? new URL(text(value)) : null;
       if (!url || !['http:', 'https:'].includes(url.protocol)) {
         throw new Error(
           `${key} must be an http(s) proxy URL: percent-encode special characters in the password`,

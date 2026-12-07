@@ -163,13 +163,13 @@ describe('admin service (PostgreSQL)', () => {
     );
     const categoryOf = async (externalId: string) =>
       (
-        (await ds.query(
+        await ds.query<{ slug: string }[]>(
           `SELECT cat.slug FROM course_categories cc
            JOIN courses c ON c.id = cc.course_id
            JOIN categories cat ON cat.id = cc.category_id
            WHERE c.external_id = $1`,
           [externalId],
-        )) as { slug: string }[]
+        )
       ).map((r) => r.slug);
 
     await admin.mapCategory('prometheus', 'Data Science', 'data');

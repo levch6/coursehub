@@ -215,7 +215,7 @@ export function AsciiEcho({
     });
 
     let cancelled = false;
-    document.fonts.ready.then(() => {
+    void document.fonts.ready.then(() => {
       if (cancelled) return;
       layout();
       api.current = { set };

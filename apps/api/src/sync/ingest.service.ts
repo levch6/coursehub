@@ -282,13 +282,12 @@ export class IngestService {
         }
         // listed, but their page failed to read: present on the platform, kept
         // with the data of the last good read, never counted as missing
-        const unread: string[] = (
-          await manager.query(
-            `SELECT DISTINCT external_id FROM scrape_errors
-             WHERE run_id = $1 AND external_id IS NOT NULL`,
-            [runId],
-          )
-        ).map((row: { external_id: string }) => row.external_id);
+        const unreadRows: { external_id: string }[] = await manager.query(
+          `SELECT DISTINCT external_id FROM scrape_errors
+           WHERE run_id = $1 AND external_id IS NOT NULL`,
+          [runId],
+        );
+        const unread = unreadRows.map((row) => row.external_id);
         const [{ count: keptUnread }]: { count: number }[] =
           await manager.query(
             `SELECT count(*)::int AS count FROM courses
