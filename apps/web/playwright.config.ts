@@ -14,6 +14,8 @@ export default defineConfig({
   forbidOnly: CI,
   retries: CI ? 1 : 0,
   reporter: CI ? [['github'], ['list']] : 'list',
+  // the first render of a page right after a build can take a few seconds
+  expect: { timeout: 10_000 },
   use: {
     baseURL: 'http://localhost:3000',
     locale: 'en-US',
