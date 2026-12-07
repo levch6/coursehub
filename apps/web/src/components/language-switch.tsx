@@ -42,7 +42,7 @@ function Pair({
         href={href}
         hrefLang={other}
         lang={other}
-        aria-label={label}
+        aria-label={label && `${CODE[other]}, ${label}`}
         onClick={() => remember(other)}
         className={`${pair} text-dim hover:text-foreground`}
       >
