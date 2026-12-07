@@ -225,7 +225,7 @@ describe('sync pipeline (PostgreSQL)', () => {
     expect(run).toMatchObject({ status: 'ok', created: 4, errorsCount: 1 });
     const [error] = await ds.getRepository(ScrapeError).find();
     expect(error).toMatchObject({ externalId: 'c5' });
-    expect(error.message).toMatch(/^Нормалізація: невідомий код валюти/);
+    expect(error!.message).toMatch(/^Нормалізація: невідомий код валюти/);
   });
 
   it('records a currency without an NBU rate as an error of that course', async () => {
@@ -235,7 +235,7 @@ describe('sync pipeline (PostgreSQL)', () => {
     ]);
     expect(run).toMatchObject({ status: 'ok', created: 4, errorsCount: 1 });
     const [error] = await ds.getRepository(ScrapeError).find();
-    expect(error.message).toBe('Нормалізація: немає курсу НБУ для GBP');
+    expect(error!.message).toBe('Нормалізація: немає курсу НБУ для GBP');
   });
 
   it('updates on a repeated run instead of duplicating', async () => {
@@ -260,12 +260,12 @@ describe('sync pipeline (PostgreSQL)', () => {
     expect(run).toMatchObject({ status: 'ok', updated: 1 });
     expect(await priceCount()).toBe(6);
     const history = await ds.getRepository(CoursePrice).find({
-      where: { courseId: (await catalog())[0].id },
+      where: { courseId: (await catalog())[0]!.id },
       order: { capturedAt: 'ASC' },
     });
     expect(history.map((p) => p.priceOriginal)).toEqual([10, 7]);
     // the changed course goes on to the price alert check
-    expect(priceChecks.at(-1)).toEqual([history[0].courseId]);
+    expect(priceChecks.at(-1)).toEqual([history[0]!.courseId]);
   });
 
   it('stop-loss: 40% errors fail the run and leave the catalog untouched', async () => {
@@ -308,7 +308,7 @@ describe('sync pipeline (PostgreSQL)', () => {
   it('keeps the statistics the scraper sends with the final batch', async () => {
     const runId = await newRun();
     const [batch] = batches(runId, courses(2), [], 10);
-    await ingest.handleBatch({ ...batch, stats });
+    await ingest.handleBatch({ ...batch!, stats });
 
     const run = await ds
       .getRepository(ScrapeRun)
@@ -328,9 +328,9 @@ describe('sync pipeline (PostgreSQL)', () => {
       [],
       2,
     );
-    await ingest.handleBatch(first);
+    await ingest.handleBatch(first!);
     await ingest.handleBatch({
-      ...last,
+      ...last!,
       stats,
       stopped: {
         kind: 'blocked',
@@ -354,7 +354,7 @@ describe('sync pipeline (PostgreSQL)', () => {
     const runId = await newRun();
     const [batch] = batches(runId, [], [], 2);
     await ingest.handleBatch({
-      ...batch,
+      ...batch!,
       stopped: {
         kind: 'contract',
         message: '9 of 10 items do not match the schema',
@@ -438,7 +438,7 @@ describe('sync pipeline (PostgreSQL)', () => {
     // two listing pages failed: c4 and c5 were on them
     const [batch] = batches(runId, courses(3), [], 10);
     await ingest.handleBatch({
-      ...batch,
+      ...batch!,
       stats: { ...stats, listingGaps: 2 },
     });
     const run = await ds
@@ -482,7 +482,7 @@ describe('sync pipeline (PostgreSQL)', () => {
     const runId = await newRun();
     const [batch] = batches(runId, [course(7)], [], 10);
     await ingest.handleBatch({
-      ...batch,
+      ...batch!,
       stats: { ...stats, mode: 'fixture' },
     });
     expect((await catalog()).map((c) => c.externalId).sort()).toEqual([
@@ -493,7 +493,7 @@ describe('sync pipeline (PostgreSQL)', () => {
 
     const liveRunId = await newRun();
     const [liveBatch] = batches(liveRunId, [course(7)], [], 10);
-    await ingest.handleBatch({ ...liveBatch, stats });
+    await ingest.handleBatch({ ...liveBatch!, stats });
     expect((await catalog()).map((c) => c.externalId)).toEqual(['c7']);
   });
 
@@ -522,7 +522,7 @@ describe('sync pipeline (PostgreSQL)', () => {
     const runs = await ds
       .getRepository(ScrapeRun)
       .find({ order: { createdAt: 'DESC' }, take: 1 });
-    expect(runs[0].message).toBe(
+    expect(runs[0]!.message).toBe(
       'Приховано як застарілі: 1 курс (не траплялися на платформі 3 запуски поспіль)',
     );
     // still reachable by a link (e.g. from a wishlist), marked as not followed
@@ -531,7 +531,7 @@ describe('sync pipeline (PostgreSQL)', () => {
       ds.getRepository(Platform),
     );
     const hidden = (await catalog())[4];
-    expect((await catalogService.detail(hidden.id)).stale).toBe(true);
+    expect((await catalogService.detail(hidden!.id)).stale).toBe(true);
 
     const back = await sync(courses(5));
     expect(back).toMatchObject({ status: 'ok', updated: 1 });
@@ -544,11 +544,11 @@ describe('sync pipeline (PostgreSQL)', () => {
   it('ignores a batch delivered twice', async () => {
     const runId = await newRun();
     const [first, last] = batches(runId, courses(4), [], 2);
-    const withError = { ...first, errors: [{ message: 'timeout' }] };
+    const withError = { ...first!, errors: [{ message: 'timeout' }] };
 
     await ingest.handleBatch(withError);
     await ingest.handleBatch(withError);
-    await ingest.handleBatch(last);
+    await ingest.handleBatch(last!);
 
     const run = await ds
       .getRepository(ScrapeRun)
@@ -560,14 +560,14 @@ describe('sync pipeline (PostgreSQL)', () => {
     const runId = await newRun();
     const [first, second, last] = batches(runId, courses(6), [], 2);
 
-    await ingest.handleBatch(last);
-    await ingest.handleBatch(first);
+    await ingest.handleBatch(last!);
+    await ingest.handleBatch(first!);
     let run = await ds.getRepository(ScrapeRun).findOneByOrFail({ id: runId });
     expect(run.status).toBe('running');
     // every accepted batch is a sign of life: the lost-run check counts from it
     expect(Date.now() - run.lastActivityAt!.getTime()).toBeLessThan(60_000);
 
-    await ingest.handleBatch(second);
+    await ingest.handleBatch(second!);
     run = await ds.getRepository(ScrapeRun).findOneByOrFail({ id: runId });
     expect(run).toMatchObject({ status: 'ok', created: 6 });
   });
@@ -600,8 +600,8 @@ describe('sync pipeline (PostgreSQL)', () => {
     );
     const ok = batches(okRun, courses(4), [], 2);
     for (let i = 0; i < 2; i++) {
-      await ingest.handleBatch(failing[i]);
-      await ingest.handleBatch(ok[i]);
+      await ingest.handleBatch(failing[i]!);
+      await ingest.handleBatch(ok[i]!);
     }
 
     const runs = ds.getRepository(ScrapeRun);
@@ -647,7 +647,7 @@ describe('sync pipeline (PostgreSQL)', () => {
       const runId = await newRun();
       const [last] = batches(runId, courses(2), [], 10);
       await ingest.handleBatch({
-        ...last,
+        ...last!,
         seen: ['c9'],
         stats: {
           mode: 'live',

@@ -119,7 +119,7 @@ export class OpsAlertsService {
     const [row]: { newest: string | null }[] = await this.dataSource.query(
       `SELECT max(rate_date)::text AS newest FROM exchange_rates`,
     );
-    return row.newest;
+    return row?.newest ?? null;
   }
 
   private async badRuns(now: Date): Promise<OpsProblem[]> {

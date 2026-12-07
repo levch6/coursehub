@@ -100,10 +100,10 @@ describe('ops alerts (PostgreSQL + Redis)', () => {
 
     expect(await service().check(now)).toBe(1);
     expect(sent).toHaveLength(1);
-    expect(sent[0].to).toBe('owner@site.example');
-    expect(sent[0].subject).toBe('CourseHub: потрібна увага (1 проблема)');
-    expect(sent[0].text).toContain('Нічний запуск demo заблоковано джерелом');
-    expect(sent[0].text).toContain(
+    expect(sent[0]!.to).toBe('owner@site.example');
+    expect(sent[0]!.subject).toBe('CourseHub: потрібна увага (1 проблема)');
+    expect(sent[0]!.text).toContain('Нічний запуск demo заблоковано джерелом');
+    expect(sent[0]!.text).toContain(
       `https://site.example/ua/admin/runs/${blocked.id}`,
     );
 
@@ -117,7 +117,7 @@ describe('ops alerts (PostgreSQL + Redis)', () => {
   it('writes about a tick of the schedule that started no run', async () => {
     await run('ok', 'cron', new Date('2026-11-26T00:00:00Z'));
     expect(await service().check(now)).toBe(1);
-    expect(sent[0].text).toContain('Запуск demo за розкладом');
+    expect(sent[0]!.text).toContain('Запуск demo за розкладом');
   });
 
   it('writes about a full disk of either server and a silent scraper node', async () => {
@@ -135,9 +135,9 @@ describe('ops alerts (PostgreSQL + Redis)', () => {
       60,
     );
     expect(await ops.check(now)).toBe(2);
-    expect(sent[0].subject).toBe('CourseHub: потрібна увага (2 проблеми)');
-    expect(sent[0].text).toContain('Диск сервера ядра заповнено на 92%');
-    expect(sent[0].text).toContain('Диск сервера скрапера заповнено на 88%');
+    expect(sent[0]!.subject).toBe('CourseHub: потрібна увага (2 проблеми)');
+    expect(sent[0]!.text).toContain('Диск сервера ядра заповнено на 92%');
+    expect(sent[0]!.text).toContain('Диск сервера скрапера заповнено на 88%');
 
     // the node goes quiet: not news for half an hour (a deploy restarts it)
     await redis.del(SCRAPER_HEARTBEAT_KEY);
@@ -176,7 +176,7 @@ describe('ops alerts (PostgreSQL + Redis)', () => {
     await partial('2026-11-26T00:00:00Z');
     await partial('2026-11-27T00:00:00Z');
     expect(await service().check(now)).toBe(1);
-    expect(sent[0].text).toContain(
+    expect(sent[0]!.text).toContain(
       'Список курсів demo неповний 3 нічні запуски поспіль',
     );
   });
@@ -187,7 +187,7 @@ describe('ops alerts (PostgreSQL + Redis)', () => {
       `INSERT INTO exchange_rates (currency, rate_date, rate_uah) VALUES ('USD', '2026-11-20', 41.5), ('EUR', '2026-11-19', 48.1)`,
     );
     expect(await service().check(now)).toBe(1);
-    expect(sent[0].text).toContain('Курси НБУ не оновлювалися з 2026-11-20');
+    expect(sent[0]!.text).toContain('Курси НБУ не оновлювалися з 2026-11-20');
   });
 
   it('only logs without an address, and stays quiet about it afterwards', async () => {

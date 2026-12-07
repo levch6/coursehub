@@ -59,7 +59,7 @@ export async function simulatePriceDrop(
     currency: course.currency,
     simulated: true,
   });
-  const [{ watchers }]: { watchers: number }[] = await manager.query(
+  const [row]: { watchers: number }[] = await manager.query(
     `SELECT count(*)::int AS watchers FROM wishlist_items
      WHERE course_id = $1 AND alert_enabled`,
     [courseId],
@@ -69,6 +69,6 @@ export async function simulatePriceDrop(
     platformId: course.platform_id,
     oldPriceUah,
     newPriceUah,
-    watchers,
+    watchers: row?.watchers ?? 0,
   };
 }

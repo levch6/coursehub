@@ -87,13 +87,13 @@ describe('starting a sync (PostgreSQL)', () => {
 
     await sync.start('demo', 'cron');
     expect(jobs).toHaveLength(1);
-    expect(jobs[0].failing?.sort()).toEqual(['a', 'b', 'c']);
+    expect(jobs[0]!.failing?.sort()).toEqual(['a', 'b', 'c']);
   });
 
   it('sends no list when nothing failed lately', async () => {
     await finishedRun(1, []);
     await sync.start('demo', 'cron');
-    expect(jobs[0].failing).toBeUndefined();
+    expect(jobs[0]!.failing).toBeUndefined();
   });
 
   it('hands the scraper the resting pages to skip, reads their retries last, forgets the long gone', async () => {
@@ -137,8 +137,8 @@ describe('starting a sync (PostgreSQL)', () => {
     );
 
     await sync.start('demo', 'cron');
-    expect(jobs[0].skip).toEqual(['resting']);
-    expect(jobs[0].failing?.sort()).toEqual(['due', 'once', 'resting']);
+    expect(jobs[0]!.skip).toEqual(['resting']);
+    expect(jobs[0]!.failing?.sort()).toEqual(['due', 'once', 'resting']);
     expect(await pages.existsBy({ externalId: 'gone' })).toBe(false);
   });
 

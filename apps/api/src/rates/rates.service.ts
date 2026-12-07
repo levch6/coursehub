@@ -54,7 +54,7 @@ export class RatesService {
       ['currency', 'rateDate'],
     );
     this.logger.log(
-      `NBU rates for ${rates[0].rateDate}: ${rates.length} currencies`,
+      `NBU rates for ${rates[0]?.rateDate}: ${rates.length} currencies`,
     );
     return rates.length;
   }

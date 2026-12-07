@@ -77,7 +77,7 @@ export class GoogleTranslator implements Translator {
     // "zh-CN", "en": the language part is what the target is compared with
     return translations.map((t, i) =>
       t.detectedSourceLanguage?.split('-')[0] === to
-        ? texts[i]
+        ? (texts[i] ?? t.translatedText)
         : t.translatedText,
     );
   }

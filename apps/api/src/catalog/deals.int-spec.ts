@@ -83,9 +83,9 @@ describe('deals for the home page (PostgreSQL)', () => {
   it('lists a recent drop with the price before it', async () => {
     const { drops } = await catalog.deals(4);
     expect(drops).toHaveLength(1);
-    expect(drops[0].course.id).toBe(ids.dropped);
-    expect(drops[0].previousPriceUah).toBe(800);
-    expect(Date.parse(drops[0].droppedAt)).toBeGreaterThan(
+    expect(drops[0]!.course.id).toBe(ids.dropped);
+    expect(drops[0]!.previousPriceUah).toBe(800);
+    expect(Date.parse(drops[0]!.droppedAt)).toBeGreaterThan(
       daysAgo(3).getTime(),
     );
   });
@@ -93,7 +93,7 @@ describe('deals for the home page (PostgreSQL)', () => {
   it('lists the platform discounts apart from the drops', async () => {
     const { discounts } = await catalog.deals(4);
     expect(discounts.map((c) => c.id)).toEqual([ids.discounted]);
-    expect(discounts[0].listPriceUah).toBe(1000);
+    expect(discounts[0]!.listPriceUah).toBe(1000);
   });
 
   it('lists every visible course for the sitemap, a stale one left out', async () => {
@@ -103,10 +103,10 @@ describe('deals for the home page (PostgreSQL)', () => {
     const entries = await catalog.sitemap();
     expect(entries.map((e) => e.id).sort((a, b) => a - b)).toEqual(
       ['dropped', 'old-drop', 'risen', 'discounted']
-        .map((id) => ids[id])
+        .map((id) => ids[id]!)
         .sort((a, b) => a - b),
     );
-    expect(Date.parse(entries[0].updatedAt)).not.toBeNaN();
+    expect(Date.parse(entries[0]!.updatedAt)).not.toBeNaN();
     await ds.query(
       `UPDATE courses SET is_stale = false WHERE external_id = 'plain'`,
     );
@@ -116,8 +116,8 @@ describe('deals for the home page (PostgreSQL)', () => {
     await ds.query(
       `UPDATE courses SET is_stale = true WHERE external_id = 'plain'`,
     );
-    expect(await catalog.exists(ids.plain)).toBe(true);
-    expect(await catalog.exists(ids.plain + 100_000)).toBe(false);
+    expect(await catalog.exists(ids.plain!)).toBe(true);
+    expect(await catalog.exists(ids.plain! + 100_000)).toBe(false);
     await ds.query(
       `UPDATE courses SET is_stale = false WHERE external_id = 'plain'`,
     );

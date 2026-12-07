@@ -288,12 +288,12 @@ export class IngestService {
           [runId],
         );
         const unread = unreadRows.map((row) => row.external_id);
-        const [{ count: keptUnread }]: { count: number }[] =
-          await manager.query(
-            `SELECT count(*)::int AS count FROM courses
+        const [kept]: { count: number }[] = await manager.query(
+          `SELECT count(*)::int AS count FROM courses
              WHERE platform_id = $1 AND external_id = ANY($2)`,
-            [run.platformId, unread],
-          );
+          [run.platformId, unread],
+        );
+        const keptUnread = kept?.count ?? 0;
         // a list read only in part cannot tell a course gone from one on a page it missed
         const listingGaps = run.stats?.listingGaps ?? 0;
         const skipped = run.stats?.skipped ?? 0;

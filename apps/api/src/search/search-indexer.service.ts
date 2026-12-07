@@ -193,7 +193,7 @@ export class SearchIndexer {
     });
     // deleting a document that is not indexed is fine ("not_found", no error)
     const failed = response.items.flatMap((item) =>
-      Object.values(item).filter((result) => result?.error),
+      Object.values(item).filter((result) => result.error),
     );
     if (failed.length > 0) {
       throw new Error(

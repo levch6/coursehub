@@ -166,13 +166,13 @@ describe('auth (PostgreSQL + Redis)', () => {
 
     await auth.forgotPassword('olena@example.com');
     expect(sent).toHaveLength(1);
-    const token = /token=([\w-]+)/.exec(sent[0].text)![1];
+    const token = /token=([\w-]+)/.exec(sent[0]!.text)![1];
     // only a hash of the token is stored
     const stored = await ds.getRepository(PasswordResetToken).find();
     expect(stored.map((t) => t.tokenHash)).not.toContain(token);
 
-    await auth.resetPassword(token, 'newpass789');
-    await expect(auth.resetPassword(token, 'again7890')).rejects.toThrow(
+    await auth.resetPassword(token!, 'newpass789');
+    await expect(auth.resetPassword(token!, 'again7890')).rejects.toThrow(
       /недійсне/,
     );
     await expect(

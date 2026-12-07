@@ -21,7 +21,7 @@ import { unsubscribeToken } from './alerts/unsubscribe.js';
  */
 describe('HTTP API (AppModule, role api)', () => {
   let ds: DataSource;
-  let app: INestApplication;
+  let app: INestApplication | undefined;
   let base: string;
 
   beforeAll(async () => {
@@ -77,7 +77,7 @@ describe('HTTP API (AppModule, role api)', () => {
     res.headers.getSetCookie().find((c) => c.startsWith(`${name}=`))!;
   const cookieValue = (res: Response, name: string) =>
     setCookie(res, name)
-      .split(';')[0]
+      .split(';')[0]!
       .slice(name.length + 1);
 
   let users = 0;

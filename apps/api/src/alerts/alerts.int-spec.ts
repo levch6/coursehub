@@ -108,9 +108,9 @@ describe('price alerts (PostgreSQL)', () => {
       subject: 'Ціна знизилась: Python Bootcamp',
     });
     // Intl groups thousands with a narrow no-break space
-    expect(sent[0].text.replace(/\s/g, ' ')).toContain('1 000 ₴ → 700 ₴');
-    expect(sent[0].text).toContain('Курс з вашого обраного подешевшав');
-    expect(sent[0].text).toContain(
+    expect(sent[0]!.text.replace(/\s/g, ' ')).toContain('1 000 ₴ → 700 ₴');
+    expect(sent[0]!.text).toContain('Курс з вашого обраного подешевшав');
+    expect(sent[0]!.text).toContain(
       `http://localhost:3000/ua/courses/${courseId}`,
     );
     const notification = await ds
@@ -118,8 +118,8 @@ describe('price alerts (PostgreSQL)', () => {
       .findOneByOrFail({});
     expect(notification.sentAt).toBeInstanceOf(Date);
     // the mail client's own unsubscribe button, signed for this reader
-    const link = /^<(.+)>$/.exec(sent[0].headers!['List-Unsubscribe'])![1];
-    const url = new URL(link);
+    const link = /^<(.+)>$/.exec(sent[0]!.headers!['List-Unsubscribe']!)![1];
+    const url = new URL(link!);
     expect(url.pathname).toBe('/api/unsubscribe');
     expect(url.searchParams.get('u')).toBe(user.id);
     expect(
@@ -129,7 +129,7 @@ describe('price alerts (PostgreSQL)', () => {
         'http://localhost:3000',
       ),
     ).toBe(true);
-    expect(sent[0].headers!['List-Unsubscribe-Post']).toBe(
+    expect(sent[0]!.headers!['List-Unsubscribe-Post']).toBe(
       'List-Unsubscribe=One-Click',
     );
   });
@@ -145,8 +145,8 @@ describe('price alerts (PostgreSQL)', () => {
     );
 
     expect(await alerts.checkPriceDrops(await sync(700))).toBe(1);
-    expect(sent[0].subject).toContain('Python Bootcamp (in English)');
-    expect(sent[0].text).toContain(
+    expect(sent[0]!.subject).toContain('Python Bootcamp (in English)');
+    expect(sent[0]!.text).toContain(
       `http://localhost:3000/en/courses/${courseId}`,
     );
   });
@@ -163,7 +163,7 @@ describe('price alerts (PostgreSQL)', () => {
       watchers: 1,
     });
     expect(await alerts.checkPriceDrops([courseId])).toBe(1);
-    expect(sent[0].text.replace(/\s/g, ' ')).toContain('1 000 ₴ → 800 ₴');
+    expect(sent[0]!.text.replace(/\s/g, ' ')).toContain('1 000 ₴ → 800 ₴');
     // re-read first on the next run, even where course pages are read weekly
     const course = await ds
       .getRepository(Course)
@@ -217,7 +217,7 @@ describe('price alerts (PostgreSQL)', () => {
       await alerts.checkPriceDrops((await inDollars(18)).priceChangedIds),
     ).toBe(1);
     expect(sent).toHaveLength(2);
-    expect(sent[1].text.replace(/\s/g, ' ')).toContain('900 ₴ → 810 ₴');
+    expect(sent[1]!.text.replace(/\s/g, ' ')).toContain('900 ₴ → 810 ₴');
   });
 
   it('refuses to simulate a drop for a free course', async () => {
@@ -270,7 +270,7 @@ describe('price alerts (PostgreSQL)', () => {
 
     expect(await alerts.sendDue('weekly')).toBe(0);
     expect(await alerts.sendDue('daily')).toBe(1);
-    expect(sent[0].to).toBe('daily@example.com');
+    expect(sent[0]!.to).toBe('daily@example.com');
     // the digest is sent once
     expect(await alerts.sendDue('daily')).toBe(0);
   });
@@ -293,7 +293,7 @@ describe('price alerts (PostgreSQL)', () => {
 
     expect(await flakyAlerts.sendDue('daily')).toBe(0);
     const [waiting] = await ds.getRepository(Notification).find();
-    expect(waiting.sentAt).toBeNull();
+    expect(waiting!.sentAt).toBeNull();
 
     refuse = false;
     expect(await flakyAlerts.sendDue('daily')).toBe(1);
@@ -317,7 +317,7 @@ describe('price alerts (PostgreSQL)', () => {
     ).toBe('never');
     const left = await notifications.findBy({ userId: reader.id });
     expect(left).toHaveLength(1);
-    expect(left[0].sentAt).toBeInstanceOf(Date);
+    expect(left[0]!.sentAt).toBeInstanceOf(Date);
     expect(await alerts.sendDue('weekly')).toBe(0);
   });
 });

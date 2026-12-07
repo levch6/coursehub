@@ -170,18 +170,21 @@ export class TranslationService {
     while (index < pending.length) {
       const batch: typeof pending = [];
       let size = 0;
-      while (
-        index < pending.length &&
+      for (
+        let next = pending[index];
+        next &&
         batch.length < (oneByOne > 0 ? 1 : BATCH_TEXTS) &&
         // a long description goes alone rather than never
         (batch.length === 0
-          ? pending[index].text.length <= budget
-          : size + pending[index].text.length <= Math.min(BATCH_CHARS, budget))
+          ? next.text.length <= budget
+          : size + next.text.length <= Math.min(BATCH_CHARS, budget));
+        next = pending[++index]
       ) {
-        size += pending[index].text.length;
-        batch.push(pending[index++]);
+        size += next.text.length;
+        batch.push(next);
       }
-      if (batch.length === 0) break; // the month's budget is spent
+      const [first] = batch;
+      if (!first) break; // the month's budget is spent
       oneByOne = Math.max(0, oneByOne - batch.length);
       let translations: string[];
       try {
@@ -200,10 +203,9 @@ export class TranslationService {
           // this text alone is refused: kept as it is, like a text already in
           // the target language (never shown or indexed as a translation), so
           // that it is not sent again until it changes
-          const [course] = batch;
-          await this.store(course, to, field, course.text, 'refused');
+          await this.store(first, to, field, first.text, 'refused');
           this.logger.warn(
-            `course ${course.id}: ${field} into ${to} refused (${error.message}); kept untranslated until it changes`,
+            `course ${first.id}: ${field} into ${to} refused (${error.message}); kept untranslated until it changes`,
           );
           pass.refused++;
           continue;
@@ -221,11 +223,14 @@ export class TranslationService {
           [now, size],
         );
         for (const [i, course] of batch.entries()) {
+          // the translator answers one text per text sent (its own check)
+          const translated = translations[i];
+          if (translated === undefined) continue;
           await this.store(
             course,
             to,
             field,
-            translations[i],
+            translated,
             translator.provider,
             manager,
           );

@@ -236,7 +236,7 @@ describe('translations (PostgreSQL)', () => {
     ]);
     expect(translator.sources).toEqual([null, 'uk']);
     expect((await catalog.detail(uk)).titleEn).toBe('УК: Школа без цькувань');
-    expect((await catalog.compare([uk]))[0].titleEn).toBe(
+    expect((await catalog.compare([uk]))[0]!.titleEn).toBe(
       'УК: Школа без цькувань',
     );
     // an English title is never translated into Ukrainian

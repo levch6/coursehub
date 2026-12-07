@@ -111,7 +111,7 @@ describe('catalog filters and sorts (PostgreSQL)', () => {
       ds.transaction((manager) =>
         commitCourses(
           manager,
-          ids[platform],
+          ids[platform]!,
           courses.map((c) => normalizeCourse(c, {})),
           { seenAt: new Date(), markMissing: false },
         ),

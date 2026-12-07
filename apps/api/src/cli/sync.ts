@@ -45,6 +45,12 @@ function parseArgs(args: string[]) {
   }
   return args.map((arg) => {
     const [platform, scenario] = arg.split(':');
+    if (!platform) {
+      console.error(
+        `No platform in "${arg}". Usage: pnpm sync <platform>[:scenario]`,
+      );
+      process.exit(1);
+    }
     if (scenario && !FIXTURE_SCENARIOS.includes(scenario as FixtureScenario)) {
       console.error(
         `Unknown scenario "${scenario}". Scenarios: ${FIXTURE_SCENARIOS.join(', ')}`,

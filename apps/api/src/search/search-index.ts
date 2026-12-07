@@ -122,7 +122,7 @@ export function toSearchDocument(course: Course) {
     platformName: course.platform.name,
     categories: [
       ...new Set(
-        (course.categories ?? []).flatMap((category) =>
+        course.categories.flatMap((category) =>
           category.parent
             ? [category.slug, category.parent.slug]
             : [category.slug],

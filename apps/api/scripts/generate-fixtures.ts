@@ -24,7 +24,7 @@ function rand(): number {
 }
 const int = (min: number, max: number) =>
   min + Math.floor(rand() * (max - min + 1));
-const pick = <T>(list: readonly T[]): T => list[int(0, list.length - 1)];
+const pick = <T>(list: readonly T[]): T => list[int(0, list.length - 1)]!;
 const chance = (p: number) => rand() < p;
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const logUniform = (min: number, max: number) =>
@@ -35,7 +35,7 @@ function shuffle<T>(list: T[]): T[] {
   const copy = [...list];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = int(0, i);
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+    [copy[i], copy[j]] = [copy[j]!, copy[i]!];
   }
   return copy;
 }

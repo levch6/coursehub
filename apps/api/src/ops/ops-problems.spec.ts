@@ -41,8 +41,8 @@ describe('ops problems', () => {
       'missed:edx:2026-11-27T00:30:00.000Z',
       'missed:new:2026-11-27T02:00:00.000Z',
     ]);
-    expect(problems[0].text).toContain('edx');
-    expect(problems[0].text).toContain('02:30');
+    expect(problems[0]!.text).toContain('edx');
+    expect(problems[0]!.text).toContain('02:30');
   });
 
   it('names a bad scheduled run with its reason and a link to it', () => {
@@ -50,8 +50,8 @@ describe('ops problems', () => {
       [{ id: 'r1', platform: 'udemy', status: 'blocked', message: 'HTTP 403' }],
       'https://site.example',
     );
-    expect(problem.key).toBe('run:r1');
-    expect(problem.text).toBe(
+    expect(problem!.key).toBe('run:r1');
+    expect(problem!.text).toBe(
       'Нічний запуск udemy заблоковано джерелом: HTTP 403\nhttps://site.example/ua/admin/runs/r1',
     );
   });
@@ -59,21 +59,21 @@ describe('ops problems', () => {
   it('warns about a disk from 85%, an old or missing backup, a silent scraper after half an hour', () => {
     expect(diskProblem('ядра', 84.9)).toEqual([]);
     expect(diskProblem('ядра', null)).toEqual([]);
-    expect(diskProblem('скрапера', 91.2)[0].text).toContain('91%');
+    expect(diskProblem('скрапера', 91.2)[0]!.text).toContain('91%');
 
     expect(backupProblem(undefined, now)).toEqual([]);
     expect(backupProblem(new Date('2026-11-27T01:00:00Z'), now)).toEqual([]);
     expect(
-      backupProblem(new Date('2026-11-26T01:00:00Z'), now)[0].text,
+      backupProblem(new Date('2026-11-26T01:00:00Z'), now)[0]!.text,
     ).toContain('31 год');
-    expect(backupProblem(null, now)[0].key).toBe('backup');
+    expect(backupProblem(null, now)[0]!.key).toBe('backup');
 
     expect(scraperSilenceProblem(null, now)).toEqual([]);
     expect(
       scraperSilenceProblem(new Date('2026-11-27T07:45:00Z'), now),
     ).toEqual([]);
     expect(
-      scraperSilenceProblem(new Date('2026-11-27T07:00:00Z'), now)[0].key,
+      scraperSilenceProblem(new Date('2026-11-27T07:00:00Z'), now)[0]!.key,
     ).toBe('scraper-silent');
   });
 
@@ -81,8 +81,8 @@ describe('ops problems', () => {
     expect(ratesProblem(null, now)).toEqual([]);
     expect(ratesProblem('2026-11-24', now)).toEqual([]);
     const [stale] = ratesProblem('2026-11-20', now);
-    expect(stale.key).toBe('rates');
-    expect(stale.quietSeconds).toBe(86_400);
-    expect(stale.text).toContain('з 2026-11-20');
+    expect(stale!.key).toBe('rates');
+    expect(stale!.quietSeconds).toBe(86_400);
+    expect(stale!.text).toContain('з 2026-11-20');
   });
 });

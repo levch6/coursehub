@@ -97,9 +97,15 @@ describe('buildSearchRequest', () => {
     const free = { term: { isFree: true } };
 
     expect(request.post_filter?.bool?.filter).toEqual([platform, level, free]);
-    expect(request.aggs?.platforms.filter?.bool?.filter).toEqual([level, free]);
-    expect(request.aggs?.levels.filter?.bool?.filter).toEqual([platform, free]);
-    expect(request.aggs?.free.filter?.bool?.filter).toEqual([
+    expect(request.aggs?.platforms?.filter?.bool?.filter).toEqual([
+      level,
+      free,
+    ]);
+    expect(request.aggs?.levels?.filter?.bool?.filter).toEqual([
+      platform,
+      free,
+    ]);
+    expect(request.aggs?.free?.filter?.bool?.filter).toEqual([
       { bool: { filter: [platform, level] } },
       free,
     ]);

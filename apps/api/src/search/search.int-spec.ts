@@ -276,7 +276,7 @@ describe('search (PostgreSQL + Elasticsearch)', () => {
       where: { platformId: platforms.udemy, isStale: false },
       take: 1,
     });
-    await ds.getRepository(Course).delete(course.id);
+    await ds.getRepository(Course).delete(course!.id);
 
     const { removed } = await indexer.reindexPlatform(platforms.udemy);
     await es.indices.refresh({ index: ALIAS });

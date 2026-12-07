@@ -113,9 +113,11 @@ export class AlertsService {
                  (SELECT locale FROM users WHERE users.id = notifications.user_id) AS locale`,
       [frequency],
     );
-    const byUser = new Map<string, PriceDrop[]>();
+    const byUser = new Map<string, [PriceDrop, ...PriceDrop[]]>();
     for (const drop of claimed) {
-      byUser.set(drop.user_id, [...(byUser.get(drop.user_id) ?? []), drop]);
+      const drops = byUser.get(drop.user_id);
+      if (drops) drops.push(drop);
+      else byUser.set(drop.user_id, [drop]);
     }
 
     let sent = 0;
@@ -136,8 +138,12 @@ export class AlertsService {
   }
 
   /** In the reader's language, with links to the site in that language. */
-  private letter(drops: PriceDrop[], frequency: NotificationFrequency) {
-    const locale: Locale = localeOf(drops[0].locale);
+  private letter(
+    drops: [PriceDrop, ...PriceDrop[]],
+    frequency: NotificationFrequency,
+  ) {
+    const [first] = drops;
+    const locale: Locale = localeOf(first.locale);
     const t = LETTERS[locale];
     const url = (path: string) => `${this.appUrl}${sitePath(locale, path)}`;
     const uah = (amount: number) => formatUah(amount, locale);
@@ -150,15 +156,15 @@ export class AlertsService {
     }));
     const subject =
       drops.length === 1
-        ? t.dropSubjectOne(title(drops[0].payload))
+        ? t.dropSubjectOne(title(first.payload))
         : t.dropSubjectMany(drops.length, frequency !== 'instant');
     const intro =
       drops.length === 1 ? t.dropIntroOne : t.dropIntroMany(drops.length);
     const footer = t.dropFooter(url('/profile'));
     return {
-      to: drops[0].email,
+      to: first.email,
       // the mail client's own "Unsubscribe" button, one click (RFC 8058)
-      headers: unsubscribeHeaders(this.appUrl, drops[0].user_id, this.secret),
+      headers: unsubscribeHeaders(this.appUrl, first.user_id, this.secret),
       subject,
       text: `${intro}\n\n${lines.map((l) => l.text).join('\n\n')}\n\n${footer}`,
       html: `<p>${intro}</p><ul>${lines.map((l) => l.html).join('')}</ul><p>${footer}</p>`,
