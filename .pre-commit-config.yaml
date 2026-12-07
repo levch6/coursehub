@@ -83,7 +83,7 @@ repos:
         files: ^packages/contracts/src/.*\.[cm]?[jt]s$
       - id: eslint-web
         name: eslint (web)
-        entry: bash -c 'cd apps/web && ./node_modules/.bin/eslint --max-warnings=0 --no-warn-ignored "${@#apps/web/}"' --
+        entry: bash -c 'cd apps/web && ./node_modules/.bin/next typegen >/dev/null && ./node_modules/.bin/eslint --max-warnings=0 --no-warn-ignored "${@#apps/web/}"' --
         language: system
         files: ^apps/web/.*\.[cm]?[jt]sx?$
       - id: typecheck
