@@ -121,14 +121,14 @@ The scraper talks to the core only through two Redis queues over a private netwo
 
 ### Stack
 
-| Part           | Technologies                                                                |
-| -------------- | --------------------------------------------------------------------------- |
-| Site           | Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4         |
-| API and worker | NestJS 12, TypeORM 1, BullMQ 6                                              |
-| Scraper        | NestJS 12, a custom HTTP engine, zod                                        |
-| Data           | PostgreSQL 18, Elasticsearch 9 with a Ukrainian analyzer, Redis 8           |
-| Tooling        | TypeScript 6, pnpm workspaces, Vitest, oxlint, ESLint, Prettier, prek       |
-| Infrastructure | Docker Compose, Caddy, OpenTofu and Ansible on Google Cloud, GitHub Actions |
+| Part           | Technologies                                                                            |
+| -------------- | --------------------------------------------------------------------------------------- |
+| Site           | Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4                     |
+| API and worker | NestJS 12, TypeORM 1, BullMQ 6                                                          |
+| Scraper        | NestJS 12, a custom HTTP engine, zod                                                    |
+| Data           | PostgreSQL 18, Elasticsearch 9 with a Ukrainian analyzer, Redis 8                       |
+| Tooling        | TypeScript 6, pnpm workspaces, Vitest, Playwright, oxlint, ESLint, knip, Prettier, prek |
+| Infrastructure | Docker Compose, Caddy, OpenTofu and Ansible on Google Cloud, GitHub Actions             |
 
 ## Project structure
 
@@ -183,7 +183,7 @@ coursehub/
 
 ## Quick start
 
-You need **Node.js 26**, **pnpm 12** and **Docker** with at least 4 GB of memory for Elasticsearch. The git hooks need [prek](https://prek.j178.dev) and hadolint (`brew install prek hadolint`). Use pnpm only: npm refuses to run in this repository (`devEngines`).
+You need **Node.js 26**, **pnpm 12** and **Docker** with at least 4 GB of memory for Elasticsearch. The git hooks need [prek](https://prek.j178.dev) and hadolint (`brew install prek hadolint`); changes under `infra/` also need OpenTofu, trivy and ansible-lint (`brew install opentofu trivy ansible-lint`). Use pnpm only: npm refuses to run in this repository (`devEngines`).
 
 ```bash
 cp .env.example .env
@@ -454,8 +454,8 @@ On the core server set `REDIS_PUBLISH` to its private IP, never to a public inte
 
 ## Quality
 
-- **Tests.** Unit tests cover the logic, and integration tests run on real PostgreSQL, Elasticsearch and Redis, with HTTP tests of the whole API. Adapters are tested on saved page samples, without the network. Property-based tests ([fast-check](https://fast-check.dev)) feed thousands of generated inputs to the code that handles what comes from outside: robots.txt rules, the course normalizer and the redirect after login. Browser tests ([Playwright](https://playwright.dev)) run the built site against the built API on a seeded database: search, course pages, 404 statuses, the language and theme switches, signing up from the save button, the saved list and deleting the account. On ten pages in both themes they also run the WCAG 2.2 AA checks of [axe](https://github.com/dequelabs/axe-core), and every test fails on a script error in the page. CI measures the coverage of every package, shows it in the run's summary and fails when it drops below the floor set for each.
-- **CI.** GitHub Actions checks known vulnerabilities, formatting, lint (with type information: floating promises, unsafe `any`, misused async callbacks), unused files, exports and dependencies ([knip](https://knip.dev)) and types, then runs the tests, the build, the migration check and the browser tests, and builds the three Docker images. It also checks the Dockerfile, the Compose files and the infrastructure code. The first job finds what has changed and runs only the checks needed; changes only to Markdown files or README screenshots run nothing else.
+- **Tests.** Unit tests cover the logic, and integration tests run on real PostgreSQL, Elasticsearch and Redis, with HTTP tests of the whole API. Adapters are tested on saved page samples, without the network. Property-based tests ([fast-check](https://fast-check.dev)) feed thousands of generated inputs to the code that handles what comes from outside: robots.txt rules, the course normalizer and the redirect after login. Browser tests ([Playwright](https://playwright.dev)) run the built site against the built API on a seeded database: search, course pages, 404 statuses, the language and theme switches, signing up from the save button, the saved list and deleting the account. On twelve pages in both themes, the 404 included, they also run the WCAG 2.2 AA checks of [axe](https://github.com/dequelabs/axe-core), and every test fails on a script error in the page. CI measures the coverage of every package, shows it in the run's summary and fails when it drops below the floor set for each.
+- **CI.** GitHub Actions checks known vulnerabilities, formatting, lint (with type information: floating promises, unsafe `any`, misused async callbacks, conditions that can never change), unused files, exports and dependencies ([knip](https://knip.dev)) and strict types, where a read from an array or a record may find nothing (`noUncheckedIndexedAccess`), then runs the tests, the build, the migration check and the browser tests, and builds the three Docker images. It also checks the Dockerfile, the Compose files and the infrastructure code. The first job finds what has changed and runs only the checks needed; changes only to Markdown files or README screenshots run nothing else.
 - **Security scanning.** CodeQL analyses the code and the workflows with the extended security queries, GitHub secret scanning blocks a push with a secret, Dependabot watches for vulnerable dependencies, SonarQube Cloud checks reliability, security and maintainability on every push, and OpenSSF Scorecard rates the repository's supply-chain practices (both badges above). Vulnerabilities are reported privately, as [SECURITY.md](SECURITY.md) describes.
 - **Dependencies.** Actions and images are pinned by SHA or digest. Dependabot proposes updates once a month, after the releases are at least a week old; security fixes come at once.
 - **Git hooks.** Before each commit, prek checks formatting, lint, types, secrets and the commit message.
