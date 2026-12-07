@@ -1,0 +1,115 @@
+import { expect, openFirstCourse, test } from './fixtures';
+
+test('a guest searches the catalog and opens a course without getting a cookie', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/en');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+  // the hero's search box (the header and the end of the page have their own)
+  const search = page
+    .getByRole('main')
+    .getByRole('searchbox', { name: 'Search courses' })
+    .first();
+  await search.fill('python');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/en\/courses\?(.*&)?q=python/);
+  await expect(
+    page.locator('main a[href*="/en/courses/"]').first(),
+  ).toBeVisible();
+
+  const title = await openFirstCourse(page, 'python');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    title.split('\n')[0],
+  );
+  const toPlatform = page.getByRole('link', { name: /Go to the course on/ });
+  await expect(toPlatform).toHaveAttribute('target', '_blank');
+  await expect(toPlatform).toHaveAttribute('rel', /noopener/);
+  const jsonLd = await page
+    .locator('script[type="application/ld+json"]')
+    .first()
+    .textContent();
+  expect(JSON.parse(jsonLd ?? '{}')).toMatchObject({ '@type': 'Course' });
+
+  // the privacy policy promises no cookie for a guest
+  expect(await context.cookies()).toEqual([]);
+});
+
+test('an address without a language goes to the visitor’s language', async ({
+  request,
+}) => {
+  const target = async (path: string, language: string) => {
+    const response = await request.get(path, {
+      headers: { 'accept-language': language },
+      maxRedirects: 0,
+    });
+    return [response.status(), response.headers().location];
+  };
+  expect(await target('/', 'uk-UA,uk;q=0.9')).toEqual([307, '/ua']);
+  expect(await target('/', 'en-GB,en;q=0.9')).toEqual([307, '/en']);
+  expect(await target('/courses?q=python', 'uk')).toEqual([
+    307,
+    '/ua/courses?q=python',
+  ]);
+  expect(await target('/uk/courses', 'en')).toEqual([308, '/ua/courses']);
+});
+
+test('a missing course or page answers 404', async ({ page, allowConsole }) => {
+  allowConsole.push(/status of 404/);
+  for (const path of [
+    '/en/courses/999999999',
+    '/en/courses/abc',
+    '/en/no-such-page',
+  ]) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(404);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  }
+});
+
+test('a keyboard user reaches the catalog filters', async ({ page }) => {
+  await page.goto('/en/courses?q=python');
+  const from = page.getByLabel('Price from, hryvnias');
+  for (
+    let i = 0;
+    i < 30 && !(await from.evaluate((e) => e === document.activeElement));
+    i++
+  ) {
+    await page.keyboard.press('Tab');
+  }
+  await expect(from).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Price to, hryvnias')).toBeFocused();
+});
+
+test('the theme switch is remembered in the browser, not in a cookie', async ({
+  page,
+  context,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/en');
+  const html = page.locator('html');
+  await page.getByRole('button', { name: 'Switch theme' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Switch theme' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  expect(await context.cookies()).toEqual([]);
+});
+
+test('the language switch keeps the page and remembers the choice', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/en/courses?q=python');
+  await page.getByRole('link', { name: 'UA, Перейти на українську' }).click();
+  await expect(page).toHaveURL(/\/ua\/courses\?q=python$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
+  const cookies = await context.cookies();
+  expect(cookies.map(({ name, value }) => [name, value])).toEqual([
+    ['chosen_lang', 'uk'],
+  ]);
+});

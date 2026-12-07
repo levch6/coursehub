@@ -99,7 +99,10 @@ async function Catalog({
   return (
     <div className="grid gap-5 lg:grid-cols-[15.5rem_1fr] lg:gap-x-12">
       {/* the side padding holds the options' hover bleed: the rail scrolls only down */}
-      <aside className="min-w-0 lg:sticky lg:top-[5.5rem] lg:max-h-[calc(100vh-7rem)] lg:-mx-2 lg:self-start lg:overflow-x-hidden lg:overflow-y-auto lg:pr-3 lg:pl-2">
+      <aside
+        id="filters"
+        className="min-w-0 lg:sticky lg:top-[5.5rem] lg:max-h-[calc(100vh-7rem)] lg:-mx-2 lg:self-start lg:overflow-x-hidden lg:overflow-y-auto lg:pr-3 lg:pl-2"
+      >
         <FiltersDisclosure activeCount={chips.length} locale={locale}>
           <Fragment key={formKey}>
             <FiltersPanel

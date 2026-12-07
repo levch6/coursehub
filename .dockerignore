@@ -18,3 +18,5 @@ compose*.yaml
 **/*.md
 LICENSE
 scripts
+apps/web/e2e
+apps/web/playwright.config.ts
