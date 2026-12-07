@@ -139,7 +139,8 @@ describe('CourseraAdapter', () => {
       const url = new URL(input);
       requested.push(url.pathname);
       languages.add(
-        ((init?.headers ?? {}) as Record<string, string>)['accept-language'],
+        ((init?.headers ?? {}) as Record<string, string>)['accept-language'] ??
+          '',
       );
       const body = pages[url.pathname];
       return body === undefined

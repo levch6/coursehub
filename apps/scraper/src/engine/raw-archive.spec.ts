@@ -38,7 +38,7 @@ describe('RawArchive', () => {
       'index.jsonl',
     ]);
     expect(
-      gunzipSync(readFileSync(join(archive.dir, files[0]))).toString(),
+      gunzipSync(readFileSync(join(archive.dir, files[0]!))).toString(),
     ).toBe('<urlset/>');
     const index = readFileSync(join(archive.dir, 'index.jsonl'), 'utf8')
       .trim()

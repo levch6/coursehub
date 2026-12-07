@@ -53,7 +53,7 @@ export function parseRobotsTxt(text: string, productToken: string): Robots {
         current = { agents: [], rules: [], crawlDelays: [] };
         groups.push(current);
       }
-      current.agents.push(value.split('/')[0].trim().toLowerCase());
+      current.agents.push((value.split('/')[0] ?? '').trim().toLowerCase());
       lastWasAgent = true;
       continue;
     }
@@ -114,10 +114,10 @@ export function parseRobotsTxt(text: string, productToken: string): Robots {
 export function matches(pattern: string, path: string): boolean {
   const anchored = pattern.endsWith('$');
   const pieces = (anchored ? pattern.slice(0, -1) : pattern).split('*');
-  const first = pieces[0];
+  const first = pieces[0] ?? '';
   if (!path.startsWith(first)) return false;
   if (pieces.length === 1) return !anchored || path === first;
-  const last = pieces[pieces.length - 1];
+  const last = pieces.at(-1) ?? '';
   // with the end anchored, the last piece sits at the very end
   const end = anchored ? path.length - last.length : path.length;
   if (end < first.length) return false;

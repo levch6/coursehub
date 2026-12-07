@@ -11,7 +11,7 @@ export function jsonLdObjects(html: string): JsonObject[] {
   const blocks = html.matchAll(
     /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
   );
-  for (const [, text] of blocks) {
+  for (const [, text = ''] of blocks) {
     let value: unknown;
     try {
       value = JSON.parse(text);
@@ -48,8 +48,9 @@ export function isoDurationHours(value: unknown): number | null {
       value.trim(),
     );
   if (!match || value.trim() === 'P' || value.trim() === 'PT') return null;
-  const [, days, hours, minutes, seconds] = match.map((v) => Number(v ?? 0));
-  return days * 24 + hours + minutes / 60 + seconds / 3600;
+  // an optional group that did not match is undefined, whatever the array's type says
+  const part = (group: number) => Number(match[group] ?? 0);
+  return part(1) * 24 + part(2) + part(3) / 60 + part(4) / 3600;
 }
 
 const ENTITIES: Record<string, string> = {
@@ -75,9 +76,9 @@ export function decodeEntities(text: string): string {
   return text.replace(
     /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,
     (entity, code: string) => {
-      if (code[0] === '#') {
+      if (code.startsWith('#')) {
         const n =
-          code[1].toLowerCase() === 'x'
+          code.charAt(1).toLowerCase() === 'x'
             ? Number.parseInt(code.slice(2), 16)
             : Number(code.slice(1));
         // &#0; would put NUL in the data; past U+10FFFF is no character at all
@@ -105,7 +106,7 @@ export function text(value: unknown): string | undefined {
 
 /** `<loc>` URLs of a sitemap or sitemap index. */
 export function sitemapLocations(xml: string): string[] {
-  return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(([, url]) =>
+  return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(([, url = '']) =>
     decodeEntities(url),
   );
 }

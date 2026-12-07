@@ -37,8 +37,8 @@ describe('runScrape', () => {
     expect(batches.map((b) => b.batchIndex)).toEqual([0, 1, 2]);
     expect(batches.map((b) => b.items.length)).toEqual([2, 2, 1]);
     expect(batches.map((b) => b.final)).toEqual([false, false, true]);
-    expect(batches[2].discovered).toBe(5);
-    expect(batches[0].discovered).toBeUndefined();
+    expect(batches[2]!.discovered).toBe(5);
+    expect(batches[0]!.discovered).toBeUndefined();
     expect(batches.every((b) => b.runId === 'run-1')).toBe(true);
   });
 
@@ -86,8 +86,8 @@ describe('runScrape', () => {
     const batches = await collect(adapter, job, 10);
 
     expect(batches).toHaveLength(1);
-    expect(batches[0].items.map((c) => c.externalId)).toEqual(['c1', 'c3']);
-    expect(batches[0].errors).toEqual([
+    expect(batches[0]!.items.map((c) => c.externalId)).toEqual(['c1', 'c3']);
+    expect(batches[0]!.errors).toEqual([
       {
         externalId: 'c2',
         url: 'https://example.org/courses/c2',
@@ -109,7 +109,7 @@ describe('runScrape', () => {
       final: true,
       discovered: 0,
     });
-    expect(batches[0].stopped).toBeUndefined();
+    expect(batches[0]!.stopped).toBeUndefined();
   });
 
   it('puts the statistics and field coverage on the final batch only', async () => {
@@ -126,7 +126,7 @@ describe('runScrape', () => {
 
     const batches = await collect(adapter);
 
-    expect(batches[0].stats).toBeUndefined();
+    expect(batches[0]!.stats).toBeUndefined();
     const stats = batches.at(-1)!.stats!;
     expect(stats.mode).toBe('fixture');
     expect(stats.requests).toBe(0);
@@ -173,12 +173,12 @@ describe('runScrape', () => {
         [1, 1, true],
       ],
     );
-    expect(batches[1].stopped).toEqual({
+    expect(batches[1]!.stopped).toEqual({
       kind: 'blocked',
       message: 'HTTP 403 from example.org',
       url: 'https://example.org/courses/c4',
     });
-    expect(batches[1].discovered).toBe(5);
+    expect(batches[1]!.discovered).toBe(5);
   });
 
   it('keeps the responses behind a parse failure, not behind a network error or a 404', async () => {

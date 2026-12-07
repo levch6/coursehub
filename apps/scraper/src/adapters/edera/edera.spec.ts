@@ -36,7 +36,7 @@ describe('EdEra parsing', () => {
       sample('courses-p0.json'),
       'p0',
     ).courses;
-    expect(toRawCourse(management, {}, NOW)).toMatchObject({
+    expect(toRawCourse(management!, {}, NOW)).toMatchObject({
       title:
         'Management 3.0: як розвивати в учнів відповідальність та мотивацію до навчання',
       price: { amount: 129, currency: 'UAH' },
@@ -44,11 +44,11 @@ describe('EdEra parsing', () => {
       durationText: '1 год',
       url: 'https://study.ed-era.com/courses/course/6873',
     });
-    expect(toRawCourse(chatGpt, {}, NOW).price).toEqual({
+    expect(toRawCourse(chatGpt!, {}, NOW).price).toEqual({
       amount: 20,
       currency: 'EUR',
     });
-    const free = toRawCourse(game, { enrolled: 6425 }, NOW);
+    const free = toRawCourse(game!, { enrolled: 6425 }, NOW);
     expect(free).toMatchObject({
       price: null,
       isFree: true,
@@ -65,12 +65,12 @@ describe('EdEra parsing', () => {
 
   it('gives minutes for short courses and nothing for an unknown length', () => {
     const [dialogs] = parseCoursesPage(sample('courses-p1.json'), 'p1').courses;
-    expect(toRawCourse(dialogs, {}, NOW).durationText).toBe('20 хв');
+    expect(toRawCourse(dialogs!, {}, NOW).durationText).toBe('20 хв');
     const [, , voice] = parseCoursesPage(
       sample('courses-p0.json'),
       'p0',
     ).courses;
-    expect(toRawCourse(voice, {}, NOW).durationText).toBeUndefined();
+    expect(toRawCourse(voice!, {}, NOW).durationText).toBeUndefined();
   });
 
   it('tells Ukrainian, Russian and English titles apart', () => {
@@ -152,7 +152,7 @@ describe('EderaAdapter', () => {
       '6873',
     ]);
     const requests = http.requestCount;
-    const course = await edera.fetchDetails(refs[0]);
+    const course = await edera.fetchDetails(refs[0]!);
     expect(http.requestCount).toBe(requests);
     expect(course.categories).toEqual(['Для освітян', 'Техосвіта та ІТ']);
   });
@@ -161,7 +161,7 @@ describe('EderaAdapter', () => {
     const { edera, http } = adapter(lms);
     const refs = await edera.discover(2);
     expect(refs).toHaveLength(2);
-    expect((await edera.fetchDetails(refs[1])).categories).toBeUndefined();
+    expect((await edera.fetchDetails(refs[1]!)).categories).toBeUndefined();
     expect(http.stats.snapshot(0, () => 0).topErrors).not.toEqual([]);
   });
 });

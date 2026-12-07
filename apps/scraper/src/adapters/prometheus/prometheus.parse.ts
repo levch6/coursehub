@@ -197,7 +197,7 @@ export function parseCoursePage(html: string): CoursePage | undefined {
   const hero = [
     ...html.matchAll(/class="[^"]*list__hero[^"]*"[^>]*>([\s\S]*?)<\/li>/g),
   ]
-    .map(([, item]) => plain(item))
+    .map(([, item = '']) => plain(item))
     .join(' | ');
   const hours = /Курс триває\s+([\d.,]+\s*годин\p{L}*)/u.exec(hero)?.[1];
   const language = /Мова курсу\s+(\p{L}+)/u.exec(hero)?.[1];

@@ -34,7 +34,7 @@ describe('Prometheus parsing', () => {
   it('keeps open courses only, one per course with its latest run', () => {
     const all = runs();
     const older = {
-      ...all[1],
+      ...all[1]!,
       id: 'course-v1:Prometheus+TAB101+2025_T1',
       start: '2025-01-10T00:00:00Z',
     };
@@ -101,7 +101,7 @@ describe('Prometheus parsing', () => {
   it('marks courses outside PLUS free and PLUS courses paid at their package price', () => {
     const [bullying, , cpp] = runs();
     const free = toRawCourse(
-      bullying,
+      bullying!,
       {
         url: 'https://prometheus.org.ua/prometheus-free/protydiya-bulingu-v-osviti/',
         page: parseCoursePage(sample('free-bullying.html')),
@@ -118,7 +118,7 @@ describe('Prometheus parsing', () => {
       selfPaced: true,
     });
     const paid = toRawCourse(
-      cpp,
+      cpp!,
       {
         url: 'https://prometheus.org.ua/prometheus-plus/programming-c/',
         page: parseCoursePage(sample('plus-cpp.html')),
@@ -192,7 +192,7 @@ describe('PrometheusAdapter', () => {
       'GlobalLogic+CPLUSPLUS101',
       'AC+SMS101',
     ]);
-    const cpp = await prometheus.fetchDetails(refs[2]);
+    const cpp = await prometheus.fetchDetails(refs[2]!);
     expect(cpp).toMatchObject({
       url: 'https://prometheus.org.ua/prometheus-plus/programming-c/',
       price: { amount: 13_200, currency: 'UAH' },
@@ -204,14 +204,14 @@ describe('PrometheusAdapter', () => {
   it('reads every course when the shop does not answer, and says so in a note of the run', async () => {
     const store =
       'prometheus.org.ua/wp-json/wc/store/v1/products?per_page=100&page=1';
-    const saved = routes[store];
+    const saved = routes[store]!;
     routes[store] = { body: 'gone', status: 410 };
     try {
       const prometheus = adapter();
       const refs = await prometheus.discover();
       expect(refs).toHaveLength(4);
       // a PLUS course without its price: "price on the platform" this run
-      expect(await prometheus.fetchDetails(refs[2])).toMatchObject({
+      expect(await prometheus.fetchDetails(refs[2]!)).toMatchObject({
         isFree: false,
         price: null,
       });
@@ -232,12 +232,12 @@ describe('PrometheusAdapter', () => {
   it('keeps a course without its own page, linked to the LMS and free', async () => {
     const prometheus = adapter();
     const refs = await prometheus.discover();
-    const legacy = await prometheus.fetchDetails(refs[3]);
+    const legacy = await prometheus.fetchDetails(refs[3]!);
     expect(legacy).toMatchObject({
       url: 'https://courses.prometheus.org.ua/courses/course-v1:AC+SMS101+2018_T2/about',
       isFree: true,
       price: null,
     });
-    await expect(prometheus.fetchDetails(refs[1])).rejects.toThrow('HTTP 404');
+    await expect(prometheus.fetchDetails(refs[1]!)).rejects.toThrow('HTTP 404');
   });
 });

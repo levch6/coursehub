@@ -32,7 +32,7 @@ describe('Projector parsing', () => {
 
   it('takes faculties as categories, without the Black Friday promotion', () => {
     const [product] = parseCatalog(sample('catalog.html')).products;
-    expect(categoriesOf(product)).toEqual(['AI Lab', 'Management']);
+    expect(categoriesOf(product!)).toEqual(['AI Lab', 'Management']);
   });
 
   it('turns kopiyky into hryvnias and a zero price into a free course', () => {
@@ -40,27 +40,27 @@ describe('Projector parsing', () => {
     const page = parseCoursePage(
       sample('course-ai-for-operations-management.html'),
     );
-    expect(toRawCourse(course, page, '2026-11-24T00:00:00.000Z')).toMatchObject(
-      {
-        externalId: '871',
-        url: 'https://prjctr.com/course/ai-for-operations-management',
-        title: 'AI-Native Operations Management',
-        language: 'uk',
-        durationText: '2 months',
-        instructors: ['Яна Мешкова'],
-        institution: 'Projector',
-        categories: ['AI Lab', 'Management'],
-        hasCertificate: true,
-        isFree: false,
-        price: { amount: 36_000, currency: 'UAH' },
-        startDate: '2026-11-14',
-        raw: { pricePerMonth: 18_000, payments: 2, classification: 'black' },
-      },
-    );
-    expect(toRawCourse(course, page, '').description).toMatch(
+    expect(
+      toRawCourse(course!, page, '2026-11-24T00:00:00.000Z'),
+    ).toMatchObject({
+      externalId: '871',
+      url: 'https://prjctr.com/course/ai-for-operations-management',
+      title: 'AI-Native Operations Management',
+      language: 'uk',
+      durationText: '2 months',
+      instructors: ['Яна Мешкова'],
+      institution: 'Projector',
+      categories: ['AI Lab', 'Management'],
+      hasCertificate: true,
+      isFree: false,
+      price: { amount: 36_000, currency: 'UAH' },
+      startDate: '2026-11-14',
+      raw: { pricePerMonth: 18_000, payments: 2, classification: 'black' },
+    });
+    expect(toRawCourse(course!, page, '').description).toMatch(
       /AI-native workflow/,
     );
-    expect(toRawCourse(video, undefined, '')).toMatchObject({
+    expect(toRawCourse(video!, undefined, '')).toMatchObject({
       isFree: true,
       price: null,
       selfPaced: true,
@@ -85,7 +85,7 @@ describe('Projector older template', () => {
     expect(
       parseCoursePage(sample('video-komiks-kultura.html')),
     ).toBeUndefined();
-    expect(toRawCourse(video, undefined, '', meta)).toMatchObject({
+    expect(toRawCourse(video!, undefined, '', meta)).toMatchObject({
       description:
         'Курс, який допоможе зрозуміти, чим є комікси. Історія, теорія і супергерої.',
       imageUrl:
@@ -127,9 +127,9 @@ describe('ProjectorAdapter', () => {
       'https://prjctr.com/course/ai-for-operations-management',
       'https://prjctr.com/course/ux-design',
     ]);
-    const course = await projector.fetchDetails(refs[0]);
+    const course = await projector.fetchDetails(refs[0]!);
     expect(course.price).toEqual({ amount: 36_000, currency: 'UAH' });
-    await expect(projector.fetchDetails(refs[1])).rejects.toThrow('HTTP 404');
+    await expect(projector.fetchDetails(refs[1]!)).rejects.toThrow('HTTP 404');
   });
 
   it('reads a page in the older template from its Open Graph tags', async () => {
@@ -140,7 +140,7 @@ describe('ProjectorAdapter', () => {
       ),
     });
     const refs = await projector.discover();
-    const course = await projector.fetchDetails(refs[2]);
+    const course = await projector.fetchDetails(refs[2]!);
     expect(course.description).toMatch(/^Курс, який допоможе/);
   });
 });

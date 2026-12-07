@@ -49,7 +49,7 @@ describe('Diia.Osvita parsing', () => {
     ).items;
     const course = parseCoursePage(
       sample('course-childrens-rights.html'),
-      item,
+      item!,
       '2026-11-24T00:00:00.000Z',
     );
     expect(course).toMatchObject({
@@ -86,7 +86,7 @@ describe('Diia.Osvita parsing', () => {
       'catalog',
     ).items;
     expect(
-      parseCoursePage(sample('catalog-page-1.html'), item, ''),
+      parseCoursePage(sample('catalog-page-1.html'), item!, ''),
     ).toBeUndefined();
   });
 });
@@ -124,7 +124,7 @@ describe('DiiaAdapter', () => {
     expect(refs.map((r) => r.externalId)).toEqual(['496', '463', '462']);
     // the missing page is a gap in the list
     expect(diia.http.stats.snapshot(0, () => 0).listingGaps).toBe(1);
-    expect((await diia.fetchDetails(refs[0])).categories).toEqual([
+    expect((await diia.fetchDetails(refs[0]!)).categories).toEqual([
       'Громадянське суспільство',
     ]);
   });

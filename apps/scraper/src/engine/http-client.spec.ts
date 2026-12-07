@@ -28,7 +28,7 @@ function fakeSite(routes: Record<string, Answer[]>) {
     // a route names a path on any host, or a full address
     const queue = routes[url.href] ?? routes[url.pathname + url.search];
     if (!queue) return new Response('not found', { status: 404 });
-    const answer = queue.length > 1 ? queue.shift()! : queue[0];
+    const answer = queue.length > 1 ? queue.shift()! : queue[0]!;
     if (answer instanceof Error) throw answer;
     return typeof answer === 'function' ? answer() : answer.clone();
   }) as typeof globalThis.fetch;
@@ -78,7 +78,7 @@ describe('HttpClient', () => {
       'https://site.org/a',
       'https://site.org/b',
     ]);
-    expect(calls[1].headers['user-agent']).toBe(USER_AGENT);
+    expect(calls[1]!.headers['user-agent']).toBe(USER_AGENT);
   });
 
   it('links its User-Agent to the page about the bot when the server names it', () => {
@@ -115,7 +115,7 @@ describe('HttpClient', () => {
     it('asks for robots.txt in a way a strict server accepts (Diia answered 406 to text/plain alone)', async () => {
       const { http, calls } = client({ '/a': [ok()] });
       await http.getText('https://site.org/a');
-      expect(calls[0].headers.accept).toContain('*/*');
+      expect(calls[0]!.headers.accept).toContain('*/*');
     });
 
     it('treats a 4xx robots.txt as no rules', async () => {
@@ -401,7 +401,7 @@ describe('HttpClient', () => {
     const stats = http.stats.snapshot(clock.now(), (h) => http.delayOf(h));
     expect(stats.requests).toBe(3);
     expect(stats.statuses).toEqual({ '200': 2, '404': 1 });
-    expect(stats.hosts['site.org'].requests).toBe(3);
+    expect(stats.hosts['site.org']!.requests).toBe(3);
   });
 });
 

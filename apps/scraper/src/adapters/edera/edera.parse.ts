@@ -147,7 +147,8 @@ export function topicsOf(
       title.length < key.length ? [title, key] : [key, title];
     return short.length >= 12 && long.includes(short);
   });
-  return fits.length === 1 && fits[0][1].length ? fits[0][1] : undefined;
+  const [only] = fits;
+  return fits.length === 1 && only?.[1].length ? only[1] : undefined;
 }
 
 /**

@@ -28,7 +28,10 @@ export function nuxtData(html: string): unknown {
   );
   if (!match) return undefined;
   try {
-    return unflatten(JSON.parse(match[1]) as number | unknown[], REVIVERS);
+    return unflatten(
+      JSON.parse(match[1] ?? '') as number | unknown[],
+      REVIVERS,
+    );
   } catch {
     return undefined;
   }

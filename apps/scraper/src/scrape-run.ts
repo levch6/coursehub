@@ -230,7 +230,9 @@ export function planRefresh(
   const fresh = refs.filter((ref) => known[ref.externalId] === undefined);
   const old = refs
     .filter((ref) => known[ref.externalId] !== undefined)
-    .sort((a, b) => known[a.externalId].localeCompare(known[b.externalId]));
+    .sort((a, b) =>
+      (known[a.externalId] ?? '').localeCompare(known[b.externalId] ?? ''),
+    );
   const due = Math.ceil(old.length / refreshDays);
   return {
     fetch: [...fresh, ...old.slice(0, due)],

@@ -132,7 +132,7 @@ export function withoutLastWord(value: string): string {
   const trimmed = value.trimEnd();
   if (trimmed !== value) return trimmed;
   let end = value.length;
-  while (end > 0 && !/\s/.test(value[end - 1])) end--;
+  while (end > 0 && !/\s/.test(value.charAt(end - 1))) end--;
   return end === 0 ? value : value.slice(0, end).trimEnd();
 }
 

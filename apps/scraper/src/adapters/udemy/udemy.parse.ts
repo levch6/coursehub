@@ -136,9 +136,9 @@ const money = (price: z.infer<typeof Price>): Money => ({
 export function toRawCourse(json: unknown, scrapedAt: string): RawCourse {
   const result = Course.safeParse(json);
   if (!result.success) {
-    const issue = result.error.issues[0];
+    const [issue] = result.error.issues;
     throw new Error(
-      `unexpected course format (${issue.path.join('.')}: ${issue.message})`,
+      `unexpected course format (${issue?.path.join('.')}: ${issue?.message})`,
     );
   }
   const c = result.data;

@@ -53,7 +53,8 @@ export function courseLinks(
   const longest = Math.max(0, ...subjects.map(([, urls]) => urls.length));
   for (let i = 0; i < longest; i++) {
     for (const [subject, urls] of subjects) {
-      if (urls[i]) links.push({ url: urls[i], subject });
+      const url = urls[i];
+      if (url) links.push({ url, subject });
     }
   }
   return links;

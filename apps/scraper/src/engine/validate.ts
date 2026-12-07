@@ -43,7 +43,7 @@ export function parseRecords<T>(
   ) {
     throw new RunStopError(
       'contract',
-      `${invalid.length} of ${records.length} records from ${source} do not match the expected format (first: ${invalid[0].issue})`,
+      `${invalid.length} of ${records.length} records from ${source} do not match the expected format (first: ${invalid[0]?.issue})`,
       source,
     );
   }

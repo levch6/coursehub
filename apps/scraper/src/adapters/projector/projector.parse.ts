@@ -71,7 +71,7 @@ function nextData(html: string): unknown {
   );
   if (!match) return undefined;
   try {
-    return JSON.parse(match[1]);
+    return JSON.parse(match[1] ?? '');
   } catch {
     return undefined;
   }

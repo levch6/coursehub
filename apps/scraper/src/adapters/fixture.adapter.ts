@@ -38,7 +38,8 @@ export class FixtureAdapter implements SourceAdapter {
     const index = this.courses.findIndex(
       (c) => c.externalId === ref.externalId,
     );
-    if (index === -1) {
+    const fixture = this.courses[index];
+    if (!fixture) {
       throw new Error(`no fixture for course ${ref.externalId}`);
     }
     if (this.scenario === 'errors' && index % 5 < 2) {
@@ -46,7 +47,7 @@ export class FixtureAdapter implements SourceAdapter {
     }
 
     const course = {
-      ...this.courses[index],
+      ...fixture,
       scrapedAt: new Date().toISOString(),
     };
     if (this.scenario === 'price-drop' && index % 3 === 0 && course.price) {

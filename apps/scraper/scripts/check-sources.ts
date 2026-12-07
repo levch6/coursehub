@@ -109,7 +109,7 @@ export function jsonLdObjects(html: string): Json[] {
       if (value['@graph']) collect(value['@graph']);
     }
   };
-  for (const [, text] of blocks) {
+  for (const [, text = ''] of blocks) {
     try {
       collect(JSON.parse(text));
     } catch {
@@ -160,7 +160,7 @@ export function parseRobots(text: string): Robots {
     const line = (hash === -1 ? raw : raw.slice(0, hash)).trim();
     const match = /^([A-Za-z-]+)\s*:\s*(.*)$/.exec(line);
     if (!match) continue;
-    const [, key, value] = match;
+    const [, key = '', value = ''] = match;
     const field = key.toLowerCase();
     if (field === 'sitemap') robots.sitemaps.push(value);
     else if (field === 'user-agent') {
@@ -210,7 +210,7 @@ export function sitemapLocs(xml: string): {
   locs: string[];
 } {
   const locs = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) =>
-    m[1].replace(/&amp;/g, '&'),
+    (m[1] ?? '').replace(/&amp;/g, '&'),
   );
   return { index: /<sitemapindex/i.test(xml), locs };
 }
