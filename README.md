@@ -173,7 +173,7 @@ coursehub/
 │   ├── elasticsearch/          image with the Ukrainian analyzer
 │   └── tofu/                   Google Cloud: network, servers, snapshots, monitoring
 ├── scripts/                    checks for the git hooks and CI
-├── .github/                    CI, Dependabot, README screenshots
+├── .github/                    CI, Scorecard, Dependabot, README screenshots
 ├── Dockerfile                  api, scraper and web images (one file, three targets)
 ├── compose.yaml                local PostgreSQL, Redis, Elasticsearch and Mailpit
 ├── compose.prod.yaml           core server
@@ -454,7 +454,7 @@ On the core server set `REDIS_PUBLISH` to its private IP, never to a public inte
 
 - **Tests.** Unit tests cover the logic, and integration tests run on real PostgreSQL, Elasticsearch and Redis, with HTTP tests of the whole API. Adapters are tested on saved page samples, without the network. CI measures the coverage of every package, shows it in the run's summary and fails when it drops below the floor set for each.
 - **CI.** GitHub Actions checks known vulnerabilities, formatting, lint (with type information: floating promises, unsafe `any`, misused async callbacks) and types, then runs the tests, the build and the migration check, and builds the three Docker images. It also checks the Dockerfile, the Compose files and the infrastructure code. The first job finds what has changed and runs only the checks needed; changes only to Markdown files or README screenshots run nothing else.
-- **Security scanning.** CodeQL analyses the code and the workflows, GitHub secret scanning blocks a push with a secret, Dependabot watches for vulnerable dependencies, and OpenSSF Scorecard rates the repository's supply-chain practices (the badge above).
+- **Security scanning.** CodeQL analyses the code and the workflows, GitHub secret scanning blocks a push with a secret, Dependabot watches for vulnerable dependencies, and OpenSSF Scorecard rates the repository's supply-chain practices (the badge above). Vulnerabilities are reported privately, as [SECURITY.md](SECURITY.md) describes.
 - **Dependencies.** Actions and images are pinned by SHA or digest. Dependabot proposes updates once a month, after the releases are at least a week old; security fixes come at once.
 - **Git hooks.** Before each commit, prek checks formatting, lint, types, secrets and the commit message.
 
