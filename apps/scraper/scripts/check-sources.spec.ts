@@ -133,6 +133,13 @@ describe('pageShape and verdictOf', () => {
     expect(notes).toEqual(['__NEXT_DATA__', 'текст без JS: 0 символів']);
   });
 
+  it('drops scripts and styles whose closing tag has spaces before `>`', () => {
+    const notes = pageShape(
+      '<script>var a = 1;</script ><style>p{}</style\n>Hello',
+    );
+    expect(notes).toEqual(['текст без JS: 5 символів']);
+  });
+
   const probe = (fields: Partial<Probe>): Probe => ({
     check: 'сторінка курсу',
     url: 'https://x.org',

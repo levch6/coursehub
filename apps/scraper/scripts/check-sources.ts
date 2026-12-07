@@ -235,7 +235,11 @@ export function pageShape(html: string): string[] {
     notes.push('стан у window.*');
   if (/<meta[^>]+property=["']og:title["']/i.test(html)) notes.push('og:title');
   const text = html
-    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ')
+    // closing tags may carry spaces or junk before `>` (`</script >`), which browsers accept
+    .replace(
+      /<script\b[\s\S]*?<\/script[^>]*>|<style\b[\s\S]*?<\/style[^>]*>/gi,
+      ' ',
+    )
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
