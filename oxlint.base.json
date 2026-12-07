@@ -1,0 +1,42 @@
+{
+  // Shared by the oxlint configs of the api, the scraper and the contracts; run with --type-aware.
+  // On by default and kept: no-floating-promises, await-thenable, no-base-to-string and the rest
+  // of the type-aware correctness rules. Added below: promise misuse, unsafe `any`, needless
+  // assertions and conversions. Left off on purpose: no-unnecessary-condition (without
+  // noUncheckedIndexedAccess it calls real guards such as `if (!row)` after `const [row] = ...`
+  // needless), require-await (an async method without await is fine) and strict-void-return
+  // (flags idioms like `new Promise((r) => setTimeout(r, ms))`; no-misused-promises covers the
+  // dangerous case).
+  "rules": {
+    "typescript/no-misused-promises": "error",
+    "typescript/only-throw-error": "error",
+    "typescript/prefer-promise-reject-errors": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/return-await": "error",
+    "typescript/no-deprecated": "error",
+    "typescript/restrict-plus-operands": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/no-unsafe-enum-comparison": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/no-unnecessary-type-conversion": "error",
+    "typescript/no-unnecessary-template-expression": "error",
+    "typescript/no-unnecessary-boolean-literal-compare": "error"
+  },
+  "overrides": [
+    {
+      // test matchers (expect.objectContaining, expect.any) are typed `any`
+      "files": ["**/*.spec.ts", "**/*.int-spec.ts", "**/test/**"],
+      "rules": {
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off"
+      }
+    }
+  ]
+}

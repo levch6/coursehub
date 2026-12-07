@@ -12,7 +12,7 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "oxlint src/ scripts/ --deny-warnings",
+    "lint": "oxlint --type-aware src/ scripts/ --deny-warnings",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
@@ -66,6 +66,7 @@
     "@types/pg": "^8.23.1",
     "@vitest/coverage-v8": "^5.1.2",
     "oxlint": "^1.95.0",
+    "oxlint-tsgolint": "7.0.2009",
     "source-map-support": "^0.5.21",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"

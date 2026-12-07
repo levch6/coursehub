@@ -68,17 +68,17 @@ repos:
         require_serial: true
       - id: oxlint-api
         name: oxlint (api)
-        entry: bash -c 'cd apps/api && ./node_modules/.bin/oxlint --deny-warnings "${@#apps/api/}"' --
+        entry: bash -c 'cd apps/api && ./node_modules/.bin/oxlint --type-aware --deny-warnings "${@#apps/api/}"' --
         language: system
         files: ^apps/api/(src|scripts)/.*\.[cm]?[jt]s$
       - id: oxlint-scraper
         name: oxlint (scraper)
-        entry: bash -c 'cd apps/scraper && ./node_modules/.bin/oxlint --deny-warnings "${@#apps/scraper/}"' --
+        entry: bash -c 'cd apps/scraper && ./node_modules/.bin/oxlint --type-aware --deny-warnings "${@#apps/scraper/}"' --
         language: system
         files: ^apps/scraper/(src|scripts)/.*\.[cm]?[jt]s$
       - id: oxlint-contracts
         name: oxlint (contracts)
-        entry: bash -c 'cd packages/contracts && ./node_modules/.bin/oxlint --deny-warnings "${@#packages/contracts/}"' --
+        entry: bash -c 'cd packages/contracts && ./node_modules/.bin/oxlint --type-aware --deny-warnings "${@#packages/contracts/}"' --
         language: system
         files: ^packages/contracts/src/.*\.[cm]?[jt]s$
       - id: eslint-web

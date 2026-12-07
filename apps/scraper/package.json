@@ -11,7 +11,7 @@
     "start": "nest start",
     "start:prod": "node dist/main",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "oxlint src/ scripts/ --deny-warnings",
+    "lint": "oxlint --type-aware src/ scripts/ --deny-warnings",
     "test": "vitest run",
     "check:sources": "node scripts/check-sources.ts",
     "raw:pull": "node scripts/pull-raw.ts",
@@ -37,6 +37,7 @@
     "@nestjs/testing": "^12.6.3",
     "@types/node": "^26.6.11",
     "oxlint": "^1.95.0",
+    "oxlint-tsgolint": "7.0.2009",
     "source-map-support": "^0.5.21",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
