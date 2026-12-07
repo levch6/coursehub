@@ -15,8 +15,8 @@ export type RefreshTokenUse = 'first' | 'grace' | 'reused' | 'revoked';
  * for the page and its prefetches in parallel): within this window a spent
  * token still works. Later reuse means a copy is in someone else's hands.
  */
-export const REFRESH_REUSE_GRACE_MS = 30_000;
-export const REFRESH_REUSE_GRACE = Symbol('REFRESH_REUSE_GRACE');
+const REFRESH_REUSE_GRACE_MS = 30_000;
+const REFRESH_REUSE_GRACE = Symbol('REFRESH_REUSE_GRACE');
 
 const REVOKED = 'revoked';
 const key = (jti: string) => `coursehub:refresh:${jti}`;

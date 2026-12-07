@@ -17,11 +17,11 @@ export interface OpsProblem {
 const HOUR = 3600;
 const DAY = 24 * HOUR;
 /** A disk this full is days from Elasticsearch refusing writes (95%). */
-export const DISK_ALERT_PERCENT = 85;
+const DISK_ALERT_PERCENT = 85;
 /** The dump runs nightly; a day and two hours gives it room to be late. */
-export const BACKUP_MAX_AGE_HOURS = 26;
+const BACKUP_MAX_AGE_HOURS = 26;
 /** Deploys restart the scraper node: a short gap in its heartbeat is normal. */
-export const SCRAPER_SILENCE_MINUTES = 30;
+const SCRAPER_SILENCE_MINUTES = 30;
 /** A run is created at its tick; this leaves the scheduler time to do so. */
 const TICK_GRACE_MS = 15 * 60_000;
 

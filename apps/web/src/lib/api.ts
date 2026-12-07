@@ -4,7 +4,6 @@ import type {
   CategoryNode,
   ComparedCourse,
   CourseDetail,
-  CourseListResponse,
   DealsResponse,
   SearchResponse,
   SitemapCourse,
@@ -37,10 +36,6 @@ async function getOrThrow<T>(path: string): Promise<T> {
  * not memoized by Next, and generateMetadata and the page ask for the same data.
  * Arguments are compared by value, so query strings, not URLSearchParams.
  */
-
-export const getCourses = cache((query: string) =>
-  getOrThrow<CourseListResponse>(`/courses?${query}`),
-);
 
 /** Full-text search with facet counts (Elasticsearch, SQL when it is down). */
 export const searchCourses = cache((query: string) =>

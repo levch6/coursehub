@@ -132,13 +132,6 @@ export const StarIcon = (props: IconProps) => (
   </Icon>
 );
 
-export const InfoIcon = (props: IconProps) => (
-  <Icon {...props}>
-    <circle cx="12" cy="12" r="8.5" />
-    <path d="M12 11v5.5M12 7.8v.2" />
-  </Icon>
-);
-
 export const AlertIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M12 4.5 21 19.5H3Z" />
@@ -177,12 +170,6 @@ export const SunIcon = (props: IconProps) => (
 export const MoonIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
-  </Icon>
-);
-
-export const PlusIcon = (props: IconProps) => (
-  <Icon {...props}>
-    <path d="M12 5v14M5 12h14" />
   </Icon>
 );
 

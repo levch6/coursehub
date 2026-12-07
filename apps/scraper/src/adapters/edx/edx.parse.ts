@@ -7,11 +7,11 @@ import {
   text,
 } from '../../engine/extract.js';
 
-export const ORIGIN = 'https://www.edx.org';
+const ORIGIN = 'https://www.edx.org';
 export const SITEMAP = `${ORIGIN}/sitemap.xml`;
 
 /** Subjects the run draws from: the biggest ones cover the catalog; hundreds of tiny ones do not. */
-export const TOP_SUBJECTS = 20;
+const TOP_SUBJECTS = 20;
 
 const COURSE_URL =
   /^https:\/\/www\.edx\.org\/learn\/([a-z0-9-]+)\/([a-z0-9-]+)\/?$/;

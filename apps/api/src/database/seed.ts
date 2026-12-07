@@ -7,16 +7,13 @@
 import '../config/load-env.js';
 import { readdir, readFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
-import type { RawCourse } from '@coursehub/contracts';
+import type { ParseType, RawCourse } from '@coursehub/contracts';
 import { IsNull, type EntityManager } from 'typeorm';
 import { commitCourses } from '../catalog/catalog-writer.js';
 import { livePlatformIds } from '../catalog/demo-data.js';
 import { Category } from '../catalog/entities/category.entity.js';
 import { PlatformCategoryMap } from '../catalog/entities/platform-category-map.entity.js';
-import {
-  Platform,
-  type ParseType,
-} from '../catalog/entities/platform.entity.js';
+import { Platform } from '../catalog/entities/platform.entity.js';
 import { normalizeCourse } from '../normalization/index.js';
 import { ExchangeRate } from '../rates/entities/exchange-rate.entity.js';
 import dataSource from './data-source.js';

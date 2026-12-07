@@ -10,7 +10,7 @@ import { Course } from '../catalog/entities/course.entity.js';
 import { numeric } from '../database/transformers.js';
 
 /** What of a course is translated. */
-export const TRANSLATED_FIELDS = ['description', 'title'] as const;
+const TRANSLATED_FIELDS = ['description', 'title'] as const;
 export type TranslatedField = (typeof TRANSLATED_FIELDS)[number];
 
 /**

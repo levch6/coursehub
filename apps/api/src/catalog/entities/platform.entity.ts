@@ -1,7 +1,5 @@
+import { PARSE_TYPES, type ParseType } from '@coursehub/contracts';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
-
-export const PARSE_TYPES = ['api', 'scraping'] as const;
-export type ParseType = (typeof PARSE_TYPES)[number];
 
 /** A data source (Coursera, Prometheus…) with its sync schedule. */
 @Entity('platforms')

@@ -1,8 +1,6 @@
 import { INTL_LOCALE, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 
-export { pluralUk } from '@/i18n/plural';
-
 /**
  * Dates always in Kyiv time: the server renders in UTC, the browser in its own
  * zone, and a different text on each side breaks hydration.

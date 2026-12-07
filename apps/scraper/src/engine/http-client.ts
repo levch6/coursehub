@@ -23,7 +23,7 @@ import { RunStats } from './run-stats.js';
 export const userAgent = (botUrl = process.env.SCRAPER_BOT_URL): string =>
   `CourseHubBot/0.1 (${botUrl ? `+${botUrl}; ` : ''}non-commercial course aggregator; metadata only)`;
 export const USER_AGENT = userAgent();
-export const PRODUCT_TOKEN = 'CourseHubBot';
+const PRODUCT_TOKEN = 'CourseHubBot';
 
 /** Redirects followed per request (RFC 9309 asks at least five for robots.txt). */
 const MAX_REDIRECTS = 5;

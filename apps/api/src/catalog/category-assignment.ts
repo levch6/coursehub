@@ -1,6 +1,6 @@
 import type { EntityManager } from 'typeorm';
 
-export const OTHER_CATEGORY_SLUG = 'other';
+const OTHER_CATEGORY_SLUG = 'other';
 
 /**
  * Recomputes course_categories for a platform from platform_category_map:

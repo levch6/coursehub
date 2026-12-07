@@ -11,7 +11,7 @@ import {
 import { Course } from '../../catalog/entities/course.entity.js';
 import { User } from '../../users/entities/user.entity.js';
 
-export const NOTIFICATION_TYPES = ['price_drop', 'digest'] as const;
+const NOTIFICATION_TYPES = ['price_drop', 'digest'] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 /** An alert for a user; emailed according to their notification frequency. */

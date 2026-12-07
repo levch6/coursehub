@@ -20,13 +20,13 @@ import { ScrapeRun, type ScrapeStatus } from './entities/scrape-run.entity.js';
 export const OPEN_RUN_STATUSES: ScrapeStatus[] = ['queued', 'running'];
 
 /** A run the scraper node has not taken after this long is lost (the node is offline). */
-export const QUEUE_TIMEOUT_HOURS = 6;
+const QUEUE_TIMEOUT_HOURS = 6;
 /**
  * A run taken by the scraper but silent this long is lost (the node died and
  * nothing failed its job). The longest quiet stretch of a live run is a batch
  * of 50 courses at the slowest pace, under an hour.
  */
-export const IDLE_TIMEOUT_HOURS = 2;
+const IDLE_TIMEOUT_HOURS = 2;
 /** A run this young may still be waiting for its job to be added. */
 const ENQUEUE_GRACE_MS = 2 * 60_000;
 const HOUR_MS = 3_600_000;

@@ -69,10 +69,10 @@ const CROSS_FIELDS = [
   'instructors^1.5',
 ];
 
-export const INSTITUTION_FACET_SIZE = 15;
+const INSTITUTION_FACET_SIZE = 15;
 
 /** ES refuses to page past index.max_result_window. */
-export const MAX_RESULT_WINDOW = 10_000;
+const MAX_RESULT_WINDOW = 10_000;
 
 const desc = (field: string): estypes.SortCombinations => ({
   [field]: { order: 'desc', missing: '_last' },

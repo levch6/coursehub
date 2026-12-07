@@ -4,7 +4,7 @@ import { useLayoutEffect } from 'react';
 import { useMessages } from '@/i18n/client';
 import { MoonIcon, SunIcon } from './icons';
 
-export const THEME_KEY = 'theme';
+const THEME_KEY = 'theme';
 
 /** A theme the visitor picked wins over the system setting. */
 const THEME_SCRIPT = `try{var t=localStorage.getItem('${THEME_KEY}');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;

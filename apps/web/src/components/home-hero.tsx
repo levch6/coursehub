@@ -18,7 +18,7 @@ const watchNarrow = (change: () => void) => {
 };
 
 /** The moment the demo's typo is corrected: the preview below redraws on it. */
-export const FIXED_EVENT = 'home:typo-fixed';
+const FIXED_EVENT = 'home:typo-fixed';
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 

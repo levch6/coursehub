@@ -37,7 +37,7 @@ const UK: Record<string, string | [string, string]> = {
   я: ['ia', 'ya'],
 };
 
-export function transliterate(text: string): string {
+function transliterate(text: string): string {
   let result = '';
   let wordStart = true;
   for (const char of text.toLowerCase()) {

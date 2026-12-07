@@ -18,7 +18,7 @@ export const isLocale = (value: unknown): value is Locale =>
  * choice) while the page itself says `uk`, the language's code; the proxy serves
  * `/ua/...` from the internal `/uk/...` routes.
  */
-export const LOCALE_SEGMENT: Record<Locale, string> = { uk: 'ua', en: 'en' };
+const LOCALE_SEGMENT: Record<Locale, string> = { uk: 'ua', en: 'en' };
 
 /** BCP 47 tags for Intl formatting. */
 export const INTL_LOCALE: Record<Locale, string> = {

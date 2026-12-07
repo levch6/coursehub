@@ -3,7 +3,7 @@ import { coursesCount } from '../common/plural.js';
 /** The languages users read the site and its emails in (the site's: Ukrainian by default). */
 export const LOCALES = ['uk', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];
-export const isLocale = (value: unknown): value is Locale =>
+const isLocale = (value: unknown): value is Locale =>
   typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 /** The page's language as the site sends it (`x-locale`); Ukrainian otherwise. */
 export const localeOf = (value: unknown): Locale =>

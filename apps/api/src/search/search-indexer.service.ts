@@ -19,7 +19,7 @@ const PAGE_SIZE = 1000;
 
 type Operation = { index: Course } | { delete: number };
 
-export const isNotFound = (error: unknown) =>
+const isNotFound = (error: unknown) =>
   error instanceof errors.ResponseError && error.statusCode === 404;
 
 /**

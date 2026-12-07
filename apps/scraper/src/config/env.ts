@@ -16,7 +16,7 @@ export function loadEnvFiles(paths = ['.env', '../../.env']): void {
 const text = (value: unknown): string =>
   typeof value === 'string' ? value : '';
 
-export const SCRAPER_MODES = ['fixture', 'live'] as const;
+const SCRAPER_MODES = ['fixture', 'live'] as const;
 /** fixture: replay saved demo data (local); live: real adapters go to the network (the scraper server). */
 export type ScraperMode = (typeof SCRAPER_MODES)[number];
 

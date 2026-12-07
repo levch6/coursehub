@@ -12,7 +12,7 @@ const AMOUNT: Record<Size, string> = {
   hero: 'text-[2.75rem] leading-none tracking-[-0.045em]',
 };
 
-export function DiscountPill({ percent }: { percent: number }) {
+function DiscountPill({ percent }: { percent: number }) {
   return (
     <span className="rounded bg-foreground px-1.5 text-xs leading-[18px] font-medium text-background tabular-nums">
       −{percent}%

@@ -12,7 +12,7 @@ import {
 import { Platform } from '../../catalog/entities/platform.entity.js';
 
 export const SCRAPE_TRIGGERS = ['cron', 'manual'] as const;
-export const SCRAPE_STATUSES = [
+const SCRAPE_STATUSES = [
   'queued',
   'running',
   'ok',

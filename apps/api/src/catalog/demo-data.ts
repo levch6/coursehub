@@ -5,7 +5,7 @@ import type { EntityManager } from 'typeorm';
  * never write it. Once the scraper has read a platform live, its demo courses
  * only mislead: the seed stops loading them and `prune-demo` removes them.
  */
-export const DEMO_SOURCE = 'seed';
+const DEMO_SOURCE = 'seed';
 
 /** Platforms with at least one successful live run. */
 export async function livePlatformIds(

@@ -32,7 +32,7 @@ export interface TranslationJob {
  * translated): English ones for the Ukrainian site, Ukrainian ones for the
  * English site, then those in other languages (Spanish, French...) for both.
  */
-export const JOBS: readonly TranslationJob[] = [
+const JOBS: readonly TranslationJob[] = [
   { field: 'title', from: null, to: 'en' },
   { field: 'description', from: 'en', to: 'uk' },
   { field: 'description', from: 'uk', to: 'en' },

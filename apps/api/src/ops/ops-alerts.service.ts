@@ -27,9 +27,9 @@ import {
 } from './ops-problems.js';
 
 /** A problem written about stays quiet while its key lives. */
-export const QUIET_PREFIX = 'coursehub:ops:quiet:';
+const QUIET_PREFIX = 'coursehub:ops:quiet:';
 /** When the core first saw no heartbeat of the scraper node. */
-export const SCRAPER_SILENT_KEY = 'coursehub:ops:scraper-silent-since';
+const SCRAPER_SILENT_KEY = 'coursehub:ops:scraper-silent-since';
 
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

@@ -11,9 +11,9 @@ import { gzipSync } from 'node:zlib';
 import type { FetchedResponse } from './http-client.js';
 
 /** Runs of a platform kept on disk (saleVault keeps 2 as well). */
-export const KEEP_RUNS = 2;
+const KEEP_RUNS = 2;
 /** Responses that broke parsing, kept outside the rotation (newest first). */
-export const KEEP_FAILURES = 50;
+const KEEP_FAILURES = 50;
 /** At most this many responses of one failed item are kept. */
 const FAILURE_RESPONSES = 3;
 

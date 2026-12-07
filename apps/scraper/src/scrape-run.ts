@@ -22,15 +22,15 @@ import type { RawArchive } from './engine/raw-archive.js';
 import { RunStats } from './engine/run-stats.js';
 
 /** Requests allowed for discovery, before the run knows how many courses it has. */
-export const DISCOVERY_BUDGET = 1000;
+const DISCOVERY_BUDGET = 1000;
 /**
  * The longest a live run may take. The longest real one is Prometheus, about
  * 50 minutes; a first full read of a large platform stays well under this.
  */
-export const RUN_DEADLINE_MS = 2 * 60 * 60_000;
+const RUN_DEADLINE_MS = 2 * 60 * 60_000;
 
 /** Optional RawCourse fields whose share across a run is reported (after Spidermon's field coverage). */
-export const COVERAGE_FIELDS = [
+const COVERAGE_FIELDS = [
   'description',
   'syllabus',
   'language',

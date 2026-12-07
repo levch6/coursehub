@@ -21,7 +21,7 @@ import { Notification } from '../wishlist/entities/notification.entity.js';
 import { WishlistItem } from '../wishlist/entities/wishlist-item.entity.js';
 import { SnakeNamingStrategy } from './snake-naming.strategy.js';
 
-export const ENTITIES = [
+const ENTITIES = [
   Platform,
   Institution,
   Category,

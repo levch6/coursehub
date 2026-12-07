@@ -1,11 +1,11 @@
 import { coursesCount } from '../common/plural.js';
 
 /** A larger share of failed courses aborts the run (stop-loss). */
-export const STOP_LOSS_ERROR_RATE = 0.3;
+const STOP_LOSS_ERROR_RATE = 0.3;
 /** Finding this many times fewer courses than the catalog has means a broken listing. */
-export const SHRINK_FACTOR = 10;
+const SHRINK_FACTOR = 10;
 /** Small catalogs fluctuate; the shrink check starts at this size. */
-export const SHRINK_MIN_CATALOG = 20;
+const SHRINK_MIN_CATALOG = 20;
 
 export interface RunStats {
   /** Courses found by discovery. */

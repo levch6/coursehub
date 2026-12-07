@@ -41,7 +41,7 @@ const STOP_REASONS: Record<ScrapeStopKind, string> = {
   deadline: 'Запуск триває задовго',
 };
 
-export const stopMessage = (stop: ScrapeStop): string =>
+const stopMessage = (stop: ScrapeStop): string =>
   `${STOP_REASONS[stop.kind]}: ${stop.message}. Каталог не змінено.`;
 
 const errorMessage = (error: unknown) =>
@@ -363,7 +363,7 @@ function staleMessage(count: number, cap: number | null): string {
 }
 
 /** Failures in a row after which a page rests a week. */
-export const FAILURES_BEFORE_REST = 3;
+const FAILURES_BEFORE_REST = 3;
 
 /**
  * Keeps the count of pages that keep failing (`scrape_failing_pages`, R-52):

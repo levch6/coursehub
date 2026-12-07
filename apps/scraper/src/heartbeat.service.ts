@@ -15,7 +15,7 @@ import { Redis } from 'ioredis';
 
 const INTERVAL_MS = (SCRAPER_HEARTBEAT_TTL_SECONDS / 3) * 1000;
 /** Touched after every beat that reached the core: the container's health check reads it. */
-export const SCRAPER_ALIVE_FILE =
+const SCRAPER_ALIVE_FILE =
   process.env.SCRAPER_ALIVE_FILE ?? '/tmp/coursehub-scraper-alive';
 
 /** Tells the core (admin dashboard) that this scraper node is alive. */

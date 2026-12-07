@@ -2,11 +2,11 @@ import type { z } from 'zod';
 import { RunStopError } from './errors.js';
 
 /** More invalid records than this in one response means the site changed its format (saleVault: 20%). */
-export const MAX_INVALID_SHARE = 0.2;
+const MAX_INVALID_SHARE = 0.2;
 /** Shorter lists are judged record by record. */
 const MIN_RECORDS_FOR_SHARE = 5;
 /** Pages in a row without the expected data that stop a run. */
-export const MAX_FORMAT_FAILURES_IN_ROW = 10;
+const MAX_FORMAT_FAILURES_IN_ROW = 10;
 
 export interface InvalidRecord {
   index: number;

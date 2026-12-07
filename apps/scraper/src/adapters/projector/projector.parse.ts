@@ -65,7 +65,7 @@ export type CoursePage = z.infer<
 >['props']['pageProps']['course'];
 
 /** The JSON a Next.js page embeds for hydration, or undefined. */
-export function nextData(html: string): unknown {
+function nextData(html: string): unknown {
   const match = /<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(
     html,
   );

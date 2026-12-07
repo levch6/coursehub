@@ -4,9 +4,9 @@ import { decodeEntities, htmlToText } from '../../engine/extract.js';
 import { parseRecords, parseResponse } from '../../engine/validate.js';
 
 /** EdEra's learning platform (a hosted LMS); its own frontend reads this API without a key. */
-export const LMS = 'https://study.ed-era.com';
+const LMS = 'https://study.ed-era.com';
 /** EdEra's WordPress showcase: the only place with course topics. */
-export const SITE = 'https://ed-era.com';
+const SITE = 'https://ed-era.com';
 export const PAGE_SIZE = 100;
 
 export const coursesPageUrl = (page: number): string =>

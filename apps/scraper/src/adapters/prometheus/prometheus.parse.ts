@@ -4,7 +4,7 @@ import { decodeEntities, metaContent, text } from '../../engine/extract.js';
 import { parseRecords, parseResponse } from '../../engine/validate.js';
 
 /** The Open edX LMS: its public course list (robots.txt there answers 404, i.e. no rules). */
-export const LMS = 'https://courses.prometheus.org.ua';
+const LMS = 'https://courses.prometheus.org.ua';
 /** The WordPress site with the course pages and the WooCommerce shop. */
 export const SITE = 'https://prometheus.org.ua';
 export const PAGE_SIZE = 100;

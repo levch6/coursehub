@@ -43,7 +43,7 @@ export class MailService {
 }
 
 /** Logs keep no full addresses: o***@example.com. */
-export function maskEmail(email: string): string {
+function maskEmail(email: string): string {
   const at = email.indexOf('@');
   return at > 0 ? `${email[0]}***${email.slice(at)}` : '***';
 }

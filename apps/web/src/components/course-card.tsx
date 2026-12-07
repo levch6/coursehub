@@ -69,13 +69,7 @@ function Actions({ course, saved, loggedIn }: Omit<ItemProps, 'locale'>) {
 }
 
 /** A catalog row: the cover, the title with its facts, the price, the two actions. */
-export function CourseRow({
-  course,
-  saved,
-  loggedIn,
-  locale,
-  note,
-}: ItemProps) {
+function CourseRow({ course, saved, loggedIn, locale, note }: ItemProps) {
   const details = facts(course, locale);
   return (
     <article className="relative grid grid-cols-[88px_1fr] gap-x-4 gap-y-3 px-3 py-4 transition-colors hover:bg-surface sm:grid-cols-[128px_1fr_auto_auto] sm:items-center sm:gap-x-5">
@@ -120,7 +114,7 @@ export function CourseRow({
 }
 
 /** The grid alternative: a larger cover, the same facts and price. */
-export function CourseCard({ course, saved, loggedIn, locale }: ItemProps) {
+function CourseCard({ course, saved, loggedIn, locale }: ItemProps) {
   return (
     <article className="relative flex w-full flex-col gap-3 rounded-2xl border border-line bg-surface p-2.5 pb-3.5 transition-[border-color,translate] duration-300 hover:-translate-y-0.5 hover:border-line-3">
       <CourseCover
@@ -205,43 +199,5 @@ export async function CourseResults({
         </li>
       ))}
     </ul>
-  );
-}
-
-export function CourseResultsSkeleton({
-  count = 6,
-  view = 'grid',
-}: {
-  count?: number;
-  view?: ResultsView;
-}) {
-  if (view === 'list') {
-    return (
-      <div className="divide-y divide-line border-y border-line">
-        {Array.from({ length: count }, (_, i) => (
-          <div key={i} className="flex animate-pulse gap-5 px-3 py-4">
-            <div className="h-[72px] w-[128px] rounded-lg bg-surface-2" />
-            <div className="flex-1 space-y-2 pt-1">
-              <div className="h-4 w-2/3 rounded bg-surface-2" />
-              <div className="h-3 w-1/3 rounded bg-surface-2" />
-            </div>
-            <div className="h-10 w-28 rounded bg-surface-2" />
-          </div>
-        ))}
-      </div>
-    );
-  }
-  return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {Array.from({ length: count }, (_, i) => (
-        <div
-          key={i}
-          className="animate-pulse overflow-hidden rounded-2xl border border-line bg-surface p-2.5"
-        >
-          <div className="aspect-video rounded-lg bg-surface-2" />
-          <div className="h-44" />
-        </div>
-      ))}
-    </div>
   );
 }

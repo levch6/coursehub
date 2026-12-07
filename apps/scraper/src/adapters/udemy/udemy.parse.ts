@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { parseRecords, parseResponse } from '../../engine/validate.js';
 
 export const ORIGIN = 'https://www.udemy.com';
-export const PAGE_SIZE = 60;
+const PAGE_SIZE = 60;
 
 /** Top categories of the course catalog, in the order the run walks them (verified ids). */
 export const CATEGORIES = [
