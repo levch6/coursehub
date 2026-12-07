@@ -9,7 +9,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:cov": "vitest run --coverage",
-    "lint": "next typegen && eslint"
+    "lint": "next typegen && eslint --max-warnings=0"
   },
   "dependencies": {
     "@coursehub/contracts": "workspace:*",
