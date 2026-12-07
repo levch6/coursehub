@@ -58,9 +58,11 @@ jobs:
     services:
       postgres:
         image: postgres:18.6-alpine3.24@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
+        # a throwaway database on the runner's localhost: no password to keep (or to look
+        # like a leaked one), connections are trusted
         env:
           POSTGRES_USER: coursehub
-          POSTGRES_PASSWORD: coursehub
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: coursehub
         ports:
           - 5432:5432
@@ -111,7 +113,7 @@ jobs:
         run: timeout 180 sh -c 'until curl -fs "localhost:9200/_cluster/health?wait_for_status=green&timeout=5s"; do sleep 3; done'
       - run: pnpm --filter @coursehub/api run test:integration:cov
         env:
-          TEST_DATABASE_URL: postgresql://coursehub:coursehub@localhost:5432/coursehub_test
+          TEST_DATABASE_URL: postgresql://coursehub@localhost:5432/coursehub_test
           REDIS_URL: redis://localhost:6379
           ELASTICSEARCH_URL: http://localhost:9200
       - name: Coverage summary
@@ -120,7 +122,7 @@ jobs:
       # entities and migrations agree (the test database is migrated by now)
       - run: pnpm db:check
         env:
-          DATABASE_URL: postgresql://coursehub:coursehub@localhost:5432/coursehub_test
+          DATABASE_URL: postgresql://coursehub@localhost:5432/coursehub_test
 
   # infrastructure code: format, validity, misconfigurations and Ansible best practices; the tools
   # run from their official images (pinned by digest) or PyPI (pinned version), no extra actions
