@@ -11,6 +11,7 @@
 
 [![CI](../../actions/workflows/ci.yml/badge.svg?branch=main)](../../actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/levch6/coursehub/badge)](https://scorecard.dev/viewer/?uri=github.com/levch6/coursehub)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=levch6_coursehub&metric=alert_status)](https://sonarcloud.io/summary/overall?id=levch6_coursehub)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-171717?logo=nextdotjs&logoColor=white)
 ![NestJS 12](https://img.shields.io/badge/NestJS-12-171717?logo=nestjs&logoColor=white)
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-171717?logo=typescript&logoColor=white)
@@ -454,7 +455,7 @@ docker compose -f compose.scraper.yaml up -d --build
 
 - **Тести.** Юніт-тести перевіряють логіку, а інтеграційні працюють на справжніх PostgreSQL, Elasticsearch і Redis, разом з HTTP-тестами всього API. Адаптери тестуються на збережених зразках сторінок, без мережі. Тести властивостей ([fast-check](https://fast-check.dev)) подають тисячі згенерованих вхідних даних коду, що обробляє дані ззовні: правилам robots.txt, нормалізатору курсів і переходу після входу. CI міряє покриття кожного пакета, показує його в підсумку прогону й падає, якщо воно опускається нижче встановленої для пакета межі.
 - **CI.** GitHub Actions перевіряє відомі вразливості, форматування, лінт (з урахуванням типів: забуті проміси, небезпечний `any`, асинхронні колбеки не на своєму місці) і типи, потім запускає тести, збірку й перевірку міграцій і збирає три образи Docker. Також перевіряються Dockerfile, файли Compose й код інфраструктури. Перший крок визначає, що змінилося, і запускає лише потрібні перевірки; якщо змінилися тільки файли Markdown або скріншоти для README, більше нічого не запускається.
-- **Сканування безпеки.** CodeQL аналізує код і workflows розширеним набором запитів безпеки, сканування секретів GitHub блокує push із секретом, Dependabot стежить за вразливими залежностями, а OpenSSF Scorecard оцінює практики ланцюга постачання репозиторію (значок угорі). Про вразливості повідомляють приватно, як описано в [SECURITY.md](SECURITY.md).
+- **Сканування безпеки.** CodeQL аналізує код і workflows розширеним набором запитів безпеки, сканування секретів GitHub блокує push із секретом, Dependabot стежить за вразливими залежностями, SonarQube Cloud на кожен push перевіряє надійність, безпеку й підтримуваність, а OpenSSF Scorecard оцінює практики ланцюга постачання репозиторію (обидва значки вгорі). Про вразливості повідомляють приватно, як описано в [SECURITY.md](SECURITY.md).
 - **Залежності.** Версії actions та образів закріплені за SHA або digest. Dependabot раз на місяць пропонує оновлення, яким уже щонайменше тиждень; виправлення безпеки — одразу.
 - **Git hooks.** Перед кожним комітом prek перевіряє форматування, лінт, типи, секрети й повідомлення коміту.
 

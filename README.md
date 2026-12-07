@@ -11,6 +11,7 @@ search that forgives typos, prices in hryvnias with their history, comparison an
 
 [![CI](../../actions/workflows/ci.yml/badge.svg?branch=main)](../../actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/levch6/coursehub/badge)](https://scorecard.dev/viewer/?uri=github.com/levch6/coursehub)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=levch6_coursehub&metric=alert_status)](https://sonarcloud.io/summary/overall?id=levch6_coursehub)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-171717?logo=nextdotjs&logoColor=white)
 ![NestJS 12](https://img.shields.io/badge/NestJS-12-171717?logo=nestjs&logoColor=white)
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-171717?logo=typescript&logoColor=white)
@@ -454,7 +455,7 @@ On the core server set `REDIS_PUBLISH` to its private IP, never to a public inte
 
 - **Tests.** Unit tests cover the logic, and integration tests run on real PostgreSQL, Elasticsearch and Redis, with HTTP tests of the whole API. Adapters are tested on saved page samples, without the network. Property-based tests ([fast-check](https://fast-check.dev)) feed thousands of generated inputs to the code that handles what comes from outside: robots.txt rules, the course normalizer and the redirect after login. CI measures the coverage of every package, shows it in the run's summary and fails when it drops below the floor set for each.
 - **CI.** GitHub Actions checks known vulnerabilities, formatting, lint (with type information: floating promises, unsafe `any`, misused async callbacks) and types, then runs the tests, the build and the migration check, and builds the three Docker images. It also checks the Dockerfile, the Compose files and the infrastructure code. The first job finds what has changed and runs only the checks needed; changes only to Markdown files or README screenshots run nothing else.
-- **Security scanning.** CodeQL analyses the code and the workflows with the extended security queries, GitHub secret scanning blocks a push with a secret, Dependabot watches for vulnerable dependencies, and OpenSSF Scorecard rates the repository's supply-chain practices (the badge above). Vulnerabilities are reported privately, as [SECURITY.md](SECURITY.md) describes.
+- **Security scanning.** CodeQL analyses the code and the workflows with the extended security queries, GitHub secret scanning blocks a push with a secret, Dependabot watches for vulnerable dependencies, SonarQube Cloud checks reliability, security and maintainability on every push, and OpenSSF Scorecard rates the repository's supply-chain practices (both badges above). Vulnerabilities are reported privately, as [SECURITY.md](SECURITY.md) describes.
 - **Dependencies.** Actions and images are pinned by SHA or digest. Dependabot proposes updates once a month, after the releases are at least a week old; security fixes come at once.
 - **Git hooks.** Before each commit, prek checks formatting, lint, types, secrets and the commit message.
 
