@@ -1,9 +1,11 @@
-import type {
-  IngestBatch,
-  IngestResult,
-  ScrapeItemError,
-  ScrapeStop,
-  ScrapeStopKind,
+import {
+  consoleUrl,
+  type IngestBatch,
+  type IngestResult,
+  type RunLogEvent,
+  type ScrapeItemError,
+  type ScrapeStop,
+  type ScrapeStopKind,
 } from '@coursehub/contracts';
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, In, type EntityManager } from 'typeorm';
@@ -26,6 +28,7 @@ import { ScrapeError } from './entities/scrape-error.entity.js';
 import { ScrapeRunItem } from './entities/scrape-run-item.entity.js';
 import { ScrapeRun } from './entities/scrape-run.entity.js';
 import { evaluateRun } from './run-evaluation.js';
+import { RunLogWriter } from './run-log.js';
 import { isRunId, OPEN_RUN_STATUSES } from './sync.service.js';
 import { TranslationQueue } from '../translation/translation.queue.js';
 
@@ -61,6 +64,7 @@ export class IngestService {
     private readonly searchIndex: SearchIndexQueue,
     private readonly alerts: AlertsQueue,
     private readonly translations: TranslationQueue,
+    private readonly runLog: RunLogWriter,
   ) {}
 
   async handleBatch(batch: IngestBatch): Promise<IngestResult> {
@@ -155,6 +159,40 @@ export class IngestService {
       this.logger.warn(
         `run ${runId}: batch #${batchIndex} ignored (already processed or the run is closed)`,
       );
+    } else {
+      await this.runLog.write(
+        runId,
+        {
+          kind: 'staged',
+          batch: batchIndex + 1,
+          courses: items.length,
+          errors: errors.length,
+        },
+        // the scraper said its own failures already; these are the core's
+        ...errors.slice(batch.errors.length).map((e): RunLogEvent => ({
+          kind: 'failed',
+          url: e.url ? consoleUrl(e.url) : '',
+          message: e.message,
+        })),
+        ...items.flatMap((course): RunLogEvent[] =>
+          course.currency !== null &&
+          course.currency !== 'UAH' &&
+          course.priceOriginal !== null &&
+          course.priceUah !== null
+            ? [
+                {
+                  kind: 'priced',
+                  title: course.title,
+                  original: {
+                    amount: course.priceOriginal,
+                    currency: course.currency,
+                  },
+                  uah: course.priceUah,
+                },
+              ]
+            : [],
+        ),
+      );
     }
 
     if (accepted && final && batch.stopped) {
@@ -186,6 +224,15 @@ export class IngestService {
     this.logger.warn(
       `run ${runId}: stopped by the scraper (${stop.kind}): ${stop.message}`,
     );
+    await this.runLog.write(runId, {
+      kind: 'closed',
+      status: stop.kind === 'blocked' ? 'blocked' : 'failed',
+      created: 0,
+      updated: 0,
+      unchanged: 0,
+      hidden: 0,
+      message: stopMessage(stop),
+    });
   }
 
   private async finalizeIfComplete(runId: string): Promise<void> {
@@ -198,12 +245,27 @@ export class IngestService {
       run.receivedBatches.length >= run.batchesTotal
     ) {
       const finished = await this.finalize(runId);
-      if (finished?.run.status === 'ok') {
+      if (!finished) return;
+      const ok = finished.run.status === 'ok';
+      if (ok) {
         await this.afterCommit(
           finished.run.platformId,
           finished.priceChangedIds,
         );
       }
+      await this.runLog.write(
+        runId,
+        {
+          kind: 'closed',
+          status: finished.run.status,
+          created: finished.run.created,
+          updated: finished.run.updated,
+          unchanged: finished.unchanged,
+          hidden: finished.hidden,
+          message: finished.run.message,
+        },
+        ...(ok ? [{ kind: 'followUp' } as const] : []),
+      );
     }
   }
 
@@ -240,17 +302,22 @@ export class IngestService {
   }
 
   /** Writes the staged courses to the catalog if the run passes the checks. */
-  async finalize(
-    runId: string,
-  ): Promise<{ run: ScrapeRun; priceChangedIds: number[] } | null> {
+  async finalize(runId: string): Promise<Finalized | null> {
     return this.dataSource.transaction(async (manager) => {
       const run = await manager.findOne(ScrapeRun, {
         where: { id: runId },
         lock: { mode: 'pessimistic_write' },
       });
       if (!run) return null;
-      if (run.status !== 'running') return { run, priceChangedIds: [] };
-      let priceChangedIds: number[] = [];
+      const finished: Finalized = {
+        run,
+        priceChangedIds: [],
+        unchanged: 0,
+        hidden: 0,
+      };
+      if (run.status !== 'running') return finished;
+      // a demo run reads a few courses: it says nothing about the others
+      const sample = run.sampleSize !== null;
 
       const staged = await manager.findBy(ScrapeRunItem, { runId });
       const activeBefore = await manager.countBy(Course, {
@@ -266,13 +333,14 @@ export class IngestService {
         staged: staged.length + run.seenExternalIds.length,
         errors: run.errorsCount,
         activeBefore,
-        cap: maxCourses,
+        // a listing cut at the demo size is no broken listing either
+        cap: run.sampleSize ?? maxCourses,
       });
 
       const finishedAt = new Date();
       if (verdict.ok) {
         // a platform read live needs no demo courses next to the real ones
-        if (run.stats?.mode === 'live') {
+        if (run.stats?.mode === 'live' && !sample) {
           const demo = await deleteDemoCourses(manager, [run.platformId]);
           for (const [code, count] of demo) {
             this.logger.log(
@@ -304,11 +372,13 @@ export class IngestService {
           staged.map((item) => item.data),
           {
             seenAt: finishedAt,
-            markMissing: listingGaps === 0,
+            markMissing: listingGaps === 0 && !sample,
             alsoSeen: [...run.seenExternalIds, ...unread],
           },
         );
-        priceChangedIds = result.priceChangedIds;
+        finished.priceChangedIds = result.priceChangedIds;
+        finished.unchanged = result.unchanged;
+        finished.hidden = result.staled;
         run.status = 'ok';
         run.created = result.created;
         run.updated = result.updated;
@@ -346,9 +416,18 @@ export class IngestService {
       run.finishedAt = finishedAt;
       await manager.save(run);
       await manager.delete(ScrapeRunItem, { runId });
-      return { run, priceChangedIds };
+      return finished;
     });
   }
+}
+
+interface Finalized {
+  run: ScrapeRun;
+  /** Existing courses whose price changed: price alerts check them. */
+  priceChangedIds: number[];
+  unchanged: number;
+  /** Courses that became stale with this run. */
+  hidden: number;
 }
 
 /**

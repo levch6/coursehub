@@ -3,6 +3,8 @@ import type {
   RawCourse,
   ScrapeItemError,
 } from '@coursehub/contracts';
+import { runLogKey } from '@coursehub/contracts';
+import { Redis } from 'ioredis';
 import type { DataSource } from 'typeorm';
 import { STALE_AFTER_MISSED_RUNS } from '../catalog/catalog-writer.js';
 import { CatalogService } from '../catalog/catalog.service.js';
@@ -19,6 +21,7 @@ import { ScrapeFailingPage } from './entities/scrape-failing-page.entity.js';
 import { ScrapeRunItem } from './entities/scrape-run-item.entity.js';
 import { ScrapeRun } from './entities/scrape-run.entity.js';
 import { IngestService } from './ingest.service.js';
+import { RunLogWriter } from './run-log.js';
 import type { TranslationQueue } from '../translation/translation.queue.js';
 
 const rates = {
@@ -69,11 +72,21 @@ describe('sync pipeline (PostgreSQL)', () => {
   let platformId: number;
   let reindexed: number[];
   let priceChecks: number[][];
+  let redis: Redis;
+  let runLog: RunLogWriter;
+  /** Runs made here: their consoles leave the local Redis afterwards. */
+  const runIds: string[] = [];
 
   beforeAll(async () => {
     ds = await createTestDataSource();
+    redis = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379');
+    runLog = new RunLogWriter(redis);
   });
-  afterAll(() => ds.destroy());
+  afterAll(async () => {
+    await ds.destroy();
+    if (runIds.length > 0) await redis.del(...runIds.map(runLogKey));
+    await redis.quit();
+  });
 
   beforeEach(async () => {
     await resetDatabase(ds);
@@ -101,22 +114,29 @@ describe('sync pipeline (PostgreSQL)', () => {
         },
       } as unknown as AlertsQueue,
       { request: async () => {} } as unknown as TranslationQueue,
+      runLog,
     );
   });
 
-  async function newRun(): Promise<string> {
+  /** A run as the core starts it; `sampleSize` makes it a demo run. */
+  async function newRun(sampleSize: number | null = null): Promise<string> {
     const run = await ds
       .getRepository(ScrapeRun)
-      .save({ platformId, trigger: 'manual' });
+      .save({ platformId, trigger: 'manual', sampleSize });
+    runIds.push(run.id);
     return run.id;
   }
 
   /** A whole run as the scraper node would send it. */
   async function sync(
     items: RawCourse[],
-    { errors = [] as ScrapeItemError[], batchSize = 2 } = {},
+    {
+      errors = [] as ScrapeItemError[],
+      batchSize = 2,
+      sampleSize = null as number | null,
+    } = {},
   ): Promise<ScrapeRun> {
-    const runId = await newRun();
+    const runId = await newRun(sampleSize);
     for (const batch of batches(runId, items, errors, batchSize)) {
       await ingest.handleBatch(batch);
     }
@@ -348,6 +368,15 @@ describe('sync pipeline (PostgreSQL)', () => {
     expect(run.stats).toEqual(stats);
     expect(await catalog()).toEqual(before);
     expect(await ds.getRepository(ScrapeRunItem).count()).toBe(0);
+    expect((await runLog.last(runId))?.event).toEqual({
+      kind: 'closed',
+      status: 'blocked',
+      created: 0,
+      updated: 0,
+      unchanged: 0,
+      hidden: 0,
+      message: run.message,
+    });
   });
 
   it('a run stopped for a changed format fails with the reason', async () => {
@@ -495,6 +524,109 @@ describe('sync pipeline (PostgreSQL)', () => {
     const [liveBatch] = batches(liveRunId, [course(7)], [], 10);
     await ingest.handleBatch({ ...liveBatch!, stats });
     expect((await catalog()).map((c) => c.externalId)).toEqual(['c7']);
+  });
+
+  it('tells the console what the core did with each batch and how the run closed', async () => {
+    const run = await sync(
+      [
+        course(1),
+        course(2, { price: { amount: 5, currency: 'GBP' } }),
+        // hryvnia prices need no conversion: no line of their own
+        ...[3, 4, 5].map((n) =>
+          course(n, { price: { amount: 100, currency: 'UAH' } }),
+        ),
+      ],
+      { batchSize: 10 },
+    );
+
+    const lines = await runLog.read(run.id);
+    expect(lines.every((line) => line.source === 'core')).toBe(true);
+    expect(lines.map((line) => line.event)).toEqual([
+      { kind: 'staged', batch: 1, courses: 4, errors: 1 },
+      {
+        kind: 'failed',
+        url: 'https://example.org/c2',
+        message: 'Нормалізація: немає курсу НБУ для GBP',
+      },
+      {
+        kind: 'priced',
+        title: 'Course 1',
+        original: { amount: 10, currency: 'USD' },
+        uah: 400,
+      },
+      {
+        kind: 'closed',
+        status: 'ok',
+        created: 4,
+        updated: 0,
+        unchanged: 0,
+        hidden: 0,
+        message: null,
+      },
+      { kind: 'followUp' },
+    ]);
+    // read on from a line: only the newer ones
+    expect(
+      (await runLog.read(run.id, lines[2]!.id)).map((l) => l.event.kind),
+    ).toEqual(['closed', 'followUp']);
+  });
+
+  describe('demo runs', () => {
+    it('write the courses they read and hide none of the others, however often', async () => {
+      await sync(courses(30));
+      const demo = [
+        course(1, { title: 'Course 1, renamed' }),
+        course(2),
+        course(31),
+      ];
+
+      const first = await sync(demo, { sampleSize: 3 });
+      // three of thirty would be a broken listing for a full run
+      expect(first).toMatchObject({
+        status: 'ok',
+        found: 3,
+        created: 1,
+        updated: 1,
+        message: null,
+      });
+      for (let i = 1; i < STALE_AFTER_MISSED_RUNS; i++) {
+        expect(await sync(demo, { sampleSize: 3 })).toMatchObject({
+          status: 'ok',
+        });
+      }
+
+      const stored = await catalog();
+      expect(stored).toHaveLength(31);
+      expect(stored.filter((c) => c.isStale || c.missedRuns > 0)).toEqual([]);
+      expect(stored.find((c) => c.externalId === 'c1')?.title).toBe(
+        'Course 1, renamed',
+      );
+    });
+
+    it('still fail on too many errors', async () => {
+      await sync(courses(30));
+      const run = await sync([course(1)], {
+        sampleSize: 3,
+        errors: [
+          { externalId: 'c2', message: 'HTTP 500' },
+          { externalId: 'c3', message: 'HTTP 500' },
+        ],
+      });
+      expect(run.status).toBe('failed');
+      expect(run.message).toMatch(/^Stop-loss/);
+    });
+
+    it('read live keep the demo courses of the platform', async () => {
+      await sync(courses(2).map((c) => ({ ...c, raw: { source: 'seed' } })));
+      const runId = await newRun(1);
+      const [batch] = batches(runId, [course(7)], [], 10);
+      await ingest.handleBatch({ ...batch!, stats });
+      expect((await catalog()).map((c) => c.externalId).sort()).toEqual([
+        'c1',
+        'c2',
+        'c7',
+      ]);
+    });
   });
 
   it('rejects an empty discovery when the catalog has courses', async () => {

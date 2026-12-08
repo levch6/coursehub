@@ -1,12 +1,14 @@
-import type { ScrapeJob } from '@coursehub/contracts';
+import type { RunLogEvent, ScrapeJob } from '@coursehub/contracts';
 import type { Queue } from 'bullmq';
 import type { DataSource } from 'typeorm';
+import { Course } from '../catalog/entities/course.entity.js';
 import { Platform } from '../catalog/entities/platform.entity.js';
 import { createTestDataSource, resetDatabase } from '../test/test-database.js';
 import { ScrapeError } from './entities/scrape-error.entity.js';
 import { ScrapeFailingPage } from './entities/scrape-failing-page.entity.js';
 import { ScrapeRunItem } from './entities/scrape-run-item.entity.js';
 import { ScrapeRun } from './entities/scrape-run.entity.js';
+import type { RunLogWriter } from './run-log.js';
 import { SyncService } from './sync.service.js';
 
 describe('starting a sync (PostgreSQL)', () => {
@@ -20,6 +22,8 @@ describe('starting a sync (PostgreSQL)', () => {
     { state: string; failedReason?: string; processedOn?: number }
   >;
   let removed: string[];
+  /** The core's console lines, by run id. */
+  let consoles: Map<string, RunLogEvent[]>;
 
   beforeAll(async () => {
     ds = await createTestDataSource();
@@ -31,6 +35,7 @@ describe('starting a sync (PostgreSQL)', () => {
     jobs = [];
     queued = new Map();
     removed = [];
+    consoles = new Map();
     const queue = {
       add: (_name: string, job: ScrapeJob) => {
         jobs.push(job);
@@ -47,7 +52,13 @@ describe('starting a sync (PostgreSQL)', () => {
         return Promise.resolve(1);
       },
     } as unknown as Queue<ScrapeJob>;
-    sync = new SyncService(ds, queue);
+    const runLog = {
+      write: (runId: string, ...events: RunLogEvent[]) => {
+        consoles.set(runId, [...(consoles.get(runId) ?? []), ...events]);
+        return Promise.resolve();
+      },
+    } as unknown as RunLogWriter;
+    sync = new SyncService(ds, queue, runLog);
     platformId = (
       await ds.getRepository(Platform).save({
         code: 'demo',
@@ -59,7 +70,11 @@ describe('starting a sync (PostgreSQL)', () => {
   });
 
   /** A finished run of the platform, `daysAgo` back, with these courses failing. */
-  const finishedRun = async (daysAgo: number, failing: string[]) => {
+  const finishedRun = async (
+    daysAgo: number,
+    failing: string[],
+    sampleSize: number | null = null,
+  ) => {
     const at = new Date(Date.now() - daysAgo * 86_400_000);
     const run = await ds.getRepository(ScrapeRun).save({
       platformId,
@@ -67,6 +82,7 @@ describe('starting a sync (PostgreSQL)', () => {
       status: 'ok',
       createdAt: at,
       finishedAt: at,
+      sampleSize,
     });
     await ds.getRepository(ScrapeError).save(
       failing.map((externalId) => ({
@@ -88,6 +104,54 @@ describe('starting a sync (PostgreSQL)', () => {
     await sync.start('demo', 'cron');
     expect(jobs).toHaveLength(1);
     expect(jobs[0]!.failing?.sort()).toEqual(['a', 'b', 'c']);
+  });
+
+  it('a demo run asks for that many courses, every one read afresh, and says so in the console', async () => {
+    await ds.getRepository(Course).save({
+      platformId,
+      externalId: 'known',
+      url: 'https://example.org/known',
+      title: 'Known',
+      accessType: 'free',
+      raw: {},
+    });
+
+    const full = await sync.start('demo', 'cron');
+    expect(jobs[0]).toMatchObject({
+      maxCourses: 2000,
+      known: { known: expect.any(String) },
+    });
+    await sync.failRun(full.id, 'test');
+
+    const demo = await sync.start('demo', 'manual', { sample: 5 });
+    expect(jobs[1]!.maxCourses).toBe(5);
+    expect(jobs[1]!.known).toBeUndefined();
+    expect(demo.sampleSize).toBe(5);
+    expect(consoles.get(demo.id)).toEqual([
+      { kind: 'queued', maxCourses: 5, sample: true },
+    ]);
+    expect(consoles.get(full.id)).toEqual([
+      { kind: 'queued', maxCourses: 2000, sample: false },
+      {
+        kind: 'closed',
+        status: 'failed',
+        created: 0,
+        updated: 0,
+        unchanged: 0,
+        hidden: 0,
+        message: 'test',
+      },
+    ]);
+  });
+
+  it('takes the failing courses from full runs only: a demo run reads too few', async () => {
+    await finishedRun(3, ['a']);
+    await finishedRun(2, ['b']);
+    await finishedRun(1, [], 5);
+    await finishedRun(0.5, [], 5);
+    await finishedRun(0.2, [], 5);
+    await sync.start('demo', 'cron');
+    expect(jobs[0]!.failing?.sort()).toEqual(['a', 'b']);
   });
 
   it('sends no list when nothing failed lately', async () => {

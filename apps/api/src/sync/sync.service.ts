@@ -16,6 +16,7 @@ import { isUniqueViolation } from '../common/sql.js';
 import { Platform } from '../catalog/entities/platform.entity.js';
 import { ScrapeRunItem } from './entities/scrape-run-item.entity.js';
 import { ScrapeRun, type ScrapeStatus } from './entities/scrape-run.entity.js';
+import { RunLogWriter } from './run-log.js';
 
 export const OPEN_RUN_STATUSES: ScrapeStatus[] = ['queued', 'running'];
 
@@ -33,6 +34,16 @@ const HOUR_MS = 3_600_000;
 
 type LostRun = { status: 'failed' | 'aborted'; message: string };
 
+export interface StartOptions {
+  /** Replays the source's demo data as if the platform misbehaved (fixture sources). */
+  scenario?: FixtureScenario;
+  /**
+   * A demo run: this many courses, every one read afresh and written to the
+   * catalog, while the platform's other courses stay as they are.
+   */
+  sample?: number;
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isRunId = (value: string) => UUID.test(value);
 
@@ -42,13 +53,14 @@ export class SyncService {
   constructor(
     private readonly dataSource: DataSource,
     @InjectQueue(QUEUE_SCRAPE) private readonly scrape: Queue<ScrapeJob>,
+    private readonly runLog: RunLogWriter,
   ) {}
 
   /** Creates a run and hands it to the scraper node. One open run per platform. */
   async start(
     platformCode: string,
     trigger: ScrapeTrigger,
-    fixtureScenario?: FixtureScenario,
+    { scenario: fixtureScenario, sample }: StartOptions = {},
   ): Promise<ScrapeRun> {
     const platform = await this.dataSource
       .getRepository(Platform)
@@ -64,7 +76,13 @@ export class SyncService {
     const runs = this.dataSource.getRepository(ScrapeRun);
     let run: ScrapeRun;
     try {
-      run = await runs.save(runs.create({ platformId: platform.id, trigger }));
+      run = await runs.save(
+        runs.create({
+          platformId: platform.id,
+          trigger,
+          sampleSize: sample ?? null,
+        }),
+      );
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new ConflictException(
@@ -74,8 +92,16 @@ export class SyncService {
       throw error;
     }
 
+    const maxCourses = sample ?? platform.maxCourses;
+    await this.runLog.write(run.id, {
+      kind: 'queued',
+      maxCourses,
+      sample: sample !== undefined,
+    });
     try {
-      const known = await this.knownCourses(platform.id);
+      // a demo run reads every course it shows afresh
+      const known =
+        sample === undefined ? await this.knownCourses(platform.id) : {};
       // first: it forgets the long gone pages, which the failing list then leaves out
       const skip = await this.restingPages(platform.id);
       const failing = await this.failingCourses(platform.id);
@@ -85,7 +111,7 @@ export class SyncService {
           runId: run.id,
           platform: platform.code,
           trigger,
-          maxCourses: platform.maxCourses,
+          maxCourses,
           ...(fixtureScenario && { fixtureScenario }),
           ...(Object.keys(known).length > 0 && { known }),
           ...(failing.length > 0 && { failing }),
@@ -122,9 +148,9 @@ export class SyncService {
 
   /**
    * Courses whose details failed in one of the platform's last three finished
-   * runs: the scraper reads them last and does not take their failing again
-   * for a changed format. Three runs, because a run stopped early read only a
-   * few of them.
+   * full runs: the scraper reads them last and does not take their failing
+   * again for a changed format. Three runs, because a run stopped early read
+   * only a few of them; demo runs read too few to count.
    */
   private async failingCourses(platformId: number): Promise<string[]> {
     // and every page that keeps failing: its weekly retry is read last too
@@ -133,6 +159,7 @@ export class SyncService {
        WHERE e.external_id IS NOT NULL AND e.run_id IN (
          SELECT id FROM scrape_runs
          WHERE platform_id = $1 AND finished_at IS NOT NULL
+           AND sample_size IS NULL
          ORDER BY created_at DESC LIMIT 3)
        UNION
        SELECT external_id FROM scrape_failing_pages WHERE platform_id = $1`,
@@ -166,8 +193,11 @@ export class SyncService {
     await this.closeRun(runId, { status: 'failed', message });
   }
 
-  private async closeRun(runId: string, { status, message }: LostRun) {
-    return this.dataSource.transaction(async (manager) => {
+  private async closeRun(
+    runId: string,
+    { status, message }: LostRun,
+  ): Promise<boolean> {
+    const closed = await this.dataSource.transaction(async (manager) => {
       const result = await manager.update(
         ScrapeRun,
         { id: runId, status: In(OPEN_RUN_STATUSES) },
@@ -176,6 +206,18 @@ export class SyncService {
       if (result.affected) await manager.delete(ScrapeRunItem, { runId });
       return Boolean(result.affected);
     });
+    if (closed) {
+      await this.runLog.write(runId, {
+        kind: 'closed',
+        status,
+        created: 0,
+        updated: 0,
+        unchanged: 0,
+        hidden: 0,
+        message,
+      });
+    }
+    return closed;
   }
 
   /**

@@ -90,6 +90,13 @@ export class ScrapeRun {
   @Column('int', { nullable: true })
   batchesTotal: number | null;
 
+  /**
+   * A demo run of this many courses: read in full and written to the catalog,
+   * the platform's other courses left as they are. Null for a full run.
+   */
+  @Column('int', { nullable: true })
+  sampleSize: number | null;
+
   /** When the last batch was accepted: a run silent for too long is lost. */
   @Column('timestamptz', { nullable: true })
   lastActivityAt: Date | null;

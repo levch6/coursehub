@@ -12,6 +12,7 @@ import { Category } from '../catalog/entities/category.entity.js';
 import { Platform } from '../catalog/entities/platform.entity.js';
 import { normalizeCourse } from '../normalization/index.js';
 import type { SearchIndexQueue } from '../search/search-index.queue.js';
+import type { RunLogWriter } from '../sync/run-log.js';
 import type { SyncSchedules } from '../sync/sync-schedules.js';
 import { createTestDataSource, resetDatabase } from '../test/test-database.js';
 import { AdminService } from './admin.service.js';
@@ -69,6 +70,7 @@ describe('admin service (PostgreSQL)', () => {
       searchIndex,
       {} as Redis,
       {} as AlertsQueue,
+      {} as RunLogWriter,
     );
   });
 

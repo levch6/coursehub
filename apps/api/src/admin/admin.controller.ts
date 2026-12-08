@@ -2,6 +2,7 @@ import type {
   AdminDashboard,
   AdminPlatform,
   PriceDropSimulation,
+  RunLog,
   ScrapeErrorEntry,
   ScrapeRunSummary,
 } from '@coursehub/contracts';
@@ -18,11 +19,13 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AdminGuard } from '../auth/admin.guard.js';
 import { SyncService } from '../sync/sync.service.js';
 import {
   CreatePlatformDto,
   MapCategoryDto,
+  RunLogQuery,
   RunNowDto,
   RunsQuery,
   SimulatePriceDropDto,
@@ -72,7 +75,10 @@ export class AdminController {
     @Param('code') code: string,
     @Body() dto: RunNowDto,
   ): Promise<{ runId: string }> {
-    const run = await this.sync.start(code, 'manual', dto.scenario);
+    const run = await this.sync.start(code, 'manual', {
+      scenario: dto.scenario,
+      sample: dto.sample,
+    });
     return { runId: run.id };
   }
 
@@ -100,6 +106,16 @@ export class AdminController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<{ run: ScrapeRunSummary; errors: ScrapeErrorEntry[] }> {
     return this.admin.run(id);
+  }
+
+  /** The run's console; the run page asks every second while the run goes on. */
+  @Get('runs/:id/log')
+  @Throttle({ default: { limit: 300, ttl: 60_000 } })
+  runLog(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: RunLogQuery,
+  ): Promise<RunLog> {
+    return this.admin.runConsole(id, query.after);
   }
 
   @Put('category-map')

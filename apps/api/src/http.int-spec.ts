@@ -11,6 +11,8 @@ import {
   resetDatabase,
   testDatabaseUrl,
 } from './test/test-database.js';
+import { Platform } from './catalog/entities/platform.entity.js';
+import { ScrapeRun } from './sync/entities/scrape-run.entity.js';
 import { User } from './users/entities/user.entity.js';
 import { unsubscribeToken } from './alerts/unsubscribe.js';
 
@@ -278,6 +280,72 @@ describe('HTTP API (AppModule, role api)', () => {
         })
       ).status,
     ).toBe(404);
+  });
+
+  it("reads a run's console after a line, and refuses what cannot be a line or a run", async () => {
+    const { email } = await signUp();
+    await ds.getRepository(User).update({ email }, { role: 'admin' });
+    const admin = cookiesOf(
+      await call('POST', '/auth/login', {
+        body: { email, password: 'secret123' },
+      }),
+    );
+    const platform = await ds.getRepository(Platform).save({
+      code: 'console',
+      name: 'Console',
+      baseUrl: 'https://example.org',
+      parseType: 'api',
+    });
+    const closed = new Date(Date.now() - 3_600_000);
+    const run = await ds.getRepository(ScrapeRun).save({
+      platformId: platform.id,
+      trigger: 'manual',
+      status: 'ok',
+      finishedAt: closed,
+    });
+
+    // a run closed an hour ago: its console is complete, here empty
+    const log = await call('GET', `/admin/runs/${run.id}/log`, {
+      cookie: admin,
+    });
+    expect(log.status).toBe(200);
+    expect(await log.json()).toEqual({ lines: [], open: false });
+    expect(
+      (
+        await call('GET', `/admin/runs/${run.id}/log?after=1700000000000-0`, {
+          cookie: admin,
+        })
+      ).status,
+    ).toBe(200);
+    for (const after of ['-', '0', '1-0)', '1-0&after=2-0']) {
+      expect(
+        (
+          await call(
+            'GET',
+            `/admin/runs/${run.id}/log?after=${encodeURIComponent(after)}`,
+            { cookie: admin },
+          )
+        ).status,
+      ).toBe(400);
+    }
+    expect(
+      (
+        await call(
+          'GET',
+          '/admin/runs/00000000-0000-4000-8000-000000000000/log',
+          { cookie: admin },
+        )
+      ).status,
+    ).toBe(404);
+    // a demo run of more courses than allowed never starts
+    const tooBig = await call('POST', '/admin/platforms/console/sync', {
+      cookie: admin,
+      body: { sample: 51 },
+    });
+    expect(tooBig.status).toBe(400);
+    expect(
+      await ds.getRepository(ScrapeRun).countBy({ status: 'queued' }),
+    ).toBe(0);
   });
 
   it('clears the cookies of a dead session on refresh', async () => {

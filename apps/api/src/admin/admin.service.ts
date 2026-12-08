@@ -3,6 +3,7 @@ import {
   type AdminDashboard,
   type AdminPlatform,
   type PriceDropSimulation,
+  type RunLog,
   type ScrapeRunDetail,
   type ScrapeRunSummary,
   type ScraperHeartbeat,
@@ -28,6 +29,8 @@ import { REDIS } from '../redis/redis.module.js';
 import { SearchIndexQueue } from '../search/search-index.queue.js';
 import { ScrapeError } from '../sync/entities/scrape-error.entity.js';
 import { ScrapeRun } from '../sync/entities/scrape-run.entity.js';
+import { RunLogWriter } from '../sync/run-log.js';
+import { OPEN_RUN_STATUSES } from '../sync/sync.service.js';
 import { nextRun, safeNextRun, SyncSchedules } from '../sync/sync-schedules.js';
 import type { CreatePlatformDto, UpdatePlatformDto } from './admin.dto.js';
 import { isUniqueViolation } from '../common/sql.js';
@@ -46,7 +49,13 @@ const toRunSummary = (run: ScrapeRun): ScrapeRunSummary => ({
   errorsCount: run.errorsCount,
   message: run.message,
   stats: run.stats,
+  sampleSize: run.sampleSize,
 });
+
+/** The core writes a run's closing lines just after it closes the run. */
+const CLOSING_LINES_GRACE_MS = 60_000;
+/** A read of the console returns at most this many lines (see RunLogWriter). */
+const RUN_LOG_PAGE = 500;
 
 function checkCron(cronExpr: string | null | undefined): void {
   if (!cronExpr) return;
@@ -69,6 +78,7 @@ export class AdminService {
     private readonly searchIndex: SearchIndexQueue,
     @Inject(REDIS) private readonly redis: Redis,
     private readonly alerts: AlertsQueue,
+    private readonly runLog: RunLogWriter,
   ) {}
 
   /** See `simulatePriceDrop`; alerts and the search index follow as after a sync. */
@@ -236,6 +246,31 @@ export class AdminService {
         createdAt: e.createdAt.toISOString(),
       })),
     };
+  }
+
+  /**
+   * A run's console after the given line. `open` is decided before the lines
+   * are read: once it is false, the lines read with it include the last one.
+   */
+  async runConsole(id: string, after?: string): Promise<RunLog> {
+    const run = await this.dataSource
+      .getRepository(ScrapeRun)
+      .findOneBy({ id });
+    if (!run) throw new NotFoundException(`Запуск ${id} не знайдено`);
+    const open = await this.consoleOpen(run);
+    const lines = await this.runLog.read(id, after);
+    return { lines, open: open || lines.length >= RUN_LOG_PAGE };
+  }
+
+  private async consoleOpen(run: ScrapeRun): Promise<boolean> {
+    if (OPEN_RUN_STATUSES.includes(run.status)) return true;
+    const sinceClosed = Date.now() - (run.finishedAt?.getTime() ?? 0);
+    if (sinceClosed > CLOSING_LINES_GRACE_MS) return false;
+    const last = await this.runLog.last(run.id);
+    return !(
+      last?.source === 'core' &&
+      (last.event.kind === 'closed' || last.event.kind === 'followUp')
+    );
   }
 
   /** Maps a platform category to ours, recategorizes the platform and refreshes search. */

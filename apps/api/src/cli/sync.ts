@@ -71,7 +71,7 @@ try {
   const ids: string[] = [];
   for (const { platform, scenario } of specs) {
     try {
-      const run = await sync.start(platform, 'manual', scenario);
+      const run = await sync.start(platform, 'manual', { scenario });
       ids.push(run.id);
       console.log(
         `started ${platform}${scenario ? ` (scenario: ${scenario})` : ''}: run ${run.id}`,

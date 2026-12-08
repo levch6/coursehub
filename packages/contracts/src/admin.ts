@@ -27,7 +27,13 @@ export interface ScrapeRunSummary {
   message: string | null;
   /** Requests, statuses, pace and field coverage; null for runs without a final batch. */
   stats: ScrapeRunStats | null;
+  /** A demo run of this many courses (the platform's other courses untouched); null for a full run. */
+  sampleSize: number | null;
 }
+
+/** A demo run's size: courses read afresh and written, the platform's others untouched. */
+export const SAMPLE_RUN_DEFAULT = 10;
+export const SAMPLE_RUN_MAX = 50;
 
 export const PARSE_TYPES = ['api', 'scraping'] as const;
 export type ParseType = (typeof PARSE_TYPES)[number];

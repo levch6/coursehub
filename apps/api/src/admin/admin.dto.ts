@@ -1,6 +1,8 @@
 import {
   FIXTURE_SCENARIOS,
   PARSE_TYPES,
+  RUN_LOG_CURSOR,
+  SAMPLE_RUN_MAX,
   type FixtureScenario,
   type ParseType,
 } from '@coursehub/contracts';
@@ -98,7 +100,6 @@ export class MapCategoryDto {
   categorySlug: string;
 }
 
-/** "Run now", optionally with a demo scenario (sources on demo data only). */
 export class SimulatePriceDropDto {
   @IsOptional()
   @IsInt({ message: 'Знижка: ціле число відсотків від 5 до 90' })
@@ -107,12 +108,34 @@ export class SimulatePriceDropDto {
   percent?: number;
 }
 
+const SAMPLE_MESSAGE = {
+  message: `Демо-запуск: ціле число курсів від 1 до ${SAMPLE_RUN_MAX}`,
+};
+
+/**
+ * "Run now", optionally with a demo scenario (sources on demo data only) or
+ * as a demo run of a few courses.
+ */
 export class RunNowDto {
   @IsOptional()
   @IsIn(FIXTURE_SCENARIOS, {
     message: `Сценарій: ${FIXTURE_SCENARIOS.join(', ')}`,
   })
   scenario?: FixtureScenario;
+
+  @IsOptional()
+  @IsInt(SAMPLE_MESSAGE)
+  @Min(1, SAMPLE_MESSAGE)
+  @Max(SAMPLE_RUN_MAX, SAMPLE_MESSAGE)
+  sample?: number;
+}
+
+/** `?after=<stream id>`: the console's lines after the last one read. */
+export class RunLogQuery {
+  @IsOptional()
+  @IsString()
+  @Matches(RUN_LOG_CURSOR, { message: 'Некоректна позиція журналу' })
+  after?: string;
 }
 
 /** `?platform=coursera`: one code; a repeated parameter (an array) is refused. */
