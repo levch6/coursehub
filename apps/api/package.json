@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "description": "CourseHub core: HTTP API and queue worker (APP_ROLE=api|worker|all)",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
     "build": "nest build",

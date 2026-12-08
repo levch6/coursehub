@@ -1,6 +1,7 @@
 {
   "name": "coursehub",
   "private": true,
+  "license": "AGPL-3.0-only",
   "description": "CourseHub — online course aggregator",
   "packageManager": "pnpm@12.21.0",
   "engines": {

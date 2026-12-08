@@ -12,6 +12,7 @@ search that forgives typos, prices in hryvnias with their history, comparison an
 [![CI](../../actions/workflows/ci.yml/badge.svg?branch=main)](../../actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/levch6/coursehub/badge)](https://scorecard.dev/viewer/?uri=github.com/levch6/coursehub)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=levch6_coursehub&metric=alert_status)](https://sonarcloud.io/summary/overall?id=levch6_coursehub)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-171717)](LICENSE)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-171717?logo=nextdotjs&logoColor=white)
 ![NestJS 12](https://img.shields.io/badge/NestJS-12-171717?logo=nestjs&logoColor=white)
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-171717?logo=typescript&logoColor=white)
@@ -462,4 +463,6 @@ On the core server set `REDIS_PUBLISH` to its private IP, never to a public inte
 
 ## License
 
-All rights reserved (see [LICENSE](LICENSE)). The code is published for viewing only. It may not be used, copied or distributed without the author's written permission.
+CourseHub is free software, © 2026 levch6, under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`). You may use, study, change and share it. If you run a changed version as a network service, you must offer its users the source code of that version under the same licence.
+
+The licence does not cover what belongs to others: the platforms' pages and API responses saved as test samples (`apps/scraper/src/adapters/*/samples/`) and the course titles, descriptions, covers and trademarks seen in the screenshots (`.github/assets/`) belong to the platforms and the course authors. Dependencies keep their own licences.

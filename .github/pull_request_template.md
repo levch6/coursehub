@@ -1,4 +1,4 @@
-<!-- The licence keeps all rights with the author: link the issue where this change was agreed. -->
+<!-- Contributions are accepted under the AGPL-3.0, like the rest of the code. Link the issue where the change was agreed. -->
 
 Closes #
 

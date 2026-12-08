@@ -16,16 +16,16 @@ Thank you for your interest in CourseHub. Issues may be written in English or Uk
 
 ## Pull requests
 
-The code is published for viewing only: the licence keeps all rights with the author (see
-[LICENSE](LICENSE)). A pull request can be merged only with the author's agreement, so please
-open an issue first and describe the change.
+CourseHub is open source under the AGPL-3.0 (see [LICENSE](LICENSE)), and a contribution is
+accepted under the same licence. Please open an issue first and describe the change, so that
+no work goes into something that does not fit the project.
 
 If a change is agreed:
 
 - set the project up as the [README](README.md#quick-start) describes, with `prek install` for the
   git hooks;
-- run `pnpm check` (formatting, lint, unused code, types and unit tests), and `pnpm
-test:integration` when the database, search or queues are involved;
+- run `pnpm check` (formatting, lint, unused code, types and unit tests), and
+  `pnpm test:integration` when the database, search or queues are involved;
 - write commit messages as one line in the Conventional Commits format (`fix(web): ...`); the
   hook checks it;
 - keep the README in both languages in step when the change is visible to users.

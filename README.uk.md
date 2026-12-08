@@ -12,6 +12,7 @@
 [![CI](../../actions/workflows/ci.yml/badge.svg?branch=main)](../../actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/levch6/coursehub/badge)](https://scorecard.dev/viewer/?uri=github.com/levch6/coursehub)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=levch6_coursehub&metric=alert_status)](https://sonarcloud.io/summary/overall?id=levch6_coursehub)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-171717)](LICENSE)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-171717?logo=nextdotjs&logoColor=white)
 ![NestJS 12](https://img.shields.io/badge/NestJS-12-171717?logo=nestjs&logoColor=white)
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-171717?logo=typescript&logoColor=white)
@@ -462,4 +463,6 @@ docker compose -f compose.scraper.yaml up -d --build
 
 ## Ліцензія
 
-Усі права застережено (див. [LICENSE](LICENSE)). Код опубліковано лише для перегляду. Його не можна використовувати, копіювати чи поширювати без письмового дозволу автора.
+CourseHub — вільне програмне забезпечення, © 2026 levch6, під ліцензією [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`). Його можна використовувати, вивчати, змінювати й поширювати. Хто запускає змінену версію як мережевий сервіс, мусить дати її користувачам вихідний код цієї версії під тією самою ліцензією.
+
+Ліцензія не поширюється на чуже: сторінки й відповіді API платформ, збережені як тестові зразки (`apps/scraper/src/adapters/*/samples/`), і назви, описи, обкладинки курсів та торговельні марки на скриншотах (`.github/assets/`) належать платформам і авторам курсів. Залежності мають власні ліцензії.
