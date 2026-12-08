@@ -11,8 +11,8 @@ export default defineConfig({
       exclude: ['src/**/*.spec.ts'],
       reporter: ['text-summary', 'json-summary'],
       reportsDirectory: 'coverage/unit',
-      // floors a point under the coverage of 2026-12-07: raise them as it grows, never lower them
-      thresholds: { statements: 90, branches: 81, functions: 89, lines: 91 },
+      // floors a point under the coverage of 2026-12-08: raise them as it grows, never lower them
+      thresholds: { statements: 92, branches: 81, functions: 90, lines: 93 },
     },
   },
 });
