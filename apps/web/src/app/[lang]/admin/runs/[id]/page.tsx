@@ -81,6 +81,7 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
         </dl>
       </div>
       <RunConsole
+        key={run.id}
         runId={run.id}
         open={run.status === 'queued' || run.status === 'running'}
       />

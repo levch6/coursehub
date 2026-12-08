@@ -21,6 +21,7 @@ type State = 'loading' | 'following' | 'complete' | 'retrying';
  * A run's console: the lines the scraper node and the core wrote, read every
  * second while the run goes on. Stays at the bottom unless scrolled up; once
  * the run closes, the page above it is refreshed (status, counts, stats).
+ * One per run: the page gives it the run id as its key.
  */
 export function RunConsole({
   runId,
@@ -37,21 +38,24 @@ export function RunConsole({
   const box = useRef<HTMLDivElement>(null);
   /** The reader is at the bottom: new lines keep it there. */
   const atBottom = useRef(true);
+  /** The last line read: a restarted effect reads on from it, never from the start. */
+  const cursor = useRef<string | undefined>(undefined);
+  /** The page was drawn while the run went on: refresh it once, when the run closes. */
+  const refreshOnClose = useRef(openOnLoad);
 
   useEffect(() => {
-    let cursor: string | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let stopped = false;
     async function poll() {
       try {
         const log = await api<RunLog>(
           'GET',
-          `/admin/runs/${runId}/log${cursor ? `?after=${cursor}` : ''}`,
+          `/admin/runs/${runId}/log${cursor.current ? `?after=${cursor.current}` : ''}`,
         );
         if (stopped) return;
         const last = log.lines.at(-1);
         if (last) {
-          cursor = last.id;
+          cursor.current = last.id;
           setLines((old) => [...old, ...log.lines].slice(-RUN_LOG_MAX_LINES));
         }
         if (log.open) {
@@ -63,7 +67,10 @@ export function RunConsole({
           );
         } else {
           setState('complete');
-          if (openOnLoad) router.refresh();
+          if (refreshOnClose.current) {
+            refreshOnClose.current = false;
+            router.refresh();
+          }
         }
       } catch {
         if (stopped) return;
@@ -76,7 +83,7 @@ export function RunConsole({
       stopped = true;
       clearTimeout(timer);
     };
-  }, [runId, openOnLoad, router]);
+  }, [runId, router]);
 
   useEffect(() => {
     const el = box.current;
