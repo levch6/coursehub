@@ -3,6 +3,7 @@ import { connection } from 'next/server';
 import { Fragment, Suspense, type ReactNode } from 'react';
 import {
   PLACEHOLDER,
+  SOURCE_URL,
   type LegalBlock,
   type LegalDocument,
 } from '@/content/legal';
@@ -64,6 +65,13 @@ async function LegalBody({
       if (part === '{email}') return mail(process.env.PRIVACY_EMAIL, i);
       if (part === '{contact}') return mail(process.env.CONTACT_EMAIL, i);
       const [page, words] = part.slice(1, -1).split(':');
+      if (page === 'source') {
+        return (
+          <a key={i} href={SOURCE_URL} className={link}>
+            {words}
+          </a>
+        );
+      }
       return (
         <Link key={i} href={localePath(locale, `/${page}`)} className={link}>
           {words}

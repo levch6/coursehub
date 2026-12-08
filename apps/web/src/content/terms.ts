@@ -11,7 +11,7 @@ import type { LegalDocument } from './legal';
 export const TERMS: Record<Locale, LegalDocument> = {
   uk: {
     title: 'Умови використання',
-    updated: 'Редакція від 28 листопада 2026 року',
+    updated: 'Редакція від 8 грудня 2026 року',
     summaryTitle: 'Коротко',
     summary: [
       'CourseHub безкоштовний і некомерційний: ми нічого не продаємо, а ведемо на сайти платформ.',
@@ -44,7 +44,7 @@ export const TERMS: Record<Locale, LegalDocument> = {
         title: '3. Чий контент',
         blocks: [
           'Назви, описи, зображення курсів і торговельні марки належать платформам і авторам курсів. Ми не повʼязані з платформами й не представляємо їх. Ми показуємо ці дані, щоб курси можна було знайти й порівняти, і завжди посилаємося на першоджерело.',
-          'Решта сайту — код, дизайн, тексти інтерфейсу — належить {owner}; усі права застережено.',
+          'Решта сайту — код, дизайн, тексти інтерфейсу — належить {owner} і відкрита під ліцензією GNU Affero General Public License 3.0 ({source:вихідний код}): її можна використовувати, змінювати й поширювати, а хто запускає змінену версію як сайт, має так само відкрити її код.',
         ],
       },
       {
@@ -100,7 +100,7 @@ export const TERMS: Record<Locale, LegalDocument> = {
   },
   en: {
     title: 'Terms of Use',
-    updated: 'Version of 28 November 2026',
+    updated: 'Version of 8 December 2026',
     summaryTitle: 'In short',
     summary: [
       'CourseHub is free and non-commercial: we sell nothing and send you to the platforms.',
@@ -133,7 +133,7 @@ export const TERMS: Record<Locale, LegalDocument> = {
         title: '3. Whose content it is',
         blocks: [
           'Course titles, descriptions and images, and the platforms’ trademarks, belong to the platforms and the course authors. We are not affiliated with the platforms and do not represent them. We show this data so that courses can be found and compared, and always link to the source.',
-          'The rest of the site (code, design, interface texts) belongs to {owner}; all rights reserved.',
+          'The rest of the site (code, design, interface texts) belongs to {owner} and is open under the GNU Affero General Public License 3.0 ({source:source code}): it may be used, changed and shared, and whoever runs a changed version as a website must open its code in the same way.',
         ],
       },
       {

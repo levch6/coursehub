@@ -8,7 +8,8 @@
  * - `{contact}`: the address for everything else, rights holders included
  *   (`CONTACT_EMAIL`);
  * - `{privacy:text}`, `{terms:text}`: a link to the other page, with its words
- *   in the case the sentence needs.
+ *   in the case the sentence needs;
+ * - `{source:text}`: a link to the site's source code, with its words.
  */
 export type LegalBlock =
   string | { list: string[] } | { table: { head: string[]; rows: string[][] } };
@@ -21,6 +22,9 @@ export interface LegalDocument {
   sections: { title: string; blocks: LegalBlock[] }[];
 }
 
+/** Where the site's code is published (AGPL-3.0: its users can get the source). */
+export const SOURCE_URL = 'https://github.com/levch6/coursehub';
+
 /** Splits a text into plain parts and placeholders (kept, in odd places). */
 export const PLACEHOLDER =
-  /(\{owner\}|\{email\}|\{contact\}|\{(?:privacy|terms):[^}]+\})/;
+  /(\{owner\}|\{email\}|\{contact\}|\{(?:privacy|terms|source):[^}]+\})/;
