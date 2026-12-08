@@ -1,4 +1,9 @@
-import type { IngestBatch, RawCourse, ScrapeJob } from '@coursehub/contracts';
+import type {
+  IngestBatch,
+  RawCourse,
+  RunLogEvent,
+  ScrapeJob,
+} from '@coursehub/contracts';
 import { FixtureAdapter } from './adapters/fixture.adapter.js';
 import { HttpStatusError, RunStopError } from './engine/errors.js';
 import { HttpClient } from './engine/http-client.js';
@@ -40,6 +45,63 @@ describe('runScrape', () => {
     expect(batches[2]!.discovered).toBe(5);
     expect(batches[0]!.discovered).toBeUndefined();
     expect(batches.every((b) => b.runId === 'run-1')).toBe(true);
+  });
+
+  it('tells the console what it listed, read and failed', async () => {
+    const priced = {
+      ...course(1),
+      price: { amount: 10, currency: 'USD' },
+    };
+    const adapter = new FixtureAdapter('demo', [priced, course(2), course(3)]);
+    const fetchDetails = adapter.fetchDetails.bind(adapter);
+    adapter.fetchDetails = (ref) =>
+      ref.externalId === 'c2'
+        ? Promise.reject(new Error('HTTP 500'))
+        : fetchDetails(ref);
+    const events: RunLogEvent[] = [];
+
+    for await (const _ of runScrape(adapter, job, 10, undefined, {
+      log: (event) => events.push(event),
+    })) {
+      // the batches are checked elsewhere
+    }
+
+    expect(events).toEqual([
+      { kind: 'listed', listed: 3, toRead: 3, reused: 0, skipped: 0 },
+      {
+        kind: 'read',
+        title: 'Course 1',
+        price: { amount: 10, currency: 'USD' },
+        free: false,
+      },
+      {
+        kind: 'failed',
+        url: 'https://example.org/courses/c2',
+        message: 'HTTP 500',
+      },
+      { kind: 'read', title: 'Course 3', price: null, free: false },
+    ]);
+  });
+
+  it('tells the console why it stopped', async () => {
+    const adapter = new FixtureAdapter('demo', [course(1)]);
+    adapter.discover = () =>
+      Promise.reject(new RunStopError('blocked', 'HTTP 403 from example.org'));
+    const events: RunLogEvent[] = [];
+
+    for await (const _ of runScrape(adapter, job, 10, undefined, {
+      log: (event) => events.push(event),
+    })) {
+      // one final batch
+    }
+
+    expect(events).toEqual([
+      {
+        kind: 'stopped',
+        reason: 'blocked',
+        message: 'HTTP 403 from example.org',
+      },
+    ]);
   });
 
   it('respects maxCourses', async () => {

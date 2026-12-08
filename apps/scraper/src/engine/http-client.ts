@@ -1,3 +1,4 @@
+import { consoleUrl, type RunLogEvent } from '@coursehub/contracts';
 import { systemClock, type Clock, type Random } from './clock.js';
 import {
   DisallowedError,
@@ -76,6 +77,9 @@ export interface HttpClientOptions {
 
 type Mode = 'page' | 'robots';
 
+/** One response or network error, as the run's console shows it. */
+export type RequestReport = Extract<RunLogEvent, { kind: 'request' }>;
+
 /**
  * The scraper's only way to the network (ADR-0012). For every request it checks
  * robots.txt, waits for the host's pace, retries transient errors with backoff,
@@ -96,6 +100,7 @@ export class HttpClient {
   private readonly refused = new Set<string>();
   private readonly networkErrors = new Map<string, number>();
   private requests = 0;
+  private listener?: (report: RequestReport) => void;
   private budget = Number.POSITIVE_INFINITY;
   private deadline = Number.POSITIVE_INFINITY;
   private deadlineMs = 0;
@@ -154,6 +159,34 @@ export class HttpClient {
 
   get requestCount(): number {
     return this.requests;
+  }
+
+  /** Every response (robots.txt and redirects included) and network error, for the run's console. */
+  observe(listener: (report: RequestReport) => void): void {
+    this.listener = listener;
+  }
+
+  private report(
+    url: URL,
+    status: RequestReport['status'],
+    bytes: number,
+    ms: number,
+    waitedMs: number,
+    attempt: number,
+  ): void {
+    try {
+      this.listener?.({
+        kind: 'request',
+        url: consoleUrl(url.href),
+        status,
+        ms,
+        bytes,
+        waitedMs,
+        attempt,
+      });
+    } catch {
+      // the console is a view: it never fails a request
+    }
   }
 
   delayOf(host: string): number {
@@ -251,8 +284,10 @@ export class HttpClient {
       // the budget counts the pages asked for; their redirects (at most five
       // each) are part of the page, and still wait for the host's pace
       if (redirects === 0) this.spend(url);
+      const asked = this.clock.now();
       const release = await this.throttle.acquire(host);
       const started = this.clock.now();
+      const waitedMs = started - asked;
       let response: Response;
       let body: string;
       let answered = 0;
@@ -275,10 +310,12 @@ export class HttpClient {
           // the host answered: not a network error, and asking again would not help
           release({ latencyMs, ok: true });
           this.stats.recordResponse(host, answered, error.bytes, latencyMs);
+          this.report(url, answered, error.bytes, latencyMs, waitedMs, attempt);
           throw error;
         }
         release({ latencyMs, ok: false });
         this.stats.recordResponse(host, 'network', 0, latencyMs);
+        this.report(url, 'network', 0, latencyMs, waitedMs, attempt);
         const message = error instanceof Error ? error.message : String(error);
         const inRow = (this.networkErrors.get(host) ?? 0) + 1;
         this.networkErrors.set(host, inRow);
@@ -300,6 +337,7 @@ export class HttpClient {
       const status = response.status;
       this.networkErrors.set(host, 0);
       this.stats.recordResponse(host, status, body.length, latencyMs);
+      this.report(url, status, body.length, latencyMs, waitedMs, attempt);
 
       const location = response.headers.get('location');
       if (status >= 300 && status < 400 && location) {

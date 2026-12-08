@@ -20,7 +20,7 @@ export interface ScrapeJob {
   /** Platform code (platforms.code): coursera, prometheus… */
   platform: string;
   trigger: ScrapeTrigger;
-  /** Cap on courses per run (platforms.max_courses). */
+  /** Cap on courses per run (platforms.max_courses, or the size of a demo run). */
   maxCourses?: number;
   /**
    * Local runs only: makes the FixtureAdapter imitate source behaviour

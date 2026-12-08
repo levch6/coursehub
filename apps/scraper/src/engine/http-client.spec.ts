@@ -391,6 +391,53 @@ describe('HttpClient', () => {
     expect(calls.filter((c) => c.url.endsWith('/streamed'))).toHaveLength(1);
   });
 
+  it('tells the console every response with its wait, and never the query string', async () => {
+    const { http } = client(
+      {
+        '/robots.txt': robots('User-agent: *\nCrawl-delay: 2\n'),
+        '/a?token=secret': [status(502), ok('A')],
+      },
+      { retryBaseMs: 0 },
+    );
+    const reports: unknown[] = [];
+    http.observe((report) => reports.push(report));
+    await http.getText('https://site.org/a?token=secret');
+    expect(reports).toEqual([
+      expect.objectContaining({
+        url: 'https://site.org/robots.txt',
+        status: 200,
+        attempt: 1,
+        waitedMs: 0,
+      }),
+      expect.objectContaining({
+        url: 'https://site.org/a',
+        status: 502,
+        attempt: 1,
+      }),
+      expect.objectContaining({
+        url: 'https://site.org/a',
+        status: 200,
+        attempt: 2,
+        bytes: 1,
+      }),
+    ]);
+    // the page waited for the host's turn after robots.txt (Crawl-delay, jittered)
+    expect(reports[1]).toMatchObject({ waitedMs: expect.any(Number) });
+    expect((reports[1] as { waitedMs: number }).waitedMs).toBeGreaterThan(0);
+    expect(JSON.stringify(reports)).not.toContain('secret');
+  });
+
+  it('reports a network error to the console, and a throwing listener changes nothing', async () => {
+    const { http } = client({ '/a': [new Error('ECONNRESET'), ok('A')] });
+    const statuses: unknown[] = [];
+    http.observe((report) => {
+      statuses.push(report.status);
+      throw new Error('console down');
+    });
+    expect((await http.getText('https://site.org/a')).body).toBe('A');
+    expect(statuses).toEqual([200, 'network', 200]);
+  });
+
   it('records statistics per status and host', async () => {
     const { http, clock } = client({
       '/a': [ok('12345')],

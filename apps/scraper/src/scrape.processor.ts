@@ -10,6 +10,7 @@ import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Job, Queue } from 'bullmq';
 import { AdapterRegistry } from './adapters/adapter-registry.js';
+import { RunLogService } from './run-log.service.js';
 import { runScrape } from './scrape-run.js';
 
 /**
@@ -33,6 +34,7 @@ export class ScrapeProcessor extends WorkerHost {
   constructor(
     private readonly adapters: AdapterRegistry,
     @InjectQueue(QUEUE_INGEST) private readonly ingest: Queue<IngestBatch>,
+    private readonly runLog: RunLogService,
     config: ConfigService,
   ) {
     super();
@@ -41,9 +43,18 @@ export class ScrapeProcessor extends WorkerHost {
 
   async process(job: Job<ScrapeJob>): Promise<{ batches: number }> {
     const { runId, platform, fixtureScenario } = job.data;
+    const started = Date.now();
+    const log = this.runLog.open(runId);
     const { adapter, http, archive, proxyDown } = await this.adapters.prepare(
       job.data,
     );
+    log.emit({
+      kind: 'start',
+      mode: http ? 'live' : 'fixture',
+      maxCourses: job.data.maxCourses ?? null,
+      viaProxy: http?.viaProxy ?? false,
+    });
+    http?.observe((report) => log.emit(report));
     if (proxyDown) {
       this.logger.warn(
         `run ${runId} [${platform}]: the platform's proxy is not set or does not answer (${proxyDown})`,
@@ -56,13 +67,28 @@ export class ScrapeProcessor extends WorkerHost {
         job.data,
         this.batchSize,
         http,
-        { archive, proxyDown },
+        { archive, proxyDown, log: (event) => log.emit(event) },
       )) {
         if (batch.stopped) {
           this.logger.warn(
             `run ${runId} [${platform}] stopped (${batch.stopped.kind}): ${batch.stopped.message}`,
           );
         }
+        log.emit({
+          kind: 'sent',
+          batch: batch.batchIndex + 1,
+          courses: batch.items.length,
+          errors: batch.errors.length,
+        });
+        if (batch.final) {
+          log.emit({
+            kind: 'done',
+            requests: http?.requestCount ?? 0,
+            durationMs: Date.now() - started,
+          });
+        }
+        // the console reads in order: these lines before the core's answer to the batch
+        await log.flush();
         await this.ingest.add('batch', batch, {
           jobId: ingestJobId(runId, batch.batchIndex),
           // the core retries a batch that failed on a transient DB error
@@ -74,6 +100,7 @@ export class ScrapeProcessor extends WorkerHost {
     } finally {
       await adapter.close?.();
       archive?.prune();
+      await log.flush();
     }
     this.logger.log(
       `run ${runId} [${platform}, ${http ? 'live' : 'fixture'}${fixtureScenario ? `, scenario ${fixtureScenario}` : ''}]: sent ${batches} batch(es)${http ? `, ${http.requestCount} request(s)` : ''}`,

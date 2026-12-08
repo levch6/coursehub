@@ -1,10 +1,12 @@
-import type {
-  IngestBatch,
-  RawCourse,
-  ScrapeItemError,
-  ScrapeJob,
-  ScrapeRunStats,
-  ScrapeStop,
+import {
+  consoleUrl,
+  type IngestBatch,
+  type RawCourse,
+  type RunLogEvent,
+  type ScrapeItemError,
+  type ScrapeJob,
+  type ScrapeRunStats,
+  type ScrapeStop,
 } from '@coursehub/contracts';
 import type {
   ExternalCourseRef,
@@ -65,6 +67,8 @@ export interface RunOptions {
   archive?: Pick<RawArchive, 'mark' | 'keepFailed'>;
   /** The platform's proxy is down (see `PROXIED_SOURCES`). */
   proxyDown?: 'stop' | 'list-only';
+  /** The run's console: what was listed, read, failed or stopped the run. */
+  log?: (event: RunLogEvent) => void;
 }
 
 /** A failure caused by what the site sent, not by the network or a refusal. */
@@ -83,7 +87,12 @@ export async function* runScrape(
   job: ScrapeJob,
   batchSize: number,
   http?: HttpClient,
-  { clock = systemClock, archive, proxyDown }: RunOptions = {},
+  {
+    clock = systemClock,
+    archive,
+    proxyDown,
+    log = () => undefined,
+  }: RunOptions = {},
 ): AsyncGenerator<IngestBatch> {
   const fixtureStats = http ? undefined : new RunStats(clock.now());
   const coverage = new Coverage();
@@ -125,20 +134,22 @@ export async function* runScrape(
         error instanceof Error ? error.message : String(error),
       );
   };
-  const stop = (error: RunStopError): ScrapeStop => ({
-    kind: error.kind,
-    message: error.message,
-    ...(error.url && { url: error.url }),
-  });
+  const stop = (error: RunStopError): ScrapeStop => {
+    log({ kind: 'stopped', reason: error.kind, message: error.message });
+    return {
+      kind: error.kind,
+      message: error.message,
+      ...(error.url && { url: error.url }),
+    };
+  };
 
   if (proxyDown === 'stop') {
+    const message =
+      "the platform's outbound proxy is not set or does not answer, and the platform refuses the direct IP";
+    log({ kind: 'stopped', reason: 'unavailable', message });
     yield batch([], [], true, {
       discovered: 0,
-      stopped: {
-        kind: 'unavailable',
-        message:
-          "the platform's outbound proxy is not set or does not answer, and the platform refuses the direct IP",
-      },
+      stopped: { kind: 'unavailable', message },
     });
     return;
   }
@@ -176,6 +187,13 @@ export async function* runScrape(
   const toRead = failingLast(read, job.failing);
   reused = planned.seen.length;
   skipped = held.length;
+  log({
+    kind: 'listed',
+    listed: refs.length,
+    toRead: toRead.length,
+    reused,
+    skipped,
+  });
   http?.limitRequests(
     Math.ceil(toRead.length * (adapter.requestsPerCourse ?? 1) * 1.25) + 50,
   );
@@ -192,6 +210,12 @@ export async function* runScrape(
         const course = await adapter.fetchDetails(ref);
         items.push(course);
         coverage.add(course);
+        log({
+          kind: 'read',
+          title: course.title,
+          price: course.price ?? null,
+          free: course.isFree === true,
+        });
       } catch (error) {
         keepFailed(error);
         if (error instanceof RunStopError) {
@@ -202,11 +226,9 @@ export async function* runScrape(
           return;
         }
         (http?.stats ?? fixtureStats!).recordError(error);
-        errors.push({
-          externalId: ref.externalId,
-          url: ref.url,
-          message: error instanceof Error ? error.message : String(error),
-        });
+        const message = error instanceof Error ? error.message : String(error);
+        log({ kind: 'failed', url: consoleUrl(ref.url), message });
+        errors.push({ externalId: ref.externalId, url: ref.url, message });
       }
     }
     const final = index === chunks.length - 1;

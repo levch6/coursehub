@@ -5,6 +5,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AdapterRegistry } from './adapters/adapter-registry.js';
 import { validateEnv } from './config/env.js';
 import { HeartbeatService } from './heartbeat.service.js';
+import { RunLogService } from './run-log.service.js';
 import { ScrapeProcessor } from './scrape.processor.js';
 
 /** The scraper node talks to the core through Redis only (no PostgreSQL, no Elasticsearch). */
@@ -25,6 +26,11 @@ import { ScrapeProcessor } from './scrape.processor.js';
     }),
     BullModule.registerQueue({ name: QUEUE_SCRAPE }, { name: QUEUE_INGEST }),
   ],
-  providers: [AdapterRegistry, ScrapeProcessor, HeartbeatService],
+  providers: [
+    AdapterRegistry,
+    ScrapeProcessor,
+    HeartbeatService,
+    RunLogService,
+  ],
 })
 export class ScraperModule {}
