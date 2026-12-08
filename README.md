@@ -40,7 +40,7 @@ search that forgives typos, prices in hryvnias with their history, comparison an
 | **The same course elsewhere**    | A course found on several platforms links to its other copies, so their terms can be compared.                                                                                              |
 | **Two equal languages**          | Ukrainian and English interface, admin panel and emails. Course descriptions are machine-translated, with the original one click away.                                                      |
 | **A catalog that updates alone** | Every source has its own nightly schedule. A broken source never damages the catalog or stops the other sources.                                                                            |
-| **Admin panel**                  | Sources and their schedules, manual runs, statistics and errors of every run, category mapping.                                                                                             |
+| **Admin panel**                  | Sources and their schedules, manual and demo runs, a live console, statistics and errors of every run, category mapping.                                                                    |
 | **Privacy by default**           | No analytics, ads or third-party scripts. Guests get no cookies unless they switch the language. Users can delete their account themselves.                                                 |
 | **Light and dark themes**        | Black and white, with ASCII as the signature. Works on phones. The catalog and course pages work without JavaScript, and animations respect `prefers-reduced-motion`.                       |
 
@@ -389,7 +389,9 @@ The admin panel (`/ua/admin`, `/en/admin`) has:
 
 - a dashboard: courses, active sources, errors in the last 24 hours, the latest successful run and the state of the scraper;
 - sources, each with a cron schedule (Kyiv time), a course limit and a "Run now" button. A source that is switched off disappears from the catalog and search at once;
+- a demo run on every source's page: a few courses (10 by default, up to 50) read afresh and written to the catalog, while the platform's other courses stay as they are;
 - a log of runs with their statistics and the errors of individual courses;
+- a console for every run, updated every second while it goes on: each request with its status, time, size and pause, each course read, every batch, the core's price conversions and how the run closed. Both the scraper and the core write it to a Redis stream per run (the last 2,000 lines, kept for 7 days); the page words it in its own language;
 - mapping of unmapped categories.
 
 Every 15 minutes the worker looks for failed, blocked or missing scheduled runs, a silent scraper, course lists that stay incomplete, full disks, old backups and outdated exchange rates. It emails problems to `ALERT_EMAIL`: a one-off problem once, a lasting one once a day. If the address is empty, problems are only logged. An uptime check in Google Cloud watches the site and its certificate from outside.
