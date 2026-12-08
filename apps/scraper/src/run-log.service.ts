@@ -28,8 +28,10 @@ export class RunLogService implements OnApplicationShutdown {
   private readonly redis: Redis;
 
   constructor(config: ConfigService) {
+    // connects with the first run's first line
     this.redis = new Redis(config.getOrThrow<string>('REDIS_URL'), {
       maxRetriesPerRequest: 1,
+      lazyConnect: true,
     });
   }
 
