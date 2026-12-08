@@ -218,7 +218,11 @@ async function Dashboard() {
                   </td>
                   <td className="p-3">{run.platform.name}</td>
                   <td className="p-3 text-muted">
-                    {run.trigger === 'cron' ? t.byCron : t.byHand}
+                    {run.trigger === 'cron'
+                      ? t.byCron
+                      : run.sampleSize !== null
+                        ? t.demoRun
+                        : t.byHand}
                   </td>
                   <td className="p-3">
                     <RunStatus status={run.status} locale={locale} />

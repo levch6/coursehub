@@ -2,6 +2,7 @@ import type { ScrapeRunDetail } from '@coursehub/contracts';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { RunConsole } from '@/components/admin/run-console';
 import { RunStats } from '@/components/admin/run-stats';
 import { RunStatus } from '@/components/admin/run-status';
 import { messages } from '@/i18n/messages';
@@ -42,7 +43,14 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
     locale === 'en' ? runMessageInEnglish(text) : text;
   const facts: Array<[string, string]> = [
     [t.source, run.platform.name],
-    [t.trigger, run.trigger === 'cron' ? t.byCron : t.byHand],
+    [
+      t.trigger,
+      run.trigger === 'cron'
+        ? t.byCron
+        : run.sampleSize !== null
+          ? t.demoRun(f.courses(run.sampleSize))
+          : t.byHand,
+    ],
     [t.queued, f.dateTime(run.createdAt)],
     [t.finished, run.finishedAt ? f.dateTime(run.finishedAt) : '—'],
     [t.found, f.amount(run.found)],
@@ -72,6 +80,10 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
           ))}
         </dl>
       </div>
+      <RunConsole
+        runId={run.id}
+        open={run.status === 'queued' || run.status === 'running'}
+      />
       {run.stats && <RunStats stats={run.stats} locale={locale} />}
       <section>
         <h2 className="mb-3 text-lg font-semibold">

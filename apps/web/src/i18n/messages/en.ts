@@ -445,6 +445,7 @@ export const en: Messages = {
       message: 'Message',
       byCron: 'schedule',
       byHand: 'manual',
+      demoRun: 'demo run',
     },
     parseTypes: { api: 'API', scraping: 'Scraping' },
     runNow: 'Run now',
@@ -473,6 +474,65 @@ export const en: Messages = {
       noErrors: 'No errors.',
       course: 'Course',
       error: 'Error',
+      demoRun: (courses) => `by hand, a demo run (${courses})`,
+    },
+    console: {
+      heading: 'Console',
+      intro:
+        'What the scraper and the core did, line by line. While the run goes on, new lines arrive every second. The console is kept for 7 days, up to its last 2,000 lines.',
+      following: 'live',
+      complete: 'finished',
+      retrying: 'no connection, retrying…',
+      waiting: 'Waiting for the first lines…',
+      empty: 'No lines: the console is kept for 7 days.',
+      sources: { scraper: 'scraper', core: 'core' },
+      queued: (courses) => `Run queued: up to ${courses}`,
+      queuedSample: (courses) =>
+        `Demo run queued: ${courses}, the platform’s other courses stay as they are`,
+      start: (data) => `The scraper node took the run: ${data}`,
+      upTo: (courses) => `up to ${courses}`,
+      live: 'live site',
+      liveViaProxy: 'live site through the proxy',
+      fixture: 'demo data',
+      network: 'network',
+      waited: (time) => `waited ${time}`,
+      attempt: (n) => `attempt ${n}`,
+      listed: (listed, toRead) => `Listed ${listed}, reading ${toRead}`,
+      reused: (n) => `kept without re-reading ${n}`,
+      skipped: (n) => `skipped ${n}`,
+      read: (title) => `Read: “${title}”`,
+      free: 'free',
+      failed: (message) => `Error: ${message}`,
+      sent: (batch, courses, errors) =>
+        `Batch ${batch} handed to the core: ${courses}, errors ${errors}`,
+      stopped: (reason, message) => `Run stopped: ${reason} (${message})`,
+      stopReasons: {
+        blocked: 'the source blocked the scraper',
+        contract: 'the source changed its data format',
+        budget: 'the request budget is spent',
+        robots: 'robots.txt does not allow going on',
+        unavailable: 'the source is unavailable',
+        deadline: 'the run takes too long',
+      },
+      done: (requests, duration) =>
+        `The scraper is done: ${requests} requests in ${duration}`,
+      staged: (batch, courses, errors) =>
+        `Batch ${batch} accepted: ${courses}, errors ${errors}`,
+      priced: (title, original, uah) =>
+        `“${title}”: ${original} = ${uah} at the National Bank rate`,
+      closed: (status) => `Run finished: ${status}`,
+      counts: (created, updated, unchanged) =>
+        `new ${created}, changed ${updated}, unchanged ${unchanged}`,
+      hidden: (n) => `hidden ${n}`,
+      followUp:
+        'Search, price alerts and translations catch up in the background',
+    },
+    sample: {
+      heading: 'Demo run',
+      intro:
+        'A few courses from the platform, each read afresh and written to the catalog; the platform’s other courses stay as they are. The run page shows its console: every request, every course read and what the core did with it.',
+      size: 'Courses',
+      run: 'Start the demo',
     },
     stats: {
       heading: 'Scraper statistics',

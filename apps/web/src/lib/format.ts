@@ -22,6 +22,8 @@ export interface Formatter {
   shortDate: (value: DateInput) => string;
   shortDateTime: (value: DateInput) => string;
   dateTime: (value: DateInput) => string;
+  /** 14:03:27, Kyiv time: a line of a run's console. */
+  time: (value: DateInput) => string;
   hours: (hours: number) => string;
   /** A language code in the page's language: «Англійська», «English». */
   language: (code: string) => string;
@@ -69,6 +71,13 @@ function create(locale: Locale): Formatter {
     timeStyle: 'medium',
     timeZone: TIME_ZONE,
   });
+  const time = new Intl.DateTimeFormat(tag, {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+    timeZone: TIME_ZONE,
+  });
   const languageNames = new Intl.DisplayNames([locale], { type: 'language' });
 
   return {
@@ -81,6 +90,7 @@ function create(locale: Locale): Formatter {
     shortDate: (value) => shortDate.format(new Date(value)),
     shortDateTime: (value) => shortDateTime.format(new Date(value)),
     dateTime: (value) => fullDateTime.format(new Date(value)),
+    time: (value) => time.format(new Date(value)),
     hours: (hours) =>
       hours < 1
         ? t.units.minutes(String(Math.round(hours * 60)))

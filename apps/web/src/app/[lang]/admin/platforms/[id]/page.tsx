@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { PlatformForm } from '@/components/admin/platform-form';
+import { SampleRunPanel } from '@/components/admin/sample-run-panel';
 import { ScenarioPanel } from '@/components/admin/scenario-panel';
 import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
@@ -45,10 +46,13 @@ async function Platform({ params }: { params: Promise<{ id: string }> }) {
         <PlatformForm platform={platform} />
       </div>
       {platform && (
-        <ScenarioPanel
-          code={platform.code}
-          live={platform.lastRun?.stats?.mode === 'live'}
-        />
+        <>
+          <SampleRunPanel code={platform.code} />
+          <ScenarioPanel
+            code={platform.code}
+            live={platform.lastRun?.stats?.mode === 'live'}
+          />
+        </>
       )}
     </>
   );

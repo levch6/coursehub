@@ -459,6 +459,7 @@ export const uk = {
       message: 'Повідомлення',
       byCron: 'розклад',
       byHand: 'вручну',
+      demoRun: 'демо-запуск',
     },
     parseTypes: { api: 'API', scraping: 'Скрапінг' },
     runNow: 'Запустити зараз',
@@ -487,6 +488,66 @@ export const uk = {
       noErrors: 'Помилок немає.',
       course: 'Курс',
       error: 'Помилка',
+      demoRun: (courses: string) => `вручну, демо-запуск (${courses})`,
+    },
+    console: {
+      heading: 'Консоль',
+      intro:
+        'Що робили скрапер і ядро, рядок за рядком. Поки запуск триває, нові рядки приходять щосекунди. Консоль зберігається 7 днів, до 2000 останніх рядків.',
+      following: 'наживо',
+      complete: 'завершено',
+      retrying: 'немає звʼязку, повторюємо…',
+      waiting: 'Чекаємо на перші рядки…',
+      empty: 'Рядків немає: консоль зберігається 7 днів.',
+      sources: { scraper: 'скрапер', core: 'ядро' },
+      queued: (courses: string) => `Запуск у черзі: до ${courses}`,
+      queuedSample: (courses: string) =>
+        `Демо-запуск у черзі: ${courses}, інші курси платформи лишаються як є`,
+      start: (data: string) => `Вузол скрапера взяв запуск: ${data}`,
+      upTo: (courses: string) => `до ${courses}`,
+      live: 'живий сайт',
+      liveViaProxy: 'живий сайт через проксі',
+      fixture: 'демо-дані',
+      network: 'мережа',
+      waited: (time: string) => `пауза ${time}`,
+      attempt: (n: string) => `спроба ${n}`,
+      listed: (listed: string, toRead: string) =>
+        `У списку ${listed}, читаємо ${toRead}`,
+      reused: (n: string) => `без перечитування ${n}`,
+      skipped: (n: string) => `пропущено ${n}`,
+      read: (title: string) => `Прочитано: «${title}»`,
+      free: 'безкоштовно',
+      failed: (message: string) => `Помилка: ${message}`,
+      sent: (batch: string, courses: string, errors: string) =>
+        `Пакет ${batch} передано ядру: ${courses}, помилок ${errors}`,
+      stopped: (reason: string, message: string) =>
+        `Запуск зупинено: ${reason} (${message})`,
+      stopReasons: {
+        blocked: 'джерело заблокувало скрапер',
+        contract: 'джерело змінило формат даних',
+        budget: 'вичерпано бюджет запитів',
+        robots: 'robots.txt не дозволяє продовжити',
+        unavailable: 'джерело недоступне',
+        deadline: 'запуск триває задовго',
+      },
+      done: (requests: string, duration: string) =>
+        `Скрапер закінчив: запитів ${requests} за ${duration}`,
+      staged: (batch: string, courses: string, errors: string) =>
+        `Пакет ${batch} прийнято: ${courses}, помилок ${errors}`,
+      priced: (title: string, original: string, uah: string) =>
+        `«${title}»: ${original} = ${uah} за курсом НБУ`,
+      closed: (status: string) => `Запуск завершено: ${status}`,
+      counts: (created: string, updated: string, unchanged: string) =>
+        `нових ${created}, змінених ${updated}, без змін ${unchanged}`,
+      hidden: (n: string) => `приховано ${n}`,
+      followUp: 'Пошук, сповіщення про ціни й переклади оновлюються у фоні',
+    },
+    sample: {
+      heading: 'Демо-запуск',
+      intro:
+        'Кілька курсів з платформи, кожен прочитаний заново й записаний у каталог; інші курси платформи лишаються як є. Сторінка запуску показує консоль: кожен запит, прочитаний курс і що з ним зробило ядро.',
+      size: 'Курсів',
+      run: 'Запустити демо',
     },
     stats: {
       heading: 'Статистика скрапера',

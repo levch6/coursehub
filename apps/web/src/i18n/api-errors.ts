@@ -46,6 +46,9 @@ const EXACT: Record<string, string> = {
     'Discount: a whole percentage from 5 to 90',
   'Джерело або категорію не знайдено': 'Source or category not found',
   'У курсу немає ціни, яку можна знизити': 'The course has no price to lower',
+  'Демо-запуск: ціле число курсів від 1 до 50':
+    'Demo run: a whole number of courses from 1 to 50',
+  'Некоректна позиція журналу': 'Invalid console position',
 };
 
 const PATTERNS: Array<[RegExp, (...groups: string[]) => string]> = [
