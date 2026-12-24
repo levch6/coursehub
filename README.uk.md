@@ -122,14 +122,14 @@ flowchart LR
 
 ### Стек
 
-| Частина        | Технології                                                                              |
-| -------------- | --------------------------------------------------------------------------------------- |
-| Сайт           | Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4                     |
-| API і воркер   | NestJS 12, TypeORM 1, BullMQ 6                                                          |
-| Скрапер        | NestJS 12, власний HTTP-рушій, zod                                                      |
-| Дані           | PostgreSQL 19, Elasticsearch 9 з українським аналізатором, Redis 8                      |
-| Інструменти    | TypeScript 6, pnpm workspaces, Vitest, Playwright, oxlint, ESLint, knip, Prettier, prek |
-| Інфраструктура | Docker Compose, Caddy, OpenTofu й Ansible у Google Cloud, GitHub Actions                |
+| Частина        | Технології                                                                                    |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| Сайт           | Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4                           |
+| API і воркер   | NestJS 12, TypeORM 1, BullMQ 6                                                                |
+| Скрапер        | NestJS 12, власний HTTP-рушій, zod                                                            |
+| Дані           | PostgreSQL 19, Elasticsearch 9 з українським аналізатором, Redis 8                            |
+| Інструменти    | TypeScript 6, pnpm workspaces, Vitest, Playwright, oxlint, ESLint, knip, Prettier, prek       |
+| Інфраструктура | Docker Compose, Caddy, OpenTofu й Ansible у Google Cloud, Prometheus, Grafana, GitHub Actions |
 
 ## Структура проєкту
 
@@ -145,6 +145,7 @@ coursehub/
 │   │       ├── auth/ users/    сесії, реєстрація, профіль, видалення акаунта
 │   │       ├── catalog/        курси, історія цін, порівняння, знижки
 │   │       ├── database/       підключення TypeORM, міграції, демо-дані
+│   │       ├── metrics/        метрики для Prometheus: запити, черги, синхронізації, каталог
 │   │       ├── normalization/  дані платформ → поля каталогу
 │   │       ├── ops/            листи про проблеми в роботі сервісу
 │   │       ├── rates/          курси НБУ
@@ -173,12 +174,15 @@ coursehub/
 │   ├── ansible/                налаштування серверів і деплой
 │   ├── caddy/                  зворотний проксі
 │   ├── elasticsearch/          образ з українським аналізатором
+│   ├── monitoring/             налаштування Prometheus, дашборди Grafana
+│   ├── postgres/               роль сайту в базі, перехід на нову мажорну версію
 │   └── tofu/                   Google Cloud: мережа, сервери, знімки дисків, моніторинг
 ├── scripts/                    перевірки для git hooks і CI
 ├── .github/                    CI, Scorecard, Dependabot, скріншоти для README
 ├── Dockerfile                  образи api, scraper і web (один файл, три цілі)
 ├── compose.yaml                локальні PostgreSQL, Redis, Elasticsearch і Mailpit
 ├── compose.prod.yaml           основний сервер
+├── compose.monitoring.yaml     Prometheus і Grafana поруч із ним
 └── compose.scraper.yaml        сервер скрапера
 ```
 
@@ -396,6 +400,8 @@ Google Cloud Translation перекладає:
 
 Кожні 15 хвилин воркер перевіряє, чи немає проблем: невдалих, заблокованих або пропущених запусків за розкладом, скрапера, що мовчить, списків курсів, які постійно читаються не повністю, заповнених дисків, старих бекапів і застарілих курсів валют. Про проблеми він пише на `ALERT_EMAIL`: про разову один раз, про тривалу раз на день. Якщо адреса порожня, проблеми лише записуються в лог. Ззовні за сайтом і його сертифікатом стежить перевірка доступності в Google Cloud.
 
+Історію зберігають Prometheus і Grafana: три дашборди показують сервери й контейнери, API та черги, а також джерела, зокрема частку курсів, у яких є кожне поле, тож поле, яке платформа перестала віддавати, видно одразу. Назовні вони не відкриті. Grafana слухає лише власну адресу сервера `127.0.0.1`, і відкривають її через SSH-тунель; вона бачить тільки Prometheus, а Prometheus — тільки метрики: ні бази, ні кешу, ні інтернету. У метриках є шаблони маршрутів (`/api/courses/:id`), але немає адрес, пошукових запитів і будь-чого про відвідувачів.
+
 </details>
 
 <details>
@@ -436,7 +442,7 @@ docker compose -f compose.prod.yaml run --rm api node dist/cli/make-admin.js <em
 - **TLS і міграції.** Caddy отримує сертифікат для `DOMAIN` і додає HSTS та базові заголовки безпеки. Одноразовий сервіс `migrate` застосовує міграції перед стартом `api` і `worker`.
 - **Бекапи.** Щоночі о 00:30 UTC `backup` запускає `pg_dump`, зберігає дамп у `./backups` і тримає його 7 днів. Дамп спершу записується у файл `.tmp`, тож невдалий ніколи не замінює вдалий; збої видно в `docker compose -f compose.prod.yaml logs backup`. Дампи лежать на тому самому диску, що й база, тож копіюйте їх за межі сервера. У хмарі проєкту для цього через пів години після дампа робиться знімок диска, а `ansible-playbook jobs.yml --tags restore-test` перевіряє, чи відновлюється найновіший дамп.
 - **Логи й памʼять.** Контейнери пишуть у системний журнал, тож логи зберігаються після нового деплою. Ansible обмежує журнал 1 ГБ і 14 днями; без нього задайте обмеження в `journald.conf`. Памʼять кожного сервісу обмежена.
-- **Моніторинг.** Налаштуйте перевірку доступності `https://<домен>/health`. `docker compose ps` показує стан `api` і `web`.
+- **Моніторинг.** Налаштуйте перевірку доступності `https://<домен>/health`. `docker compose ps` показує стан `api` і `web`. Для графіків після основного стеку запустіть `docker compose -f compose.monitoring.yaml up -d`, відкрийте тунель `ssh -N -L 3001:127.0.0.1:3001 <сервер>` і зайдіть на `http://localhost:3001` (користувач `admin`, пароль `GRAFANA_ADMIN_PASSWORD`). Навантаження кожного контейнера вимірює невеликий сервіс, який встановлює Ansible (`infra/ansible/roles/coursehub_monitoring`).
 - **Оновлення.** Виконайте `git pull && docker compose -f compose.prod.yaml up -d --build`. Збірка образів займає 1–2 ГБ памʼяті, тож серверу з 4 ГБ потрібен swap на 2–4 ГБ. Нова мажорна версія PostgreSQL не відкриває дані старої: зберіть образи, запустіть `infra/postgres/upgrade.sh`, потім `up`. Скрипт копіює дані в нову версію, звіряє кожну таблицю й зберігає старі дані; у разі збою сайт запускається таким, як був.
 
 </details>

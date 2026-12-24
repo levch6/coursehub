@@ -91,5 +91,17 @@ export function validateEnv(
       `API_PORT must be a positive integer, got "${String(config.API_PORT)}"`,
     );
   }
-  return { ...config, APP_ROLE: parseRole(config.APP_ROLE), API_PORT: port };
+  // Prometheus reads metrics there; empty or 0: nothing listens
+  const metricsPort = Number(config.METRICS_PORT || 0);
+  if (!Number.isInteger(metricsPort) || metricsPort < 0) {
+    throw new Error(
+      `METRICS_PORT must be a positive integer, got "${String(config.METRICS_PORT)}"`,
+    );
+  }
+  return {
+    ...config,
+    APP_ROLE: parseRole(config.APP_ROLE),
+    API_PORT: port,
+    METRICS_PORT: metricsPort,
+  };
 }

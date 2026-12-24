@@ -183,4 +183,8 @@ export interface ScraperHeartbeat {
   mode: string;
   /** How full the node's disk is, in percent (the core warns the owner at 85). */
   diskUsedPercent?: number;
+  /** How much of the node's memory is in use, in percent. */
+  memoryUsedPercent?: number;
+  /** Load average of the node's last minute. */
+  load1?: number;
 }

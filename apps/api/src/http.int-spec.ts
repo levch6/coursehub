@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import { Registry } from '@prometheus-io/client';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { DataSource } from 'typeorm';
@@ -129,6 +130,19 @@ describe('HTTP API (AppModule, role api)', () => {
     expect(await res.text()).toBe('');
     expect((await call('HEAD', '/courses/abc')).status).toBe(404);
     expect((await call('HEAD', '/courses/99999999999')).status).toBe(404);
+  });
+
+  it('measures requests by route pattern, never by address, and keeps the metrics inside', async () => {
+    await call('GET', '/courses/424242');
+    await call('GET', '/no-such-page?q=secret');
+    const text = await app!.get(Registry).metrics();
+    expect(text).toMatch(
+      /http_request_duration_seconds_count\{method="GET",route="\/api\/courses\/:id",status="404"\} \d/,
+    );
+    expect(text).toContain('route="unmatched"');
+    expect(text).not.toMatch(/424242|secret/);
+    for (const path of ['/metrics', '/api/metrics'])
+      expect((await fetch(new URL(path, base))).status).toBe(404);
   });
 
   it('unsubscribes from price letters by the signed link, in one click from any site', async () => {

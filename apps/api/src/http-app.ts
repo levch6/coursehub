@@ -1,15 +1,19 @@
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Registry } from '@prometheus-io/client';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { crossSiteGuard } from './common/cross-site.js';
 import { validationMessages } from './common/validation-messages.js';
+import { httpMetrics } from './metrics/http-metrics.js';
 
 /** HTTP setup shared by main.ts and the HTTP tests: what the tests check is what runs. */
 export function configureHttpApp(app: NestExpressApplication): void {
   // client IPs (rate limits) come from X-Forwarded-For set by Next.js / the reverse proxy
   app.set('trust proxy', ['loopback', 'linklocal', 'uniquelocal']);
+  // first, so that refused requests are measured too
+  app.use(httpMetrics(app.get(Registry)));
   app.use(helmet());
   app.use(
     crossSiteGuard(

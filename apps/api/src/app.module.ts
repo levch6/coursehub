@@ -7,6 +7,7 @@ import { type AppRole, validateEnv } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { ElasticsearchModule } from './elasticsearch/elasticsearch.module.js';
 import { HealthModule } from './health/health.module.js';
+import { MetricsModule } from './metrics/metrics.module.js';
 import { QueuesModule } from './queues/queues.module.js';
 import { SearchModule } from './search/search.module.js';
 import { UsersModule } from './users/users.module.js';
@@ -31,6 +32,7 @@ export class AppModule {
         DatabaseModule,
         QueuesModule,
         ElasticsearchModule,
+        MetricsModule,
         ...(http
           ? [
               HealthModule,

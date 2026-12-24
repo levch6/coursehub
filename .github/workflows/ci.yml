@@ -196,6 +196,7 @@ jobs:
           docker compose config --quiet
           cp .env.production.example .env
           docker compose -f compose.prod.yaml config --quiet
+          docker compose -f compose.monitoring.yaml config --quiet
           REDIS_URL=redis://core:6379 docker compose -f compose.scraper.yaml config --quiet
       - run: docker build --target api -t coursehub/api .
       - run: docker build --target scraper -t coursehub/scraper .

@@ -38,6 +38,16 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ ...base, API_PORT: 'abc' })).toThrow(/API_PORT/);
   });
 
+  it('serves metrics only on a port that is set', () => {
+    expect(validateEnv(base)).toMatchObject({ METRICS_PORT: 0 });
+    expect(validateEnv({ ...base, METRICS_PORT: '9464' })).toMatchObject({
+      METRICS_PORT: 9464,
+    });
+    expect(() => validateEnv({ ...base, METRICS_PORT: 'x' })).toThrow(
+      /METRICS_PORT/,
+    );
+  });
+
   it('rejects a password that breaks the connection URL, without echoing it', () => {
     const run = () =>
       validateEnv({

@@ -1,0 +1,9 @@
+# The dashboards live in the repository; an edit in the browser cannot be saved over them.
+apiVersion: 1
+providers:
+  - name: coursehub
+    type: file
+    allowUiUpdates: false
+    disableDeletion: true
+    options:
+      path: /etc/grafana/dashboards

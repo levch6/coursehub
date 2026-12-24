@@ -1,4 +1,5 @@
 import { statfs, writeFile } from 'node:fs/promises';
+import { freemem, loadavg, totalmem } from 'node:os';
 import {
   SCRAPER_HEARTBEAT_KEY,
   SCRAPER_HEARTBEAT_TTL_SECONDS,
@@ -52,6 +53,9 @@ export class HeartbeatService
       at: new Date().toISOString(),
       mode: this.mode,
       ...(disk !== null && { diskUsedPercent: Math.round(disk) }),
+      // a container reads the memory and the load of the whole server here
+      memoryUsedPercent: Math.round((1 - freemem() / totalmem()) * 100),
+      load1: loadavg()[0],
     };
     try {
       await this.redis.set(

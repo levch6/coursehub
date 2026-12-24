@@ -1,5 +1,5 @@
 # The whole configuration of every server: ansible-playbook site.yml [--limit scraper|core]
-# [--tags code|app]; one-off jobs (demo data, search index, admin) are in jobs.yml.
+# [--tags code|app|monitoring]; one-off jobs (demo data, search index, admin) are in jobs.yml.
 - name: Base system and Docker
   hosts: all
   roles:
@@ -15,6 +15,9 @@
       tags: [code]
     - role: coursehub_core
       tags: [app]
+    # after the core: it joins the network the core's stack creates
+    - role: coursehub_monitoring
+      tags: [monitoring]
 
 # The scraper node talks to the core's Redis, so it is started after the core exists.
 - name: Scraper node

@@ -2,6 +2,7 @@
 
 | Папка                      | Що там                                                                                                                                                                                        |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `monitoring/`              | Налаштування Prometheus і Grafana, дашборди (для `compose.monitoring.yaml`)                                                                                                                   |
 | `caddy/`, `elasticsearch/` | Конфіг Caddy і образ Elasticsearch з українським аналізатором (для compose-файлів у корені)                                                                                                   |
 | `tofu/`                    | [OpenTofu](https://opentofu.org): ресурси Google Cloud — мережа VPC, firewall, статичні IP, обидві VM, щоденні знімки дисків, перевірка доступності сайту з листом власнику (`monitoring.tf`) |
 | `ansible/`                 | [Ansible](https://docs.ansible.com): система всередині VM (оновлення, swap, параметри ядра, SSH, Docker) і застосунок (код, `.env`, `docker compose`)                                         |
@@ -53,13 +54,14 @@ ansible-playbook site.yml --limit scraper                  # застосува�
 
 Повторний запуск безпечний: змінюється лише те, що відрізняється від описаного.
 
-| Роль                | Що робить                                                                                                                                                                                                                                                                                                                             |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `base`              | Оновлення й автоматичні оновлення безпеки (перезавантаження о 04:30 UTC), swap, параметри ядра, посилений SSH; `-e base_reboot_if_required=true` перезавантажує одразу, якщо потрібно                                                                                                                                                 |
-| `docker`            | Docker Engine і compose з офіційного репозиторію, ліміт логів контейнерів                                                                                                                                                                                                                                                             |
-| `coursehub_code`    | Окремий deploy key кожного сервера (лише читання, реєструється в GitHub через `gh`), ключі хоста GitHub з `api.github.com/meta`, код у `/opt/coursehub`                                                                                                                                                                               |
-| `coursehub_core`    | `.env` з Vault (адреса сайту — `coursehub_domain` з Vault або, без нього, зовнішня IP), `docker compose -f compose.prod.yaml up --wait`; далі прибирає кеш збірок Docker понад межу (`coursehub_core_build_cache_limit`)                                                                                                              |
-| `coursehub_scraper` | `.env` з адресою Redis основного сервера в приватній мережі; перед стартом питає ядро, чи не йде запуск скрапера, і тоді зупиняється (`-e coursehub_scraper_allow_running=true` — деплоїти все одно); `docker compose -f compose.scraper.yaml up`; далі прибирає кеш збірок Docker понад межу (`coursehub_scraper_build_cache_limit`) |
+| Роль                   | Що робить                                                                                                                                                                                                                                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `base`                 | Оновлення й автоматичні оновлення безпеки (перезавантаження о 04:30 UTC), swap, параметри ядра, посилений SSH; `-e base_reboot_if_required=true` перезавантажує одразу, якщо потрібно                                                                                                                                                 |
+| `docker`               | Docker Engine і compose з офіційного репозиторію, ліміт логів контейнерів                                                                                                                                                                                                                                                             |
+| `coursehub_code`       | Окремий deploy key кожного сервера (лише читання, реєструється в GitHub через `gh`), ключі хоста GitHub з `api.github.com/meta`, код у `/opt/coursehub`                                                                                                                                                                               |
+| `coursehub_core`       | `.env` з Vault (адреса сайту — `coursehub_domain` з Vault або, без нього, зовнішня IP), `docker compose -f compose.prod.yaml up --wait`; далі прибирає кеш збірок Docker понад межу (`coursehub_core_build_cache_limit`)                                                                                                              |
+| `coursehub_monitoring` | Prometheus і Grafana поруч із основним стеком (`docker compose -f compose.monitoring.yaml up`), сервіс systemd, що вимірює контейнери; окремий тег `monitoring`                                                                                                                                                                       |
+| `coursehub_scraper`    | `.env` з адресою Redis основного сервера в приватній мережі; перед стартом питає ядро, чи не йде запуск скрапера, і тоді зупиняється (`-e coursehub_scraper_allow_running=true` — деплоїти все одно); `docker compose -f compose.scraper.yaml up`; далі прибирає кеш збірок Docker понад межу (`coursehub_scraper_build_cache_limit`) |
 
 ```bash
 ansible-playbook site.yml --limit core --tags code,app           # лише код і застосунок
@@ -68,6 +70,18 @@ ansible-playbook jobs.yml --tags admin -e coursehub_admin_email=<email>
 ```
 
 Разові дії винесено в `jobs.yml`: у ролі тег `app` вибрав би їх разом з усією роллю.
+
+### Grafana
+
+Назовні не відкрита: порт 3001 слухає лише `127.0.0.1` сервера. З компʼютера, що має SSH-доступ:
+
+```bash
+ssh -N -L 3001:127.0.0.1:3001 coursehub-core                     # тунель, доки команда працює
+cd infra/ansible && ansible-vault view secrets/vault.yml | grep grafana   # пароль користувача admin
+open http://localhost:3001
+```
+
+Дашборди лежать у `monitoring/grafana/dashboards`. Зміни в браузері не зберігаються: експортуйте JSON, покладіть у репозиторій і застосуйте `ansible-playbook site.yml --limit core --tags code,monitoring`.
 
 ### Секрети (Ansible Vault)
 

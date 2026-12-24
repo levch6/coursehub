@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AlertsModule } from '../alerts/alerts.module.js';
 import { AlertsProcessor } from '../alerts/alerts.processor.js';
+import { CoreMetrics } from '../metrics/core-metrics.service.js';
 import { OpsModule } from '../ops/ops.module.js';
 import { OpsProcessor } from '../ops/ops.processor.js';
 import { QueuesModule } from '../queues/queues.module.js';
@@ -31,6 +32,7 @@ import { WorkerAliveService } from './worker-alive.service.js';
   ],
   providers: [
     WorkerAliveService,
+    CoreMetrics,
     IngestProcessor,
     ScrapeEventsListener,
     RatesProcessor,

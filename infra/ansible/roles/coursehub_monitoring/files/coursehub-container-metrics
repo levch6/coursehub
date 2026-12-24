@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Processor and memory use of every compose container, as a file node-exporter serves.
+
+The usual tool, cAdvisor, needs Docker's socket to know the containers' names, and whoever
+holds that socket is root on the server. This runs on the server itself, listens nowhere and
+only writes a file: coursehub-container-metrics <directory>.
+"""
+
+import os
+import subprocess
+import sys
+import time
+
+INTERVAL_SECONDS = 15
+CGROUP = "/sys/fs/cgroup/system.slice/docker-{}.scope/"
+FORMAT = "\t".join(
+    [
+        "{{.Id}}",
+        '{{index .Config.Labels "com.docker.compose.project"}}',
+        '{{index .Config.Labels "com.docker.compose.service"}}',
+        '{{index .Config.Labels "com.docker.compose.oneoff"}}',
+        "{{.RestartCount}}",
+        "{{.HostConfig.Memory}}",
+    ]
+)
+METRICS = {
+    "cpu_seconds_total": ("counter", "Processor time used"),
+    "memory_bytes": ("gauge", "Memory in use without the file cache the kernel can drop"),
+    "memory_limit_bytes": ("gauge", "Memory limit"),
+    "restarts_total": ("counter", "Restarts by Docker since the container was created"),
+}
+
+
+def docker(*args):
+    # a container may vanish between the two calls: what is left is still printed
+    result = subprocess.run(
+        ["docker", *args], capture_output=True, text=True, timeout=10, check=False
+    )
+    return result.stdout.splitlines()
+
+
+def fields(path):
+    with open(path, encoding="ascii") as file:
+        return {key: int(value) for key, value in (line.split() for line in file)}
+
+
+def number(path):
+    with open(path, encoding="ascii") as file:
+        return int(file.read())
+
+
+def read():
+    samples = {name: [] for name in METRICS}
+    ids = docker("ps", "--quiet", "--no-trunc")
+    for line in docker("inspect", "--format", FORMAT, *ids) if ids else []:
+        container, project, service, oneoff, restarts, limit = line.split("\t")
+        if not service or oneoff == "True":
+            continue
+        try:
+            cgroup = CGROUP.format(container)
+            cpu = fields(cgroup + "cpu.stat")["usage_usec"] / 1e6
+            cache = fields(cgroup + "memory.stat")["inactive_file"]
+            memory = max(0, number(cgroup + "memory.current") - cache)
+        except FileNotFoundError:
+            continue
+        labels = f'{{project="{project}",service="{service}"}}'
+        samples["cpu_seconds_total"].append((labels, cpu))
+        samples["memory_bytes"].append((labels, memory))
+        samples["restarts_total"].append((labels, restarts))
+        if limit != "0":
+            samples["memory_limit_bytes"].append((labels, limit))
+    return samples
+
+
+def render(samples):
+    lines = []
+    for name, (kind, text) in METRICS.items():
+        metric = f"coursehub_container_{name}"
+        lines += [f"# HELP {metric} {text}", f"# TYPE {metric} {kind}"]
+        lines += [f"{metric}{labels} {value}" for labels, value in samples[name]]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    target = os.path.join(sys.argv[1], "containers.prom")
+    while True:
+        # renamed into place: node-exporter never reads half a file
+        with open(target + ".tmp", "w", encoding="ascii") as file:
+            file.write(render(read()))
+        os.replace(target + ".tmp", target)
+        time.sleep(INTERVAL_SECONDS)
+
+
+if __name__ == "__main__":
+    main()

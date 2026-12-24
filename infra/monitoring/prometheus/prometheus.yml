@@ -1,0 +1,22 @@
+# No alerting here: letters about trouble come from the worker (apps/api/src/ops) and from the
+# uptime check outside (infra/tofu/monitoring.tf).
+global:
+  scrape_interval: 30s
+  scrape_timeout: 10s
+
+scrape_configs:
+  # apps/api/src/metrics: requests of the API; queues, syncs, the catalog and the scraper node
+  - job_name: coursehub
+    static_configs:
+      - targets: ['api:9464']
+        labels: { role: api }
+      - targets: ['worker:9464']
+        labels: { role: worker }
+
+  - job_name: server
+    static_configs:
+      - targets: ['node-exporter:9100']
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']

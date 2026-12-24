@@ -1,0 +1,49 @@
+# Prometheus and Grafana (compose.monitoring.yaml). Nothing of it is public: Grafana listens on
+# 127.0.0.1:3001 of the server and is opened through an SSH tunnel.
+- name: Install the script that measures the containers
+  ansible.builtin.copy:
+    src: coursehub-container-metrics
+    dest: /usr/local/sbin/coursehub-container-metrics
+    owner: root
+    group: root
+    mode: '0755'
+  notify: Restart the container metrics
+
+- name: Install its service
+  ansible.builtin.copy:
+    src: coursehub-container-metrics.service
+    dest: /etc/systemd/system/coursehub-container-metrics.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart the container metrics
+
+- name: Start the script now and at boot
+  ansible.builtin.systemd_service:
+    name: coursehub-container-metrics
+    enabled: true
+    state: started
+    daemon_reload: true
+
+# Both read their settings from the checkout at start: compose recreates them when this changes.
+- name: Take the checksum of the monitoring settings
+  ansible.builtin.shell: |
+    set -o pipefail
+    find infra/monitoring -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16
+  args:
+    chdir: '{{ coursehub_dir }}'
+    executable: /bin/bash
+  become: false
+  register: coursehub_monitoring_config
+  changed_when: false
+
+- name: Start Prometheus and Grafana
+  community.docker.docker_compose_v2:
+    project_src: '{{ coursehub_dir }}'
+    files: [compose.monitoring.yaml]
+    remove_orphans: true
+    wait: true
+    wait_timeout: 300
+  environment:
+    MONITORING_CONFIG: '{{ coursehub_monitoring_config.stdout }}'
+  become: false

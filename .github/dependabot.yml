@@ -59,6 +59,10 @@ updates:
       # planned as a step of its own; minor versions still come
       - dependency-name: postgres
         update-types: ['version-update:semver-major']
+      # Prometheus stays on its long-term support line; the next one is chosen by hand
+      - dependency-name: prom/prometheus
+        update-types:
+          ['version-update:semver-major', 'version-update:semver-minor']
     schedule:
       interval: monthly
     cooldown:

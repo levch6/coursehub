@@ -31,7 +31,7 @@ x-app: &app
   logging: *logging
   mem_limit: 512m
   # every variable by name, never the whole .env: it also holds the superuser's password of
-  # PostgreSQL, which a break-in into the application must not find here
+  # PostgreSQL and Grafana's, which a break-in into the application must not find here
   environment: &app-env
     NODE_ENV: production
     APP_URL: https://${DOMAIN}
@@ -144,6 +144,8 @@ services:
     environment:
       <<: *app-env
       APP_ROLE: api
+      METRICS_PORT: 9464
+    networks: [default, metrics]
     depends_on:
       <<: *app-deps
       migrate:
@@ -166,6 +168,8 @@ services:
       APP_ROLE: worker
       # the nightly dumps, read only: the worker warns the owner when the newest is too old
       BACKUP_DIR: /backups
+      METRICS_PORT: 9464
+    networks: [default, metrics]
     volumes:
       - ./backups:/backups:ro
     # no HTTP port: the worker touches this file every 20 s after a ping of Redis
@@ -309,6 +313,14 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+networks:
+  default:
+  # Prometheus (compose.monitoring.yaml) meets the API and the worker here and nothing else: not
+  # the database, not Redis, not Elasticsearch, which has no password. No way out to the internet.
+  metrics:
+    name: coursehub-metrics
+    internal: true
 
 volumes:
   caddy-data:

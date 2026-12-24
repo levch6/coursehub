@@ -1,0 +1,110 @@
+# Prometheus and Grafana on the main server, beside the stack of compose.prod.yaml and apart from
+# it: another project, so neither can stop the other, and other networks, so Grafana sees
+# Prometheus only and never the database.
+#
+#   docker compose -f compose.monitoring.yaml up -d
+#
+# Nothing here is public. Grafana listens on the server's own loopback address; the way in is an
+# SSH tunnel: ssh -N -L 3001:127.0.0.1:3001 <server>, then http://localhost:3001
+name: coursehub-monitoring
+
+x-service: &service
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  logging:
+    driver: journald
+    options: { tag: '{{.Name}}' }
+
+services:
+  prometheus:
+    # the long-term support line
+    image: prom/prometheus:v3.13.7@sha256:51c6c8c4b7866c76507995b1a16559e32ea8e96a75f77aba60d681ff40a973b9
+    <<: *service
+    mem_limit: 384m
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      # whichever comes first
+      - --storage.tsdb.retention.time=180d
+      - --storage.tsdb.retention.size=2GB
+    volumes:
+      - ./infra/monitoring/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    labels:
+      # Ansible passes the checksum of infra/monitoring: a changed file recreates the container,
+      # which would otherwise go on with the configuration it started with
+      coursehub.config: ${MONITORING_CONFIG:-}
+    networks: [inside, metrics]
+    healthcheck:
+      test: [CMD, wget, -qO-, http://127.0.0.1:9090/-/ready]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+
+  # The server itself: processor, memory, disk. Runs as nobody without capabilities, so of the
+  # disk mounted for its size it can read only what every user can.
+  node-exporter:
+    image: prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe
+    <<: *service
+    mem_limit: 64m
+    command:
+      - --path.rootfs=/host
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --collector.disable-defaults
+      - --collector.cpu
+      - --collector.diskstats
+      - --collector.filesystem
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|run|sys|var/lib/docker|var/lib/containerd)($$|/)
+      - --collector.loadavg
+      - --collector.meminfo
+      - --collector.pressure
+      - --collector.stat
+      # what each container uses: written by roles/coursehub_monitoring
+      - --collector.textfile
+      - --collector.textfile.directory=/textfile
+    volumes:
+      - /:/host:ro,rslave
+      - ${CONTAINER_METRICS_DIR:-/var/lib/coursehub-metrics}:/textfile:ro
+    networks: [inside]
+
+  grafana:
+    # 13.4.1 closes CVE-2026-142621 (code execution by a viewer); never go below it
+    image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
+    <<: *service
+    mem_limit: 512m
+    tmpfs: [/tmp]
+    environment:
+      # read once, when the database is created; later: grafana cli admin reset-admin-password
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+    volumes:
+      - ./infra/monitoring/grafana/grafana.ini:/etc/grafana/grafana.ini:ro
+      - ./infra/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    labels:
+      coursehub.config: ${MONITORING_CONFIG:-}
+    networks: [inside, door]
+    ports:
+      - '127.0.0.1:3001:3000'
+    depends_on: [prometheus]
+    healthcheck:
+      test: [CMD, wget, -qO-, http://localhost:3000/api/health]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+
+networks:
+  inside:
+    internal: true
+  # Docker publishes no port of a container that is only on internal networks
+  door:
+  metrics:
+    name: coursehub-metrics
+    external: true
+
+volumes:
+  prometheus-data:
+  grafana-data:
