@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { withoutLastWord } from '../adapters/coursera/coursera.parse.js';
 import { parseCoursePage as parseEdxPage } from '../adapters/edx/edx.parse.js';
 import {
@@ -47,8 +47,8 @@ describe('reading source text in linear time', () => {
   const sample = (chars: string) =>
     fc.string({ unit: fc.constantFrom(...Array.from(chars)), maxLength: 16 });
 
-  it('gives the results of the patterns it replaced', () => {
-    fc.assert(
+  it('gives the results of the patterns it replaced', async () => {
+    await fc.assert(
       fc.property(sample(' \n\ta\u00a0'), (value) => {
         expect(text(value)).toBe(
           value.replace(/\s+\n/g, '\n').trim() || undefined,
@@ -56,13 +56,13 @@ describe('reading source text in linear time', () => {
       }),
       { numRuns: 3000 },
     );
-    fc.assert(
+    await fc.assert(
       fc.property(sample(' \nab'), (value) => {
         expect(withoutLastWord(value)).toBe(value.replace(/\s+\S*$/, ''));
       }),
       { numRuns: 3000 },
     );
-    fc.assert(
+    await fc.assert(
       fc.property(sample('/a:'), (value) => {
         expect(normalizeUrl(value)).toBe(value.replace(/\/+$/, ''));
       }),
