@@ -53,23 +53,37 @@ export function isoDurationHours(value: unknown): number | null {
   return part(1) * 24 + part(2) + part(3) / 60 + part(4) / 3600;
 }
 
-const ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: ' ',
-  mdash: '—',
-  ndash: '–',
-  laquo: '«',
-  raquo: '»',
-  lsquo: '‘',
-  rsquo: '’',
-  ldquo: '“',
-  rdquo: '”',
-  hellip: '…',
-};
+/** A Map: `&constructor;` in a text must not find a property every object has. */
+const ENTITIES = new Map([
+  ['amp', '&'],
+  ['lt', '<'],
+  ['gt', '>'],
+  ['quot', '"'],
+  ['apos', "'"],
+  ['nbsp', ' '],
+  ['mdash', '—'],
+  ['ndash', '–'],
+  ['laquo', '«'],
+  ['raquo', '»'],
+  ['lsquo', '‘'],
+  ['rsquo', '’'],
+  ['ldquo', '“'],
+  ['rdquo', '”'],
+  ['hellip', '…'],
+  ['bull', '•'],
+  ['euro', '€'],
+  ['trade', '™'],
+]);
+/** The Latin letters with accents in the order of their codes, U+00C0 to U+00FF. */
+const LATIN =
+  `Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml
+  Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave
+  Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil
+  egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde
+  ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml`.split(/\s+/);
+LATIN.forEach((name, i) => {
+  ENTITIES.set(name, String.fromCodePoint(0xc0 + i));
+});
 
 /** Decodes the HTML entities that leak into JSON-LD strings ("&amp;", "&#39;"). */
 export function decodeEntities(text: string): string {
@@ -85,7 +99,8 @@ export function decodeEntities(text: string): string {
         if (n === 0) return '';
         return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : entity;
       }
-      return ENTITIES[code.toLowerCase()] ?? entity;
+      // the case matters for letters only: &Eacute; is É, &AMP; is still &
+      return ENTITIES.get(code) ?? ENTITIES.get(code.toLowerCase()) ?? entity;
     },
   );
 }

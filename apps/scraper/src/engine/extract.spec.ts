@@ -45,6 +45,14 @@ describe('extract', () => {
     expect(decodeEntities('a&#0;b &#99999999; &#x110000;')).toBe(
       'ab &#99999999; &#x110000;',
     );
+    expect(
+      decodeEntities(
+        'acqu&eacute;rir, &Eacute;cole, f&uuml;r, &bull; &AMP; &yuml;',
+      ),
+    ).toBe('acquérir, École, für, • & ÿ');
+    expect(decodeEntities('&nosuch; &constructor;')).toBe(
+      '&nosuch; &constructor;',
+    );
     expect(text('   ')).toBeUndefined();
     expect(text(5)).toBeUndefined();
   });

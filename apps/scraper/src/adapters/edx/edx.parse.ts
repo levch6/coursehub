@@ -7,6 +7,7 @@ import {
   sitemapLocations,
   text,
 } from '../../engine/extract.js';
+import { detectLanguage } from '../../engine/language.js';
 
 const ORIGIN = 'https://www.edx.org';
 export const SITEMAP = `${ORIGIN}/sitemap.xml`;
@@ -158,6 +159,11 @@ const instructorsOf = (html: string): string[] =>
  * sell a verified certificate: its price is the course's price here. For days
  * in December 2026 the paid offer was missing, so the certificate's own price
  * stands in for it, and a course that sells one is never plainly free.
+ *
+ * The language comes from the texts: since the same month the Course does not
+ * name it, and the page's own "Language" line says English for every course,
+ * Arabic and Spanish ones included. The Course's field, should it come back,
+ * only helps where the texts are too short to tell.
  */
 export function parseCoursePage(
   html: string,
@@ -193,13 +199,15 @@ export function parseCoursePage(
       (o) => o.category === 'Free' || o.category === 'Partially Free',
     );
   const slug = courseSlug(link.url);
+  const title = ld.name.trim();
+  const description = text(ld.description);
 
   return {
     externalId: slug,
     url: ld.url ?? link.url,
-    title: ld.name.trim(),
-    description: text(ld.description),
-    language: ld.inLanguage,
+    title,
+    description,
+    language: detectLanguage(title, description) ?? ld.inLanguage,
     level: ld.educationalLevel,
     durationText: duration(ld, instances[0]),
     instructors: instructors.length ? instructors : undefined,

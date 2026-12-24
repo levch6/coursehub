@@ -104,6 +104,30 @@ describe('edX parsing', () => {
       });
     });
 
+    it('takes the language from the texts, not from the page that calls every course English', () => {
+      const html = page.replace(
+        '</body>',
+        '<div><strong>Language</strong><span>English</span></div></body>',
+      );
+      expect(parse(html)!.language).toBe('es');
+      expect(
+        parse(
+          html.replace('"@type": "Course",', '$& "inLanguage": "English",'),
+        )!.language,
+      ).toBe('es');
+    });
+
+    it('believes the Course about the language when the texts are too short to tell', () => {
+      const short = page
+        .replace(/"name": "Orientación[^"]*"/, '"name": "MSDS Central"')
+        .replace(/"description": "[^"]*"/, '"description": "-"');
+      expect(parse(short)!.language).toBeUndefined();
+      expect(
+        parse(short.replace('"@type": "Course",', '$& "inLanguage": "en",'))!
+          .language,
+      ).toBe('en');
+    });
+
     it("falls back to the certificate's own price when the paid offer is gone", () => {
       const course = parse(page.replace('"category": "Paid"', '"x": ""'));
       expect(course!.price).toEqual({ amount: 39, currency: 'USD' });
