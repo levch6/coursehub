@@ -1,5 +1,5 @@
 import type { RawCourse } from '@coursehub/contracts';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { parseDurationHours } from './duration.js';
 import { normalizeCourse } from './normalize-course.js';
 import { slugify } from './slug.js';
@@ -80,8 +80,8 @@ const KNOWN_ERRORS =
   /^(курс без externalId|адреса курсу не http|невідомий код валюти|немає курсу НБУ|неможлива ціна)/;
 
 describe('normalizeCourse for any source data', () => {
-  it('either refuses the course with a known reason or returns one PostgreSQL can store', () => {
-    fc.assert(
+  it('either refuses the course with a known reason or returns one PostgreSQL can store', async () => {
+    await fc.assert(
       fc.property(rawCourse, (raw) => {
         let course;
         try {
@@ -125,8 +125,8 @@ describe('normalizeCourse for any source data', () => {
     );
   });
 
-  it('reads a duration from any text as a finite, non-negative number of hours or nothing', () => {
-    fc.assert(
+  it('reads a duration from any text as a finite, non-negative number of hours or nothing', async () => {
+    await fc.assert(
       fc.property(fc.oneof(text, fc.string({ maxLength: 200 })), (value) => {
         const hours = parseDurationHours(value);
         expect(hours === null || (Number.isFinite(hours) && hours >= 0)).toBe(

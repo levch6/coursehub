@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { safeNext } from './safe-next';
 
@@ -15,8 +15,8 @@ const tricky = fc.string({
 const SITE = 'https://site.test';
 
 describe('safeNext for any input', () => {
-  it('never leads off the site, however the browser resolves the result', () => {
-    fc.assert(
+  it('never leads off the site, however the browser resolves the result', async () => {
+    await fc.assert(
       fc.property(fc.oneof(tricky, fc.string(), fc.webUrl()), (value) => {
         const next = safeNext(value);
         expect(next.startsWith('/')).toBe(true);
@@ -26,8 +26,8 @@ describe('safeNext for any input', () => {
     );
   });
 
-  it('is stable: a safe result passes through unchanged', () => {
-    fc.assert(
+  it('is stable: a safe result passes through unchanged', async () => {
+    await fc.assert(
       fc.property(fc.oneof(tricky, fc.string()), (value) => {
         const next = safeNext(value);
         expect(safeNext(next)).toBe(next);
@@ -36,7 +36,7 @@ describe('safeNext for any input', () => {
     );
   });
 
-  it('keeps an ordinary local path with its query', () => {
+  it('keeps an ordinary local path with its query', async () => {
     const segment = fc.stringMatching(/^[a-z0-9-]{1,12}$/);
     const local = fc
       .tuple(
@@ -46,7 +46,7 @@ describe('safeNext for any input', () => {
       .map(
         ([parts, query]) => `/${parts.join('/')}${query ? `?q=${query}` : ''}`,
       );
-    fc.assert(
+    await fc.assert(
       fc.property(local, (path) => {
         expect(safeNext(path)).toBe(path);
       }),
