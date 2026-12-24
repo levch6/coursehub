@@ -16,7 +16,7 @@
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-171717?logo=nextdotjs&logoColor=white)
 ![NestJS 12](https://img.shields.io/badge/NestJS-12-171717?logo=nestjs&logoColor=white)
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-171717?logo=typescript&logoColor=white)
-![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-171717?logo=postgresql&logoColor=white)
+![PostgreSQL 19](https://img.shields.io/badge/PostgreSQL-19-171717?logo=postgresql&logoColor=white)
 ![Elasticsearch 9](https://img.shields.io/badge/Elasticsearch-9-171717?logo=elasticsearch&logoColor=white)
 ![Redis 8](https://img.shields.io/badge/Redis-8-171717?logo=redis&logoColor=white)
 
@@ -127,7 +127,7 @@ flowchart LR
 | Сайт           | Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4                     |
 | API і воркер   | NestJS 12, TypeORM 1, BullMQ 6                                                          |
 | Скрапер        | NestJS 12, власний HTTP-рушій, zod                                                      |
-| Дані           | PostgreSQL 18, Elasticsearch 9 з українським аналізатором, Redis 8                      |
+| Дані           | PostgreSQL 19, Elasticsearch 9 з українським аналізатором, Redis 8                      |
 | Інструменти    | TypeScript 6, pnpm workspaces, Vitest, Playwright, oxlint, ESLint, knip, Prettier, prek |
 | Інфраструктура | Docker Compose, Caddy, OpenTofu й Ansible у Google Cloud, GitHub Actions                |
 
@@ -432,12 +432,12 @@ docker compose -f compose.prod.yaml run --rm api node dist/cli/search-reindex.js
 docker compose -f compose.prod.yaml run --rm api node dist/cli/make-admin.js <email>
 ```
 
-- **Секрети.** Паролі PostgreSQL і Redis генеруйте командою `openssl rand -hex 32`. Вони підставляються в URL підключень як є, а символ `/`, який трапляється в base64, ламає URL. API і скрапер перевіряють ці URL під час старту. У production API також не запускається зі слабкими чи однаковими JWT-секретами. `APP_URL` складається з `DOMAIN`.
+- **Секрети.** Паролі PostgreSQL і Redis генеруйте командою `openssl rand -hex 32`. Вони підставляються в URL підключень як є, а символ `/`, який трапляється в base64, ламає URL. Сайт має власну роль у базі без прав на сервер; пароль суперкористувача потрібен лише серверу й резервним копіям. API і скрапер перевіряють ці URL під час старту. У production API також не запускається зі слабкими чи однаковими JWT-секретами. `APP_URL` складається з `DOMAIN`.
 - **TLS і міграції.** Caddy отримує сертифікат для `DOMAIN` і додає HSTS та базові заголовки безпеки. Одноразовий сервіс `migrate` застосовує міграції перед стартом `api` і `worker`.
 - **Бекапи.** Щоночі о 00:30 UTC `backup` запускає `pg_dump`, зберігає дамп у `./backups` і тримає його 7 днів. Дамп спершу записується у файл `.tmp`, тож невдалий ніколи не замінює вдалий; збої видно в `docker compose -f compose.prod.yaml logs backup`. Дампи лежать на тому самому диску, що й база, тож копіюйте їх за межі сервера. У хмарі проєкту для цього через пів години після дампа робиться знімок диска, а `ansible-playbook jobs.yml --tags restore-test` перевіряє, чи відновлюється найновіший дамп.
 - **Логи й памʼять.** Контейнери пишуть у системний журнал, тож логи зберігаються після нового деплою. Ansible обмежує журнал 1 ГБ і 14 днями; без нього задайте обмеження в `journald.conf`. Памʼять кожного сервісу обмежена.
 - **Моніторинг.** Налаштуйте перевірку доступності `https://<домен>/health`. `docker compose ps` показує стан `api` і `web`.
-- **Оновлення.** Виконайте `git pull && docker compose -f compose.prod.yaml up -d --build`. Збірка образів займає 1–2 ГБ памʼяті, тож серверу з 4 ГБ потрібен swap на 2–4 ГБ.
+- **Оновлення.** Виконайте `git pull && docker compose -f compose.prod.yaml up -d --build`. Збірка образів займає 1–2 ГБ памʼяті, тож серверу з 4 ГБ потрібен swap на 2–4 ГБ. Нова мажорна версія PostgreSQL не відкриває дані старої: зберіть образи, запустіть `infra/postgres/upgrade.sh`, потім `up`. Скрипт копіює дані в нову версію, звіряє кожну таблицю й зберігає старі дані; у разі збою сайт запускається таким, як був.
 
 </details>
 

@@ -16,7 +16,7 @@ search that forgives typos, prices in hryvnias with their history, comparison an
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-171717?logo=nextdotjs&logoColor=white)
 ![NestJS 12](https://img.shields.io/badge/NestJS-12-171717?logo=nestjs&logoColor=white)
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-171717?logo=typescript&logoColor=white)
-![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-171717?logo=postgresql&logoColor=white)
+![PostgreSQL 19](https://img.shields.io/badge/PostgreSQL-19-171717?logo=postgresql&logoColor=white)
 ![Elasticsearch 9](https://img.shields.io/badge/Elasticsearch-9-171717?logo=elasticsearch&logoColor=white)
 ![Redis 8](https://img.shields.io/badge/Redis-8-171717?logo=redis&logoColor=white)
 
@@ -127,7 +127,7 @@ The scraper talks to the core only through two Redis queues over a private netwo
 | Site           | Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4                     |
 | API and worker | NestJS 12, TypeORM 1, BullMQ 6                                                          |
 | Scraper        | NestJS 12, a custom HTTP engine, zod                                                    |
-| Data           | PostgreSQL 18, Elasticsearch 9 with a Ukrainian analyzer, Redis 8                       |
+| Data           | PostgreSQL 19, Elasticsearch 9 with a Ukrainian analyzer, Redis 8                       |
 | Tooling        | TypeScript 6, pnpm workspaces, Vitest, Playwright, oxlint, ESLint, knip, Prettier, prek |
 | Infrastructure | Docker Compose, Caddy, OpenTofu and Ansible on Google Cloud, GitHub Actions             |
 
@@ -432,12 +432,12 @@ docker compose -f compose.prod.yaml run --rm api node dist/cli/search-reindex.js
 docker compose -f compose.prod.yaml run --rm api node dist/cli/make-admin.js <email>
 ```
 
-- **Secrets.** Generate the PostgreSQL and Redis passwords with `openssl rand -hex 32`. They go into connection URLs as they are, and the `/` found in base64 breaks a URL. The API and the scraper check these URLs at startup. In production the API also refuses weak or identical JWT secrets. `APP_URL` is built from `DOMAIN`.
+- **Secrets.** Generate the PostgreSQL and Redis passwords with `openssl rand -hex 32`. They go into connection URLs as they are, and the `/` found in base64 breaks a URL. The site has its own database role without rights over the server; the superuser's password is only for the server and the backups. The API and the scraper check these URLs at startup. In production the API also refuses weak or identical JWT secrets. `APP_URL` is built from `DOMAIN`.
 - **TLS and migrations.** Caddy gets a certificate for `DOMAIN` and adds HSTS and basic security headers. A one-off `migrate` service applies migrations before `api` and `worker` start.
 - **Backups.** Every night at 00:30 UTC `backup` runs `pg_dump` into `./backups` and keeps the dumps for 7 days. Each dump is first written to a `.tmp` file, so a failed one never replaces a good one; failures appear in `docker compose -f compose.prod.yaml logs backup`. Dumps are stored on the same disk as the database, so copy them off the server. In the project's cloud, a disk snapshot taken half an hour later does this, and `ansible-playbook jobs.yml --tags restore-test` checks that the newest dump can be restored.
 - **Logs and memory.** Containers log to the system journal, so logs survive a new deployment. Ansible limits the journal to 1 GB and 14 days; without it, set the limits in `journald.conf`. Every service has a memory limit.
 - **Monitoring.** Point an uptime monitor at `https://<domain>/health`. `docker compose ps` shows the health checks of `api` and `web`.
-- **Updates.** Run `git pull && docker compose -f compose.prod.yaml up -d --build`. Building the images takes 1–2 GB of memory, so a 4 GB server needs 2–4 GB of swap.
+- **Updates.** Run `git pull && docker compose -f compose.prod.yaml up -d --build`. Building the images takes 1–2 GB of memory, so a 4 GB server needs 2–4 GB of swap. A new major version of PostgreSQL does not open the old one's data: build the images, run `infra/postgres/upgrade.sh`, then `up`. The script copies the data into the new version, compares every table and keeps the old data; on a failure the site starts again as it was.
 
 </details>
 

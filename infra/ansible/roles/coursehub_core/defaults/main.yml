@@ -7,5 +7,9 @@ coursehub_core_mail_from: 'CourseHub <no-reply@coursehub.local>'
 # and never removed.
 coursehub_core_build_cache_limit: 4gb
 
+# Move the data when compose.prod.yaml names a new PostgreSQL major version (the site is down for
+# about a minute); without it such a deploy stops before it touches anything.
+coursehub_core_postgres_upgrade: false
+
 # DB-IP's download page: it names the current IP-to-country database and gives its SHA-1.
 coursehub_core_geoip_page: https://db-ip.com/db/download/ip-to-country-lite

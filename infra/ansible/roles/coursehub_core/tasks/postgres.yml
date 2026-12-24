@@ -1,0 +1,63 @@
+# A new major version cannot open the data of the old one: its container would only fail to start
+# and take the site down. The volume has a folder per version; old/ is not looked at.
+- name: Read the PostgreSQL version of the stack and the versions the volume has data of
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - -f
+      - compose.prod.yaml
+      - run
+      - --rm
+      - --no-deps
+      - --entrypoint
+      - sh
+      - postgres
+      - -c
+      # a folder alone proves nothing: a server that refused to start leaves an empty one
+      - echo "$PG_MAJOR"; cat /var/lib/postgresql/*/docker/PG_VERSION 2>/dev/null || true
+    chdir: '{{ coursehub_dir }}'
+  become: false
+  # reads only, so it runs in --check too
+  check_mode: false
+  register: coursehub_core_postgres
+  changed_when: false
+
+- name: Find out whether the data has to move
+  ansible.builtin.set_fact:
+    coursehub_core_postgres_moves: >-
+      {{ coursehub_core_postgres_data | length > 0
+         and coursehub_core_postgres_data | select('equalto', coursehub_core_postgres.stdout_lines | first) | length == 0 }}
+  vars:
+    coursehub_core_postgres_data: '{{ coursehub_core_postgres.stdout_lines[1:] }}'
+
+- name: Stop before the site goes down when the data has to move
+  ansible.builtin.fail:
+    msg: >-
+      compose.prod.yaml runs PostgreSQL {{ coursehub_core_postgres.stdout_lines | first }}, the data belongs to
+      another major version. Run again with -e coursehub_core_postgres_upgrade=true to move it.
+  when:
+    - coursehub_core_postgres_moves | bool
+    - not (coursehub_core_postgres_upgrade | bool)
+
+- name: Build the images first, so that the site is down only for the move itself
+  ansible.builtin.command: docker compose -f compose.prod.yaml build --quiet
+  args:
+    chdir: '{{ coursehub_dir }}'
+  become: false
+  changed_when: true
+  when: coursehub_core_postgres_moves | bool
+
+# as root: the backups folder belongs to the backup container
+- name: Move the data to the new major version and compare every table
+  ansible.builtin.command: infra/postgres/upgrade.sh
+  args:
+    chdir: '{{ coursehub_dir }}'
+  register: coursehub_core_postgres_upgraded
+  changed_when: true
+  when: coursehub_core_postgres_moves | bool
+
+- name: Show the result of the move
+  ansible.builtin.debug:
+    msg: '{{ coursehub_core_postgres_upgraded.stdout_lines | last }}'
+  when: coursehub_core_postgres_moves | bool

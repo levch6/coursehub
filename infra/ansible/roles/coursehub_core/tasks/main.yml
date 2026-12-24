@@ -25,6 +25,9 @@
 - name: Keep the IP-to-country database current
   ansible.builtin.include_tasks: geoip.yml
 
+- name: Keep the data on the PostgreSQL version the stack runs
+  ansible.builtin.include_tasks: postgres.yml
+
 # Built on every run: the layer cache makes an unchanged checkout a no-op (the same image, nothing
 # recreated). Building only when this run's checkout changed missed code checked out by a run
 # that failed before this task.

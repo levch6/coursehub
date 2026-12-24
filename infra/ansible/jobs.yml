@@ -94,6 +94,17 @@
       changed_when: true
       tags: [never, admin]
 
+    # What a move to a new PostgreSQL version leaves for going back (infra/postgres/upgrade.sh).
+    # It holds personal data: run this within 14 days, the term the privacy policy gives backups.
+    - name: Remove the data of the previous PostgreSQL version
+      ansible.builtin.command: >-
+        docker compose -f compose.prod.yaml exec -T postgres rm -rf /var/lib/postgresql/old
+      args:
+        chdir: '{{ coursehub_dir }}'
+      become: false
+      changed_when: true
+      tags: [never, drop-old-postgres]
+
     - name: Restore the newest dump into a scratch database and compare it with the live one
       ansible.builtin.command:
         argv:
