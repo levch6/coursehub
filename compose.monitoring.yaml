@@ -1,6 +1,6 @@
-# Prometheus and Grafana on the main server, beside the stack of compose.prod.yaml and apart from
-# it: another project, so neither can stop the other, and other networks, so Grafana sees
-# Prometheus only and never the database.
+# Prometheus (metrics), Loki (logs) and Grafana on the main server, beside the stack of
+# compose.prod.yaml and apart from it: another project, so neither can stop the other, and other
+# networks, so Grafana sees Prometheus and Loki only and never the database.
 #
 #   docker compose -f compose.monitoring.yaml up -d
 #
@@ -70,6 +70,47 @@ services:
       - ${CONTAINER_METRICS_DIR:-/var/lib/coursehub-metrics}:/textfile:ro
     networks: [inside]
 
+  # Container logs, kept 13 days. The image has no shell, hence no health check here: Prometheus
+  # watches it.
+  loki:
+    image: grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e
+    <<: *service
+    mem_limit: 384m
+    environment:
+      GOMEMLIMIT: 300MiB
+    command: [-config.file=/etc/loki/loki.yml]
+    volumes:
+      - ./infra/monitoring/loki:/etc/loki:ro
+      - loki-data:/loki
+    labels:
+      coursehub.config: ${MONITORING_CONFIG:-}
+    networks: [inside]
+
+  # Sends the containers' lines of the system journal to Loki. It reads the journal's files as a
+  # member of their group: no root and no access to Docker.
+  alloy:
+    image: grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
+    <<: *service
+    mem_limit: 256m
+    environment:
+      GOMEMLIMIT: 200MiB
+    user: alloy
+    group_add: ['${JOURNAL_GID:-999}']
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - --disable-reporting
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./infra/monitoring/alloy:/etc/alloy:ro
+      - ${JOURNAL_DIR:-/var/log/journal}:/var/log/journal:ro
+      - alloy-data:/var/lib/alloy/data
+    labels:
+      coursehub.config: ${MONITORING_CONFIG:-}
+    networks: [inside]
+    depends_on: [loki]
+
   grafana:
     # 13.4.1 closes CVE-2026-142621 (code execution by a viewer); never go below it
     image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
@@ -89,7 +130,7 @@ services:
     networks: [inside, door]
     ports:
       - '127.0.0.1:3001:3000'
-    depends_on: [prometheus]
+    depends_on: [prometheus, loki]
     healthcheck:
       test: [CMD, wget, -qO-, http://localhost:3000/api/health]
       interval: 30s
@@ -107,4 +148,6 @@ networks:
 
 volumes:
   prometheus-data:
+  loki-data:
+  alloy-data:
   grafana-data:

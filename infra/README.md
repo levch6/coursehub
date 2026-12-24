@@ -2,7 +2,7 @@
 
 | Папка                      | Що там                                                                                                                                                                                        |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `monitoring/`              | Налаштування Prometheus і Grafana, дашборди (для `compose.monitoring.yaml`)                                                                                                                   |
+| `monitoring/`              | Налаштування Prometheus, Loki, Alloy і Grafana, дашборди (для `compose.monitoring.yaml`)                                                                                                      |
 | `caddy/`, `elasticsearch/` | Конфіг Caddy і образ Elasticsearch з українським аналізатором (для compose-файлів у корені)                                                                                                   |
 | `tofu/`                    | [OpenTofu](https://opentofu.org): ресурси Google Cloud — мережа VPC, firewall, статичні IP, обидві VM, щоденні знімки дисків, перевірка доступності сайту з листом власнику (`monitoring.tf`) |
 | `ansible/`                 | [Ansible](https://docs.ansible.com): система всередині VM (оновлення, swap, параметри ядра, SSH, Docker) і застосунок (код, `.env`, `docker compose`)                                         |
@@ -60,7 +60,7 @@ ansible-playbook site.yml --limit scraper                  # застосува�
 | `docker`               | Docker Engine і compose з офіційного репозиторію, ліміт логів контейнерів                                                                                                                                                                                                                                                             |
 | `coursehub_code`       | Окремий deploy key кожного сервера (лише читання, реєструється в GitHub через `gh`), ключі хоста GitHub з `api.github.com/meta`, код у `/opt/coursehub`                                                                                                                                                                               |
 | `coursehub_core`       | `.env` з Vault (адреса сайту — `coursehub_domain` з Vault або, без нього, зовнішня IP), `docker compose -f compose.prod.yaml up --wait`; далі прибирає кеш збірок Docker понад межу (`coursehub_core_build_cache_limit`)                                                                                                              |
-| `coursehub_monitoring` | Prometheus і Grafana поруч із основним стеком (`docker compose -f compose.monitoring.yaml up`), сервіс systemd, що вимірює контейнери; окремий тег `monitoring`                                                                                                                                                                       |
+| `coursehub_monitoring` | Prometheus, Loki і Grafana поруч із основним стеком (`docker compose -f compose.monitoring.yaml up`), сервіс systemd, що вимірює контейнери; окремий тег `monitoring`                                                                                                                                                                 |
 | `coursehub_scraper`    | `.env` з адресою Redis основного сервера в приватній мережі; перед стартом питає ядро, чи не йде запуск скрапера, і тоді зупиняється (`-e coursehub_scraper_allow_running=true` — деплоїти все одно); `docker compose -f compose.scraper.yaml up`; далі прибирає кеш збірок Docker понад межу (`coursehub_scraper_build_cache_limit`) |
 
 ```bash
@@ -82,6 +82,8 @@ open http://localhost:3001
 ```
 
 Дашборди лежать у `monitoring/grafana/dashboards`. Зміни в браузері не зберігаються: експортуйте JSON, покладіть у репозиторій і застосуйте `ansible-playbook site.yml --limit core --tags code,monitoring`.
+
+Логи контейнерів — у дашборді «Логи»: Alloy читає системний журнал (членом групи `systemd-journal`, без root і без сокета Docker), Loki зберігає їх 13 днів. Політика конфіденційності обіцяє 14, тож термін у `monitoring/loki/loki.yml` і `base_journal_max_age` змінюються лише разом із її текстом.
 
 ### Секрети (Ansible Vault)
 
