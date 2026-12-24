@@ -5,6 +5,21 @@
 	# Clients that connect by IP address send no SNI: give them the site's certificate (needed
 	# while the site is reachable by IP only; with a domain the browser sends SNI anyway).
 	default_sni {$DOMAIN:localhost}
+
+	# A request that fails is logged with everything known about it. The privacy policy promises
+	# logs without visitors' addresses, so what tells about the visitor is left out: the address,
+	# the headers (browser, cookies), the connection and what was searched for.
+	log {
+		format filter {
+			wrap json
+			request>remote_ip delete
+			request>remote_port delete
+			request>client_ip delete
+			request>headers delete
+			request>tls delete
+			request>uri regexp "[?].*" "?..."
+		}
+	}
 }
 
 {$DOMAIN:localhost} {
