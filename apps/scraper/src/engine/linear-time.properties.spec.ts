@@ -1,5 +1,6 @@
 import fc from 'fast-check';
 import { withoutLastWord } from '../adapters/coursera/coursera.parse.js';
+import { parseCoursePage as parseEdxPage } from '../adapters/edx/edx.parse.js';
 import {
   normalizeUrl,
   parseCoursePage,
@@ -22,6 +23,10 @@ const millis = (run: () => unknown): number => {
 describe('reading source text in linear time', () => {
   it('handles 200 KB of hostile input in well under a second', () => {
     const crumbs = `<ul class="breadcrumb"><li><a href="https://prometheus.org.ua/courses-catalog/it/">${' '.repeat(N)}IT</a></li></ul><h1>x</h1>`;
+    const course =
+      '<script type="application/ld+json">{"@type":"Course","name":"x"}</script>';
+    const edx = (body: string) =>
+      parseEdxPage(course + body, { url: '', subject: 'it' }, '');
     for (const [name, run] of [
       [
         'robots.txt comment',
@@ -32,6 +37,8 @@ describe('reading source text in linear time', () => {
       ['trailing slashes', () => normalizeUrl(`${'/'.repeat(N)}a`)],
       ['last word', () => withoutLastWord(`${' '.repeat(N)}x y`)],
       ['Prometheus topics', () => parseCoursePage(crumbs)],
+      ['edX links', () => edx('<a href="/bio/"'.repeat(N / 15))],
+      ['edX tags', () => edx('<a href="/bio/x"><i>'.repeat(N / 20))],
     ] as const) {
       expect({ name, slow: millis(run) > 200 }).toEqual({ name, slow: false });
     }

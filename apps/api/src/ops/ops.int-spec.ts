@@ -120,6 +120,19 @@ describe('ops alerts (PostgreSQL + Redis)', () => {
     expect(sent[0]!.text).toContain('Запуск demo за розкладом');
   });
 
+  it('writes once about a field gone from a source, while its newest full run shows it', async () => {
+    const night = await run('ok', 'cron', new Date('2026-11-27T00:00:00Z'));
+    const runs = ds.getRepository(ScrapeRun);
+    await runs.update(night.id, { vanishedFields: ['price', 'language'] });
+
+    expect(await service().check(now)).toBe(1);
+    expect(sent[0]!.text).toContain('demo перестав віддавати: ціна, мова.');
+    expect(sent[0]!.text).toContain(
+      `https://site.example/ua/admin/runs/${night.id}`,
+    );
+    expect(await service().check(now)).toBe(0);
+  });
+
   it('writes about a full disk of either server and a silent scraper node', async () => {
     await run('ok', 'cron', new Date('2026-11-27T00:00:00Z'));
     const ops = service();

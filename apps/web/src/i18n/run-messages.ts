@@ -19,6 +19,21 @@ const STOP_REASONS: Record<string, string> = {
   'Запуск триває задовго': 'The run took too long',
 };
 
+/** Field names of the note about vanished fields (`sync/vanished-fields.ts` of the core). */
+const FIELDS: Record<string, string> = {
+  ціна: 'price',
+  мова: 'language',
+  рівень: 'level',
+  опис: 'description',
+  програма: 'syllabus',
+  тривалість: 'duration',
+  рейтинг: 'rating',
+  викладачі: 'instructors',
+  заклад: 'institution',
+  обкладинка: 'cover',
+  категорії: 'categories',
+};
+
 const PATTERNS: Array<[RegExp, (...groups: string[]) => string]> = [
   [
     /^(.+?): ([\s\S]*)\. Каталог не змінено\.$/,
@@ -101,6 +116,17 @@ const PATTERNS: Array<[RegExp, (...groups: string[]) => string]> = [
     /^Попередження скрапера: ([\s\S]*)$/,
     (detail) => `Scraper warning: ${detail}`,
   ],
+  [
+    /^Поле «([^»]+)» зникло у (\d+) з (\d+) прочитаних курсів: лишено попередні значення, джерело, ймовірно, змінило формат$/,
+    (field, lost, had) =>
+      `The field "${FIELDS[field] ?? field}" is gone from ${lost} of the ${had} courses read that had it: they keep their previous values, the source has probably changed its format`,
+  ],
+  [
+    /^Нових курсів без ціни не додано: (\d+) \(поки джерело не віддає цін, невідомо, чи вони безкоштовні\)$/,
+    (count) =>
+      `New courses without a price, not added: ${count} (while the source shows no prices, nobody can tell whether they are free)`,
+  ],
+  [/^неможлива ціна (.+)$/, (price) => `impossible price ${price}`],
   [/^невідомий код валюти (.+)$/, (code) => `unknown currency code ${code}`],
   [/^адреса курсу не http\(s\)$/, () => "the course's address is not http(s)"],
   [/^немає курсу НБУ для (.+)$/, (code) => `no NBU rate for ${code}`],

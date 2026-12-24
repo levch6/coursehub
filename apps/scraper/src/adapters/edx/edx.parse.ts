@@ -1,6 +1,7 @@
 import type { RawCourse } from '@coursehub/contracts';
 import { z } from 'zod';
 import {
+  decodeEntities,
   findJsonLd,
   isoDurationHours,
   sitemapLocations,
@@ -82,6 +83,11 @@ const Instance = z
   })
   .loose();
 
+/** The edX certificate, with its own copy of the price. */
+const Credential = z
+  .object({ offers: z.union([Offer, z.array(Offer)]).optional() })
+  .loose();
+
 const CourseLd = z
   .object({
     name: z.string().min(1),
@@ -96,6 +102,11 @@ const CourseLd = z
     hasCourseInstance: z.union([Instance, z.array(Instance)]).optional(),
     image: z.union([z.string(), z.array(z.string())]).optional(),
     offers: z.union([Offer, z.array(Offer)]).optional(),
+    educationalCredentialAwarded: z
+      .union([Credential, z.array(Credential)])
+      .optional()
+      // a fallback for the price: another shape of it must not cost the course
+      .catch(undefined),
     totalHistoricalEnrollment: z.number().optional(),
   })
   .loose();
@@ -125,9 +136,28 @@ function duration(
   return weeks ? `${weeks} weeks` : undefined;
 }
 
+/** More than a name and its tags take: keeps the search linear on any page. */
+const NAME_WINDOW = 300;
+
+/**
+ * "Meet your instructors": each name links to the person's page. Since December
+ * 2026 only the page names them, its schema.org Course does not.
+ */
+const instructorsOf = (html: string): string[] =>
+  html
+    .split('href="/bio/')
+    .slice(1)
+    .map((link) => {
+      const inside = link.slice(link.indexOf('>') + 1).slice(0, NAME_WINDOW);
+      const name = /^(?:<[^<>]*>){0,3}([^<>]+)</.exec(inside)?.[1] ?? '';
+      return decodeEntities(name).trim();
+    });
+
 /**
  * A course page's schema.org Course. Most edX courses are free to audit and
- * sell a verified certificate: its price is the course's price here.
+ * sell a verified certificate: its price is the course's price here. For days
+ * in December 2026 the paid offer was missing, so the certificate's own price
+ * stands in for it, and a course that sells one is never plainly free.
  */
 export function parseCoursePage(
   html: string,
@@ -143,10 +173,20 @@ export function parseCoursePage(
       instances.flatMap((i) => list(i.instructor)).map((p) => p.name.trim()),
     ),
   ];
+  if (instructors.length === 0) {
+    instructors.push(...new Set(instructorsOf(html).filter(Boolean)));
+  }
   const offers = list(ld.offers);
-  const paid = offers.find(
-    (o) => o.category === 'Paid' && o.price !== undefined && o.priceCurrency,
-  );
+  const certificates = list(ld.educationalCredentialAwarded);
+  const priced = (o: z.infer<typeof Offer>) =>
+    Boolean(o.price) && Boolean(o.priceCurrency);
+  const paid =
+    offers.find((o) => o.category === 'Paid' && priced(o)) ??
+    certificates.flatMap((c) => list(c.offers)).find(priced);
+  const sellsCertificate =
+    paid !== undefined ||
+    certificates.length > 0 ||
+    offers.some((o) => o.category === 'Partially Free');
   const freeToAudit =
     ld.isAccessibleForFree === true ||
     offers.some(
@@ -166,9 +206,9 @@ export function parseCoursePage(
     institution: list(ld.provider)[0]?.name.trim(),
     imageUrl: list(ld.image)[0],
     categories: [subjectName(link.subject)],
-    hasCertificate: paid !== undefined,
+    hasCertificate: sellsCertificate,
     isFree: freeToAudit,
-    paidCertificate: freeToAudit && paid !== undefined,
+    paidCertificate: freeToAudit && sellsCertificate,
     price: paid
       ? { amount: paid.price!, currency: paid.priceCurrency!.toUpperCase() }
       : null,

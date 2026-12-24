@@ -57,6 +57,15 @@ function withoutNul<T>(value: T): T {
 /** Addresses from a source end up in links, JSON-LD and letters: web ones only. */
 const WEB_ADDRESS = /^https?:\/\//i;
 
+/** The widest values of the `int`, `numeric(7,2)` and `numeric(12,2)` columns. */
+const MAX_COUNT = 2_147_483_647;
+const MAX_HOURS = 99_999;
+const MAX_PRICE = 9_999_999_999;
+
+/** One amount PostgreSQL cannot store would fail the whole run when it is written. */
+const storable = (amount: number | null): boolean =>
+  amount === null || (amount >= 0 && amount <= MAX_PRICE);
+
 const clean = (text: string | undefined): string | null =>
   text?.replace(/\s+/g, ' ').trim() || null;
 
@@ -102,6 +111,11 @@ export function normalizeCourse(
   const instructors = cleanList(raw.instructors);
   const accessType = accessTypeOf(raw);
   const priceUah = accessType === 'free' ? 0 : toUah(raw.price, rates);
+  const listPriceUah = toUah(raw.listPrice, rates);
+  if (!storable(raw.price?.amount ?? null) || !storable(priceUah)) {
+    throw new Error(`неможлива ціна ${raw.price?.amount} ${currency}`);
+  }
+  const durationHours = parseDurationHours(raw.durationText);
   // rounded like the numeric(3,2) column, or every sync would see a "change"
   const rating =
     raw.rating !== undefined && raw.rating >= 0 && raw.rating <= 5
@@ -116,12 +130,18 @@ export function normalizeCourse(
     syllabus: cleanList(raw.syllabus),
     language: normalizeLanguage(raw.language),
     level: normalizeLevel(raw.level),
-    durationHours: parseDurationHours(raw.durationText),
+    durationHours:
+      durationHours !== null && durationHours <= MAX_HOURS
+        ? durationHours
+        : null,
     durationText: clean(raw.durationText),
     rating,
     // an int column: a fractional count from a source would read back as a change
     ratingsCount:
-      rating !== null && raw.ratingsCount !== undefined && raw.ratingsCount >= 0
+      rating !== null &&
+      raw.ratingsCount !== undefined &&
+      raw.ratingsCount >= 0 &&
+      raw.ratingsCount <= MAX_COUNT
         ? Math.round(raw.ratingsCount)
         : null,
     instructors,
@@ -135,7 +155,7 @@ export function normalizeCourse(
     priceOriginal: raw.price ? round2(raw.price.amount) : null,
     currency,
     priceUah,
-    listPriceUah: toUah(raw.listPrice, rates),
+    listPriceUah: storable(listPriceUah) ? listPriceUah : null,
     dedupKey: dedupKey(title, instructors),
     raw: typeof raw.raw === 'object' && raw.raw !== null ? raw.raw : {},
   };

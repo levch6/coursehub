@@ -30,6 +30,11 @@ import { ScrapeRun } from './entities/scrape-run.entity.js';
 import { evaluateRun } from './run-evaluation.js';
 import { RunLogWriter } from './run-log.js';
 import { isRunId, OPEN_RUN_STATUSES } from './sync.service.js';
+import {
+  fieldLabel,
+  keepVanishedFields,
+  type KeptFields,
+} from './vanished-fields.js';
 import { TranslationQueue } from '../translation/translation.queue.js';
 
 const STAGING_CHUNK = 500;
@@ -153,6 +158,11 @@ export class IngestService {
           })),
         );
       }
+      // in the batch's own transaction: closed after it, a run whose closing failed
+      // once would come back as an ordinary complete run and reach the catalog
+      if (final && batch.stopped) {
+        await closeStopped(manager, runId, batch.stopped);
+      }
       return true;
     });
     if (!accepted) {
@@ -196,37 +206,20 @@ export class IngestService {
     }
 
     if (accepted && final && batch.stopped) {
-      await this.stopRun(runId, batch.stopped);
+      await this.reportStopped(runId, batch.stopped);
     } else {
       await this.finalizeIfComplete(runId);
     }
     return { runId, batchIndex, received: accepted ? items.length : 0, final };
   }
 
-  /**
-   * The scraper stopped the run (blocked, format changed, budget, robots.txt,
-   * host down): nothing of it reaches the catalog. A block gets its own status,
-   * so the admin never mistakes it for a broken parser.
-   */
-  private async stopRun(runId: string, stop: ScrapeStop): Promise<void> {
-    await this.dataSource.transaction(async (manager) => {
-      const result = await manager.update(
-        ScrapeRun,
-        { id: runId, status: In(OPEN_RUN_STATUSES) },
-        {
-          status: stop.kind === 'blocked' ? 'blocked' : 'failed',
-          message: stopMessage(stop),
-          finishedAt: new Date(),
-        },
-      );
-      if (result.affected) await manager.delete(ScrapeRunItem, { runId });
-    });
+  private async reportStopped(runId: string, stop: ScrapeStop): Promise<void> {
     this.logger.warn(
       `run ${runId}: stopped by the scraper (${stop.kind}): ${stop.message}`,
     );
     await this.runLog.write(runId, {
       kind: 'closed',
-      status: stop.kind === 'blocked' ? 'blocked' : 'failed',
+      status: stoppedStatus(stop),
       created: 0,
       updated: 0,
       unchanged: 0,
@@ -356,20 +349,31 @@ export class IngestService {
           [runId],
         );
         const unread = unreadRows.map((row) => row.external_id);
-        const [kept]: { count: number }[] = await manager.query(
+        const [inCatalog]: { count: number }[] = await manager.query(
           `SELECT count(*)::int AS count FROM courses
              WHERE platform_id = $1 AND external_id = ANY($2)`,
           [run.platformId, unread],
         );
-        const keptUnread = kept?.count ?? 0;
+        const keptUnread = inCatalog?.count ?? 0;
         // a list read only in part cannot tell a course gone from one on a page it missed
         const listingGaps = run.stats?.listingGaps ?? 0;
         const skipped = run.stats?.skipped ?? 0;
         const warnings = run.stats?.warnings ?? [];
+        const kept = keepVanishedFields(
+          staged.map((item) => item.data),
+          await manager.find(Course, {
+            where: {
+              platformId: run.platformId,
+              externalId: In(staged.map((item) => item.externalId)),
+            },
+            relations: { institution: true },
+          }),
+        );
+        run.vanishedFields = kept.vanished.map(({ field }) => field);
         const result = await commitCourses(
           manager,
           run.platformId,
-          staged.map((item) => item.data),
+          kept.courses,
           {
             seenAt: finishedAt,
             markMissing: listingGaps === 0 && !sample,
@@ -393,6 +397,7 @@ export class IngestService {
             `Не вдалося прочитати ${coursesCount(keptUnread)} з каталогу: лишаються з даними попереднього запуску й не вважаються зниклими`,
           listingGaps > 0 &&
             `Список курсів прочитано не повністю (${listingGaps} ${pluralUk(listingGaps, 'сторінка', 'сторінки', 'сторінок')} списку з помилками): зниклі курси цього разу не позначались`,
+          ...vanishedNotes(kept),
           skipped > 0 &&
             `Сторінок курсів, що не розбирались 3 запуски поспіль, пропущено: ${skipped} (наступна спроба через тиждень)`,
           // one line each: the admin panel shows and translates notes line by line
@@ -428,6 +433,42 @@ interface Finalized {
   unchanged: number;
   /** Courses that became stale with this run. */
   hidden: number;
+}
+
+const stoppedStatus = (stop: ScrapeStop) =>
+  stop.kind === 'blocked' ? 'blocked' : 'failed';
+
+/**
+ * The scraper stopped the run (blocked, format changed, budget, robots.txt,
+ * host down): nothing of it reaches the catalog. A block gets its own status,
+ * so the admin never mistakes it for a broken parser.
+ */
+async function closeStopped(
+  manager: EntityManager,
+  runId: string,
+  stop: ScrapeStop,
+): Promise<void> {
+  await manager.update(ScrapeRun, runId, {
+    status: stoppedStatus(stop),
+    message: stopMessage(stop),
+    finishedAt: new Date(),
+  });
+  await manager.delete(ScrapeRunItem, { runId });
+}
+
+/** What the source stopped giving, a line per field, and the new courses that wait for it. */
+function vanishedNotes({ vanished, withheld }: KeptFields): string[] {
+  return [
+    ...vanished.map(
+      ({ field, lost, had }) =>
+        `Поле «${fieldLabel(field)}» зникло у ${lost} з ${had} прочитаних курсів: лишено попередні значення, джерело, ймовірно, змінило формат`,
+    ),
+    ...(withheld > 0
+      ? [
+          `Нових курсів без ціни не додано: ${withheld} (поки джерело не віддає цін, невідомо, чи вони безкоштовні)`,
+        ]
+      : []),
+  ];
 }
 
 /**

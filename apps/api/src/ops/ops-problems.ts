@@ -1,6 +1,7 @@
 import { CronExpressionParser } from 'cron-parser';
 import { STALE_RATES_MS } from '../rates/rates.service.js';
 import { SCHEDULE_TZ } from '../sync/sync-schedules.js';
+import { fieldLabel } from '../sync/vanished-fields.js';
 
 /**
  * Something the owner should hear about without opening the admin panel. The
@@ -115,6 +116,27 @@ export function incompleteListingProblems(platforms: string[]): OpsProblem[] {
     key: `incomplete:${platform}`,
     quietSeconds: DAY,
     text: `Список курсів ${platform} неповний ${INCOMPLETE_LISTING_RUNS} нічні запуски поспіль (частина сторінок списку з помилками): курси, що зникли з платформи, не ховаються, доки список не прочитається повністю`,
+  }));
+}
+
+export interface VanishedFieldsRun {
+  id: string;
+  platform: string;
+  fields: string[];
+}
+
+/**
+ * A field gone from a source's pages fails no run: the catalog keeps the old
+ * values and nobody notices. Repeated weekly while the last run still shows it.
+ */
+export function vanishedFieldProblems(
+  runs: VanishedFieldsRun[],
+  appUrl: string,
+): OpsProblem[] {
+  return runs.map(({ id, platform, fields }) => ({
+    key: `vanished:${platform}:${fields.join(',')}`,
+    quietSeconds: 7 * DAY,
+    text: `${platform} перестав віддавати: ${fields.map(fieldLabel).join(', ')}. Каталог тримає попередні значення; джерело, ймовірно, змінило формат, і адаптер треба оновити\n${appUrl}/ua/admin/runs/${id}`,
   }));
 }
 

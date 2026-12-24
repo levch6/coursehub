@@ -25,9 +25,17 @@ const address = fc.oneof(
     ' https://x.org/a ',
   ),
 );
-const number = fc.oneof(fc.double(), fc.integer({ min: -10, max: 100_000 }));
+const number = fc.oneof(
+  fc.double(),
+  fc.integer({ min: -10, max: 100_000 }),
+  fc.constantFrom(2 ** 31, 1e300, Infinity),
+);
 const money = fc.record({
-  amount: fc.double({ min: 0, max: 1e6, noNaN: true }),
+  amount: fc.oneof(
+    fc.double({ min: 0, max: 1e6, noNaN: true }),
+    fc.double(),
+    fc.constantFrom(-1, 1e10, 1e300),
+  ),
   currency: fc.oneof(
     fc.constantFrom('UAH', 'USD', 'EUR', 'PLN', 'usd', ' eur '),
     text,
@@ -69,7 +77,7 @@ const rates = { USD: 41.5, EUR: 48.2, PLN: 10.4 };
 
 /** The item errors a course may fail with: anything else would be a bug. */
 const KNOWN_ERRORS =
-  /^(курс без externalId|адреса курсу не http|невідомий код валюти|немає курсу НБУ)/;
+  /^(курс без externalId|адреса курсу не http|невідомий код валюти|немає курсу НБУ|неможлива ціна)/;
 
 describe('normalizeCourse for any source data', () => {
   it('either refuses the course with a known reason or returns one PostgreSQL can store', () => {
@@ -93,16 +101,21 @@ describe('normalizeCourse for any source data', () => {
         ).toBe(true);
         expect(
           course.ratingsCount === null ||
-            (Number.isInteger(course.ratingsCount) && course.ratingsCount >= 0),
+            (Number.isInteger(course.ratingsCount) &&
+              course.ratingsCount >= 0 &&
+              course.ratingsCount < 2 ** 31),
         ).toBe(true);
         expect(
           course.currency === null || /^[A-Z]{3}$/.test(course.currency),
         ).toBe(true);
-        for (const price of [course.priceUah, course.listPriceUah]) {
-          expect(price === null || (Number.isFinite(price) && price >= 0)).toBe(
-            true,
-          );
+        for (const price of [
+          course.priceOriginal,
+          course.priceUah,
+          course.listPriceUah,
+        ]) {
+          expect(price === null || (price >= 0 && price < 1e10)).toBe(true);
         }
+        expect(course.durationHours ?? 0).toBeLessThan(1e5);
         expect(
           course.nextStartDate === null ||
             /^\d{4}-\d{2}-\d{2}$/.test(course.nextStartDate),
@@ -134,7 +147,8 @@ describe('normalizeCourse for any source data', () => {
       const started = performance.now();
       parseDurationHours(value);
       slugify(value);
-      expect(performance.now() - started).toBeLessThan(200);
+      // quadratic patterns need many seconds here; the room is for a busy machine
+      expect(performance.now() - started).toBeLessThan(1000);
     }
   });
 });

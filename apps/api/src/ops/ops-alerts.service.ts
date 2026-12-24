@@ -21,9 +21,11 @@ import {
   missedTickProblems,
   ratesProblem,
   scraperSilenceProblem,
+  vanishedFieldProblems,
   type FinishedRun,
   type OpsProblem,
   type ScheduledPlatform,
+  type VanishedFieldsRun,
 } from './ops-problems.js';
 
 /** A problem written about stays quiet while its key lives. */
@@ -37,8 +39,8 @@ const escapeHtml = (text: string) =>
 /**
  * Tells the owner what goes wrong while nobody looks at the admin panel: a
  * scheduled run that failed, was blocked or aborted, a scheduled run that never
- * started, a silent scraper node, a filling disk, a missing nightly backup,
- * NBU rates that stopped updating.
+ * started, a field gone from a source's pages, a silent scraper node, a filling
+ * disk, a missing nightly backup, NBU rates that stopped updating.
  * One letter per check for everything new; whether the site answers at all is
  * watched from outside (an uptime check in infra/tofu), since a dead core
  * cannot write.
@@ -71,6 +73,7 @@ export class OpsAlertsService {
         this.badRuns(now),
         this.missedTicks(now),
         this.incompleteListings(),
+        this.vanishedFields(),
         this.scraperNode(now),
         this.measureDisk().then((used) => diskProblem('ядра', used)),
         this.newestBackup().then((newest) => backupProblem(newest, now)),
@@ -159,6 +162,20 @@ export class OpsAlertsService {
       [INCOMPLETE_LISTING_RUNS],
     );
     return incompleteListingProblems(rows.map((row) => row.code));
+  }
+
+  /** Platforms whose newest full run found a field gone from the source. */
+  private async vanishedFields(): Promise<OpsProblem[]> {
+    const runs: VanishedFieldsRun[] = await this.dataSource.query(
+      `SELECT * FROM (
+         SELECT DISTINCT ON (p.id) p.code AS platform, r.id, r.vanished_fields AS fields
+         FROM scrape_runs r JOIN platforms p ON p.id = r.platform_id
+         WHERE r.status = 'ok' AND r.sample_size IS NULL AND p.is_active
+         ORDER BY p.id, r.created_at DESC
+       ) newest
+       WHERE cardinality(fields) > 0`,
+    );
+    return vanishedFieldProblems(runs, this.appUrl);
   }
 
   /** The node's heartbeat lives a minute in Redis; its disk comes with it. */

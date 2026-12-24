@@ -379,6 +379,97 @@ describe('sync pipeline (PostgreSQL)', () => {
     });
   });
 
+  it('a stopped run stays stopped when closing it fails once and the batch is retried', async () => {
+    const runId = await newRun();
+    const [batch] = batches(runId, courses(3), [], 10);
+    const stopped = {
+      ...batch!,
+      stopped: { kind: 'blocked', message: 'HTTP 403' },
+    } satisfies IngestBatch;
+    // the database refuses the closing, as when its connection drops at that moment
+    await ds.query(
+      `ALTER TABLE scrape_runs ADD CONSTRAINT refuse CHECK (status <> 'blocked')`,
+    );
+    try {
+      await expect(ingest.handleBatch(stopped)).rejects.toThrow(/refuse/);
+    } finally {
+      await ds.query('ALTER TABLE scrape_runs DROP CONSTRAINT refuse');
+    }
+
+    await ingest.handleBatch(stopped);
+
+    const run = await ds
+      .getRepository(ScrapeRun)
+      .findOneByOrFail({ id: runId });
+    expect(run.status).toBe('blocked');
+    expect(await catalog()).toHaveLength(0);
+  });
+
+  it('a field gone from the source keeps its known values and leaves a note', async () => {
+    const audit = (n: number, overrides: Partial<RawCourse> = {}) =>
+      course(n, { isFree: true, instructors: ['Ada'], ...overrides });
+    await sync([1, 2, 3, 4].map((n) => audit(n)));
+    const before = await catalog();
+    const known = await priceCount();
+
+    // the paid offer disappears from the markup: every course looks free
+    const run = await sync([
+      ...[1, 2, 3].map((n) => audit(n, { price: null })),
+      audit(4),
+      audit(5, { price: null }),
+      audit(6),
+    ]);
+
+    expect(run).toMatchObject({ status: 'ok', created: 1, updated: 0 });
+    expect(run.vanishedFields).toEqual(['price']);
+    expect(run.message).toBe(
+      'Поле «ціна» зникло у 3 з 4 прочитаних курсів: лишено попередні значення, джерело, ймовірно, змінило формат\n' +
+        'Нових курсів без ціни не додано: 1 (поки джерело не віддає цін, невідомо, чи вони безкоштовні)',
+    );
+    const after = await catalog();
+    expect(after.map((c) => c.externalId)).toEqual([
+      'c1',
+      'c2',
+      'c3',
+      'c4',
+      'c6',
+    ]);
+    expect(after.slice(0, 4).map((c) => [c.accessType, c.priceUah])).toEqual(
+      before.map((c) => [c.accessType, c.priceUah]),
+    );
+    // only the new course adds to the price history
+    expect(await priceCount()).toBe(known + 1);
+    expect(priceChecks.at(-1)).toEqual([]);
+  });
+
+  it('a course that becomes free on its own is stored as free', async () => {
+    await sync(courses(5));
+    const run = await sync([
+      ...courses(4),
+      course(5, { isFree: true, price: null }),
+    ]);
+    expect(run).toMatchObject({ status: 'ok', updated: 1, message: null });
+    expect(run.vanishedFields).toEqual([]);
+    expect((await catalog()).at(-1)).toMatchObject({
+      accessType: 'free',
+      priceUah: 0,
+    });
+  });
+
+  it('values wider than their columns cost that value or that course, not the run', async () => {
+    const run = await sync([
+      ...courses(3),
+      course(4, { rating: 5, ratingsCount: 1e12, durationText: '9999999 год' }),
+      course(5, { price: { amount: 1e300, currency: 'UAH' } }),
+    ]);
+    expect(run).toMatchObject({ status: 'ok', created: 4, errorsCount: 1 });
+    expect((await catalog()).at(-1)).toMatchObject({
+      rating: 5,
+      ratingsCount: null,
+      durationHours: null,
+    });
+  });
+
   it('a run stopped for a changed format fails with the reason', async () => {
     const runId = await newRun();
     const [batch] = batches(runId, [], [], 2);

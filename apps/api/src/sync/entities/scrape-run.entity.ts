@@ -97,6 +97,10 @@ export class ScrapeRun {
   @Column('int', { nullable: true })
   sampleSize: number | null;
 
+  /** Fields the source stopped giving in this run (`keepVanishedFields`): the owner gets a letter. */
+  @Column('text', { array: true, default: () => "'{}'" })
+  vanishedFields: string[];
+
   /** When the last batch was accepted: a run silent for too long is lost. */
   @Column('timestamptz', { nullable: true })
   lastActivityAt: Date | null;

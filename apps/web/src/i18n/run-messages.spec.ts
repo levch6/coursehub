@@ -38,6 +38,19 @@ describe('runMessageInEnglish', () => {
     );
   });
 
+  it('translates the notes about a field gone from the source', () => {
+    expect(
+      runMessageInEnglish(
+        'Поле «ціна» зникло у 40 з 43 прочитаних курсів: лишено попередні значення, джерело, ймовірно, змінило формат\nНових курсів без ціни не додано: 5 (поки джерело не віддає цін, невідомо, чи вони безкоштовні)',
+      ),
+    ).toBe(
+      'The field "price" is gone from 40 of the 43 courses read that had it: they keep their previous values, the source has probably changed its format\nNew courses without a price, not added: 5 (while the source shows no prices, nobody can tell whether they are free)',
+    );
+    expect(runMessageInEnglish('Нормалізація: неможлива ціна 1e+300 UAH')).toBe(
+      'Normalization: impossible price 1e+300 UAH',
+    );
+  });
+
   it('translates a warning of the scraper', () => {
     expect(
       runMessageInEnglish(

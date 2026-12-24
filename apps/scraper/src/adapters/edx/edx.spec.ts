@@ -84,6 +84,60 @@ describe('edX parsing', () => {
     );
   });
 
+  describe('the markup of December 2026', () => {
+    const page = sample('course-without-instructors-in-ld.html');
+    const parse = (html: string) =>
+      parseCoursePage(html, { url: CS50P, subject: 'education' }, '');
+
+    it('takes the instructors from the page when the Course does not name them', () => {
+      expect(parse(page)).toMatchObject({
+        title: 'Orientación para elección de carrera, conociéndome decido',
+        instructors: [
+          'María del Mar Pulido Suárez',
+          'Adriana Jullieth Galvis Contreras',
+          'Aura Johanna Huérfano Herrera',
+          'Mayra Alexandra Novoa Perilla',
+        ],
+        price: { amount: 39, currency: 'USD' },
+        isFree: true,
+        paidCertificate: true,
+      });
+    });
+
+    it("falls back to the certificate's own price when the paid offer is gone", () => {
+      const course = parse(page.replace('"category": "Paid"', '"x": ""'));
+      expect(course!.price).toEqual({ amount: 39, currency: 'USD' });
+    });
+
+    it('never calls a course with a paid certificate plainly free, even without any price', () => {
+      const course = parse(page.replaceAll('"price": 39', '"x": 0'));
+      expect(course).toMatchObject({
+        price: null,
+        isFree: true,
+        paidCertificate: true,
+        hasCertificate: true,
+      });
+    });
+
+    it('reads the course when its certificate comes in another shape', () => {
+      const html = page.replace(
+        '"educationalCredentialAwarded": {',
+        '"educationalCredentialAwarded": "edX Certificate", "x": {',
+      );
+      expect(parse(html)!.price).toEqual({ amount: 39, currency: 'USD' });
+    });
+
+    it('takes an archived course, without offers or a certificate, as free', () => {
+      expect(parse(sample('course-archived.html'))).toMatchObject({
+        title: 'Our Energetic Earth',
+        price: null,
+        isFree: true,
+        paidCertificate: false,
+        hasCertificate: false,
+      });
+    });
+  });
+
   it('returns nothing for a page without a schema.org Course', () => {
     expect(
       parseCoursePage(
