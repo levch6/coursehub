@@ -218,7 +218,7 @@ export interface SearchSuggestions {
   platforms: PlatformRef[];
 }
 
-/** A visible course for the site map: its page and when its data last changed. */
+/** A visible course for the site map: its page and when what it says last changed, votes apart. */
 export interface SitemapCourse {
   id: number;
   /** ISO 8601. */

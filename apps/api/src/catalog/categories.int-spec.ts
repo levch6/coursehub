@@ -3,6 +3,7 @@ import type { DataSource } from 'typeorm';
 import { createTestDataSource, resetDatabase } from '../test/test-database.js';
 import { normalizeCourse } from '../normalization/index.js';
 import { CatalogService } from './catalog.service.js';
+import { HealthTopic1798142400000 } from '../database/migrations/1798142400000-HealthTopic.js';
 import { commitCourses } from './catalog-writer.js';
 import { Category } from './entities/category.entity.js';
 import { Course } from './entities/course.entity.js';
@@ -128,6 +129,57 @@ describe('categories and cross-platform duplicates (PostgreSQL)', () => {
     expect(await catalog.unmappedCategories()).toEqual([
       { platform: 'udemy', name: 'Teaching & Academics', courses: 1 },
     ]);
+  });
+
+  it('the health migration gives courses of "other" their topic, and keeps what an admin mapped', async () => {
+    const runner = ds.createQueryRunner();
+    const migration = new HealthTopic1798142400000();
+    const { id: humanities } = await ds
+      .getRepository(Category)
+      .save({ slug: 'humanities', name: 'Гуманітарні науки' });
+    await ds.getRepository(PlatformCategoryMap).save({
+      platformId: udemy,
+      externalName: 'Social Science',
+      categoryId: humanities,
+    });
+    const { id: coursera } = await ds.getRepository(Platform).save({
+      code: 'coursera',
+      name: 'Coursera',
+      baseUrl: 'https://www.coursera.org',
+      parseType: 'scraping',
+    });
+    await ds.transaction((manager) =>
+      commitCourses(
+        manager,
+        coursera,
+        [
+          raw('epidemics', 'Epidemics', ['Health', 'Public Health']),
+          raw('knitting', 'Knitting', ['Hobbies']),
+        ].map((c) => normalizeCourse(c, {})),
+        { seenAt: new Date(), markMissing: false },
+      ),
+    );
+    expect(await slugsOf('epidemics')).toEqual(['other']);
+
+    await migration.up(runner);
+    expect(await slugsOf('epidemics')).toEqual(['health', 'public-health']);
+    expect(await slugsOf('knitting')).toEqual(['other']);
+    const tree = await catalog.categoryTree();
+    expect(
+      tree.find((c) => c.slug === 'health')!.children.map((c) => c.slug),
+    ).toEqual(
+      expect.arrayContaining([
+        'public-health',
+        'medicine',
+        'healthcare-management',
+      ]),
+    );
+
+    await migration.down(runner);
+    expect(await slugsOf('epidemics')).toEqual(['other']);
+    await ds.query('DELETE FROM courses WHERE platform_id = $1', [coursera]);
+    await ds.query('DELETE FROM platforms WHERE id = $1', [coursera]);
+    await runner.release();
   });
 
   it('filters by a section including its subsections', async () => {

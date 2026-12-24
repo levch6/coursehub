@@ -8,6 +8,8 @@ export type CourseRow = Omit<NormalizedCourse, 'institution'> & {
   lastSeenAt: Date;
   missedRuns: number;
   isStale: boolean;
+  fetchedAt: Date;
+  updatedAt: Date;
 };
 
 /**
@@ -43,6 +45,22 @@ const same = (a: unknown, b: unknown) =>
 
 export const courseChanged = (before: Course, after: CourseRow): boolean =>
   CONTENT_FIELDS.some((field) => !same(before[field], after[field]));
+
+/** What moves with every few votes: worth storing, no news for a search engine. */
+const VOTES: ReadonlySet<string> = new Set(['rating', 'ratingsCount']);
+
+/**
+ * The course's page says something new: its `updated_at`, which the sitemap
+ * gives to search engines, moves only then. They stop trusting the dates of a
+ * site where every page read again claims to be new.
+ */
+export const pageChanged = (
+  before: Course,
+  after: Omit<CourseRow, 'updatedAt'>,
+): boolean =>
+  CONTENT_FIELDS.some(
+    (field) => !VOTES.has(field) && !same(before[field], after[field]),
+  );
 
 /** The platform changed the price or how the course is sold. */
 export const priceChanged = (before: Course, after: CourseRow): boolean =>

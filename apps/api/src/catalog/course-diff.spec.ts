@@ -1,4 +1,9 @@
-import { courseChanged, priceChanged, type CourseRow } from './course-diff.js';
+import {
+  courseChanged,
+  pageChanged,
+  priceChanged,
+  type CourseRow,
+} from './course-diff.js';
 import { Course } from './entities/course.entity.js';
 
 const row: CourseRow = {
@@ -31,6 +36,8 @@ const row: CourseRow = {
   lastSeenAt: new Date('2026-10-17'),
   missedRuns: 0,
   isStale: false,
+  fetchedAt: new Date('2026-10-17'),
+  updatedAt: new Date('2026-10-17'),
 };
 
 /** The same course as read back from the database. */
@@ -54,6 +61,21 @@ describe('courseChanged', () => {
 
   it('counts a stale course seen again as changed', () => {
     expect(courseChanged(stored({ isStale: true }), row)).toBe(true);
+  });
+});
+
+describe('pageChanged', () => {
+  it('is about content and price, not about a few more votes or the exchange rate', () => {
+    expect(pageChanged(stored(), row)).toBe(false);
+    expect(
+      pageChanged(
+        stored({ rating: 4.5, ratingsCount: 880, priceUah: 640.1 }),
+        row,
+      ),
+    ).toBe(false);
+    expect(pageChanged(stored({ priceOriginal: 19.99 }), row)).toBe(true);
+    expect(pageChanged(stored({ language: null }), row)).toBe(true);
+    expect(pageChanged(stored({ isStale: true }), row)).toBe(true);
   });
 });
 

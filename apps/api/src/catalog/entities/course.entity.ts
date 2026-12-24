@@ -15,7 +15,6 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
   Unique,
-  UpdateDateColumn,
   type Relation,
 } from 'typeorm';
 import { numeric } from '../../database/transformers.js';
@@ -187,7 +186,11 @@ export class Course {
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 
-  @UpdateDateColumn({ type: 'timestamptz' })
+  /**
+   * When what its page says last changed (`pageChanged()`), set by the catalog
+   * writer: not every write, which is what `@UpdateDateColumn` would record.
+   */
+  @Column('timestamptz', { default: () => 'now()' })
   updatedAt: Date;
 
   /** The Ukrainian translation, when a query joins it (search indexing); not a column. */

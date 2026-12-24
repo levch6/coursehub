@@ -112,6 +112,39 @@ describe('deals for the home page (PostgreSQL)', () => {
     );
   });
 
+  it('dates a sitemap entry by the last change of the page, not by the last reading', async () => {
+    const { id: platformId } = await ds
+      .getRepository(Platform)
+      .findOneByOrFail({ code: 'udemy' });
+    const read = async (course: Partial<RawCourse>, seenAt: Date) => {
+      await ds.transaction((manager) =>
+        commitCourses(
+          manager,
+          platformId,
+          [normalizeCourse({ ...raw('dated'), ...course }, {})],
+          { seenAt, markMissing: false },
+        ),
+      );
+      const { id } = await ds
+        .getRepository(Course)
+        .findOneByOrFail({ externalId: 'dated' });
+      const entry = (await catalog.sitemap()).find((e) => e.id === id)!;
+      return entry.updatedAt;
+    };
+    const first = daysAgo(3);
+    expect(await read({ rating: 4.5, ratingsCount: 10 }, first)).toBe(
+      first.toISOString(),
+    );
+    expect(await read({ rating: 4.6, ratingsCount: 12 }, daysAgo(2))).toBe(
+      first.toISOString(),
+    );
+    const changed = daysAgo(1);
+    expect(await read({ title: 'Another title' }, changed)).toBe(
+      changed.toISOString(),
+    );
+    await ds.query(`DELETE FROM courses WHERE external_id = 'dated'`);
+  });
+
   it('knows whether a course exists, a stale one included (its page stays reachable)', async () => {
     await ds.query(
       `UPDATE courses SET is_stale = true WHERE external_id = 'plain'`,

@@ -164,6 +164,28 @@
     ]
   },
   {
+    "slug": "health",
+    "name": "Здоровʼя та медицина",
+    "nameEn": "Health and medicine",
+    "children": [
+      {
+        "slug": "public-health",
+        "name": "Громадське здоровʼя",
+        "nameEn": "Public health"
+      },
+      {
+        "slug": "medicine",
+        "name": "Медицина й догляд",
+        "nameEn": "Medicine and patient care"
+      },
+      {
+        "slug": "healthcare-management",
+        "name": "Управління й дані в медицині",
+        "nameEn": "Healthcare management and data"
+      }
+    ]
+  },
+  {
     "slug": "other",
     "name": "Інше",
     "nameEn": "Other",

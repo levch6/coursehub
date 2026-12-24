@@ -2,7 +2,12 @@ import { In, type EntityManager } from 'typeorm';
 import { updateReturning } from '../common/sql.js';
 import { stableSlug, type NormalizedCourse } from '../normalization/index.js';
 import { assignCategories } from './category-assignment.js';
-import { courseChanged, priceChanged, type CourseRow } from './course-diff.js';
+import {
+  courseChanged,
+  pageChanged,
+  priceChanged,
+  type CourseRow,
+} from './course-diff.js';
 import { CoursePrice } from './entities/course-price.entity.js';
 import { Course } from './entities/course.entity.js';
 import { Institution } from './entities/institution.entity.js';
@@ -103,17 +108,25 @@ export async function commitCourses(
     ]),
   );
 
-  const rows: CourseRow[] = courses.map(({ institution, ...course }) => ({
-    ...course,
-    platformId,
-    institutionId: institution
-      ? (institutions.get(stableSlug(institution)) ?? null)
-      : null,
-    lastSeenAt: seenAt,
-    fetchedAt: seenAt,
-    missedRuns: 0,
-    isStale: false,
-  }));
+  const rows = courses.map(({ institution, ...course }): CourseRow => {
+    const row = {
+      ...course,
+      platformId,
+      institutionId: institution
+        ? (institutions.get(stableSlug(institution)) ?? null)
+        : null,
+      lastSeenAt: seenAt,
+      fetchedAt: seenAt,
+      missedRuns: 0,
+      isStale: false,
+    };
+    const before = existing.get(course.externalId);
+    return {
+      ...row,
+      updatedAt:
+        before && !pageChanged(before, row) ? before.updatedAt : seenAt,
+    };
+  });
   for (const chunk of chunks(rows)) {
     await manager.upsert(Course, chunk, ['platformId', 'externalId']);
   }

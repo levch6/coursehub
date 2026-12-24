@@ -46,7 +46,14 @@
     "Research": "science",
     "Research Methods": "science",
     "Physics and Astronomy": "physics",
-    "Governance and Society": "civic-education"
+    "Governance and Society": "civic-education",
+    "Health": "health",
+    "Nutrition": "health",
+    "Animal Health": "health",
+    "Public Health": "public-health",
+    "Patient Care": "medicine",
+    "Healthcare Management": "healthcare-management",
+    "Health Informatics": "healthcare-management"
   },
   "edx": {
     "Computer Science": "programming",
@@ -76,7 +83,9 @@
     "Environmental Science": "science",
     "Education Teacher Training": "for-teachers",
     "Finance": "finance",
-    "Python": "programming-languages"
+    "Python": "programming-languages",
+    "Healthcare": "health",
+    "Medicine": "medicine"
   },
   "udemy": {
     "Development": "programming",
@@ -173,7 +182,9 @@
     "Growth Hacking": "marketing",
     "Affiliate Marketing": "marketing",
     "Product Marketing": "marketing",
-    "Other Marketing": "marketing"
+    "Other Marketing": "marketing",
+    "Social Science": "humanities",
+    "Teaching & Academics": "education"
   },
   "prometheus": {
     "Програмування": "programming",
@@ -275,6 +286,9 @@
     "Фінанси": "finance",
     "Хаби цифрової освіти": "education",
     "Цифрова трансформація": "it",
-    "Цифрові навички": "it"
+    "Цифрові навички": "it",
+    "Медицина": "medicine",
+    "Спорт": "health",
+    "Державні послуги": "civic-education"
   }
 }
