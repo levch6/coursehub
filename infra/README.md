@@ -4,6 +4,7 @@
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `monitoring/`              | Налаштування Prometheus, Loki, Alloy і Grafana, дашборди (для `compose.monitoring.yaml`)                                                                                                      |
 | `caddy/`, `elasticsearch/` | Конфіг Caddy і образ Elasticsearch з українським аналізатором (для compose-файлів у корені)                                                                                                   |
+| `postgres/`                | Окрема роль бази для сайту, перенос даних на нову мажорну версію PostgreSQL (`upgrade.sh`) і контрольні суми таблиць для звірки                                                               |
 | `tofu/`                    | [OpenTofu](https://opentofu.org): ресурси Google Cloud — мережа VPC, firewall, статичні IP, обидві VM, щоденні знімки дисків, перевірка доступності сайту з листом власнику (`monitoring.tf`) |
 | `ansible/`                 | [Ansible](https://docs.ansible.com): система всередині VM (оновлення, swap, параметри ядра, SSH, Docker) і застосунок (код, `.env`, `docker compose`)                                         |
 
@@ -41,7 +42,7 @@ gcloud storage buckets create gs://<bucket> --location=europe-central2 \
 gcloud storage buckets update gs://<bucket> --versioning
 ```
 
-Основний сервер вимкнений, доки `core_enabled = false`. VM захищені від видалення (`deletion_protection`), статичні IP — від `tofu destroy` (`prevent_destroy`).
+Основного сервера немає, доки `core_enabled = false`; `core_running` і `scraper_running` вмикають і зупиняють сервери, не чіпаючи диски й адреси. VM захищені від видалення (`deletion_protection`), статичні IP — від `tofu destroy` (`prevent_destroy`).
 
 ## Ansible
 
@@ -54,24 +55,27 @@ ansible-playbook site.yml --limit scraper                  # застосува�
 
 Повторний запуск безпечний: змінюється лише те, що відрізняється від описаного.
 
-| Роль                   | Що робить                                                                                                                                                                                                                                                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `base`                 | Оновлення й автоматичні оновлення безпеки (перезавантаження о 04:30 UTC), swap, параметри ядра, посилений SSH; `-e base_reboot_if_required=true` перезавантажує одразу, якщо потрібно                                                                                                                                                 |
-| `docker`               | Docker Engine і compose з офіційного репозиторію, ліміт логів контейнерів                                                                                                                                                                                                                                                             |
-| `coursehub_code`       | Окремий deploy key кожного сервера (лише читання, реєструється в GitHub через `gh`), ключі хоста GitHub з `api.github.com/meta`, код у `/opt/coursehub`                                                                                                                                                                               |
-| `coursehub_core`       | `.env` з Vault (адреса сайту — `coursehub_domain` з Vault або, без нього, зовнішня IP), `docker compose -f compose.prod.yaml up --wait`; далі прибирає кеш збірок Docker понад межу (`coursehub_core_build_cache_limit`)                                                                                                              |
-| `coursehub_monitoring` | Prometheus, Loki і Grafana поруч із основним стеком (`docker compose -f compose.monitoring.yaml up`), сервіс systemd, що вимірює контейнери; окремий тег `monitoring`                                                                                                                                                                 |
-| `coursehub_scraper`    | `.env` з адресою Redis основного сервера в приватній мережі; перед стартом питає ядро, чи не йде запуск скрапера, і тоді зупиняється (`-e coursehub_scraper_allow_running=true` — деплоїти все одно); `docker compose -f compose.scraper.yaml up`; далі прибирає кеш збірок Docker понад межу (`coursehub_scraper_build_cache_limit`) |
+| Роль                   | Що робить                                                                                                                                                                                                                                                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `base`                 | Оновлення й автоматичні оновлення безпеки (перезавантаження о 04:30 UTC), swap, параметри ядра, системний журнал (1 ГБ, 13 днів, файл на день), посилений SSH; `-e base_reboot_if_required=true` перезавантажує одразу, якщо потрібно                                                                                                                  |
+| `docker`               | Docker Engine і compose з офіційного репозиторію, ліміт логів контейнерів                                                                                                                                                                                                                                                                              |
+| `coursehub_code`       | Окремий deploy key кожного сервера (лише читання, реєструється в GitHub через `gh`), ключі хоста GitHub з `api.github.com/meta`, код у `/opt/coursehub`                                                                                                                                                                                                |
+| `coursehub_core`       | `.env` з Vault (адреса сайту — `coursehub_domain` з Vault або, без нього, зовнішня IP), `docker compose -f compose.prod.yaml up --wait`; база країн DB-IP для вибору мови; перенос на нову мажорну версію PostgreSQL лише з `-e coursehub_core_postgres_upgrade=true`; далі прибирає кеш збірок Docker понад межу (`coursehub_core_build_cache_limit`) |
+| `coursehub_monitoring` | Prometheus, Loki, Alloy і Grafana поруч із основним стеком (`docker compose -f compose.monitoring.yaml up`), сервіс systemd, що вимірює контейнери; окремий тег `monitoring`                                                                                                                                                                           |
+| `coursehub_scraper`    | `.env` з адресою Redis основного сервера в приватній мережі; перед стартом питає ядро, чи не йде запуск скрапера, і тоді зупиняється (`-e coursehub_scraper_allow_running=true` — деплоїти все одно); `docker compose -f compose.scraper.yaml up`; далі прибирає кеш збірок Docker понад межу (`coursehub_scraper_build_cache_limit`)                  |
 
 ```bash
 ansible-playbook site.yml --limit core --tags code,app           # лише код і застосунок
 ansible-playbook jobs.yml --tags seed,reindex                     # разові дії: демо-дані, пошуковий індекс
 ansible-playbook jobs.yml --tags admin -e coursehub_admin_email=<email>
+ansible-playbook jobs.yml --tags restore-test                     # чи відновлюється найновіший дамп бази
+ansible-playbook jobs.yml --tags translate                        # машинний переклад зараз
+ansible-playbook jobs.yml --tags drop-old-postgres                # дані попередньої версії PostgreSQL після переносу
 ```
 
 Разові дії винесено в `jobs.yml`: у ролі тег `app` вибрав би їх разом з усією роллю.
 
-### Grafana
+### Grafana і логи
 
 Назовні не відкрита: порт 3001 слухає лише `127.0.0.1` сервера. З компʼютера, що має SSH-доступ:
 
