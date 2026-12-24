@@ -5,7 +5,9 @@ import Form from 'next/form';
 import Link from 'next/link';
 import {
   useEffect,
+  useEffectEvent,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -83,7 +85,21 @@ export function SearchBox({
   const [open, setOpen] = useState(false);
   const statusId = useId();
   const box = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const text = q.trim();
+
+  // what the visitor did before the scripts arrived is in the field only: without this the
+  // next render would write the state over it
+  const takeOver = useEffectEvent(() => {
+    const field = input.current;
+    if (!field) return;
+    if (document.activeElement === field) onFocus?.();
+    if (field.value === q) return;
+    setTyped(true);
+    setQ(field.value);
+    onQueryChange?.(field.value);
+  });
+  useLayoutEffect(() => takeOver(), []);
 
   useEffect(() => {
     if (text.length < MIN_LENGTH || (demo !== undefined && !typed)) return;
@@ -139,6 +155,7 @@ export function SearchBox({
             className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-dim"
           />
           <input
+            ref={input}
             type="search"
             name="q"
             value={q}

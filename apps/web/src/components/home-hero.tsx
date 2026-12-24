@@ -35,8 +35,8 @@ export function HeroSearch({
 }: {
   /** The misspelling the demo types. */
   typed: string;
-  /** What the search read it as (the same word when nothing needed fixing). */
-  fixed: string;
+  /** What the search read it as (the same word when nothing needed fixing): it may come late. */
+  fixed: Promise<string>;
   /** The caption once the typo is fixed: what was found. */
   fixedLine: ReactNode;
   pressEnter: string;
@@ -47,6 +47,8 @@ export function HeroSearch({
   const [morph, setMorph] = useState(false);
   const [phase, setPhase] = useState<'demo' | 'fixed' | 'own'>('demo');
   const own = useRef(false);
+  // what the echo falls back to when the visitor clears the field
+  const word = useRef(typed);
   const focused = useRef(false);
   // phones get a finer grid, so the letters keep their resolution
   const narrow = useSyncExternalStore(
@@ -57,11 +59,23 @@ export function HeroSearch({
 
   useEffect(() => {
     let live = true;
+    // awaited, not chained: `then` of a promise that came from the server returns nothing
+    const readAs = async () => {
+      try {
+        word.current = await fixed;
+      } catch {
+        // the page's stream broke off: the word stays as typed
+      }
+      return word.current;
+    };
     const run = async () => {
       const stopped = () => !live || own.current || focused.current;
+      const corrected = readAs();
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        setEcho(fixed);
-        setField(fixed);
+        const read = await corrected;
+        if (stopped()) return;
+        setEcho(read);
+        setField(read);
         setPhase('fixed');
         return;
       }
@@ -73,11 +87,11 @@ export function HeroSearch({
         setField(typed.slice(0, i));
         await wait(120);
       }
-      await wait(650);
+      const [read] = await Promise.all([corrected, wait(650)]);
       if (stopped()) return;
       setMorph(true);
-      setEcho(fixed);
-      setField(fixed);
+      setEcho(read);
+      setField(read);
       setPhase('fixed');
       dispatchEvent(new Event(FIXED_EVENT));
     };
@@ -105,7 +119,7 @@ export function HeroSearch({
           onQueryChange={(q) => {
             own.current = true;
             setMorph(false);
-            setEcho(q.trim() || fixed);
+            setEcho(q.trim() || word.current);
             setPhase(q.trim() ? 'own' : 'fixed');
           }}
         />

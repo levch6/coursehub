@@ -66,9 +66,18 @@ export default async function Home() {
         <Suspense fallback={<p className="mx-auto mt-5 h-14 max-w-xl" />}>
           <Lead locale={locale} />
         </Suspense>
-        <Suspense fallback={<HeroFallback />}>
-          <Hero locale={locale} />
-        </Suspense>
+        {/* the field is on the page from the first byte and never replaced: only its caption
+            and the corrected word wait for the search, so nothing typed early is lost */}
+        <HeroSearch
+          typed={t.demoQuery}
+          fixed={demo(locale).then((r) => r?.correctedQuery ?? t.demoQuery)}
+          fixedLine={
+            <Suspense>
+              <FixedLine locale={locale} />
+            </Suspense>
+          }
+          pressEnter={t.pressEnter}
+        />
         <ul
           className="mt-3 flex flex-wrap justify-center gap-2"
           aria-label={t.quickLabel}
@@ -132,23 +141,16 @@ async function Lead({ locale }: { locale: Locale }) {
   );
 }
 
-function HeroFallback() {
-  return (
-    <div className="mx-auto mt-[13.5rem] w-full max-w-[38rem]">
-      <SearchBox size="lg" />
-      <p className="mt-3.5 min-h-6" />
-    </div>
-  );
-}
-
-async function Hero({ locale }: { locale: Locale }) {
+/** Under the hero's field once the typo is fixed: what the search read and found. */
+async function FixedLine({ locale }: { locale: Locale }) {
   const t = messages[locale].home;
   const f = formatter(locale);
   const result = await demo(locale);
+  if (!result) return null;
   const typed = t.demoQuery;
-  const fixed = result?.correctedQuery ?? typed;
-  const platforms = result?.facets.platforms.filter((p) => p.count > 0).length;
-  const line = result && (
+  const fixed = result.correctedQuery ?? typed;
+  const platforms = result.facets.platforms.filter((p) => p.count > 0).length;
+  return (
     <>
       {fixed !== typed && (
         <>
@@ -164,17 +166,9 @@ async function Hero({ locale }: { locale: Locale }) {
         href={`${localePath(locale, '/courses')}?q=${encodeURIComponent(typed)}`}
         className="underline-offset-4 hover:text-foreground hover:underline"
       >
-        {t.found(f.courses(result.total), platforms ?? 0)}
+        {t.found(f.courses(result.total), platforms)}
       </Link>
     </>
-  );
-  return (
-    <HeroSearch
-      typed={typed}
-      fixed={fixed}
-      fixedLine={line}
-      pressEnter={t.pressEnter}
-    />
   );
 }
 

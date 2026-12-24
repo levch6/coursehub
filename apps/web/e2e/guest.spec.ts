@@ -35,6 +35,42 @@ test('a guest searches the catalog and opens a course without getting a cookie',
   expect(await context.cookies()).toEqual([]);
 });
 
+test('the home page types a misspelling and corrects it', async ({ page }) => {
+  await page.goto('/en');
+  const main = page.getByRole('main');
+  await expect(main.getByText('typo fixed')).toBeVisible();
+  await expect(
+    main.getByRole('searchbox', { name: 'Search courses' }).first(),
+  ).toHaveValue('python');
+});
+
+test('text typed before the scripts arrive is searched for, not lost', async ({
+  page,
+}) => {
+  // a slow connection: the page is there, its scripts are not
+  let deliver = () => {};
+  const delivered = new Promise<void>((resolve) => {
+    deliver = resolve;
+  });
+  await page.route('**/_next/static/**/*.js', async (route) => {
+    await delivered;
+    await route.continue();
+  });
+  await page.goto('/en', { waitUntil: 'commit' });
+  const search = page
+    .getByRole('main')
+    .getByRole('searchbox', { name: 'Search courses' })
+    .first();
+  // not "python": the demo types that word into the field by itself
+  await search.fill('data');
+  deliver();
+  // the page answers what was typed, so its scripts are at work
+  await expect(page.getByText('Press Enter to search')).toBeVisible();
+  await expect(search).toHaveValue('data');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/en\/courses\?(.*&)?q=data/);
+});
+
 test('an address without a language goes to the visitor’s language', async ({
   request,
 }) => {
