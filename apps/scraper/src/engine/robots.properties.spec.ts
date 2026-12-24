@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { matches, parseRobotsTxt } from './robots.js';
 
 /**
@@ -31,8 +31,8 @@ function reference(rule: string, target: string): boolean {
 }
 
 describe('robots.txt for any input', () => {
-  it('matches a rule exactly as the regular expression it stands for', () => {
-    fc.assert(
+  it('matches a rule exactly as the regular expression it stands for', async () => {
+    await fc.assert(
       fc.property(pattern, path, (rule, target) => {
         expect(matches(rule, target)).toBe(reference(rule, target));
       }),
@@ -40,7 +40,7 @@ describe('robots.txt for any input', () => {
     );
   });
 
-  it('parses any text without throwing, and always allows /robots.txt itself', () => {
+  it('parses any text without throwing, and always allows /robots.txt itself', async () => {
     const line = fc.oneof(
       fc.string(),
       fc
@@ -57,7 +57,7 @@ describe('robots.txt for any input', () => {
         )
         .map(([key, value]) => `${key}: ${value}`),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(line, { maxLength: 30 }), path, (lines, target) => {
         const robots = parseRobotsTxt(lines.join('\n'), 'CourseHubBot');
         expect(
@@ -74,8 +74,8 @@ describe('robots.txt for any input', () => {
     );
   });
 
-  it('lets the longer matching rule win, and Allow win a tie', () => {
-    fc.assert(
+  it('lets the longer matching rule win, and Allow win a tie', async () => {
+    await fc.assert(
       fc.property(pattern, pattern, path, (allow, disallow, target) => {
         const url = new URL(`https://example.org/${target}`);
         fc.pre(url.pathname !== '/robots.txt');
