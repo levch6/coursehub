@@ -32,7 +32,7 @@ stopped=
 finish() {
   status=$?
   rm -rf "$work"
-  if [ "$status" -ne 0 ] && [ -n "$stopped" ]; then
+  if [[ "$status" -ne 0 && -n "$stopped" ]]; then
     docker logs --tail 20 "$next" >&2 || true
     docker rm --force --volumes "$next" || true
     in_volume "rm -rf next; if [ -d old/$old ]; then rm -rf $new; mv old/$old $old; fi"
@@ -43,13 +43,13 @@ finish() {
 }
 trap finish EXIT
 
-if [ "$old" = "$new" ]; then
+if [[ "$old" == "$new" ]]; then
   echo "PostgreSQL $new is running already" >&2
   exit 1
 fi
 in_volume "[ ! -e $new/docker/PG_VERSION ]" || { echo "the volume has data of $new already" >&2; exit 1; }
 open=$(echo 'SELECT count(*) FROM scrape_runs WHERE finished_at IS NULL' | in_old "$psql")
-if [ "$open" != 0 ]; then
+if [[ "$open" != 0 ]]; then
   echo "$open sync run(s) open: wait for them to end" >&2
   exit 1
 fi
@@ -58,7 +58,7 @@ fi
 stopped=$(compose ps --quiet postgres; compose ps --quiet web api worker backup)
 compose stop web api worker backup
 in_old "$psql" < infra/postgres/table-checksums.sql > "$work/old"
-[ -s "$work/old" ] || { echo 'the old database has no tables' >&2; exit 1; }
+[[ -s "$work/old" ]] || { echo 'the old database has no tables' >&2; exit 1; }
 # shellcheck disable=SC2016
 in_old 'pg_dump -U "$POSTGRES_USER" --format=custom "$POSTGRES_DB"' > "$dump"
 
