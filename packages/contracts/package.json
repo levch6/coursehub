@@ -21,7 +21,7 @@
     "lint": "oxlint --type-aware src/ --deny-warnings"
   },
   "devDependencies": {
-    "oxlint": "^1.95.0",
+    "oxlint": "^1.98.0",
     "oxlint-tsgolint": "7.0.2009",
     "typescript": "^6.0.3"
   }
