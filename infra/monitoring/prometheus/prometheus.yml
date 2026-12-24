@@ -17,6 +17,11 @@ scrape_configs:
     static_configs:
       - targets: ['node-exporter:9100']
 
+  # the logs' way into Grafana: Alloy reads the journal, Loki stores
+  - job_name: logs
+    static_configs:
+      - targets: ['loki:3100', 'alloy:12345']
+
   - job_name: prometheus
     static_configs:
       - targets: ['localhost:9090']

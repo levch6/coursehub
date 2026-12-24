@@ -1,0 +1,43 @@
+// Reads the container logs from the system journal and sends them to Loki. Only the containers of
+// this project: sign-ins to the server and the rest of the journal stay where they are.
+logging {
+  level = "warn"
+}
+
+loki.relabel "containers" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal_container_name"]
+    regex         = "coursehub-(prod|monitoring)-(.+?)-(?:\\d+|run-[0-9a-f]+)"
+    target_label  = "stack"
+    replacement   = "$1"
+  }
+
+  rule {
+    source_labels = ["__journal_container_name"]
+    regex         = "coursehub-(prod|monitoring)-(.+?)-(?:\\d+|run-[0-9a-f]+)"
+    target_label  = "container"
+    replacement   = "$2"
+  }
+
+  rule {
+    source_labels = ["container"]
+    regex         = ""
+    action        = "drop"
+  }
+}
+
+loki.source.journal "containers" {
+  path          = "/var/log/journal"
+  // the first start takes what the journal still holds of the last week
+  max_age       = "168h"
+  relabel_rules = loki.relabel.containers.rules
+  forward_to    = [loki.write.loki.receiver]
+}
+
+loki.write "loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

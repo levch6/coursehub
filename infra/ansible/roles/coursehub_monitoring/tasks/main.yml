@@ -1,4 +1,4 @@
-# Prometheus and Grafana (compose.monitoring.yaml). Nothing of it is public: Grafana listens on
+# Prometheus, Loki and Grafana (compose.monitoring.yaml). Nothing of it is public: Grafana listens on
 # 127.0.0.1:3001 of the server and is opened through an SSH tunnel.
 - name: Install the script that measures the containers
   ansible.builtin.copy:
@@ -37,7 +37,13 @@
   register: coursehub_monitoring_config
   changed_when: false
 
-- name: Start Prometheus and Grafana
+# Alloy reads the journal's files as a member of the group that owns them.
+- name: Look up the journal's group
+  ansible.builtin.getent:
+    database: group
+    key: systemd-journal
+
+- name: Start Prometheus, Loki and Grafana
   community.docker.docker_compose_v2:
     project_src: '{{ coursehub_dir }}'
     files: [compose.monitoring.yaml]
@@ -46,4 +52,5 @@
     wait_timeout: 300
   environment:
     MONITORING_CONFIG: '{{ coursehub_monitoring_config.stdout }}'
+    JOURNAL_GID: "{{ ansible_facts['getent_group']['systemd-journal'][1] }}"
   become: false
