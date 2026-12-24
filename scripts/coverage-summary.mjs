@@ -1,6 +1,6 @@
-// Prints test coverage as a Markdown table, for the CI run's summary: the api's unit and
-// integration tests separately (they run apart: one database, no parallel files), the scraper's
-// and the web app's unit tests (the web measures its logic: components are checked in a browser).
+// Prints test coverage as a Markdown table, for the CI run's summary. The argument picks the
+// tests, since CI runs them in two jobs: `unit` (the api, the scraper and the web app, which
+// measures its logic: components are checked in a browser) or `integration` (the api).
 import { readFileSync } from 'node:fs';
 
 const REPORTS = [
@@ -11,16 +11,19 @@ const REPORTS = [
 ];
 const METRICS = ['lines', 'branches', 'functions', 'statements'];
 
-const rows = REPORTS.map(([name, dir]) => {
-  try {
-    const { total } = JSON.parse(
-      readFileSync(`${dir}/coverage-summary.json`, 'utf8'),
-    );
-    return `| ${name} | ${METRICS.map((m) => `${total[m].pct}%`).join(' | ')} |`;
-  } catch {
-    return `| ${name} | ${METRICS.map(() => 'n/a').join(' | ')} |`;
-  }
-});
+const kind = process.argv[2] ?? '';
+const rows = REPORTS.filter(([name]) => name.includes(kind)).map(
+  ([name, dir]) => {
+    try {
+      const { total } = JSON.parse(
+        readFileSync(`${dir}/coverage-summary.json`, 'utf8'),
+      );
+      return `| ${name} | ${METRICS.map((m) => `${total[m].pct}%`).join(' | ')} |`;
+    } catch {
+      return `| ${name} | ${METRICS.map(() => 'n/a').join(' | ')} |`;
+    }
+  },
+);
 
 console.log(
   [
