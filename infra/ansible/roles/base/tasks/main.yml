@@ -66,6 +66,8 @@
 
 # Container logs go to the journal (compose files: logging driver journald), so they outlive a
 # container recreated by a deploy; the journal keeps them on disk, capped in size and age.
+# journald deletes whole files, by the age of their first line, and never the one it writes to:
+# with the default file of a month old lines stayed too long, then every log went at once.
 - name: Create the journal's drop-in directory
   ansible.builtin.file:
     path: /etc/systemd/journald.conf.d
@@ -83,6 +85,7 @@
       Storage=persistent
       SystemMaxUse={{ base_journal_max_use }}
       MaxRetentionSec={{ base_journal_max_age }}
+      MaxFileSec=1day
     owner: root
     group: root
     mode: '0644'
