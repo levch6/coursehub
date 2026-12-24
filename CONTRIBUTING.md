@@ -25,7 +25,8 @@ If a change is agreed:
 - set the project up as the [README](README.md#quick-start) describes, with `prek install` for the
   git hooks;
 - run `pnpm check` (formatting, lint, unused code, types and unit tests), and
-  `pnpm test:integration` when the database, search or queues are involved;
+  `pnpm test:integration` when the database, search or queues are involved, and `pnpm test:e2e`
+  (after `pnpm build`) when pages change;
 - write commit messages as one line in the Conventional Commits format (`fix(web): ...`); the
   hook checks it;
 - keep the README in both languages in step when the change is visible to users.
