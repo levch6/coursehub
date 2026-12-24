@@ -28,15 +28,26 @@ x-node: &node
 x-app: &app
   <<: *node
   restart: unless-stopped
-  env_file: .env
   logging: *logging
   mem_limit: 512m
+  # every variable by name, never the whole .env: it also holds the superuser's password of
+  # PostgreSQL, which a break-in into the application must not find here
   environment: &app-env
     NODE_ENV: production
     APP_URL: https://${DOMAIN}
     DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
     ELASTICSEARCH_URL: http://elasticsearch:9200
+    JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+    JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+    SMTP_HOST: ${SMTP_HOST}
+    SMTP_PORT: ${SMTP_PORT}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASS: ${SMTP_PASS:-}
+    MAIL_FROM: ${MAIL_FROM}
+    GOOGLE_TRANSLATE_API_KEY: ${GOOGLE_TRANSLATE_API_KEY:-}
+    TRANSLATE_MONTHLY_CHARS: ${TRANSLATE_MONTHLY_CHARS:-}
+    ALERT_EMAIL: ${ALERT_EMAIL:-}
   depends_on: &app-deps
     postgres:
       condition: service_healthy
