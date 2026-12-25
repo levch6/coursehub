@@ -140,6 +140,25 @@ const allBut = (
 });
 
 /**
+ * Typos are forgiven in this many words. Each one makes Elasticsearch look for every
+ * similar word in every field: 30 words took it half a second, the rest of the query
+ * a few milliseconds. People type fewer; a pasted sentence finds its courses by these.
+ */
+const FUZZY_WORDS = 12;
+
+/** The text up to the end of its n-th word, words as the analyzers split them. */
+export function firstWords(text: string, n: number): string {
+  let end = text.length;
+  let count = 0;
+  for (const word of text.matchAll(/[\p{L}\p{N}]+/gu)) {
+    count++;
+    if (count > n) return text.slice(0, end);
+    end = word.index + word[0].length;
+  }
+  return text;
+}
+
+/**
  * Typo-tolerant within a field, or every word across fields; the words as
  * typed rank above their typo-tolerant neighbours.
  */
@@ -157,6 +176,7 @@ function textQuery(text: string): Query {
         {
           multi_match: {
             ...withinField,
+            query: firstWords(text, FUZZY_WORDS),
             // "pyton" → python, "програмуваня" → програмування
             fuzziness: 'AUTO',
             prefix_length: 1,
@@ -216,6 +236,9 @@ export function buildSearchRequest(
     from: beyondWindow ? 0 : from,
     size: beyondWindow ? 0 : query.pageSize,
     track_total_hits: true,
+    // the catalog without a text query is asked for again and again: Elasticsearch keeps the
+    // answer until the index changes (by itself it does so only for requests without hits)
+    ...(!text && { request_cache: true }),
     _source: ['card'],
     query: {
       bool: {

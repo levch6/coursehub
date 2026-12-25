@@ -9,6 +9,7 @@ import type {
   SitemapCourse,
 } from '@coursehub/contracts';
 import { cacheLife } from 'next/cache';
+import { headers } from 'next/headers';
 import { connection } from 'next/server';
 import { cache } from 'react';
 
@@ -18,8 +19,12 @@ const apiUrl = () => process.env.API_URL ?? 'http://localhost:4000';
 /** Longer than the API's own fallbacks take (a slow search hands over to SQL in 1.5 s). */
 export const API_TIMEOUT_MS = 8000;
 
-async function get<T>(path: string): Promise<T | null> {
+async function get<T>(
+  path: string,
+  sent?: Record<string, string>,
+): Promise<T | null> {
   const res = await fetch(`${apiUrl()}/api${path}`, {
+    headers: sent,
     signal: AbortSignal.timeout(API_TIMEOUT_MS),
   });
   if (res.status === 404) return null;
@@ -27,8 +32,11 @@ async function get<T>(path: string): Promise<T | null> {
   return (await res.json()) as T;
 }
 
-async function getOrThrow<T>(path: string): Promise<T> {
-  const data = await get<T>(path);
+async function getOrThrow<T>(
+  path: string,
+  sent?: Record<string, string>,
+): Promise<T> {
+  const data = await get<T>(path, sent);
   if (data === null) throw new Error(`API 404 on ${path}`);
   return data;
 }
@@ -58,14 +66,23 @@ async function getShared<T>(path: string): Promise<T> {
  */
 
 /**
- * The catalog with facet counts (Elasticsearch, SQL when it is down). What visitors
- * type hardly repeats, so only the catalog without a text query is shared.
+ * A request in the visitor's name: the API limits requests per address, and without
+ * one it takes the request for the site's own and does not count it.
  */
-export const searchCourses = cache((query: string) =>
-  (new URLSearchParams(query).has('q')
-    ? getOrThrow
-    : getShared)<SearchResponse>(`/search?${query}`),
-);
+async function getForVisitor<T>(path: string): Promise<T> {
+  const address = (await headers()).get('x-forwarded-for');
+  return getOrThrow<T>(path, address ? { 'x-forwarded-for': address } : {});
+}
+
+/**
+ * The catalog with facet counts (Elasticsearch, SQL when it is down). What visitors
+ * type hardly repeats and is the most expensive thing the site can be asked for:
+ * it is not shared, and counts for whoever typed it.
+ */
+export const searchCourses = cache((query: string) => {
+  const get = new URLSearchParams(query).has('q') ? getForVisitor : getShared;
+  return get<SearchResponse>(`/search?${query}`);
+});
 
 /** The search the home page plays: the same one for everybody. */
 export const getDemoSearch = cache((q: string) =>
