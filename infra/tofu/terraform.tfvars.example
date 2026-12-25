@@ -25,3 +25,6 @@ alert_email = "owner@example.org"
 billing_account    = "000000-000000-000000"
 project_number     = "123456789012"
 budget_monthly_usd = 100
+
+# Who deploys: may read the production images (images.tf)
+deployers = ["user:owner@example.org"]

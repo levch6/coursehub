@@ -100,7 +100,7 @@ services:
         condition: service_healthy
 
   web:
-    image: coursehub/web
+    image: ${IMAGES:-coursehub}/web:${APP_IMAGE_TAG:-latest}
     # the public address goes into the build: metadata, robots.txt and sitemap.xml need it
     # (https://<DOMAIN>, as APP_URL above; empty without a domain: the local address)
     build:
@@ -143,7 +143,7 @@ services:
   # applies pending migrations, then exits; api and worker start after it
   migrate:
     <<: *app
-    image: coursehub/api
+    image: ${IMAGES:-coursehub}/api:${APP_IMAGE_TAG:-latest}
     build: { context: ., target: api }
     networks: [data]
     restart: 'no'
@@ -161,7 +161,7 @@ services:
 
   api:
     <<: *app
-    image: coursehub/api
+    image: ${IMAGES:-coursehub}/api:${APP_IMAGE_TAG:-latest}
     environment:
       <<: *app-env
       APP_ROLE: api
@@ -183,7 +183,7 @@ services:
 
   worker:
     <<: *app
-    image: coursehub/api
+    image: ${IMAGES:-coursehub}/api:${APP_IMAGE_TAG:-latest}
     environment:
       <<: *app-env
       APP_ROLE: worker
@@ -281,11 +281,9 @@ services:
       REDISCLI_AUTH: ${REDIS_PASSWORD}
 
   elasticsearch:
-    # the version lives in infra/elasticsearch/Dockerfile (Dependabot bumps it); building on
-    # every `up` is a cache hit until that file changes
+    # the version lives in infra/elasticsearch/Dockerfile (Dependabot bumps it)
     build: ./infra/elasticsearch
-    image: coursehub/elasticsearch
-    pull_policy: build
+    image: ${IMAGES:-coursehub}/elasticsearch:${SEARCH_IMAGE_TAG:-latest}
     <<: *confined
     # some 90 threads at rest
     pids_limit: 1024

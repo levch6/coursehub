@@ -1,0 +1,13 @@
+# The private registry CI pushes the production images to, and the service account a deploy reads
+# them as (infra/tofu/images.tf, `tofu output images`). Both name the project, so they are set in
+# secrets/vault.yml. Empty registry: the images are built on the server, as without a cloud, or
+# while GitHub or the registry is down (-e coursehub_images_registry='').
+coursehub_images_registry: ''
+coursehub_images_reader: ''
+
+# Images this server runs, set per server in site.yml
+coursehub_images_names: []
+
+# Ceiling of the Docker build cache when the images are built on the server: room for the layers
+# of the last build, about 3 GB. Layers the images themselves use are not counted.
+coursehub_images_build_cache_limit: 4gb

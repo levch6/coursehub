@@ -1,6 +1,6 @@
-# A network of its own: the project's default network and its default-allow-* rules (used by
-# other VMs of the project) do not reach CourseHub, and ingress is denied unless a rule below
-# allows it. Egress stays open (package mirrors, Docker images, the platforms being read).
+# The project's only network. Google's `default` one, which lets SSH and RDP in from everywhere,
+# was deleted; a new project comes with it. Ingress is denied unless a rule in firewall.tf allows
+# it. Egress stays open (package mirrors, Docker images, the platforms being read).
 resource "google_compute_network" "coursehub" {
   name                    = "coursehub"
   auto_create_subnetworks = false

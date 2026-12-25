@@ -1,0 +1,104 @@
+# The images CI built from the checked out code. Their names come from the content they are built
+# from (scripts/image-tags.sh), so an unchanged checkout asks for images that are already here.
+- name: Name the images of this checkout
+  ansible.builtin.command: scripts/image-tags.sh
+  args:
+    chdir: '{{ coursehub_dir }}'
+  environment:
+    # built into the web image; another address here than in CI names an image nobody built
+    SITE_URL: "{{ ('https://' ~ coursehub_domain) if (coursehub_domain | default('')) | length > 0 else '' }}"
+  become: false
+  register: coursehub_images_named
+  changed_when: false
+  check_mode: false # a read, needed by --check runs too
+  when: coursehub_images_registry | length > 0
+
+- name: Keep the names for the settings of the stack
+  ansible.builtin.set_fact:
+    coursehub_images_tags: '{{ coursehub_images_named.stdout | from_json }}'
+  when: coursehub_images_registry | length > 0
+
+- name: Look for them on the server
+  ansible.builtin.command:
+    argv: [docker, image, inspect, --format, here, '{{ coursehub_images_ref }}']
+  loop: '{{ coursehub_images_names }}'
+  become: false
+  register: coursehub_images_present
+  changed_when: false
+  failed_when: false
+  check_mode: false # a read, needed by --check runs too
+  when: coursehub_images_registry | length > 0
+  vars: &ref
+    coursehub_images_ref: >-
+      {{ coursehub_images_registry }}/{{ item }}:{{
+      coursehub_images_tags.search if item == 'elasticsearch' else coursehub_images_tags.app }}
+
+- name: Fetch the missing ones
+  when:
+    - coursehub_images_registry | length > 0
+    - coursehub_images_missing | length > 0
+    - not ansible_check_mode
+  vars:
+    coursehub_images_missing: >-
+      {{ coursehub_images_present.results | default([]) | selectattr('rc', 'defined')
+         | rejectattr('rc', 'equalto', 0) | map(attribute='item') | list }}
+  block:
+    # The servers have no rights in Google Cloud. The pass is taken on the admin's machine, only
+    # reads this registry and ends within the hour; it is gone from the server after the pull.
+    - name: Take an hour's pass to read the registry
+      ansible.builtin.command:
+        argv:
+          [
+            gcloud,
+            auth,
+            print-access-token,
+            '--impersonate-service-account={{ coursehub_images_reader }}',
+          ]
+      delegate_to: localhost
+      become: false
+      register: coursehub_images_pass
+      changed_when: false
+      no_log: true
+
+    - name: Make a folder for the sign-in
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: coursehub-images-
+      become: false
+      register: coursehub_images_signin
+      changed_when: false
+
+    - name: Sign in to the registry
+      ansible.builtin.command:
+        argv:
+          - docker
+          - login
+          - --username
+          - oauth2accesstoken
+          - --password-stdin
+          - "https://{{ coursehub_images_registry | split('/') | first }}"
+        stdin: '{{ coursehub_images_pass.stdout }}'
+      environment:
+        DOCKER_CONFIG: '{{ coursehub_images_signin.path }}'
+      become: false
+      changed_when: false
+      no_log: true
+
+    - name: Fetch the images
+      ansible.builtin.command:
+        argv: [docker, pull, --quiet, '{{ coursehub_images_ref }}']
+      loop: '{{ coursehub_images_missing }}'
+      environment:
+        DOCKER_CONFIG: '{{ coursehub_images_signin.path }}'
+      become: false
+      changed_when: true
+      vars: *ref
+
+  always:
+    - name: Forget the sign-in
+      ansible.builtin.file:
+        path: '{{ coursehub_images_signin.path }}'
+        state: absent
+      become: false
+      changed_when: false
+      when: coursehub_images_signin.path is defined

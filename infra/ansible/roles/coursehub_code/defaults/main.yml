@@ -5,5 +5,7 @@ coursehub_code_required_checks:
   - lint, test and build
   - infrastructure code
   - docker images
+  # on main only: the images this commit is deployed with
+  - publish images
 # Deploy without looking at CI (a hotfix while GitHub is down): -e coursehub_code_allow_unchecked=true
 coursehub_code_allow_unchecked: false

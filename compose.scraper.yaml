@@ -7,7 +7,7 @@ name: coursehub-scraper
 
 services:
   scraper:
-    image: coursehub/scraper
+    image: ${IMAGES:-coursehub}/scraper:${APP_IMAGE_TAG:-latest}
     build: { context: ., target: scraper }
     # PID 1 forwards signals and reaps zombies; no capabilities, no privilege gain, and a
     # read-only filesystem except /tmp
