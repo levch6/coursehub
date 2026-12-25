@@ -12,6 +12,8 @@ export interface ExternalCourseRef {
    * failing again tells nothing about a change of the source's format.
    */
   failedBefore?: boolean;
+  /** Set by the run: the address the catalog has for the course's page. */
+  knownUrl?: string;
 }
 
 /**

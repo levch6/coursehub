@@ -100,8 +100,10 @@ export class SyncService {
     });
     try {
       // a demo run reads every course it shows afresh
-      const known =
-        sample === undefined ? await this.knownCourses(platform.id) : {};
+      const { known, pages } =
+        sample === undefined
+          ? await this.knownCourses(platform.id)
+          : { known: {}, pages: {} };
       // first: it forgets the long gone pages, which the failing list then leaves out
       const skip = await this.restingPages(platform.id);
       const failing = await this.failingCourses(platform.id);
@@ -113,7 +115,7 @@ export class SyncService {
           trigger,
           maxCourses,
           ...(fixtureScenario && { fixtureScenario }),
-          ...(Object.keys(known).length > 0 && { known }),
+          ...(Object.keys(known).length > 0 && { known, pages }),
           ...(failing.length > 0 && { failing }),
           ...(skip.length > 0 && { skip }),
         },
@@ -130,20 +132,23 @@ export class SyncService {
   }
 
   /**
-   * Visible courses of the platform and when their details were last read: an
-   * adapter that refreshes weekly re-reads only new and the oldest courses.
+   * Visible courses of the platform, when their details were last read (an adapter
+   * that refreshes weekly re-reads only new and the oldest courses) and where.
    */
   private async knownCourses(
     platformId: number,
-  ): Promise<Record<string, string>> {
-    const rows: { external_id: string; fetched_at: Date }[] =
+  ): Promise<Required<Pick<ScrapeJob, 'known' | 'pages'>>> {
+    const rows: { external_id: string; fetched_at: Date; url: string }[] =
       await this.dataSource.query(
-        `SELECT external_id, fetched_at FROM courses WHERE platform_id = $1 AND NOT is_stale`,
+        `SELECT external_id, fetched_at, url FROM courses WHERE platform_id = $1 AND NOT is_stale`,
         [platformId],
       );
-    return Object.fromEntries(
-      rows.map((r) => [r.external_id, new Date(r.fetched_at).toISOString()]),
-    );
+    return {
+      known: Object.fromEntries(
+        rows.map((r) => [r.external_id, new Date(r.fetched_at).toISOString()]),
+      ),
+      pages: Object.fromEntries(rows.map((r) => [r.external_id, r.url])),
+    };
   }
 
   /**

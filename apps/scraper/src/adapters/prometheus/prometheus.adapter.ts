@@ -1,5 +1,6 @@
 import type { RawCourse } from '@coursehub/contracts';
 import { HttpStatusError, RunStopError } from '../../engine/errors.js';
+import type { FetchedResponse } from '../../engine/http-client.js';
 import { FormatWatch } from '../../engine/validate.js';
 import type {
   AdapterContext,
@@ -8,9 +9,11 @@ import type {
 } from '../source-adapter.js';
 import {
   aboutUrl,
+  addressDue,
   courseKey,
   coursePageUrl,
   currentCourses,
+  isCoursePage,
   normalizeUrl,
   PAGE_SIZE,
   parseCoursePage,
@@ -108,9 +111,37 @@ export class PrometheusAdapter implements SourceAdapter {
     }
   }
 
+  /**
+   * The course's page. By the run id it is three redirects away, which made three
+   * in four of the requests, so a page the catalog knows is opened directly. The
+   * run id still has the last word: when the known page is gone or leads elsewhere,
+   * and once a week for every course (a free one that moves to PLUS may leave its
+   * old page behind).
+   */
+  private async open(ref: ExternalCourseRef): Promise<FetchedResponse> {
+    const { http } = this.context;
+    if (
+      ref.knownUrl &&
+      isCoursePage(ref.knownUrl) &&
+      !addressDue(ref.externalId, new Date())
+    ) {
+      try {
+        const response = await http.getText(ref.knownUrl);
+        if (normalizeUrl(response.url) === normalizeUrl(ref.knownUrl))
+          return response;
+      } catch (error) {
+        const gone =
+          error instanceof HttpStatusError &&
+          (error.status === 404 || error.status === 410);
+        if (!gone) throw error;
+      }
+    }
+    return http.getText(ref.url);
+  }
+
   async fetchDetails(ref: ExternalCourseRef): Promise<RawCourse> {
     const run = ref.listing as Run;
-    const response = await this.context.http.getText(ref.url);
+    const response = await this.open(ref);
     const landed = normalizeUrl(response.url);
     const scrapedAt = new Date().toISOString();
     // a course without its own page is sent to the home page: the LMS record is all there is

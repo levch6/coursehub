@@ -4,6 +4,10 @@ import type {
   RunLogEvent,
   ScrapeJob,
 } from '@coursehub/contracts';
+import type {
+  ExternalCourseRef,
+  SourceAdapter,
+} from './adapters/source-adapter.js';
 import { FixtureAdapter } from './adapters/fixture.adapter.js';
 import { HttpStatusError, RunStopError } from './engine/errors.js';
 import { HttpClient } from './engine/http-client.js';
@@ -288,6 +292,28 @@ describe('runScrape', () => {
       stopped: { kind: 'unavailable' },
       stats: { proxyDown: 'stop' },
     });
+  });
+
+  it('tells the adapter where the page of a known course is', async () => {
+    const opened: ExternalCourseRef[] = [];
+    const adapter: SourceAdapter = {
+      platform: 'demo',
+      discover: () =>
+        Promise.resolve(
+          ['a', 'b'].map((id) => ({
+            externalId: id,
+            url: `https://x.test/by-id/${id}`,
+          })),
+        ),
+      fetchDetails: (ref) => {
+        opened.push(ref);
+        return Promise.reject(new Error('not read in this test'));
+      },
+    };
+    const pages = { b: 'https://x.test/page-b', gone: 'https://x.test/gone' };
+    for await (const batch of runScrape(adapter, { ...job, pages }, 10))
+      expect(batch.errors).toHaveLength(2);
+    expect(opened.map((ref) => ref.knownUrl)).toEqual([undefined, pages.b]);
   });
 
   it('without the proxy confirms the known courses from the listing and reads no details', async () => {

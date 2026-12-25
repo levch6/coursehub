@@ -34,6 +34,11 @@ export interface ScrapeJob {
    */
   known?: Record<string, string>;
   /**
+   * Where the pages of those courses are (external id → address). A source whose
+   * list only names a course, not its page, spares the way to it.
+   */
+  pages?: Record<string, string>;
+  /**
    * Courses whose details failed in one of the platform's last runs (a page
    * without its course data, say). They are read last, and their failing again
    * is no sign that the source changed its format.

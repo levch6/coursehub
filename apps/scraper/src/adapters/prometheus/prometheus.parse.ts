@@ -17,6 +17,19 @@ export const storePageUrl = (page: number): string =>
 /** Redirects to the course's page on the site (`/prometheus-free/…` or `/prometheus-plus/…`). */
 export const coursePageUrl = (runId: string): string =>
   `${SITE}/course/${runId}/`;
+/** A course's own page on the site, not its record in the LMS. */
+export const isCoursePage = (url: string): boolean =>
+  url.startsWith(`${SITE}/prometheus-`);
+
+const DAY_MS = 24 * 60 * 60_000;
+
+/** Whether today is the course's day of the week to look its page up anew: a seventh of the courses a day. */
+export function addressDue(externalId: string, now: Date): boolean {
+  let sum = Math.floor(now.getTime() / DAY_MS);
+  for (const char of externalId) sum += char.codePointAt(0) ?? 0;
+  return sum % 7 === 0;
+}
+
 export const aboutUrl = (runId: string): string =>
   `${LMS}/courses/${runId}/about`;
 
