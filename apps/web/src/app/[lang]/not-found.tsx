@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { AsciiEcho } from '@/components/ascii';
 import { localePath } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';

@@ -134,6 +134,26 @@ test('a keyboard user reaches the catalog filters', async ({ page }) => {
   await expect(page.getByLabel('Price to, hryvnias')).toBeFocused();
 });
 
+test('a page is fetched ahead only when the visitor means to open it', async ({
+  page,
+}) => {
+  const ahead: string[] = [];
+  page.on('request', (request) => {
+    if (request.headers()['next-router-prefetch'])
+      ahead.push(new URL(request.url()).pathname);
+  });
+  await page.goto('/en/courses', { waitUntil: 'networkidle' });
+  expect(ahead).toEqual([]);
+
+  const course = page.locator('main a[href*="/en/courses/"]').first();
+  const path = await course.getAttribute('href');
+  await course.hover();
+  await expect.poll(() => ahead).toContain(path);
+  // the keyboard shows the intent with the focus
+  await page.locator('header a[href="/en/categories"]').focus();
+  await expect.poll(() => ahead).toContain('/en/categories');
+});
+
 test('the theme switch is remembered in the browser, not in a cookie', async ({
   page,
   context,

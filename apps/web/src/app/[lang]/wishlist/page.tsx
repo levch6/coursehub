@@ -1,6 +1,6 @@
 import type { WishlistEntry, WishlistResponse } from '@coursehub/contracts';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { AlertToggle } from '@/components/alert-toggle';

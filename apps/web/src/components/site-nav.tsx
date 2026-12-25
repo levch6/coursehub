@@ -1,7 +1,7 @@
 'use client';
 
 import Form from 'next/form';
-import Link from 'next/link';
+import Link from './link';
 import { useEffect, useRef } from 'react';
 import {
   useLocale,

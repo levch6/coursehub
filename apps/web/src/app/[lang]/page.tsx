@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import type { CourseCard, DealsResponse } from '@coursehub/contracts';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Suspense, type ReactNode } from 'react';
 import { DecodeOnFix, HeroSearch } from '@/components/home-hero';
 import { ArrowRightIcon, CheckIcon, SearchIcon } from '@/components/icons';
 import { Price } from '@/components/price';
 import { SearchBox } from '@/components/search-box';
-import { getCategories, getDeals, getFilters, searchCourses } from '@/lib/api';
+import { getCategories, getDeals, getDemoSearch, getFilters } from '@/lib/api';
 import {
   categoryName,
   courseTitle,
@@ -25,9 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** The real search the hero plays: a misspelling, as a visitor would type it. */
 const demo = (locale: Locale) =>
-  searchCourses(
-    `q=${encodeURIComponent(messages[locale].home.demoQuery)}&pageSize=6`,
-  ).catch(() => null);
+  getDemoSearch(messages[locale].home.demoQuery).catch(() => null);
 
 /** A failed request leaves a section out rather than the page. */
 const deals = () => getDeals().catch((): DealsResponse | null => null);

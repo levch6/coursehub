@@ -1,6 +1,6 @@
 import type { CourseDetail, PricePoint } from '@coursehub/contracts';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { SimulatePriceDrop } from '@/components/admin/simulate-price-drop';

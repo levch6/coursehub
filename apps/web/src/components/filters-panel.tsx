@@ -1,5 +1,5 @@
 import type { SearchFacets } from '@coursehub/contracts';
-import Link from 'next/link';
+import Link from './link';
 import type { ReactNode } from 'react';
 import { categoryName, localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';

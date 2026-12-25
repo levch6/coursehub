@@ -2,7 +2,7 @@
 
 import type { SearchSuggestions } from '@coursehub/contracts';
 import Form from 'next/form';
-import Link from 'next/link';
+import Link from './link';
 import {
   useEffect,
   useEffectEvent,

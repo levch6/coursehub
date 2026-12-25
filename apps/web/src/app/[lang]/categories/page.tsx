@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 
 import { categoryName, localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';

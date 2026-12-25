@@ -30,6 +30,11 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   // no "X-Powered-By: Next.js" telling the stack to anyone who asks
   poweredByHeader: false,
+  // Caddy compresses every answer: doing it here took a fifth of this server's time
+  compress: false,
+  // per cache: catalog answers ('use cache' in lib/api.ts) and prerendered pages. Both live
+  // in the container's memory next to the covers below
+  cacheMaxMemorySize: 32 * 1024 * 1024,
   // the public address, fixed at build time (see src/lib/site.ts)
   env: { SITE_URL: process.env.SITE_URL ?? '' },
   cacheComponents: true,

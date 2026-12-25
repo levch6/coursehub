@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from './link';
 import { useSearchParams } from 'next/navigation';
 import { useLocalePath, useMessages, usePagePath } from '@/i18n/client';
 

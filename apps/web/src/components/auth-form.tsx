@@ -1,7 +1,7 @@
 'use client';
 
 import type { UserProfile } from '@coursehub/contracts';
-import Link from 'next/link';
+import Link from './link';
 import { useState, type SubmitEvent } from 'react';
 import { useLocalePath, useMessages } from '@/i18n/client';
 import { api } from '@/lib/client-api';
