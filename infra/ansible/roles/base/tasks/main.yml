@@ -127,6 +127,14 @@
   loop_control:
     label: '{{ item.path }}'
 
+# The cloud image brings snapd with the Google Cloud CLI: over a gigabyte of disk and a daemon
+# running as root for a program nobody calls here. Its removal takes the installed snaps along.
+- name: Remove snapd
+  ansible.builtin.apt:
+    name: snapd
+    state: absent
+    purge: true
+
 # The cloud image's own user: uid 1000, sudo without a password. Containers run as uid 1000 too,
 # so a process that broke out of one would have been root at once. Nobody signs in as this user:
 # the admin user comes from the instance metadata.

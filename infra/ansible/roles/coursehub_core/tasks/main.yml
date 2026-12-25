@@ -68,6 +68,15 @@
   # the output ends with the space freed: "Total: 0B" when the cache was within the limit
   changed_when: coursehub_core_build_cache.stdout is not search('Total:\\s+0B')
 
+# An update of a third-party image leaves the version before it behind (Grafana's is 2 GB). Only
+# images without a container go, so what runs, monitoring included, keeps its own; an older
+# version needed again comes from its registry.
+- name: Remove the images no container uses
+  ansible.builtin.command: docker image prune --all --force
+  become: false
+  register: coursehub_core_images
+  changed_when: coursehub_core_images.stdout is not search('Total reclaimed space:\\s+0B')
+
 # Caddy reads its config from the checkout (a bind mount), so compose does not notice a change.
 - name: Find out whether this checkout changed the Caddy config
   ansible.builtin.command:

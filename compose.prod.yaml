@@ -19,6 +19,16 @@ x-confined: &confined
   security_opt: ['no-new-privileges:true']
   pids_limit: 256
 
+# how often to ask a store whether it is up. Every check starts a process in the container, so
+# it is every 2 seconds only until the first answer, which a deploy waits for, then twice a
+# minute; five minutes are for a start after a crash
+x-store-check: &store-check
+  interval: 30s
+  timeout: 5s
+  retries: 3
+  start_period: 5m
+  start_interval: 2s
+
 # Node.js services: an init process as PID 1 forwards signals and reaps zombies; they write only
 # to /tmp, so the rest of the filesystem is read-only
 x-node: &node
@@ -75,6 +85,8 @@ services:
     ports:
       - '80:80'
       - '443:443'
+      # HTTP/3, which Caddy announces to browsers in every answer
+      - '443:443/udp'
     volumes:
       # the folder, not the file: git replaces files on checkout, and a file mount would keep
       # showing the old one to the container
@@ -227,8 +239,7 @@ services:
           'CMD-SHELL',
           'pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}',
         ]
-      interval: 5s
-      retries: 20
+      <<: *store-check
 
   redis:
     image: redis:8.12.2-alpine3.23@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
@@ -263,8 +274,7 @@ services:
     healthcheck:
       # redis-cli takes the password from REDISCLI_AUTH, not from an argument
       test: ['CMD-SHELL', 'redis-cli ping | grep -q PONG']
-      interval: 5s
-      retries: 20
+      <<: *store-check
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       REDIS_SCRAPER_PASSWORD: ${REDIS_SCRAPER_PASSWORD:?set REDIS_SCRAPER_PASSWORD in .env (see .env.production.example)}
@@ -296,8 +306,7 @@ services:
       - es-data:/usr/share/elasticsearch/data
     healthcheck:
       test: curl -fs http://localhost:9200/_cluster/health || exit 1
-      interval: 10s
-      retries: 30
+      <<: *store-check
 
   # pg_dump every night at 00:30 UTC, half an hour before the daily disk snapshot
   # (infra/tofu/main.tf), so each snapshot holds that night's dump; 7 days kept in
