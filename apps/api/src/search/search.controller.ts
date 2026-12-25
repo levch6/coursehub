@@ -16,8 +16,14 @@ class SuggestQuery {
 export class SearchController {
   constructor(private readonly search: SearchService) {}
 
-  /** Full-text fuzzy search with filters, sorting and facet counts. */
+  /**
+   * Full-text fuzzy search with filters, sorting and facet counts. The site passes the
+   * visitor's address on with a text query, so a search counts for whoever typed it:
+   * 240 a minute, room for a classroom behind one address, while the longest queries
+   * at that rate take at most half of the server.
+   */
   @Get()
+  @Throttle({ default: { limit: 240, ttl: 60_000 } })
   find(@Query() query: ListCoursesQuery): Promise<SearchResponse> {
     return this.search.search(query);
   }

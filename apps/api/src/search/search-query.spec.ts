@@ -4,6 +4,7 @@ import {
   buildSearchRequest,
   correctionOf,
   effectiveSort,
+  firstWords,
   refineCategories,
   toSearchResponse,
   type SearchQuery,
@@ -62,6 +63,29 @@ describe('buildSearchRequest', () => {
       expect.arrayContaining(['institution.name^2', 'platformName']),
     );
     expect(sortOf(request)[0]).toBe('_score');
+  });
+
+  it('forgives typos in the first twelve words only: each one is expensive', () => {
+    const words = Array.from({ length: 30 }, (_, i) => `word${i + 1}`);
+    const clauses = (q: string) => {
+      const request = buildSearchRequest('courses', { ...base, q });
+      const [must] = request.query!.bool!
+        .must as estypes.QueryDslQueryContainer[];
+      return (must!.bool!.should as estypes.QueryDslQueryContainer[]).map(
+        (clause) => clause?.multi_match?.query,
+      );
+    };
+    const long = words.join(' ');
+    expect(clauses(long)).toEqual([words.slice(0, 12).join(' '), long, long]);
+    const short = words.slice(0, 12).join(' ');
+    expect(clauses(short)).toEqual([short, short, short]);
+  });
+
+  it('lets Elasticsearch keep the answers of the catalog without a text query', () => {
+    expect(buildSearchRequest('courses', base).request_cache).toBe(true);
+    expect(
+      buildSearchRequest('courses', { ...base, q: 'python' }).request_cache,
+    ).toBeUndefined();
   });
 
   it('returns an empty page past the result window instead of an ES error', () => {
@@ -286,5 +310,15 @@ describe('refineCategories', () => {
       correctionOf({ suggest: { correction: [entry('python', 0)] } }, 'python'),
     ).toBeUndefined();
     expect(correctionOf({}, 'python')).toBeUndefined();
+  });
+});
+
+describe('firstWords', () => {
+  it('cuts after the n-th word, however the words are separated', () => {
+    expect(firstWords('one two three', 2)).toBe('one two');
+    expect(firstWords('one-two,три/чотири', 3)).toBe('one-two,три');
+    expect(firstWords(' "one" two ', 2)).toBe(' "one" two ');
+    expect(firstWords('***', 2)).toBe('***');
+    expect(firstWords('', 2)).toBe('');
   });
 });

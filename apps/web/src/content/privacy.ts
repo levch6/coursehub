@@ -16,7 +16,7 @@ export const PRIVACY: Record<Locale, LegalDocument> = {
     summary: [
       'Ми зберігаємо мінімум: вашу пошту, пароль (лише у вигляді хешу), імʼя, якщо ви його вказали, ваше обране й налаштування листів.',
       'На сайті немає реклами, аналітики, трекерів і сторонніх скриптів. Ми не продаємо ваші дані й нікому не передаємо їх для маркетингу.',
-      'Гостю сайт не ставить жодної cookie. IP-адреса потрібна лише щоб обрати мову сторінки, і ми її не зберігаємо.',
+      'Гостю сайт не ставить жодної cookie. IP-адреса потрібна лише щоб обрати мову сторінки й обмежити кількість запитів за хвилину, і ми її не зберігаємо.',
       'Свої дані можна змінити в профілі; там само можна видалити акаунт разом з усіма даними.',
       'Питання щодо даних: {email}.',
     ],
@@ -57,8 +57,8 @@ export const PRIVACY: Record<Locale, LegalDocument> = {
                 ],
                 [
                   'IP-адреса',
-                  'Обрати мову сторінки за країною: країну визначає локальна база на нашому сервері, адреса нікуди не передається й не зберігається. Обмежити кількість спроб входу: лічильник живе в памʼяті сервера 1 хвилину',
-                  'Законний інтерес — зручність і захист від підбору паролів',
+                  'Обрати мову сторінки за країною: країну визначає локальна база на нашому сервері, адреса нікуди не передається й не зберігається. Обмежити кількість спроб входу, пошуків та інших запитів: лічильник живе в памʼяті сервера 1 хвилину',
+                  'Законний інтерес — зручність, захист від підбору паролів і від перевантаження сайту',
                 ],
                 [
                   'Хеш адреси пошти, з якою входять або відновлюють пароль',
@@ -227,7 +227,7 @@ export const PRIVACY: Record<Locale, LegalDocument> = {
     summary: [
       'We keep the minimum: your email, your password (as a hash only), your name if you gave one, your saved courses and your letter settings.',
       'There are no ads, no analytics, no trackers and no third-party scripts on the site. We do not sell your data or pass it on for marketing.',
-      'A guest gets no cookie at all. The IP address only picks the language of the page, and we do not keep it.',
+      'A guest gets no cookie at all. The IP address only picks the language of the page and limits the number of requests a minute, and we do not keep it.',
       'You can change your data in your profile, and delete your account with all its data there too.',
       'Questions about your data: {email}.',
     ],
@@ -268,8 +268,8 @@ export const PRIVACY: Record<Locale, LegalDocument> = {
                 ],
                 [
                   'IP address',
-                  'Picking the page language by country: a local database on our server finds the country, the address is not sent anywhere or kept. Limiting sign-in attempts: a counter lives in server memory for 1 minute',
-                  'Legitimate interest in convenience and in protection against password guessing',
+                  'Picking the page language by country: a local database on our server finds the country, the address is not sent anywhere or kept. Limiting sign-in attempts, searches and other requests: a counter lives in server memory for 1 minute',
+                  'Legitimate interest in convenience and in protection against password guessing and overload of the site',
                 ],
                 [
                   'A hash of the email address used to sign in or to reset a password',
