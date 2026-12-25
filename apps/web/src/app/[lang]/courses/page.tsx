@@ -1,6 +1,6 @@
 import type { CourseSort, SearchFacets } from '@coursehub/contracts';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Fragment } from 'react';
 import { Decode } from '@/components/ascii';
 import { SortSelect } from '@/components/auto-submit';

@@ -1,6 +1,6 @@
 import { COMPARE_LIMIT, type ComparedCourse } from '@coursehub/contracts';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Suspense, type ReactNode } from 'react';
 import {
   OpenStoredComparison,

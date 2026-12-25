@@ -55,6 +55,20 @@ const eslintConfig = defineConfig([
     rules: typeAware,
   },
   {
+    files: ['src/**/*.tsx'],
+    ignores: ['src/components/link.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          name: 'next/link',
+          message:
+            'Use components/link: it fetches a page ahead only when the visitor means to open it.',
+        },
+      ],
+    },
+  },
+  {
     // test matchers (expect.objectContaining, expect.any) are typed `any`
     files: ['**/*.spec.ts', '**/*.spec.tsx', '**/*.test.ts', '**/*.test.tsx'],
     rules: {

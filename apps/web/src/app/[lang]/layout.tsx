@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { lang } from 'next/root-params';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';

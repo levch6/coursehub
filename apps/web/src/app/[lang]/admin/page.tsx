@@ -1,6 +1,6 @@
 import type { AdminDashboard, AdminPlatform } from '@coursehub/contracts';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Suspense, type ReactNode } from 'react';
 import { RunNowButton } from '@/components/admin/run-now-button';
 import { RunStatus } from '@/components/admin/run-status';

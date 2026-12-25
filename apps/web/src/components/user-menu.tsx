@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from './link';
 import { localePath } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';

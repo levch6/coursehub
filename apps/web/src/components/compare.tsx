@@ -1,7 +1,7 @@
 'use client';
 
 import { COMPARE_LIMIT } from '@coursehub/contracts';
-import Link from 'next/link';
+import Link from './link';
 import { useSyncExternalStore } from 'react';
 import { useLocalePath, useMessages, usePagePath } from '@/i18n/client';
 import {

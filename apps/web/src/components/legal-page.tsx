@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from './link';
 import { connection } from 'next/server';
 import { Fragment, Suspense, type ReactNode } from 'react';
 import {

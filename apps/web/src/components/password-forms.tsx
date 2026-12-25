@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from './link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type SubmitEvent, type ReactNode } from 'react';
 import { useLocalePath, useMessages } from '@/i18n/client';

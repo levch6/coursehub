@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from './link';
 import { Suspense } from 'react';
 import { localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
