@@ -20,7 +20,9 @@ publish() {
     echo "$image: already there"
     return
   fi
-  docker build --tag "$REGISTRY/$image" "$@"
+  # one manifest per image: a build record beside it would count as two more versions, and the
+  # registry keeps the newest five
+  docker build --provenance=false --tag "$REGISTRY/$image" "$@"
   docker push --quiet "$REGISTRY/$image"
 }
 
