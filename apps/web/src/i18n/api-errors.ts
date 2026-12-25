@@ -8,6 +8,11 @@ const EXACT: Record<string, string> = {
   'Сесія завершилась, увійдіть знову': 'Your session has ended, sign in again',
   'Користувач з таким email уже існує': 'A user with this email already exists',
   'Невірний email або пароль': 'Wrong email or password',
+  'Забагато запитів: зачекайте хвилину': 'Too many requests, wait a minute',
+  'Забагато спроб входу в цей акаунт: зачекайте годину або відновіть пароль':
+    'Too many sign-in attempts on this account: wait an hour or reset the password',
+  'Не вдалося надіслати лист, спробуйте за хвилину':
+    'Could not send the letter, try again in a minute',
   'Посилання недійсне або застаріло, запросіть нове':
     'The link is invalid or expired, request a new one',
   'Поточний пароль невірний': 'The current password is wrong',

@@ -30,7 +30,6 @@ async function errorMessage(res: Response): Promise<string> {
   } | null;
   const message = body?.message;
   if (Array.isArray(message)) return message.map(say).join('. ');
-  if (res.status === 429) return t.tooMany;
   return message ? say(message) : t.generic;
 }
 
