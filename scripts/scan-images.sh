@@ -10,7 +10,8 @@ trap 'rm -rf "$work"' EXIT
 summary=${GITHUB_STEP_SUMMARY:-/dev/stdout}
 
 trivy() {
-  docker run --rm -v "$work/cache:/root/.cache" -v /var/run/docker.sock:/var/run/docker.sock \
+  # a volume for the vulnerability database: files made by root in $work could not be removed
+  docker run --rm -v coursehub-trivy:/root/.cache -v /var/run/docker.sock:/var/run/docker.sock \
     "$trivy_image" image --quiet "$@"
 }
 
