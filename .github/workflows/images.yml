@@ -1,0 +1,32 @@
+name: images
+
+# Weekly scan of the production images for vulnerabilities that already have a fix: packages in
+# them age without a commit here, and Dependabot looks at new image versions once a month only.
+# HIGH and CRITICAL go into the run's summary; a CRITICAL fails the run, so GitHub writes to the
+# owner. Elasticsearch is checked for its system packages only: its Java libraries come with
+# Elastic's own releases and bulletins.
+on:
+  schedule:
+    - cron: '13 5 * * 3'
+  pull_request:
+    branches: [main]
+    paths: [.github/workflows/images.yml, scripts/scan-images.sh]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  scan:
+    name: scan the images
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build --target api -t coursehub/api .
+      - run: docker build --target scraper -t coursehub/scraper .
+      - run: docker build --target web -t coursehub/web .
+      - run: scripts/scan-images.sh

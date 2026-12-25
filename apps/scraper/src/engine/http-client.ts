@@ -13,6 +13,7 @@ import {
   type HostPolicy,
 } from './host-throttle.js';
 import { proxiedFetch } from './proxy.js';
+import { isInternalUrl, publicFetch } from './public-address.js';
 import { ALLOW_ALL, parseRobotsTxt, type Robots } from './robots.js';
 import { RunStats } from './run-stats.js';
 
@@ -43,7 +44,7 @@ export interface FetchedResponse {
 export interface HttpClientOptions {
   userAgent?: string;
   productToken?: string;
-  /** A fetch-compatible function: the global fetch, or impit's for a browser profile. */
+  /** A fetch-compatible function: `publicFetch`, or impit's for a browser profile. */
   fetch?: typeof fetch;
   clock?: Clock;
   random?: Random;
@@ -121,7 +122,8 @@ export class HttpClient {
     this.clock = options.clock ?? systemClock;
     this.random = options.random ?? Math.random;
     this.fetchImpl =
-      options.fetch ?? (options.proxy ? proxiedFetch(options.proxy) : fetch);
+      options.fetch ??
+      (options.proxy ? proxiedFetch(options.proxy) : publicFetch);
     this.viaProxy = options.proxy !== undefined;
     this.throttle = new HostThrottle(this.clock, this.random, {
       ...DEFAULT_HOST_POLICY,
@@ -276,6 +278,10 @@ export class HttpClient {
     mode: Mode,
     redirects = 0,
   ): Promise<FetchedResponse> {
+    // before robots.txt: asking for it would already be a request to that address
+    if (isInternalUrl(url)) {
+      throw new Error(`an internal address is never read: ${url.href}`);
+    }
     if (mode === 'page' && !(await this.robotsFor(url)).isAllowed(url)) {
       throw new DisallowedError(url.href);
     }
