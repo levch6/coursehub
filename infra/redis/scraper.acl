@@ -1,0 +1,13 @@
+# What the scraper node may do in the core's Redis. It reads other people's pages all night, so it
+# is the machine we trust least: it takes jobs from `scrape`, puts batches into `ingest`, writes
+# the runs' consoles and its own heartbeat. Sessions, the other queues and the server's own
+# commands are out of its reach. compose.prod.yaml adds the name and the password;
+# apps/api/src/queues/scraper-acl.int-spec.ts runs these rules against a real Redis.
+~bull:scrape:* ~bull:ingest:* ~coursehub:run-log:* ~coursehub:scraper:heartbeat resetchannels
++@all -@admin -@dangerous -@pubsub
+# the modules of the Redis image: nothing here uses them
+-@search -@json -@bloom -@cuckoo -@cms -@topk -@tdigest -@timeseries
+# they need no key, so the patterns above do not stop them
+-scan -randomkey -dbsize -function -fcall -fcall_ro -script|flush -script|kill -script|debug
+# BullMQ and ioredis ask for the server's version
++info

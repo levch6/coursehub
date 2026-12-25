@@ -12,18 +12,20 @@ x-logging: &logging
   driver: journald
   options: { tag: '{{.Name}}' }
 
-# no container may gain privileges (setuid binaries, file capabilities)
-x-no-new-privileges: &no-new-privileges
+# every container: no Linux capabilities (the few that need one name it), none gained later (setuid
+# binaries, file capabilities), and a limit on processes and threads
+x-confined: &confined
+  cap_drop: [ALL]
   security_opt: ['no-new-privileges:true']
+  pids_limit: 256
 
-# Node.js services: an init process as PID 1 forwards signals and reaps zombies; they need no
-# Linux capabilities and write only to /tmp, so the rest of the filesystem is read-only
+# Node.js services: an init process as PID 1 forwards signals and reaps zombies; they write only
+# to /tmp, so the rest of the filesystem is read-only
 x-node: &node
   init: true
   read_only: true
   tmpfs: [/tmp]
-  cap_drop: [ALL]
-  <<: *no-new-privileges
+  <<: *confined
 
 x-app: &app
   <<: *node
@@ -59,7 +61,12 @@ x-app: &app
 services:
   caddy:
     image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
-    <<: *no-new-privileges
+    <<: *confined
+    cap_add: [NET_BIND_SERVICE]
+    # certificates go to the volume; /config holds only a copy of the running configuration
+    read_only: true
+    tmpfs: [/tmp, /config]
+    networks: [edge]
     restart: unless-stopped
     logging: *logging
     mem_limit: 128m
@@ -108,6 +115,7 @@ services:
       PRIVACY_EMAIL: ${PRIVACY_EMAIL:-}
       CONTACT_EMAIL: ${CONTACT_EMAIL:-}
     volumes: ['./geoip:/geoip:ro']
+    networks: [edge]
     depends_on: [api]
     healthcheck:
       # a static route: the check says whether Next.js is up, not whether the API is
@@ -125,6 +133,7 @@ services:
     <<: *app
     image: coursehub/api
     build: { context: ., target: api }
+    networks: [data]
     restart: 'no'
     command:
       [
@@ -145,7 +154,7 @@ services:
       <<: *app-env
       APP_ROLE: api
       METRICS_PORT: 9464
-    networks: [default, metrics]
+    networks: [edge, data, metrics]
     depends_on:
       <<: *app-deps
       migrate:
@@ -169,7 +178,7 @@ services:
       # the nightly dumps, read only: the worker warns the owner when the newest is too old
       BACKUP_DIR: /backups
       METRICS_PORT: 9464
-    networks: [default, metrics]
+    networks: [out, data, metrics]
     volumes:
       - ./backups:/backups:ro
     # no HTTP port: the worker touches this file every 20 s after a ping of Redis
@@ -194,7 +203,11 @@ services:
   # would need it.
   postgres:
     image: postgres:19.0-alpine3.24@sha256:aa5f1dbf672ed8bedc75f350272ce9614808adb0891aeed17ddcc7178b210cb4
-    <<: *no-new-privileges
+    <<: *confined
+    # the entrypoint starts as root, sees to the data folder and goes on as `postgres`, which has
+    # no capabilities; infra/postgres/upgrade.sh moves the volume's folders with the same rights
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    networks: [data]
     restart: unless-stopped
     logging: *logging
     mem_limit: 512m
@@ -219,13 +232,17 @@ services:
 
   redis:
     image: redis:8.12.2-alpine3.23@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
-    <<: *no-new-privileges
+    <<: *confined
+    user: redis
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [data, scraper]
     restart: unless-stopped
     logging: *logging
     mem_limit: 256m
-    # The password goes in through a config file written at start, not as an argument: an
-    # argument shows in `ps` on the host and in `docker inspect`. The image's own entrypoint
-    # then drops root and runs redis-server as the redis user.
+    # The passwords go in through a config file written at start, not as arguments: an argument
+    # shows in `ps` on the host and in `docker inspect`. Two users: the core's (`default`, any
+    # command) and `scraper`, whose password is on the other server (infra/redis/scraper.acl).
     # maxmemory below the container limit: when full, BullMQ gets an error on
     # write instead of the kernel killing Redis (an AOF rewrite forks the process)
     entrypoint:
@@ -233,14 +250,16 @@ services:
       - -c
       - |
         umask 077
-        printf 'requirepass "%s"\n' "$$REDIS_PASSWORD" > /tmp/redis.conf
-        chown redis:redis /tmp/redis.conf
+        scraper=$$(printf %s "$$REDIS_SCRAPER_PASSWORD" | sha256sum | cut -d ' ' -f 1)
+        rules=$$(grep -v '^#' /etc/coursehub/scraper.acl | tr '\n' ' ')
+        printf 'requirepass "%s"\nuser scraper on #%s %s\n' "$$REDIS_PASSWORD" "$$scraper" "$$rules" > /tmp/redis.conf
         exec docker-entrypoint.sh redis-server /tmp/redis.conf --appendonly yes --maxmemory 192mb --maxmemory-policy noeviction
     ports:
       # private address only: the scraper node reaches the queues through it
       - '${REDIS_PUBLISH:-127.0.0.1:6379}:6379'
     volumes:
       - redis-data:/data
+      - ./infra/redis:/etc/coursehub:ro
     healthcheck:
       # redis-cli takes the password from REDISCLI_AUTH, not from an argument
       test: ['CMD-SHELL', 'redis-cli ping | grep -q PONG']
@@ -248,6 +267,7 @@ services:
       retries: 20
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDIS_SCRAPER_PASSWORD: ${REDIS_SCRAPER_PASSWORD:?set REDIS_SCRAPER_PASSWORD in .env (see .env.production.example)}
       REDISCLI_AUTH: ${REDIS_PASSWORD}
 
   elasticsearch:
@@ -256,7 +276,10 @@ services:
     build: ./infra/elasticsearch
     image: coursehub/elasticsearch
     pull_policy: build
-    <<: *no-new-privileges
+    <<: *confined
+    # some 90 threads at rest
+    pids_limit: 1024
+    networks: [data]
     restart: unless-stopped
     logging: *logging
     mem_limit: 1536m
@@ -283,7 +306,11 @@ services:
   # Restore test: `ansible-playbook jobs.yml --tags restore-test`
   backup:
     image: postgres:19.0-alpine3.24@sha256:aa5f1dbf672ed8bedc75f350272ce9614808adb0891aeed17ddcc7178b210cb4
-    <<: *no-new-privileges
+    # root without capabilities: enough for ./backups, which belongs to root
+    <<: *confined
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [data]
     restart: unless-stopped
     logging: *logging
     mem_limit: 256m
@@ -314,8 +341,22 @@ services:
       postgres:
         condition: service_healthy
 
+# Who can reach whom. A break-in into the site (`web`, which renders what visitors send) finds the
+# API and nothing else: not the database, not Redis, not Elasticsearch, which has no password. What
+# stores the data has no way out to the internet.
 networks:
-  default:
+  # Caddy, web and api. Out from here go certificates, course covers and password reset letters
+  edge:
+  # the stores and those who work with them
+  data:
+    internal: true
+  # the worker's way out: exchange rates, translation, letters
+  out:
+  # Docker publishes no port of a container that is only on internal networks. Without address
+  # translation Redis answers those who come in through its port and can call nobody itself.
+  scraper:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: 'false'
   # Prometheus (compose.monitoring.yaml) meets the API and the worker here and nothing else: not
   # the database, not Redis, not Elasticsearch, which has no password. No way out to the internet.
   metrics:
