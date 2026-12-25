@@ -1,7 +1,7 @@
 import { COMPARE_LIMIT, type ComparedCourse } from '@coursehub/contracts';
 import type { Metadata } from 'next';
 import Link from '@/components/link';
-import { Suspense, type ReactNode } from 'react';
+import { Suspense, type CSSProperties, type ReactNode } from 'react';
 import {
   OpenStoredComparison,
   RemoveFromComparison,
@@ -165,6 +165,9 @@ function rowsFor(locale: Locale): Row[] {
 
 const BAR = 16;
 
+/** Lines between the courses; on phones the first one starts at the panel's edge. */
+const CELL = 'border-l border-line max-sm:nth-2:border-l-0';
+
 /** A row's sizes as ASCII bars (# filled, · empty), or nothing for a row without sizes. */
 function barsOf(row: Row, courses: ComparedCourse[]): (string | null)[] {
   if (!row.measure) return courses.map(() => null);
@@ -302,23 +305,29 @@ async function Comparison({
         </nav>
       </div>
       <p className="mt-3 max-w-prose text-muted">{t.lede}</p>
-      <div className="mt-8 overflow-x-auto rounded-2xl border border-line bg-surface">
+      {/* `relative`: texts for screen readers inside are placed by position and would
+          otherwise escape this scroll and widen the page. On phones a row's name stands
+          above its values, so the courses get the whole width: two fit side by side */}
+      <div className="relative mt-8 overflow-x-auto rounded-2xl border border-line bg-surface">
         <SyncCompareIds ids={shownIds} />
-        <table className="w-full min-w-[44rem] table-fixed border-collapse">
+        <table
+          style={{ '--courses': courses.length } as CSSProperties}
+          className="w-full min-w-[calc(var(--courses)*10.25rem)] table-fixed border-collapse sm:min-w-[calc(11rem+var(--courses)*10.5rem)]"
+        >
           <colgroup>
-            <col className="w-36 sm:w-44" />
+            <col className="w-px sm:w-44" />
             {courses.map((course) => (
               <col key={course.id} />
             ))}
           </colgroup>
           <thead>
             <tr className="align-top">
-              <td className="sticky left-0 bg-surface p-4" />
+              <td className="p-0 sm:sticky sm:left-0 sm:bg-surface" />
               {courses.map((course) => (
                 <th
                   key={course.id}
                   scope="col"
-                  className="border-l border-line p-4 text-left font-normal"
+                  className={`${CELL} p-3 text-left font-normal sm:p-4`}
                 >
                   <CourseCover
                     src={course.imageUrl}
@@ -329,7 +338,7 @@ async function Comparison({
                   <div className="min-h-[5.5rem]">
                     <Link
                       href={link(`/courses/${course.id}`)}
-                      className="line-clamp-3 block leading-snug font-medium underline-offset-4 hover:underline"
+                      className="line-clamp-3 leading-snug font-medium underline-offset-4 hover:underline"
                     >
                       {courseTitle(course, locale)}
                     </Link>
@@ -350,7 +359,7 @@ async function Comparison({
                       href={course.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-9 items-center gap-1.5 rounded-lg bg-foreground px-3 text-sm font-medium text-background transition-colors hover:bg-primary-hover"
+                      className="flex h-9 items-center gap-1.5 rounded-lg bg-foreground px-3 text-sm font-medium whitespace-nowrap text-background transition-colors hover:bg-primary-hover"
                     >
                       {t.toCourse}
                       <ExternalIcon size={16} />
@@ -372,14 +381,16 @@ async function Comparison({
                 <tr key={row.label}>
                   <th
                     scope="row"
-                    className="sticky left-0 border-t border-line bg-surface p-4 text-left align-top font-normal text-dim"
+                    className="sticky left-0 border-t border-line p-0 text-left align-top font-normal text-dim sm:bg-surface sm:p-4"
                   >
-                    {row.label}
+                    <span className="absolute top-2 left-3 bg-surface pr-2 text-[0.8125rem] whitespace-nowrap sm:static sm:pr-0 sm:text-base sm:whitespace-normal">
+                      {row.label}
+                    </span>
                   </th>
                   {courses.map((course, i) => (
                     <td
                       key={course.id}
-                      className="border-t border-l border-line p-4 align-top tabular-nums"
+                      className={`${CELL} border-t px-3 pt-8 pb-3 align-top tabular-nums sm:p-4`}
                     >
                       <span className={best.has(i) ? 'font-semibold' : ''}>
                         {row.text(course) ?? (

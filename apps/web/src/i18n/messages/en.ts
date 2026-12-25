@@ -142,6 +142,7 @@ export const en: Messages = {
     rating: 'Rating',
     anyRating: 'Any',
     ratingFrom: (value) => `${value} and up`,
+    more: (n) => `${n} more`,
     apply: 'Apply',
     reset: 'Reset all',
     sort: 'Sort by',

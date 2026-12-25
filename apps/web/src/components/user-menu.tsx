@@ -38,8 +38,8 @@ export async function UserMenu() {
       )}
       <Link href={localePath(locale, '/wishlist')} className={link}>
         <HeartIcon size={16} />
-        {/* a phone keeps the heart and the count: the header must fit one line */}
-        <span className="sr-only sm:not-sr-only">{t.wishlist}</span>
+        {/* the heart and the count, until there is room for the word too */}
+        <span className="sr-only xl:not-sr-only">{t.wishlist}</span>
         {savedIds.size > 0 && (
           <span className="rounded-full bg-foreground px-1.5 font-mono text-[11px] leading-[17px] font-medium text-background">
             {savedIds.size}
@@ -48,7 +48,7 @@ export async function UserMenu() {
       </Link>
       <Link
         href={localePath(locale, '/profile')}
-        className={`max-w-40 ${link}`}
+        className={`max-w-28 xl:max-w-40 ${link}`}
       >
         <span className="sm:hidden">{t.profile}</span>
         <span className="hidden truncate sm:inline">

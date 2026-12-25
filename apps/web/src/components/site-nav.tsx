@@ -1,16 +1,12 @@
 'use client';
 
-import Form from 'next/form';
 import Link from './link';
-import { useEffect, useRef } from 'react';
-import {
-  useLocale,
-  useLocalePath,
-  useMessages,
-  usePagePath,
-} from '@/i18n/client';
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { useLocale, useMessages, usePagePath } from '@/i18n/client';
 import { localePath } from '@/i18n/locales';
-import { SearchIcon } from './icons';
+import { CloseIcon, SearchIcon } from './icons';
+import { SearchBox } from './search-box';
 
 /** `href` is the logical path; the link adds the page's language prefix. */
 type Item = { href: string; label: string };
@@ -81,56 +77,84 @@ function Links({
   });
 }
 
-/** A compact search on the inner pages; the home page and the catalog have their own. */
+/**
+ * The catalog's search on the inner pages, suggestions included; the home page and
+ * the catalog have their own. Phones get a button that opens the field under the
+ * header.
+ */
 export function HeaderSearch() {
   const pathname = usePagePath();
-  const link = useLocalePath();
   const t = useMessages().nav;
-  const input = useRef<HTMLInputElement>(null);
-  const own = pathname === '/' || pathname === '/courses';
+  const panel = useId();
+  const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  /** The page it was opened on: the next page starts with the field closed. */
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  const open = openedOn === pathname;
+
+  /** On the page before the cursor goes there: phones show the keyboard only then. */
+  const focusSearch = () => {
+    flushSync(() => setOpenedOn(pathname));
+    document.querySelector<HTMLInputElement>('[data-search]')?.focus();
+  };
+
   // "/" focuses search, as on developer sites; never while typing in a field
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const el = document.activeElement;
-      if (
-        e.key !== '/' ||
-        e.metaKey ||
-        e.ctrlKey ||
-        el?.closest('input, textarea, select, [contenteditable]')
+  const onSlash = useEffectEvent((event: KeyboardEvent) => {
+    if (
+      event.key !== '/' ||
+      event.metaKey ||
+      event.ctrlKey ||
+      document.activeElement?.closest(
+        'input, textarea, select, [contenteditable]',
       )
-        return;
-      const target =
-        document.querySelector<HTMLInputElement>('[data-search]') ??
-        input.current;
-      if (!target) return;
-      e.preventDefault();
-      target.focus();
-    };
-    addEventListener('keydown', onKey);
-    return () => removeEventListener('keydown', onKey);
+    )
+      return;
+    event.preventDefault();
+    focusSearch();
+  });
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onSlash(event);
+    addEventListener('keydown', listener);
+    return () => removeEventListener('keydown', listener);
   }, []);
-  if (own) return <div className="hidden flex-1 md:block" />;
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (!box.current?.contains(target) && !button.current?.contains(target))
+        setOpenedOn(null);
+    };
+    document.addEventListener('mousedown', closeOutside);
+    return () => document.removeEventListener('mousedown', closeOutside);
+  }, [open]);
+
+  if (pathname === '/' || pathname === '/courses') return null;
   return (
-    <Form
-      action={link('/courses')}
-      role="search"
-      className="relative hidden max-w-sm flex-1 md:block"
-    >
-      <SearchIcon
-        size={15}
-        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-dim"
-      />
-      <input
-        ref={input}
-        type="search"
-        name="q"
-        placeholder={t.searchPlaceholder}
+    <>
+      <button
+        ref={button}
+        type="button"
         aria-label={t.searchLabel}
-        className="h-9 w-full rounded-[10px] border border-line-2 bg-surface pr-9 pl-9 text-sm transition-colors placeholder:text-dim focus:border-line-3 [&::-webkit-search-cancel-button]:hidden"
-      />
-      <kbd className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-[5px] border border-line-2 px-1.5 font-mono text-[11px] text-dim">
-        /
-      </kbd>
-    </Form>
+        aria-expanded={open}
+        aria-controls={panel}
+        onClick={() => (open ? setOpenedOn(null) : focusSearch())}
+        className="order-2 -my-1 -mr-2.5 ml-auto grid size-11 place-items-center rounded-lg text-muted transition-colors hover:text-foreground sm:hidden"
+      >
+        {open ? <CloseIcon size={18} /> : <SearchIcon size={18} />}
+      </button>
+      <div
+        ref={box}
+        id={panel}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape' || !open) return;
+          setOpenedOn(null);
+          button.current?.focus();
+        }}
+        className={`${open ? '' : 'hidden'} absolute inset-x-0 top-full border-b border-line bg-background px-4 py-3 sm:static sm:order-2 sm:ml-auto sm:block sm:max-w-sm sm:flex-1 sm:border-0 sm:bg-transparent sm:p-0 lg:order-none lg:ml-0`}
+      >
+        <SearchBox key={pathname} size="sm" />
+      </div>
+    </>
   );
 }

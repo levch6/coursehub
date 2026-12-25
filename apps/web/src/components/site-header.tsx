@@ -18,7 +18,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   ];
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-[var(--glass)] backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 sm:h-16 sm:flex-nowrap sm:px-6 sm:py-0">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-0.5 px-4 py-2 sm:px-6 lg:h-16 lg:flex-nowrap lg:py-0">
         <Link
           href={localePath(locale, '/')}
           className="flex h-11 items-center gap-2.5 text-[1.0625rem] font-semibold tracking-tight"
@@ -27,16 +27,18 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           {/* the narrowest phones keep the mark: the account links need the room */}
           <span className="max-[25rem]:sr-only">CourseHub</span>
         </Link>
+        {/* below lg the navigation and the search go to a second row */}
+        <div aria-hidden className="order-1 w-full lg:hidden" />
         <nav
           aria-label={t.main}
-          className="order-last -mx-2 flex w-full gap-0.5 text-[0.9375rem] sm:order-none sm:w-auto"
+          className="order-2 -mx-2 flex gap-0.5 text-[0.9375rem] lg:order-none"
         >
           {/* reads the pathname for the current page: a dynamic API, its own boundary */}
           <Suspense fallback={<NavLinks items={nav} static />}>
             <NavLinks items={nav} />
           </Suspense>
         </nav>
-        <Suspense fallback={<div className="hidden flex-1 md:block" />}>
+        <Suspense fallback={null}>
           <HeaderSearch />
         </Suspense>
         <div className="ml-auto flex items-center gap-1.5 text-[0.9375rem]">
