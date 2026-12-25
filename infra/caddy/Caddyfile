@@ -20,6 +20,15 @@
 			request>uri regexp "[?].*" "?..."
 		}
 	}
+
+	# A client that sends its request a byte at a time would hold a connection for as long as it
+	# likes. Nothing here takes uploads, so half a minute is enough for any request.
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 30s
+		}
+	}
 }
 
 {$DOMAIN:localhost} {
@@ -42,6 +51,18 @@
 
 	handle /api/* {
 		reverse_proxy api:4000
+	}
+	# Where to report a vulnerability (RFC 9116). It has to name a date it is valid until: the end
+	# of the current year, so it never goes stale.
+	handle /.well-known/security.txt {
+		header Content-Type "text/plain; charset=utf-8"
+		respond <<TXT
+			Contact: https://github.com/levch6/coursehub/security/advisories/new
+			Expires: {time.now.year}-12-31T23:59:59Z
+			Preferred-Languages: uk, en
+			Policy: https://github.com/levch6/coursehub/blob/main/SECURITY.md
+
+			TXT 200
 	}
 	# A file name the site does not serve (scanners asking for /.env or /wp-login.php,
 	# /apple-touch-icon.png) gets its 404 here: Next.js would try to cache each such 404

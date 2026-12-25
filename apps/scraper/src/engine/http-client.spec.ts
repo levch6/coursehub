@@ -306,6 +306,23 @@ describe('HttpClient', () => {
     );
   });
 
+  it('never asks an internal address, not even for its robots.txt', async () => {
+    const { http, calls } = client({
+      '/course': [
+        status(302, '', { location: 'http://169.254.169.254/latest/' }),
+      ],
+      '/next': [ok('fine')],
+    });
+    await expect(http.getText('https://site.org/course')).rejects.toThrow(
+      'an internal address is never read',
+    );
+    expect(calls.map((c) => new URL(c.url).host)).not.toContain(
+      '169.254.169.254',
+    );
+    // one course's failure, not the end of the run
+    expect((await http.getText('https://site.org/next')).body).toBe('fine');
+  });
+
   it('follows a redirected robots.txt and applies its rules to the asking site', async () => {
     const { http } = client({
       '/robots.txt': [
