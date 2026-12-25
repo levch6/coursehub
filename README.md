@@ -114,7 +114,7 @@ flowchart LR
   proxy --> proxied(["Udemy, Prometheus"])
 ```
 
-The scraper talks to the core only through two Redis queues over a private network. It has no access to PostgreSQL or Elasticsearch, so it runs on its own server.
+The scraper talks to the core only through two Redis queues over a private network. It has no access to PostgreSQL or Elasticsearch, and its Redis user can use only those queues and the consoles of its runs, so it runs on its own server.
 
 1. **Start.** The core puts a job in the `scrape` queue, on schedule or when an admin clicks "Run now".
 2. **Scrape.** The scraper reads the course list and the course pages, then sends courses in batches to the `ingest` queue.
@@ -439,7 +439,7 @@ Prometheus and Grafana keep the history: dashboards show the servers and contain
 
 ## Deployment
 
-There are two Docker Compose stacks on two servers, connected only by Redis over a private network (the cloud provider's internal network, Tailscale or WireGuard). Application containers run without root or Linux capabilities, on a read-only file system.
+There are two Docker Compose stacks on two servers, connected only by Redis over a private network (the cloud provider's internal network, Tailscale or WireGuard). Application containers run without root or Linux capabilities, on a read-only file system. The site can reach only the API; the database, Redis and Elasticsearch are on an internal network without access to the internet.
 
 The project's servers are created with OpenTofu and configured with Ansible; see [`infra/README.md`](infra/README.md) (in Ukrainian). Ansible deploys a commit only after its CI has passed. The stacks can also be started by hand.
 
@@ -462,7 +462,7 @@ docker compose -f compose.prod.yaml run --rm api node dist/cli/search-reindex.js
 docker compose -f compose.prod.yaml run --rm api node dist/cli/make-admin.js <email>
 ```
 
-- **Secrets.** Generate the PostgreSQL and Redis passwords with `openssl rand -hex 32`. They go into connection URLs as they are, and the `/` found in base64 breaks a URL. The site has its own database role without rights over the server; the superuser's password is only for the server and the backups. The API and the scraper check these URLs at startup. In production the API also refuses weak or identical JWT secrets. `APP_URL` is built from `DOMAIN`.
+- **Secrets.** Generate the PostgreSQL and Redis passwords with `openssl rand -hex 32`. They go into connection URLs as they are, and the `/` found in base64 breaks a URL. The site has its own database role without rights over the server; the superuser's password is only for the server and the backups. Redis has two passwords: `REDIS_PASSWORD` for the core and `REDIS_SCRAPER_PASSWORD` for the scraper, whose rights are in `infra/redis/scraper.acl`. The API and the scraper check these URLs at startup. In production the API also refuses weak or identical JWT secrets. `APP_URL` is built from `DOMAIN`.
 - **TLS and migrations.** Caddy gets a certificate for `DOMAIN` and adds HSTS and basic security headers. A one-off `migrate` service applies migrations before `api` and `worker` start.
 - **Backups.** Every night at 00:30 UTC `backup` runs `pg_dump` into `./backups` and keeps the dumps for 7 days. Each dump is first written to a `.tmp` file, so a failed one never replaces a good one; failures appear in `docker compose -f compose.prod.yaml logs backup`. Dumps are stored on the same disk as the database, so copy them off the server. In the project's cloud, a disk snapshot taken half an hour later does this, and `ansible-playbook jobs.yml --tags restore-test` checks that the newest dump can be restored.
 - **Logs and memory.** Containers log to the system journal, so logs survive a new deployment. Ansible limits the journal to 1 GB and 13 days; without it, set the limits in `journald.conf`. Every service has a memory limit.
@@ -477,7 +477,7 @@ docker compose -f compose.prod.yaml run --rm api node dist/cli/make-admin.js <em
 <br>
 
 ```bash
-cp .env.scraper.example .env         # REDIS_URL: the Redis password and the core server's private IP
+cp .env.scraper.example .env         # REDIS_URL: REDIS_SCRAPER_PASSWORD and the core server's private IP
 docker compose -f compose.scraper.yaml up -d --build
 ```
 
