@@ -6,12 +6,14 @@ import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
 import { getCategories } from '@/lib/api';
 import { formatter } from '@/lib/format';
+import { byTopic } from '@/lib/order';
 import { languageAlternates } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   return {
     title: messages[locale].categories.title,
+    description: messages[locale].categories.description,
     alternates: languageAlternates(locale, '/categories'),
   };
 }
@@ -36,11 +38,15 @@ export default async function CategoriesPage() {
 async function Tree({ locale }: { locale: Locale }) {
   const name = (c: { name: string; nameEn: string }) => categoryName(c, locale);
   const catalog = localePath(locale, '/courses');
-  const sections = (await getCategories()).filter((c) => c.count > 0);
+  const sections = (await getCategories())
+    .filter((c) => c.count > 0)
+    .toSorted(byTopic(locale));
   return (
     <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {sections.map((section) => {
-        const children = section.children.filter((c) => c.count > 0);
+        const children = section.children
+          .filter((c) => c.count > 0)
+          .toSorted(byTopic(locale));
         return (
           <li
             key={section.slug}

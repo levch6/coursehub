@@ -1,9 +1,15 @@
 import type { SearchFacets } from '@coursehub/contracts';
 import Link from './link';
 import type { ReactNode } from 'react';
-import { categoryName, localePath, type Locale } from '@/i18n/locales';
+import {
+  categoryName,
+  localePath,
+  platformName,
+  type Locale,
+} from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { formatter } from '@/lib/format';
+import { byName, topicList } from '@/lib/order';
 import {
   first,
   resultsView,
@@ -136,14 +142,14 @@ export function FiltersPanel({
       .filter((c) => selected('category', c.slug))
       .map((c) => c.parentSlug ?? c.slug),
   );
-  const categories = facets.categories.filter(
+  const categories = topicList(facets.categories, locale).filter(
     (c) =>
       (c.parentSlug === null || openSections.has(c.parentSlug)) &&
       shown('category', c.slug, c.count),
   );
-  const platforms = facets.platforms.filter((p) =>
-    shown('platform', p.code, p.count),
-  );
+  const platforms = facets.platforms
+    .filter((p) => shown('platform', p.code, p.count))
+    .toSorted(byName((p) => platformName(p, locale), locale));
   const languages = facets.languages.filter((l) =>
     shown('language', l.value, l.count),
   );
@@ -232,7 +238,7 @@ export function FiltersPanel({
             key={p.code}
             name="platform"
             value={p.code}
-            label={p.name}
+            label={platformName(p, locale)}
             count={count(p.count)}
             checked={selected('platform', p.code)}
           />

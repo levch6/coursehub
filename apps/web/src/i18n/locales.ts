@@ -52,6 +52,15 @@ export function splitLocale(pathname: string): {
   return { locale, path: pathname.slice(segment.length + 1) || '/' };
 }
 
+/** Platforms with a Ukrainian name, as they write it in Latin letters themselves. */
+const PLATFORM_NAMES_EN: Record<string, string> = { diia: 'Diia.Osvita' };
+
+export const platformName = (
+  platform: { code: string; name: string },
+  locale: Locale,
+): string =>
+  (locale === 'en' && PLATFORM_NAMES_EN[platform.code]) || platform.name;
+
 /** A topic's name in the page's language; the Ukrainian one when no English name is set. */
 export const categoryName = (
   category: { name: string; nameEn: string },

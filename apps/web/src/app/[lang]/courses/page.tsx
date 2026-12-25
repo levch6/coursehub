@@ -12,7 +12,12 @@ import { AlertIcon, CloseIcon, GridIcon, ListIcon } from '@/components/icons';
 import { Pagination } from '@/components/pagination';
 import { SearchBox } from '@/components/search-box';
 import { searchCourses } from '@/lib/api';
-import { categoryName, localePath, type Locale } from '@/i18n/locales';
+import {
+  categoryName,
+  localePath,
+  platformName,
+  type Locale,
+} from '@/i18n/locales';
 import { messages, type Messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
 import { formatter } from '@/lib/format';
@@ -32,6 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   return {
     title: messages[locale].catalog.title,
+    description: messages[locale].catalog.description,
     alternates: languageAlternates(locale, '/courses'),
   };
 }
@@ -92,6 +98,7 @@ async function Catalog({
   const formKey = catalogHref(params);
   const chips = activeChips(params, result.facets, locale);
 
+  const lastPage = Math.ceil(result.total / result.pageSize);
   const heading = q
     ? t.catalog.forQuery(result.correctedQuery ?? q)
     : catalogTitle(params, result.facets, locale);
@@ -198,6 +205,25 @@ async function Catalog({
                 locale={locale}
               />
             </>
+          ) : result.total > 0 ? (
+            // an address past the last page: courses were found, just not here
+            <div className="rounded-2xl border border-dashed border-line-3 px-6 py-14 text-center">
+              <p className="text-lg font-semibold">
+                {t.catalog.noPage(result.page)}
+              </p>
+              <p className="mt-2 text-muted">
+                <Link
+                  href={link(
+                    catalogHref(params, {
+                      page: lastPage > 1 ? String(lastPage) : undefined,
+                    }),
+                  )}
+                  className="text-foreground underline underline-offset-4"
+                >
+                  {t.catalog.toLastPage(lastPage)}
+                </Link>
+              </p>
+            </div>
           ) : (
             <div className="rounded-2xl border border-dashed border-line-3 px-6 py-14 text-center">
               <p className="text-lg font-semibold">{t.catalog.nothing}</p>
@@ -279,13 +305,11 @@ function activeChips(
   for (const key of FILTER_KEYS) {
     for (const value of values(params, key)) {
       switch (key) {
-        case 'platform':
-          add(
-            key,
-            value,
-            facets.platforms.find((p) => p.code === value)?.name ?? value,
-          );
+        case 'platform': {
+          const platform = facets.platforms.find((p) => p.code === value);
+          add(key, value, platform ? platformName(platform, locale) : value);
           break;
+        }
         case 'language':
           add(key, value, f.language(value));
           break;
@@ -355,7 +379,7 @@ function catalogTitle(
   }
   if (platform) {
     const found = facets.platforms.find((p) => p.code === platform);
-    if (found) return t.onPlatform(found.name);
+    if (found) return t.onPlatform(platformName(found, locale));
   }
   if (institution) {
     const found = facets.institutions.find((i) => i.slug === institution);

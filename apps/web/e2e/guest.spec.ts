@@ -115,8 +115,47 @@ test('a missing course or page answers 404', async ({ page, allowConsole }) => {
   ]) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(404);
+    await expect(page).toHaveTitle('Page not found | CourseHub');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   }
+});
+
+test('a page past the last one leads back to the courses', async ({ page }) => {
+  await page.goto('/en/courses?q=python&page=9999');
+  await expect(page.getByText('There is no page 9999')).toBeVisible();
+  await page.getByRole('link', { name: /Go to the last one/ }).click();
+  await expect(
+    page.locator('main a[href*="/en/courses/"]').first(),
+  ).toBeVisible();
+});
+
+test('a link to any page shows a picture and a text of its own in messengers', async ({
+  page,
+  request,
+}) => {
+  const descriptions = new Set<string | null>();
+  const meta = (name: string) =>
+    page.locator(`meta[property="og:${name}"]`).getAttribute('content');
+  for (const path of ['/en', '/ua', '/en/courses', '/en/categories']) {
+    await page.goto(path);
+    expect(await meta('site_name'), path).toBe('CourseHub');
+    descriptions.add(await meta('description'));
+    const picture = new URL((await meta('image')) ?? '');
+    const response = await request.get(picture.pathname);
+    expect(response.headers()['content-type'], path).toBe('image/png');
+  }
+  expect(descriptions.size).toBe(4);
+});
+
+test('the English site calls every platform by its Latin name', async ({
+  page,
+}) => {
+  await page.goto('/en/courses');
+  const rail = page.locator('#filters');
+  await expect(rail.getByText('Diia.Osvita')).toBeVisible();
+  await expect(rail).not.toContainText('Дія.Освіта');
+  await page.goto('/ua/courses');
+  await expect(rail.getByText('Дія.Освіта')).toBeVisible();
 });
 
 test('a keyboard user reaches the catalog filters', async ({ page }) => {

@@ -1,5 +1,5 @@
 import type { PlatformRef } from '@coursehub/contracts';
-import type { Locale } from '@/i18n/locales';
+import { platformName, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { formatter } from '@/lib/format';
 import { priceView, type PriceFields } from '@/lib/price';
@@ -39,7 +39,7 @@ export function Price({
   align?: 'start' | 'end';
   className?: string;
 }) {
-  const view = priceView(course, platform.name, locale);
+  const view = priceView(course, platformName(platform, locale), locale);
   const f = formatter(locale);
   const t = messages[locale].price;
   const box = `flex flex-col gap-0.5 tabular-nums ${align === 'end' ? 'items-end text-right' : 'items-start text-left'} ${className}`;

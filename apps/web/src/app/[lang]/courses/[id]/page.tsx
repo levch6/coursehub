@@ -17,6 +17,7 @@ import {
   categoryName,
   courseTitle,
   localePath,
+  platformName,
   type Locale,
 } from '@/i18n/locales';
 import { messages, type Messages } from '@/i18n/messages';
@@ -25,7 +26,7 @@ import { getCourse, getPriceHistory } from '@/lib/api';
 import { courseJsonLd, jsonLdScript } from '@/lib/course-json-ld';
 import { formatter } from '@/lib/format';
 import { getViewer } from '@/lib/session';
-import { languageAlternates, snippet } from '@/lib/seo';
+import { languageAlternates, openGraph, snippet } from '@/lib/seo';
 
 /** Descriptions longer than this fold behind «Читати далі». */
 const LONG_DESCRIPTION = 520;
@@ -47,8 +48,7 @@ export async function generateMetadata({
           course.descriptionTranslation?.text ?? course.description,
         ),
         alternates: languageAlternates(locale, `/courses/${course.id}`),
-        // link previews in messengers show the cover
-        ...(course.imageUrl && { openGraph: { images: [course.imageUrl] } }),
+        openGraph: openGraph(locale, course.imageUrl),
       }
     : { title: messages[locale].course.notFound };
 }
@@ -106,7 +106,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
               href={`${link('/courses')}?platform=${course.platform.code}`}
               className="hover:text-foreground hover:underline"
             >
-              {course.platform.name}
+              {platformName(course.platform, locale)}
             </Link>
           </li>
         </ol>
@@ -130,6 +130,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
           <p className="mt-3 flex flex-wrap items-center gap-x-2 text-muted">
             <PlatformBadge
               platform={course.platform}
+              locale={locale}
               className="text-foreground"
             />
             {course.institution && (
@@ -168,7 +169,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
               <AlertIcon size={20} className="mt-0.5 shrink-0" />
               <span>
                 {t.course.stale(
-                  course.platform.name,
+                  platformName(course.platform, locale),
                   f.date(course.lastSeenAt),
                 )}
               </span>
@@ -278,7 +279,7 @@ async function Course({ params }: { params: Promise<{ id: string }> }) {
               </ul>
               {course.sourceCategories.length > 0 && (
                 <p className="mt-2.5 text-sm text-dim">
-                  {t.course.onPlatform(course.platform.name)}
+                  {t.course.onPlatform(platformName(course.platform, locale))}
                   {course.sourceCategories.join(', ')}
                 </p>
               )}
@@ -378,7 +379,7 @@ async function History({
           point.currency !== 'UAH' &&
           point.priceOriginal !== null ? (
             <>
-              {t.holdsBefore(course.platform.name)}
+              {t.holdsBefore(platformName(course.platform, locale))}
               <b>{f.money(point.priceOriginal, point.currency)}</b>
               {t.holdsAfter(f.date(point.capturedAt))}
             </>
@@ -443,6 +444,7 @@ function Sidebar({
       <CourseCover
         src={course.imageUrl}
         platform={course.platform}
+        locale={locale}
         sizes="(min-width: 1024px) 352px, 100vw"
         preload
       />
@@ -474,7 +476,7 @@ function Sidebar({
           rel="noopener noreferrer"
           className="mt-5 flex h-12 items-center justify-center gap-2 rounded-xl bg-foreground px-4 font-medium text-background transition-[background-color,transform] hover:bg-primary-hover active:scale-[0.98]"
         >
-          {t.course.goTo(course.platform.name)}
+          {t.course.goTo(platformName(course.platform, locale))}
           <ExternalIcon size={18} />
           <span className="sr-only">{t.course.newTab}</span>
         </a>

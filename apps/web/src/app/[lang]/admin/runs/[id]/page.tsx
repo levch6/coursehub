@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { RunConsole } from '@/components/admin/run-console';
 import { RunStats } from '@/components/admin/run-stats';
 import { RunStatus } from '@/components/admin/run-status';
+import { platformName } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { runMessageInEnglish } from '@/i18n/run-messages';
 import { getLocale } from '@/i18n/server';
@@ -42,7 +43,7 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
   const message = (text: string) =>
     locale === 'en' ? runMessageInEnglish(text) : text;
   const facts: Array<[string, string]> = [
-    [t.source, run.platform.name],
+    [t.source, platformName(run.platform, locale)],
     [
       t.trigger,
       run.trigger === 'cron'
@@ -62,7 +63,7 @@ async function Run({ params }: { params: Promise<{ id: string }> }) {
       <div className="rounded-2xl border border-line bg-surface p-6">
         <div className="flex items-center gap-3">
           <h2 className="text-2xl font-semibold">
-            {t.heading(run.platform.name)}
+            {t.heading(platformName(run.platform, locale))}
           </h2>
           <RunStatus status={run.status} locale={locale} />
         </div>

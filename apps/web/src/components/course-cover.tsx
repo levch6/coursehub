@@ -1,5 +1,6 @@
 import type { PlatformRef } from '@coursehub/contracts';
 import Image from 'next/image';
+import { platformName, type Locale } from '@/i18n/locales';
 import { isKnownCover } from '@/lib/covers';
 
 /**
@@ -11,12 +12,14 @@ import { isKnownCover } from '@/lib/covers';
 export function CourseCover({
   src,
   platform,
+  locale,
   sizes,
   preload = false,
   className = '',
 }: {
   src: string | null;
   platform: PlatformRef;
+  locale: Locale;
   sizes: string;
   preload?: boolean;
   className?: string;
@@ -27,7 +30,7 @@ export function CourseCover({
       className={`relative grid aspect-video place-items-center overflow-hidden rounded-lg border border-line bg-surface-2 bg-[radial-gradient(var(--line-2)_1px,transparent_1px)] bg-[length:8px_8px] ${className}`}
     >
       <span aria-hidden className="font-mono text-[11px] text-dim">
-        {platform.name}
+        {platformName(platform, locale)}
       </span>
       {known && (
         <Image

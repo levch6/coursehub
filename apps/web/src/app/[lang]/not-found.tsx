@@ -1,8 +1,14 @@
+import type { Metadata } from 'next';
 import Link from '@/components/link';
 import { AsciiEcho } from '@/components/ascii';
 import { localePath } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
+
+/** Next takes the 404's title from here, not from the page that was not found. */
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: messages[await getLocale()].errors.notFound };
+}
 
 export default async function NotFound() {
   const locale = await getLocale();

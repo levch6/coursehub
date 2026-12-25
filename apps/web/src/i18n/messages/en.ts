@@ -155,6 +155,8 @@ export const en: Messages = {
   },
   catalog: {
     title: 'Course catalog',
+    description:
+      'Online courses from Ukrainian and global platforms in one catalog: filters by price in hryvnias, topic, language, level and rating, and a search that forgives typos.',
     forQuery: (q) => `Courses for “${q}”`,
     inTopic: (topic) => `Courses: ${topic}`,
     onPlatform: (platform) => `Courses on ${platform}`,
@@ -167,6 +169,8 @@ export const en: Messages = {
     degraded:
       'Smart search is temporarily unavailable: showing plain results without typo correction.',
     nothing: 'Nothing found',
+    noPage: (page) => `There is no page ${page}`,
+    toLastPage: (last) => `Go to the last one, ${last}`,
     tryRemoving: 'Try removing one of the filters above or ',
     checkQuery: 'Check the query or ',
     browseTopics: 'browse the topics',
@@ -196,7 +200,6 @@ export const en: Messages = {
     price: 'Price',
     free: 'Free',
     withCertificate: 'With a certificate',
-    discounted: 'Discounted',
     sourcesTitle: 'Every platform, one index',
     sourcesText:
       'Every night CourseHub reads the public catalogs of the platforms, converts their prices to hryvnias and records what changed. Ukrainian and international courses, searched together.',
@@ -339,6 +342,8 @@ export const en: Messages = {
   },
   categories: {
     title: 'Course topics',
+    description:
+      'Online courses by topic: programming, data science, design, business, languages and other sections shared by every platform.',
     lead: 'One topic tree for every platform: the categories of Coursera, Udemy, edX, Prometheus, EdEra, Projector and Diia.Osvita brought to shared sections.',
   },
   profile: {

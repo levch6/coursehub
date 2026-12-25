@@ -14,7 +14,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useLocale, useLocalePath, useMessages } from '@/i18n/client';
-import { courseTitle } from '@/i18n/locales';
+import { courseTitle, platformName } from '@/i18n/locales';
 import { SearchIcon } from './icons';
 
 const EMPTY: SearchSuggestions = {
@@ -228,7 +228,7 @@ export function SearchBox({
                     {courseTitle(course, locale)}
                   </span>
                   <span className="shrink-0 text-sm text-dim">
-                    {course.platform.name}
+                    {platformName(course.platform, locale)}
                   </span>
                 </Link>
               ))}
@@ -260,7 +260,7 @@ export function SearchBox({
                   onClick={close}
                   className={itemClass}
                 >
-                  {platform.name}
+                  {platformName(platform, locale)}
                 </Link>
               ))}
             </Section>
