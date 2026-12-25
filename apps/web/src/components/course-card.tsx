@@ -76,6 +76,7 @@ function CourseRow({ course, saved, loggedIn, locale, note }: ItemProps) {
       <CourseCover
         src={course.imageUrl}
         platform={course.platform}
+        locale={locale}
         sizes="128px"
         className="row-span-3 self-start sm:row-span-1 sm:self-center"
       />
@@ -84,7 +85,7 @@ function CourseRow({ course, saved, loggedIn, locale, note }: ItemProps) {
           <TitleLink course={course} locale={locale} className="" />
         </h3>
         <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[0.8125rem] text-dim">
-          <PlatformBadge platform={course.platform} />
+          <PlatformBadge platform={course.platform} locale={locale} />
           {course.institution && (
             <span className="min-w-0 truncate">{course.institution.name}</span>
           )}
@@ -120,6 +121,7 @@ function CourseCard({ course, saved, loggedIn, locale }: ItemProps) {
       <CourseCover
         src={course.imageUrl}
         platform={course.platform}
+        locale={locale}
         // three columns from xl (about 300 px), two from sm, one below
         sizes="(min-width: 1280px) 320px, (min-width: 640px) 50vw, 100vw"
       />
@@ -128,7 +130,11 @@ function CourseCard({ course, saved, loggedIn, locale }: ItemProps) {
           <TitleLink course={course} locale={locale} className="" />
         </h3>
         <p className="flex min-w-0 flex-wrap items-center gap-x-2.5 text-[0.8125rem] text-dim">
-          <PlatformBadge platform={course.platform} className="shrink-0" />
+          <PlatformBadge
+            platform={course.platform}
+            locale={locale}
+            className="shrink-0"
+          />
           {course.durationHours !== null && (
             <span>{formatter(locale).hours(course.durationHours)}</span>
           )}

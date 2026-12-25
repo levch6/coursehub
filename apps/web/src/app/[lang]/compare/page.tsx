@@ -11,7 +11,12 @@ import { CourseCover } from '@/components/course-cover';
 import { CheckIcon, CompareIcon, ExternalIcon } from '@/components/icons';
 import { PlatformBadge } from '@/components/platform-badge';
 import { Price } from '@/components/price';
-import { courseTitle, localePath, type Locale } from '@/i18n/locales';
+import {
+  courseTitle,
+  localePath,
+  platformName,
+  type Locale,
+} from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
 import { getCompared } from '@/lib/api';
@@ -83,7 +88,11 @@ function rowsFor(locale: Locale): Row[] {
   const c = all.course;
   const f = formatter(locale);
   const priceText = (course: ComparedCourse) => {
-    const view = priceView(course, course.platform.name, locale);
+    const view = priceView(
+      course,
+      platformName(course.platform, locale),
+      locale,
+    );
     if (view.kind === 'amount') return `${f.uah(view.amount)} ${view.unit}`;
     if (view.kind === 'free') return all.price.freeWithUnit(view.unit);
     return `${view.label}, ${view.unit}`;
@@ -108,7 +117,7 @@ function rowsFor(locale: Locale): Row[] {
     {
       label: t.discount,
       text: (x) => {
-        const view = priceView(x, x.platform.name, locale);
+        const view = priceView(x, platformName(x.platform, locale), locale);
         return view.kind === 'amount' && view.listAmount !== null
           ? `−${view.discount}%, ${t.was(f.uah(view.listAmount))}`
           : null;
@@ -332,6 +341,7 @@ async function Comparison({
                   <CourseCover
                     src={course.imageUrl}
                     platform={course.platform}
+                    locale={locale}
                     sizes="280px"
                     className="mb-3"
                   />
@@ -343,7 +353,10 @@ async function Comparison({
                       {courseTitle(course, locale)}
                     </Link>
                     <p className="mt-1 text-[0.8125rem]">
-                      <PlatformBadge platform={course.platform} />
+                      <PlatformBadge
+                        platform={course.platform}
+                        locale={locale}
+                      />
                     </p>
                   </div>
                   <Price
@@ -364,7 +377,9 @@ async function Comparison({
                       {t.toCourse}
                       <ExternalIcon size={16} />
                       <span className="sr-only">
-                        {t.onPlatformNewTab(course.platform.name)}
+                        {t.onPlatformNewTab(
+                          platformName(course.platform, locale),
+                        )}
                       </span>
                     </a>
                     <RemoveFromComparison ids={shownIds} id={course.id} />

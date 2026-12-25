@@ -4,7 +4,7 @@ import Link from '@/components/link';
 import { Suspense, type ReactNode } from 'react';
 import { RunNowButton } from '@/components/admin/run-now-button';
 import { RunStatus } from '@/components/admin/run-status';
-import { localePath } from '@/i18n/locales';
+import { localePath, platformName } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { runMessageInEnglish } from '@/i18n/run-messages';
 import { getLocale } from '@/i18n/server';
@@ -133,7 +133,9 @@ async function Dashboard() {
                   className="border-b border-line last:border-0 align-top"
                 >
                   <td className="p-3">
-                    <div className="font-semibold">{p.name}</div>
+                    <div className="font-semibold">
+                      {platformName(p, locale)}
+                    </div>
                     <div className="text-sm text-muted">
                       {p.isActive ? p.baseUrl : t.switchedOff}
                     </div>
@@ -216,7 +218,7 @@ async function Dashboard() {
                       {when(run.createdAt)}
                     </Link>
                   </td>
-                  <td className="p-3">{run.platform.name}</td>
+                  <td className="p-3">{platformName(run.platform, locale)}</td>
                   <td className="p-3 text-muted">
                     {run.trigger === 'cron'
                       ? t.byCron

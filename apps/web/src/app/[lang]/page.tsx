@@ -11,6 +11,7 @@ import {
   categoryName,
   courseTitle,
   localePath,
+  platformName,
   type Locale,
 } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
@@ -50,6 +51,8 @@ export default async function Home() {
   const t = messages[locale].home;
   const link = (path: string) => localePath(locale, path);
   return (
+    // what needs the API streams in and takes a script to show: without one the page is
+    // its first screen and the last call, with no empty bands between (noscript:hidden)
     <main className="mx-auto max-w-7xl px-4 sm:px-6">
       <section
         className="overflow-x-clip pt-14 text-center sm:pt-20"
@@ -61,7 +64,11 @@ export default async function Home() {
         >
           {t.title}
         </h1>
-        <Suspense fallback={<p className="mx-auto mt-5 h-14 max-w-xl" />}>
+        <Suspense
+          fallback={
+            <p className="mx-auto mt-5 h-14 max-w-xl noscript:hidden" />
+          }
+        >
           <Lead locale={locale} />
         </Suspense>
         {/* the field is on the page from the first byte and never replaced: only its caption
@@ -91,20 +98,22 @@ export default async function Home() {
             </li>
           ))}
         </ul>
-        <Suspense fallback={<div className="mt-14 h-[30rem]" />}>
+        <Suspense
+          fallback={<div className="mt-14 h-[30rem] noscript:hidden" />}
+        >
           <Preview locale={locale} />
         </Suspense>
       </section>
 
-      <Suspense fallback={<div className="mt-36 h-96" />}>
+      <Suspense fallback={<div className="mt-36 h-96 noscript:hidden" />}>
         <Sources locale={locale} />
       </Suspense>
 
-      <Suspense fallback={<div className="mt-36 h-96" />}>
+      <Suspense fallback={<div className="mt-36 h-96 noscript:hidden" />}>
         <Features locale={locale} />
       </Suspense>
 
-      <Suspense fallback={<div className="mt-36 h-72" />}>
+      <Suspense fallback={<div className="mt-36 h-72 noscript:hidden" />}>
         <Topics locale={locale} />
       </Suspense>
 
@@ -213,7 +222,7 @@ async function Preview({ locale }: { locale: Locale }) {
                   className="flex h-[1.875rem] items-center gap-2.5"
                 >
                   {box(true)}
-                  {p.name}
+                  {platformName(p, locale)}
                   <span className="ml-auto font-mono text-xs text-dim">
                     {p.count}
                   </span>
@@ -222,7 +231,7 @@ async function Preview({ locale }: { locale: Locale }) {
             </ul>
             <p className="mb-2 text-xs font-medium text-dim">{t.price}</p>
             <ul className="grid gap-0.5 text-muted">
-              {[t.free, t.withCertificate, t.discounted].map((label) => (
+              {[t.free, t.withCertificate].map((label) => (
                 <li
                   key={label}
                   className="flex h-[1.875rem] items-center gap-2.5"
@@ -282,7 +291,7 @@ const meta = (course: CourseCard, locale: Locale) => {
   const m = messages[locale];
   const f = formatter(locale);
   return [
-    course.platform.name,
+    platformName(course.platform, locale),
     course.level && m.levels[course.level],
     course.durationHours && f.hours(course.durationHours),
   ]
@@ -324,7 +333,7 @@ async function Sources({ locale }: { locale: Locale }) {
                     href={`${localePath(locale, '/courses')}?platform=${p.code}`}
                     className="underline-offset-4 hover:underline"
                   >
-                    {p.name}
+                    {platformName(p, locale)}
                   </Link>
                 </th>
                 <td
@@ -357,7 +366,7 @@ async function Features({ locale }: { locale: Locale }) {
   const items = result?.items ?? [];
   // one course of each price story the catalog tells
   const discounted = (c: CourseCard) => {
-    const v = priceView(c, c.platform.name, locale);
+    const v = priceView(c, platformName(c.platform, locale), locale);
     return v.kind === 'amount' && v.discount > 0;
   };
   const kinds = [
@@ -377,7 +386,7 @@ async function Features({ locale }: { locale: Locale }) {
     {
       label: t.rowPrice,
       value: (c) => {
-        const v = priceView(c, c.platform.name, locale);
+        const v = priceView(c, platformName(c.platform, locale), locale);
         return v.kind === 'amount'
           ? f.uah(v.amount)
           : v.kind === 'free'
@@ -426,7 +435,9 @@ async function Features({ locale }: { locale: Locale }) {
                 href={localePath(locale, `/courses/${c.id}`)}
                 className="flex min-h-44 flex-col gap-1 bg-surface p-4 transition-colors hover:bg-surface-2"
               >
-                <span className="text-xs text-dim">{c.platform.name}</span>
+                <span className="text-xs text-dim">
+                  {platformName(c.platform, locale)}
+                </span>
                 <span className="text-sm leading-snug font-medium">
                   {courseTitle(c, locale)}
                 </span>
@@ -469,7 +480,9 @@ async function Features({ locale }: { locale: Locale }) {
               <p className="text-[1.0625rem] font-semibold">
                 {courseTitle(mailCourse, locale)}
               </p>
-              <p className="text-sm text-muted">{mailCourse.platform.name}</p>
+              <p className="text-sm text-muted">
+                {platformName(mailCourse.platform, locale)}
+              </p>
               {mailCourse.priceUah !== null && (
                 <p className="mt-3 flex items-baseline gap-2.5 tabular-nums">
                   <b className="text-[1.75rem] font-semibold tracking-[-0.03em]">
@@ -525,7 +538,7 @@ async function Features({ locale }: { locale: Locale }) {
                   >
                     {courseTitle(c, locale)}
                     <span className="block text-xs font-normal text-dim">
-                      {c.platform.name}
+                      {platformName(c.platform, locale)}
                     </span>
                   </th>
                 ))}

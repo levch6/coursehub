@@ -111,6 +111,7 @@ async function Wishlist({ locale }: { locale: Locale }) {
           <CourseCover
             src={entry.course.imageUrl}
             platform={entry.course.platform}
+            locale={locale}
             sizes="128px"
             className="self-start"
           />
@@ -124,7 +125,7 @@ async function Wishlist({ locale }: { locale: Locale }) {
               </Link>
             </h2>
             <p className="mt-1 text-[0.8125rem] text-dim">
-              <PlatformBadge platform={entry.course.platform} />
+              <PlatformBadge platform={entry.course.platform} locale={locale} />
             </p>
             <p className="mt-1 text-sm text-dim">
               {t.added(f.date(entry.addedAt))}
