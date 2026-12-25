@@ -2,8 +2,11 @@ import { createHash, randomBytes } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   Logger,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -12,7 +15,14 @@ import { isUniqueViolation } from '../common/sql.js';
 import { MailService } from '../mail/mail.service.js';
 import { PasswordResetToken } from '../users/entities/password-reset-token.entity.js';
 import { User } from '../users/entities/user.entity.js';
-import { PASSWORD_RESET_TTL_MS } from './auth.constants.js';
+import { AttemptCounter, mailboxOf } from './attempt-counter.js';
+import {
+  LOGIN_ATTEMPTS_AN_HOUR,
+  PASSWORD_RESET_TTL_MS,
+  RESET_LETTER_PAUSE_SECONDS,
+  RESET_LETTERS_A_DAY,
+  SESSION_ENDED,
+} from './auth.constants.js';
 import type { LoginDto, RegisterDto } from './auth.dto.js';
 import {
   hashPassword,
@@ -26,8 +36,6 @@ import { LETTERS, sitePath, type Locale } from '../i18n/letters.js';
 const sha256 = (value: string) =>
   createHash('sha256').update(value).digest('hex');
 
-const SESSION_ENDED = 'Сесія завершилась, увійдіть знову';
-
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -38,6 +46,7 @@ export class AuthService {
     private readonly mail: MailService,
     private readonly config: ConfigService,
     private readonly refreshTokens: RefreshTokenStore,
+    private readonly attempts: AttemptCounter,
   ) {}
 
   private get users() {
@@ -71,6 +80,7 @@ export class AuthService {
   }
 
   async login(dto: LoginDto): Promise<{ user: User; tokens: IssuedTokens }> {
+    await this.countLogin(dto.email);
     const user = await this.users.findOneBy({ email: dto.email });
     if (!user) {
       await timingSafeDummyCheck(dto.password);
@@ -79,10 +89,39 @@ export class AuthService {
     if (!(await verifyPassword(dto.password, user.passwordHash))) {
       throw new UnauthorizedException('Невірний email або пароль');
     }
+    await this.forgetLogins(dto.email);
     return {
       user,
       tokens: await this.tokens.issue(user, dto.remember ?? false),
     };
+  }
+
+  /**
+   * Refuses an account somebody is guessing the password of. Unknown addresses
+   * are counted alike, so the answer does not tell which ones have an account.
+   * Without Redis the limit per IP remains: an outage must not lock people out.
+   */
+  private async countLogin(email: string): Promise<void> {
+    const attempts = await this.attempts
+      .add('login', email, 60 * 60)
+      .catch((error: unknown) => {
+        this.logger.warn(`sign-in attempt not counted: ${String(error)}`);
+        return 0;
+      });
+    if (attempts > LOGIN_ATTEMPTS_AN_HOUR) {
+      throw new HttpException(
+        'Забагато спроб входу в цей акаунт: зачекайте годину або відновіть пароль',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+  }
+
+  private async forgetLogins(email: string): Promise<void> {
+    await this.attempts
+      .clear('login', email)
+      .catch((error: unknown) =>
+        this.logger.warn(`sign-in attempts not cleared: ${String(error)}`),
+      );
   }
 
   /**
@@ -137,9 +176,11 @@ export class AuthService {
    * Always succeeds from the outside: whether the email is registered is not
    * revealed. So the letter goes after the answer, never awaited: a slow or
    * failing mail server would otherwise tell a known address by its delay or
-   * its 500.
+   * its 500. Letters over the limit are not sent, silently for the same reason:
+   * anybody can sign up with a stranger's address and ask for letters to it.
    */
   async forgotPassword(email: string, locale: Locale = 'uk'): Promise<void> {
+    const allowed = await this.mayWriteTo(mailboxOf(email));
     // links nobody can use any more: expired or used
     await this.dataSource
       .getRepository(PasswordResetToken)
@@ -148,7 +189,7 @@ export class AuthService {
       .where('expires_at < now() OR used_at IS NOT NULL')
       .execute();
     const user = await this.users.findOneBy({ email });
-    if (!user) return;
+    if (!user || !allowed) return;
     const token = randomBytes(32).toString('base64url');
     await this.dataSource.getRepository(PasswordResetToken).save({
       tokenHash: sha256(token),
@@ -171,8 +212,26 @@ export class AuthService {
       );
   }
 
+  private async mayWriteTo(mailbox: string): Promise<boolean> {
+    try {
+      return (
+        (await this.attempts.add(
+          'reset-pause',
+          mailbox,
+          RESET_LETTER_PAUSE_SECONDS,
+        )) === 1 &&
+        (await this.attempts.add('reset-day', mailbox, 24 * 60 * 60)) <=
+          RESET_LETTERS_A_DAY
+      );
+    } catch {
+      throw new ServiceUnavailableException(
+        'Не вдалося надіслати лист, спробуйте за хвилину',
+      );
+    }
+  }
+
   async resetPassword(token: string, password: string): Promise<void> {
-    await this.dataSource.transaction(async (manager) => {
+    const userId = await this.dataSource.transaction(async (manager) => {
       const reset = await manager.findOne(PasswordResetToken, {
         where: {
           tokenHash: sha256(token),
@@ -198,7 +257,11 @@ export class AuthService {
         reset.userId,
         password,
       );
+      return reset.userId;
     });
+    // whoever was guessing the old password no longer keeps the owner out
+    const user = await this.users.findOneBy({ id: userId });
+    if (user) await this.forgetLogins(user.email);
   }
 
   async changePassword(

@@ -14,6 +14,7 @@ import { PasswordResetToken } from '../users/entities/password-reset-token.entit
 import { User } from '../users/entities/user.entity.js';
 import { Notification } from '../wishlist/entities/notification.entity.js';
 import { WishlistItem } from '../wishlist/entities/wishlist-item.entity.js';
+import { AttemptCounter } from './attempt-counter.js';
 import { AuthService } from './auth.service.js';
 import { RefreshTokenStore } from './refresh-token.store.js';
 import { TokensService } from './tokens.service.js';
@@ -33,7 +34,19 @@ describe('auth (PostgreSQL + Redis)', () => {
   let mail: MailService;
   /** The same service with no grace window: any second use is a reuse. */
   const strict = () =>
-    new AuthService(ds, tokens, mail, config, new RefreshTokenStore(redis, 0));
+    new AuthService(
+      ds,
+      tokens,
+      mail,
+      config,
+      new RefreshTokenStore(redis, 0),
+      new AttemptCounter(redis),
+    );
+  /** The counters outlive a test: Redis is shared, the database is not. */
+  const forgetAttempts = async () => {
+    const keys = await redis.keys('coursehub:attempts:*');
+    if (keys.length > 0) await redis.del(keys);
+  };
 
   beforeAll(async () => {
     loadEnvFiles();
@@ -41,12 +54,14 @@ describe('auth (PostgreSQL + Redis)', () => {
     redis = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379');
   });
   afterAll(async () => {
+    await forgetAttempts();
     await redis.quit();
     await ds.destroy();
   });
 
   beforeEach(async () => {
     await resetDatabase(ds);
+    await forgetAttempts();
     sent = [];
     tokens = new TokensService(new JwtService(), config);
     mail = {
@@ -60,6 +75,7 @@ describe('auth (PostgreSQL + Redis)', () => {
       mail,
       config,
       new RefreshTokenStore(redis),
+      new AttemptCounter(redis),
     );
   });
 
@@ -109,11 +125,12 @@ describe('auth (PostgreSQL + Redis)', () => {
   });
 
   it('rotates the refresh token and keeps "remember me"', async () => {
-    const { tokens: first } = await register();
+    const { user, tokens: first } = await register();
     const second = await auth.refresh(first.refresh);
     expect(second.remember).toBe(true);
     await expect(tokens.verifyAccess(second.access)).resolves.toMatchObject({
-      role: 'user',
+      sub: user.id,
+      ver: 0,
     });
     await expect(auth.refresh('garbage')).rejects.toBeInstanceOf(
       UnauthorizedException,
@@ -197,6 +214,88 @@ describe('auth (PostgreSQL + Redis)', () => {
     );
     await auth.forgotPassword('nobody@example.com');
     expect(await repo.count()).toBe(0);
+  });
+
+  it('writes to one mailbox once in five minutes and five times a day, whoever asks', async () => {
+    await register();
+    // the same mailbox under another name: a second account of the same attack
+    await auth.register({
+      email: 'olena+shop@example.com',
+      password: 'secret123',
+    });
+    const pauseOver = async () => {
+      await redis.del(await redis.keys('coursehub:attempts:reset-pause:*'));
+    };
+
+    await auth.forgotPassword('olena@example.com');
+    await auth.forgotPassword('olena@example.com');
+    await auth.forgotPassword('olena+shop@example.com');
+    expect(sent).toHaveLength(1);
+
+    for (let i = 0; i < 6; i++) {
+      await pauseOver();
+      await auth.forgotPassword('olena@example.com');
+    }
+    expect(sent).toHaveLength(5);
+
+    const keys = await redis.keys('coursehub:attempts:*');
+    expect(keys.join()).not.toContain('olena');
+    for (const key of keys) {
+      expect(await redis.ttl(key)).toBeGreaterThan(0);
+      expect(await redis.ttl(key)).toBeLessThanOrEqual(24 * 60 * 60);
+    }
+  });
+
+  it('stops guessing the password of one account, until its owner resets it', async () => {
+    await register();
+    const attempt = (password: string, email = 'olena@example.com') =>
+      auth.login({ email, password });
+    const counted = async (times: number, email: string) => {
+      const counter = new AttemptCounter(redis);
+      for (let i = 0; i < times; i++) await counter.add('login', email, 3600);
+    };
+
+    // the right password starts the count over
+    await counted(49, 'olena@example.com');
+    await expect(attempt('secret123')).resolves.toBeDefined();
+    await counted(49, 'olena@example.com');
+    await expect(attempt('wrong1234')).rejects.toThrow('Невірний email');
+    await expect(attempt('secret123')).rejects.toThrow(/Забагато спроб/);
+    // an address without an account answers the same
+    await counted(50, 'nobody@example.com');
+    await expect(attempt('secret123', 'nobody@example.com')).rejects.toThrow(
+      /Забагато спроб/,
+    );
+
+    await auth.forgotPassword('olena@example.com');
+    const token = /token=([\w-]+)/.exec(sent[0]!.text)![1]!;
+    await auth.resetPassword(token, 'newpass789');
+    await expect(attempt('newpass789')).resolves.toBeDefined();
+  });
+
+  it('signs in while Redis is down, but sends no letters it cannot count', async () => {
+    await register();
+    const down = new AttemptCounter({
+      multi: () => {
+        throw new Error('Redis is down');
+      },
+      del: () => Promise.reject(new Error('Redis is down')),
+    } as unknown as Redis);
+    const service = new AuthService(
+      ds,
+      tokens,
+      mail,
+      config,
+      new RefreshTokenStore(redis),
+      down,
+    );
+    await expect(
+      service.login({ email: 'olena@example.com', password: 'secret123' }),
+    ).resolves.toBeDefined();
+    await expect(
+      service.forgotPassword('olena@example.com'),
+    ).rejects.toMatchObject({ status: 503 });
+    expect(sent).toHaveLength(0);
   });
 
   it('deletes an account with everything tied to it', async () => {

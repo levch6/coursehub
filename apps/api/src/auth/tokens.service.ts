@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import type { UserRole } from '@coursehub/contracts';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
@@ -12,7 +11,8 @@ import {
 
 export interface AccessPayload {
   sub: string;
-  role: UserRole;
+  /** users.token_version at issue time. */
+  ver: number;
 }
 
 export interface RefreshPayload {
@@ -43,7 +43,7 @@ export class TokensService {
   async issue(user: User, remember: boolean): Promise<IssuedTokens> {
     const [access, refresh] = await Promise.all([
       this.jwt.signAsync(
-        { sub: user.id, role: user.role } satisfies AccessPayload,
+        { sub: user.id, ver: user.tokenVersion } satisfies AccessPayload,
         {
           secret: this.secret('JWT_ACCESS_SECRET'),
           expiresIn: ACCESS_TTL_SECONDS,

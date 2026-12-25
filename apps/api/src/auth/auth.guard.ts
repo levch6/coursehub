@@ -1,4 +1,3 @@
-import type { UserRole } from '@coursehub/contracts';
 import {
   CanActivate,
   createParamDecorator,
@@ -7,12 +6,13 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import { ACCESS_COOKIE } from './auth.constants.js';
+import { ACCESS_COOKIE, SESSION_ENDED } from './auth.constants.js';
 import { TokensService } from './tokens.service.js';
 
 export interface AuthUser {
   id: string;
-  role: UserRole;
+  /** users.token_version when the token was issued. */
+  tokenVersion: number;
 }
 
 type AuthRequest = Request & { user?: AuthUser };
@@ -32,10 +32,10 @@ export class AuthGuard implements CanActivate {
     if (!token) throw new UnauthorizedException('Потрібно увійти');
     try {
       const payload = await this.tokens.verifyAccess(token);
-      request.user = { id: payload.sub, role: payload.role };
+      request.user = { id: payload.sub, tokenVersion: payload.ver };
       return true;
     } catch {
-      throw new UnauthorizedException('Сесія завершилась, увійдіть знову');
+      throw new UnauthorizedException(SESSION_ENDED);
     }
   }
 }

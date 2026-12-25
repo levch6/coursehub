@@ -270,11 +270,7 @@ describe('HTTP API (AppModule, role api)', () => {
     expect((await call('GET', '/admin/dashboard')).status).toBe(401);
 
     await ds.getRepository(User).update({ email }, { role: 'admin' });
-    // the role is in the token: it takes a new sign-in
-    const login = await call('POST', '/auth/login', {
-      body: { email, password: 'secret123' },
-    });
-    const admin = cookiesOf(login);
+    const admin = cookie;
     expect(
       (await call('GET', '/admin/dashboard', { cookie: admin })).status,
     ).toBe(200);
@@ -294,6 +290,21 @@ describe('HTTP API (AppModule, role api)', () => {
         })
       ).status,
     ).toBe(404);
+
+    // the token is good for 15 minutes more, the rights are not
+    await ds.getRepository(User).update({ email }, { role: 'user' });
+    expect(
+      (await call('GET', '/admin/dashboard', { cookie: admin })).status,
+    ).toBe(403);
+    await ds.getRepository(User).update({ email }, { role: 'admin' });
+    await ds.getRepository(User).increment({ email }, 'tokenVersion', 1);
+    expect(
+      (await call('GET', '/admin/dashboard', { cookie: admin })).status,
+    ).toBe(401);
+    await ds.getRepository(User).delete({ email });
+    expect(
+      (await call('GET', '/admin/dashboard', { cookie: admin })).status,
+    ).toBe(401);
   });
 
   it("reads a run's console after a line, and refuses what cannot be a line or a run", async () => {

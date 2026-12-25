@@ -7,6 +7,7 @@ import { MailModule } from '../mail/mail.module.js';
 import { RedisModule } from '../redis/redis.module.js';
 import { AuthController } from './auth.controller.js';
 import { AdminGuard } from './admin.guard.js';
+import { AttemptCounter } from './attempt-counter.js';
 import { AuthGuard } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 import { RefreshTokenStore } from './refresh-token.store.js';
@@ -31,6 +32,7 @@ import { TokensService } from './tokens.service.js';
     AuthService,
     TokensService,
     RefreshTokenStore,
+    AttemptCounter,
     AuthGuard,
     AdminGuard,
   ],

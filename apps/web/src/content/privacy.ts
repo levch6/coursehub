@@ -11,7 +11,7 @@ import type { LegalDocument } from './legal';
 export const PRIVACY: Record<Locale, LegalDocument> = {
   uk: {
     title: 'Політика конфіденційності',
-    updated: 'Редакція від 29 листопада 2026 року',
+    updated: 'Редакція від 25 грудня 2026 року',
     summaryTitle: 'Коротко',
     summary: [
       'Ми зберігаємо мінімум: вашу пошту, пароль (лише у вигляді хешу), імʼя, якщо ви його вказали, ваше обране й налаштування листів.',
@@ -59,6 +59,11 @@ export const PRIVACY: Record<Locale, LegalDocument> = {
                   'IP-адреса',
                   'Обрати мову сторінки за країною: країну визначає локальна база на нашому сервері, адреса нікуди не передається й не зберігається. Обмежити кількість спроб входу: лічильник живе в памʼяті сервера 1 хвилину',
                   'Законний інтерес — зручність і захист від підбору паролів',
+                ],
+                [
+                  'Хеш адреси пошти, з якою входять або відновлюють пароль',
+                  'Обмежити кількість спроб входу в один акаунт і листів на одну адресу',
+                  'Законний інтерес — захист від підбору паролів і від листів, про які не просили',
                 ],
                 [
                   'Технічні журнали серверів: помилки, без IP-адрес, адреси пошти замасковані',
@@ -147,6 +152,10 @@ export const PRIVACY: Record<Locale, LegalDocument> = {
                 ['Сесія', 'До 30 днів або до виходу'],
                 ['Лічильники спроб за IP', '1 хвилина, лише в памʼяті'],
                 [
+                  'Лічильники спроб входу й листів за хешем адреси пошти',
+                  'До 1 години для входу, до 1 доби для листів',
+                ],
+                [
                   'Технічні журнали',
                   'До 14 днів, потім видаляються автоматично',
                 ],
@@ -213,7 +222,7 @@ export const PRIVACY: Record<Locale, LegalDocument> = {
   },
   en: {
     title: 'Privacy Policy',
-    updated: 'Version of 29 November 2026',
+    updated: 'Version of 25 December 2026',
     summaryTitle: 'In short',
     summary: [
       'We keep the minimum: your email, your password (as a hash only), your name if you gave one, your saved courses and your letter settings.',
@@ -261,6 +270,11 @@ export const PRIVACY: Record<Locale, LegalDocument> = {
                   'IP address',
                   'Picking the page language by country: a local database on our server finds the country, the address is not sent anywhere or kept. Limiting sign-in attempts: a counter lives in server memory for 1 minute',
                   'Legitimate interest in convenience and in protection against password guessing',
+                ],
+                [
+                  'A hash of the email address used to sign in or to reset a password',
+                  'Limiting sign-in attempts on one account and letters to one address',
+                  'Legitimate interest in protection against password guessing and unwanted letters',
                 ],
                 [
                   'Server logs: errors, without IP addresses, with email addresses masked',
@@ -345,6 +359,10 @@ export const PRIVACY: Record<Locale, LegalDocument> = {
                 ['Password reset links', 'Valid for 1 hour, then deleted'],
                 ['Session', 'Up to 30 days or until you sign out'],
                 ['Sign-in attempt counters by IP', '1 minute, in memory only'],
+                [
+                  'Counters of sign-in attempts and letters by a hash of the email address',
+                  'Up to 1 hour for sign-in, up to 1 day for letters',
+                ],
                 ['Server logs', 'Up to 14 days, then deleted automatically'],
                 [
                   'Letter data at Resend',

@@ -377,7 +377,7 @@ export const en: Messages = {
   },
   password: {
     forgotTitle: 'Reset your password',
-    sent: 'If this email is registered, we have sent a link. It is valid for 1 hour.',
+    sent: 'If this email is registered, we have sent a link. It is valid for 1 hour; you can ask for another letter in 5 minutes.',
     accountEmail: 'Account email',
     sendLink: 'Send the link',
     resetTitle: 'New password',
@@ -402,7 +402,6 @@ export const en: Messages = {
     notFoundLead: 'The course may be gone, or the link is out of date.',
     toCatalog: 'To the catalog',
     generic: 'Something went wrong, please try again',
-    tooMany: 'Too many attempts, wait a minute',
   },
   admin: {
     title: 'Admin',
