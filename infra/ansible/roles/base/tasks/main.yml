@@ -91,7 +91,72 @@
     mode: '0644'
   notify: Restart the journal
 
-- name: Harden the SSH server (key-only, no root, no forwarding)
+# rsyslog wrote a second copy of every container line to /var/log/syslog and kept it five weeks,
+# out of reach of the journal's limits and of the 14 days the privacy policy promises. The
+# journal is the only log now. Ubuntu turns the forwarding on in a drop-in that is read after
+# ours; a file of the same name in /etc replaces it, should rsyslog ever come back.
+- name: Keep the journal to itself
+  ansible.builtin.copy:
+    dest: /etc/systemd/journald.conf.d/syslog.conf
+    content: |
+      # Managed by Ansible (infra/ansible/roles/base)
+      [Journal]
+      ForwardToSyslog=no
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart the journal
+
+- name: Remove rsyslog
+  ansible.builtin.apt:
+    name: rsyslog
+    state: absent
+    purge: true
+
+- name: Find the logs rsyslog left
+  ansible.builtin.find:
+    paths: /var/log
+    patterns: ['syslog*', 'auth.log*', 'kern.log*', 'mail.log*', 'mail.err*']
+  register: base_rsyslog_files
+
+- name: Delete the logs rsyslog left (nothing rotates them any more)
+  ansible.builtin.file:
+    path: '{{ item.path }}'
+    state: absent
+  loop: '{{ base_rsyslog_files.files }}'
+  loop_control:
+    label: '{{ item.path }}'
+
+# The cloud image's own user: uid 1000, sudo without a password. Containers run as uid 1000 too,
+# so a process that broke out of one would have been root at once. Nobody signs in as this user:
+# the admin user comes from the instance metadata.
+- name: Take sudo from the cloud image's user
+  ansible.builtin.file:
+    path: /etc/sudoers.d/90-cloud-init-users
+    state: absent
+
+- name: Remove the cloud image's user
+  ansible.builtin.user:
+    name: ubuntu
+    state: absent
+    remove: true
+    # userdel takes the containers' processes for this user's and would refuse
+    force: true
+
+# Kernel TLS: a local user becomes root through it (CVE-2026-145930), and nothing here uses it.
+- name: Never load the kernel modules nobody needs
+  ansible.builtin.copy:
+    dest: /etc/modprobe.d/coursehub.conf
+    content: |
+      # Managed by Ansible (infra/ansible/roles/base)
+      {% for module in base_blocked_modules %}
+      install {{ module }} /bin/false
+      {% endfor %}
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Harden the SSH server (key-only, no root, no forwarding but to the ports listed)
   ansible.builtin.copy:
     dest: /etc/ssh/sshd_config.d/10-coursehub.conf
     content: |
@@ -101,6 +166,13 @@
       KbdInteractiveAuthentication no
       X11Forwarding no
       AllowAgentForwarding no
+      AllowStreamLocalForwarding no
+      {% if base_ssh_permit_open %}
+      AllowTcpForwarding local
+      PermitOpen {{ base_ssh_permit_open | join(' ') }}
+      {% else %}
+      AllowTcpForwarding no
+      {% endif %}
       MaxAuthTries 3
     owner: root
     group: root
