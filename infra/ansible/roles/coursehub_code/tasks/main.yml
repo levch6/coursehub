@@ -67,8 +67,8 @@
     mode: '0750'
 
 # Only what CI passed is deployed: the commit's checks on GitHub must all be finished and green
-# (a skipped job is fine: CI skips what a change does not touch). Pushes go straight to main, so
-# this is where the ruleset's required checks actually hold.
+# (a skipped job is fine: CI skips what a change does not touch). An admin can merge past the
+# ruleset's required checks, so they are asked for once more here.
 - name: Find the commit to deploy
   ansible.builtin.command: gh api "repos/{{ coursehub_github_repo }}/commits/{{ coursehub_version }}" --jq .sha
   delegate_to: localhost

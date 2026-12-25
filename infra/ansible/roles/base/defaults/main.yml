@@ -21,6 +21,12 @@ base_sysctl_extra: {}
 base_journal_max_use: 1G
 base_journal_max_age: 13day
 
+# Kernel modules that must not load (see the task that writes them down).
+base_blocked_modules: [tls]
+
+# What an SSH tunnel may reach on the server, as host:port; empty: no tunnels at all.
+base_ssh_permit_open: []
+
 # Security updates install themselves; a reboot they need happens at this time (UTC), after the
 # nightly backup and syncs. Containers come back by their restart policy.
 base_auto_reboot: true

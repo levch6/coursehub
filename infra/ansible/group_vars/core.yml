@@ -2,6 +2,9 @@
 base_sysctl_extra:
   vm.max_map_count: 262144
 
+# Grafana has no public address: ssh -N -L 3001:127.0.0.1:3001 <server>
+base_ssh_permit_open: ['127.0.0.1:3001']
+
 # The public domain of the site. Set it in secrets/vault.yml (play vars win over group_vars), so
 # the repository stays free of it; empty means the server's external IP with Caddy's own CA.
 coursehub_domain: ''
