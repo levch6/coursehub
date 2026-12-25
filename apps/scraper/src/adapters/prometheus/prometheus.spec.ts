@@ -4,6 +4,7 @@ import { HttpClient } from '../../engine/http-client.js';
 import { FakeClock } from '../../engine/testing.js';
 import { PrometheusAdapter } from './prometheus.adapter.js';
 import {
+  addressDue,
   currentCourses,
   parseCoursePage,
   parseRunsPage,
@@ -182,6 +183,8 @@ describe('PrometheusAdapter', () => {
     });
     return new PrometheusAdapter({ http });
   };
+  const requests = (prometheus: PrometheusAdapter) =>
+    prometheus['context'].http.stats.snapshot(0, () => 0).requests;
 
   it('lists the open courses, follows a course to its page and prices it from the shop', async () => {
     const prometheus = adapter();
@@ -198,6 +201,85 @@ describe('PrometheusAdapter', () => {
       price: { amount: 13_200, currency: 'UAH' },
       listPrice: { amount: 16_500, currency: 'UAH' },
       categories: ['IT'],
+    });
+  });
+
+  describe('with the address the catalog knows', () => {
+    const known = 'https://prometheus.org.ua/prometheus-plus/programming-c/';
+    const page = 'prometheus.org.ua/prometheus-plus/programming-c/';
+    // the day of the week this course's address is not looked up anew
+    const day = (due: boolean) => {
+      const days = Array.from(
+        { length: 7 },
+        (_, i) => new Date(Date.UTC(2026, 11, 20 + i)),
+      );
+      return days.find(
+        (d) => addressDue('GlobalLogic+CPLUSPLUS101', d) === due,
+      )!;
+    };
+    afterEach(() => {
+      vi.useRealTimers();
+      delete routes[page];
+    });
+
+    /** Opens the course and tells which pages of the site were asked for. */
+    const open = async (due: boolean, knownUrl = known) => {
+      vi.useFakeTimers({ toFake: ['Date'], now: day(due) });
+      const prometheus = adapter();
+      const [, , cpp] = await prometheus.discover();
+      const before = requests(prometheus);
+      const course = await prometheus.fetchDetails({ ...cpp!, knownUrl });
+      return { course, asked: requests(prometheus) - before };
+    };
+
+    it('opens the page directly', async () => {
+      routes[page] = { body: sample('plus-cpp.html') };
+      // nothing by the run id: only the known address may be asked for
+      const byRun =
+        'prometheus.org.ua/course/course-v1:GlobalLogic+CPLUSPLUS101+2026_T3_6/';
+      const saved = routes[byRun]!;
+      delete routes[byRun];
+      try {
+        const { course, asked } = await open(false);
+        expect(asked).toBe(1);
+        expect(course).toMatchObject({
+          url: known,
+          price: { amount: 13_200, currency: 'UAH' },
+        });
+        await expect(open(true)).rejects.toThrow('HTTP 404');
+      } finally {
+        routes[byRun] = saved;
+      }
+    });
+
+    it('asks by the run id when that page is gone or leads elsewhere', async () => {
+      expect((await open(false)).course.url).toBe(known);
+      routes[page] = {
+        body: '<html><body><h1>Prometheus</h1></body></html>',
+        url: 'https://prometheus.org.ua/',
+      };
+      const { course, asked } = await open(false);
+      expect(asked).toBe(2);
+      expect(course.url).toBe(known);
+    });
+
+    it('never takes the record in the LMS for the page', async () => {
+      const { asked } = await open(
+        false,
+        'https://courses.prometheus.org.ua/courses/course-v1:GlobalLogic+CPLUSPLUS101+2026_T3_6/about',
+      );
+      expect(asked).toBe(1);
+    });
+
+    it('looks each address up anew one day in seven', () => {
+      const ids = Array.from({ length: 70 }, (_, i) => `Org+C${i}`);
+      const week = Array.from({ length: 7 }, (_, i) =>
+        ids.filter((id) =>
+          addressDue(id, new Date(Date.UTC(2026, 11, 20 + i))),
+        ),
+      );
+      expect(week.flat().toSorted()).toEqual(ids.toSorted());
+      for (const share of week) expect(share.length).toBeLessThan(20);
     });
   });
 

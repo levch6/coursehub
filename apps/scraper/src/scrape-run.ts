@@ -184,7 +184,7 @@ export async function* runScrape(
       : planRefresh(refs, job.known, adapter.refreshDays);
   const { read, held } = holdBack(planned.fetch, job.skip);
   const seen = [...planned.seen, ...held];
-  const toRead = failingLast(read, job.failing);
+  const toRead = withKnownPages(failingLast(read, job.failing), job.pages);
   reused = planned.seen.length;
   skipped = held.length;
   log({
@@ -300,6 +300,19 @@ export function failingLast(
       .filter((ref) => failed.has(ref.externalId))
       .map((ref) => ({ ...ref, failedBefore: true })),
   ];
+}
+
+/** Each course with the address of its page the catalog knows, if it does. */
+function withKnownPages(
+  refs: ExternalCourseRef[],
+  pages: Record<string, string> | undefined,
+): ExternalCourseRef[] {
+  if (!pages) return refs;
+  const known = new Map(Object.entries(pages));
+  return refs.map((ref) => {
+    const knownUrl = known.get(ref.externalId);
+    return knownUrl === undefined ? ref : { ...ref, knownUrl };
+  });
 }
 
 /** Counts, per optional field, how many courses have it filled. */

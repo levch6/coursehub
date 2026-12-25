@@ -120,6 +120,7 @@ describe('starting a sync (PostgreSQL)', () => {
     expect(jobs[0]).toMatchObject({
       maxCourses: 2000,
       known: { known: expect.any(String) },
+      pages: { known: 'https://example.org/known' },
     });
     await sync.failRun(full.id, 'test');
 
