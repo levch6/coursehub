@@ -218,6 +218,16 @@
   }
 }
 
+/* Safari on iPhone zooms the page into a field whose text is under 16px. Outside the
+   layers, so that it wins over a field's own text size */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio']),
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

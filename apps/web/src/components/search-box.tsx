@@ -40,6 +40,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** The field's height, corners and room for the icon and the "/" hint. */
+const FIELD = {
+  sm: 'h-11 rounded-xl pr-4 pl-9 sm:h-9 sm:rounded-[10px] sm:pr-9 sm:text-sm',
+  md: 'h-11 rounded-xl pr-4 pl-11',
+  lg: 'h-[52px] rounded-xl pr-4 pl-11 sm:pr-12',
+};
+
 const itemClass =
   'flex min-h-10 items-center justify-between gap-3 rounded-lg px-2 py-1.5 hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none';
 
@@ -56,7 +63,8 @@ export function SearchBox({
   onFocus,
 }: {
   defaultValue?: string;
-  size?: 'md' | 'lg';
+  /** sm: the site header's field, without a button; Enter searches. */
+  size?: 'sm' | 'md' | 'lg';
   /**
    * A value shown in the field until the visitor types (the home page's demo query):
    * it asks for no suggestions, and focusing the field selects it, so the first key
@@ -69,7 +77,7 @@ export function SearchBox({
   onQueryChange?: (q: string) => void;
   onFocus?: () => void;
 }) {
-  const t = useMessages().search;
+  const { search: t, nav } = useMessages();
   const locale = useLocale();
   const link = useLocalePath();
   const [q, setQ] = useState(defaultValue);
@@ -135,7 +143,8 @@ export function SearchBox({
     shown.courses.length + shown.institutions.length + shown.platforms.length;
   const hasSuggestions = suggestionCount > 0;
   const close = () => setOpen(false);
-  const height = size === 'lg' ? 'h-[52px]' : 'h-11';
+  const field = FIELD[size];
+  const hint = narrow ? t.placeholderShort : t.placeholder;
 
   return (
     <div
@@ -151,8 +160,8 @@ export function SearchBox({
       >
         <div className="relative min-w-0 flex-1">
           <SearchIcon
-            size={18}
-            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-dim"
+            size={size === 'sm' ? 16 : 18}
+            className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-dim ${size === 'sm' ? 'left-3' : 'left-4'}`}
           />
           <input
             ref={input}
@@ -171,25 +180,29 @@ export function SearchBox({
               else setOpen(true);
             }}
             autoComplete="off"
-            placeholder={narrow ? t.placeholderShort : t.placeholder}
+            placeholder={size === 'sm' ? nav.searchPlaceholder : hint}
             aria-label={t.label}
             aria-describedby={statusId}
             data-search
-            className={`${height} w-full rounded-xl border border-line-2 bg-surface pl-11 transition-[border-color,box-shadow] focus:border-line-3 focus:shadow-[0_0_0_4px_var(--glow)] [&::-webkit-search-cancel-button]:hidden ${size === 'lg' ? 'pr-4 sm:pr-12' : 'pr-4'}`}
+            className={`${field} w-full border border-line-2 bg-surface transition-[border-color,box-shadow] focus:border-line-3 focus:shadow-[0_0_0_4px_var(--glow)] [&::-webkit-search-cancel-button]:hidden`}
           />
-          {size === 'lg' && (
-            // the same "/" shortcut as the header search (site-nav.tsx)
-            <kbd className="pointer-events-none absolute top-1/2 right-3.5 hidden -translate-y-1/2 rounded-md border border-line-2 px-1.5 font-mono text-[11px] text-dim sm:block">
+          {size !== 'md' && (
+            // the "/" shortcut (site-nav.tsx) puts the cursor here
+            <kbd
+              className={`pointer-events-none absolute top-1/2 hidden -translate-y-1/2 rounded-md border border-line-2 px-1.5 font-mono text-[11px] text-dim ${size === 'sm' ? 'right-2 sm:block' : 'right-3.5 sm:block'}`}
+            >
               /
             </kbd>
           )}
         </div>
-        <button
-          type="submit"
-          className={`${height} rounded-xl bg-foreground px-5 font-medium text-background transition-[background-color,transform] hover:bg-primary-hover active:scale-[0.97] ${size === 'lg' ? 'sm:px-6' : ''}`}
-        >
-          {t.submit}
-        </button>
+        {size !== 'sm' && (
+          <button
+            type="submit"
+            className={`rounded-xl bg-foreground px-5 font-medium text-background transition-[background-color,transform] hover:bg-primary-hover active:scale-[0.97] ${size === 'lg' ? 'h-[52px] sm:px-6' : 'h-11'}`}
+          >
+            {t.submit}
+          </button>
+        )}
       </Form>
 
       {/* plain links reached with Tab: announced, not posing as an ARIA listbox */}

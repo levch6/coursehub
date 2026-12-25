@@ -147,6 +147,7 @@ export const uk = {
     rating: 'Рейтинг',
     anyRating: 'Будь-який',
     ratingFrom: (value: string) => `${value} і вище`,
+    more: (n: number) => `Ще ${n}`,
     apply: 'Застосувати',
     reset: 'Скинути все',
     sort: 'Сортування',

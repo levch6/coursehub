@@ -17,6 +17,13 @@ export const FILTERS_FORM_ID = 'catalog-filters';
 
 const RATINGS = ['4.5', '4', '3.5'];
 
+/** Without the browser's arrows: they take the room of the largest price. */
+const PRICE_FIELD =
+  'h-11 w-full min-w-0 [appearance:textfield] rounded-lg border border-line-2 bg-surface px-3 text-sm tabular-nums transition-colors focus:border-line-3 lg:h-9 [&::-webkit-inner-spin-button]:appearance-none';
+
+/** Languages shown at once, the most frequent first; the rest fold behind "N more". */
+const LANGUAGES_SHOWN = 4;
+
 /** A collapsible group: a native disclosure, so it opens and closes without JavaScript. */
 function Group({
   title,
@@ -31,12 +38,12 @@ function Group({
   children: ReactNode;
 }) {
   return (
-    <details open={open} className="group border-t border-line">
+    <details open={open} className="group/section border-t border-line">
       <summary className="flex h-11 cursor-pointer list-none items-center justify-between font-medium select-none [&::-webkit-details-marker]:hidden">
         {title}
         <ChevronDownIcon
           size={18}
-          className="text-dim transition-transform duration-200 group-open:rotate-180"
+          className="text-dim transition-transform duration-200 group-open/section:rotate-180"
         />
       </summary>
       <fieldset
@@ -66,7 +73,7 @@ function Option({
   checked: boolean;
 }) {
   return (
-    <label className="relative -mx-2 flex min-h-[2.125rem] cursor-pointer items-center gap-2.5 rounded-lg px-2 text-muted transition-colors hover:bg-surface-2 hover:text-foreground has-[:checked]:text-foreground">
+    <label className="relative -mx-2 flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-muted transition-colors hover:bg-surface-2 hover:text-foreground has-[:checked]:text-foreground lg:min-h-[2.125rem]">
       <input
         type={type}
         name={name}
@@ -140,6 +147,19 @@ export function FiltersPanel({
   const languages = facets.languages.filter((l) =>
     shown('language', l.value, l.count),
   );
+  // folding a single language would take the room it needs
+  const languagesShown =
+    languages.length > LANGUAGES_SHOWN + 1 ? LANGUAGES_SHOWN : languages.length;
+  const languageOption = (l: SearchFacets['languages'][number]) => (
+    <Option
+      key={l.value}
+      name="language"
+      value={l.value}
+      label={f.language(l.value)}
+      count={count(l.count)}
+      checked={selected('language', l.value)}
+    />
+  );
   const levels = facets.levels.filter((l) => shown('level', l.value, l.count));
   const institutions = facets.institutions.filter((i) =>
     shown('institution', i.slug, i.count),
@@ -172,7 +192,7 @@ export function FiltersPanel({
             placeholder={t.priceFromPlaceholder}
             defaultValue={priceMin}
             aria-label={t.priceFrom}
-            className="h-9 w-full min-w-0 rounded-lg border border-line-2 bg-surface px-3 text-sm tabular-nums transition-colors focus:border-line-3"
+            className={PRICE_FIELD}
           />
           <span aria-hidden className="text-dim">
             –
@@ -187,7 +207,7 @@ export function FiltersPanel({
             )}
             defaultValue={priceMax}
             aria-label={t.priceTo}
-            className="h-9 w-full min-w-0 rounded-lg border border-line-2 bg-surface px-3 text-sm tabular-nums transition-colors focus:border-line-3"
+            className={PRICE_FIELD}
           />
         </div>
         <Option
@@ -219,19 +239,6 @@ export function FiltersPanel({
         ))}
       </Group>
 
-      <Group title={t.language} open>
-        {languages.map((l) => (
-          <Option
-            key={l.value}
-            name="language"
-            value={l.value}
-            label={f.language(l.value)}
-            count={count(l.count)}
-            checked={selected('language', l.value)}
-          />
-        ))}
-      </Group>
-
       {categories.length > 0 && (
         <Group title={t.topic} open={any('category')}>
           {categories.map((c) => (
@@ -247,6 +254,27 @@ export function FiltersPanel({
           ))}
         </Group>
       )}
+
+      <Group title={t.language} open>
+        {languages.slice(0, languagesShown).map(languageOption)}
+        {languages.length > languagesShown && (
+          <details
+            open={languages
+              .slice(languagesShown)
+              .some((l) => selected('language', l.value))}
+            className="group/more"
+          >
+            <summary className="-mx-2 flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-lg px-2 text-muted transition-colors select-none hover:bg-surface-2 hover:text-foreground lg:min-h-[2.125rem] [&::-webkit-details-marker]:hidden">
+              <ChevronDownIcon
+                size={16}
+                className="text-dim transition-transform duration-200 group-open/more:rotate-180"
+              />
+              {t.more(languages.length - languagesShown)}
+            </summary>
+            {languages.slice(languagesShown).map(languageOption)}
+          </details>
+        )}
+      </Group>
 
       <Group title={t.level} open={any('level')}>
         {levels.map((l) => (

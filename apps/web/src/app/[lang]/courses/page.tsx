@@ -101,7 +101,7 @@ async function Catalog({
       {/* the side padding holds the options' hover bleed: the rail scrolls only down */}
       <aside
         id="filters"
-        className="min-w-0 lg:sticky lg:top-[5.5rem] lg:max-h-[calc(100vh-7rem)] lg:-mx-2 lg:self-start lg:overflow-x-hidden lg:overflow-y-auto lg:pr-3 lg:pl-2"
+        className="min-w-0 lg:sticky lg:top-[5.5rem] lg:max-h-[calc(100vh-7rem)] lg:-mx-2 lg:self-start lg:scroll-pb-12 lg:overflow-x-hidden lg:overflow-y-auto lg:pr-3 lg:pl-2"
       >
         <FiltersDisclosure activeCount={chips.length} locale={locale}>
           <Fragment key={formKey}>
@@ -113,6 +113,12 @@ async function Catalog({
             />
           </Fragment>
         </FiltersDisclosure>
+        {/* the rail fades out at its lower edge while there is more below; at the end
+            the fade lies over its own empty height */}
+        <div
+          aria-hidden
+          className="pointer-events-none sticky bottom-0 -mx-2 hidden h-12 bg-linear-to-t from-background to-transparent lg:block"
+        />
       </aside>
 
       <section className="min-w-0" aria-labelledby="catalog-heading">
