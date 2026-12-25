@@ -43,12 +43,12 @@
     - not (coursehub_scraper_allow_running | bool)
     - coursehub_scraper_running.stdout | trim is not match('^0$')
 
-# Built on every run, as on the core: the layer cache makes an unchanged checkout a no-op.
-- name: Start the scraper node (the image is rebuilt when the code changed)
+# As on the core: fetched already, or built here without a registry.
+- name: Start the scraper node
   community.docker.docker_compose_v2:
     project_src: '{{ coursehub_dir }}'
     files: [compose.scraper.yaml]
-    build: always
+    build: "{{ 'never' if coursehub_images_registry | length > 0 else 'always' }}"
     remove_orphans: true
   become: false
   register: coursehub_scraper_compose
@@ -58,18 +58,7 @@
     | rejectattr('status', 'equalto', 'Building')
     | list | length > 0
 
-# As on the core: builds leave layers behind (7 GB of the 20 GB disk in four days); the least
-# recently used go first, so an unchanged checkout stays a cache hit.
-- name: Keep the Docker build cache within its limit
-  ansible.builtin.command:
-    argv:
-      - docker
-      - builder
-      - prune
-      - --force
-      - --max-used-space
-      - '{{ coursehub_scraper_build_cache_limit }}'
-  become: false
-  register: coursehub_scraper_build_cache
-  # the output ends with the space freed: "Total: 0B" when the cache was within the limit
-  changed_when: coursehub_scraper_build_cache.stdout is not search('Total:\\s+0B')
+- name: Remove what the deploy left behind
+  ansible.builtin.import_role:
+    name: coursehub_images
+    tasks_from: cleanup

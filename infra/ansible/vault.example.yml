@@ -8,6 +8,10 @@ vault_jwt_access_secret: change-me # openssl rand -base64 48
 vault_jwt_refresh_secret: change-me # openssl rand -base64 48
 # The site's domain (group_vars/all.yml explains why it lives here); empty: the server's IP
 coursehub_domain: example.org
+# The registry the servers take their images from and who reads it (`tofu output images`);
+# without the registry the images are built on the servers
+coursehub_images_registry: europe-central2-docker.pkg.dev/my-project-id/coursehub
+coursehub_images_reader: coursehub-images-reader@my-project-id.iam.gserviceaccount.com
 # Outgoing mail; without these the core writes SMTP_HOST=localhost and sends nothing
 coursehub_core_smtp_host: smtp.example.org
 coursehub_core_smtp_port: 465

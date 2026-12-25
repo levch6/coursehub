@@ -46,7 +46,9 @@
     chdir: '{{ coursehub_dir }}'
   become: false
   changed_when: true
-  when: coursehub_core_postgres_moves | bool
+  when:
+    - coursehub_core_postgres_moves | bool
+    - coursehub_images_registry | length == 0
 
 # as root: the backups folder belongs to the backup container
 - name: Move the data to the new major version and compare every table

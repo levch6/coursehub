@@ -13,6 +13,9 @@
   roles:
     - role: coursehub_code
       tags: [code]
+    - role: coursehub_images
+      coursehub_images_names: [web, api, elasticsearch]
+      tags: [app]
     - role: coursehub_core
       tags: [app]
     # after the core: it joins the network the core's stack creates
@@ -27,5 +30,8 @@
   roles:
     - role: coursehub_code
       tags: [code]
+    - role: coursehub_images
+      coursehub_images_names: [scraper]
+      tags: [app]
     - role: coursehub_scraper
       tags: [app]

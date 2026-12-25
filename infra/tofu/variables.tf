@@ -86,3 +86,27 @@ variable "budget_monthly_usd" {
   type        = number
   default     = 100
 }
+
+variable "github_repository" {
+  description = "The GitHub repository whose CI adds production images."
+  type        = string
+  default     = "levch6/coursehub"
+}
+
+variable "github_repository_id" {
+  description = "Its numeric id: gh api repos/<owner>/<name> -q .id"
+  type        = string
+  default     = "1422754368"
+}
+
+variable "github_owner_id" {
+  description = "The numeric id of its owner: gh api repos/<owner>/<name> -q .owner.id"
+  type        = string
+  default     = "181147156"
+}
+
+variable "deployers" {
+  description = "Who deploys, as IAM members (user:name@example.org): they may read the production images."
+  type        = list(string)
+  default     = []
+}

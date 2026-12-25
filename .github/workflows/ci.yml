@@ -233,11 +233,11 @@ jobs:
           printf 'ci-placeholder\n' > "$RUNNER_TEMP/vault-pass"
           ANSIBLE_VAULT_PASSWORD_FILE="$RUNNER_TEMP/vault-pass" pipx run --spec 'ansible-lint==26.11.0' ansible-lint
 
-  # the production images must keep building (no push: deployment is manual)
+  # the production images must keep building; on main `publish` below builds them
   docker:
     name: docker images
     needs: changes
-    if: needs.changes.outputs.app == 'true'
+    if: needs.changes.outputs.app == 'true' && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -254,3 +254,33 @@ jobs:
       - run: docker build --target api -t coursehub/api .
       - run: docker build --target scraper -t coursehub/scraper .
       - run: docker build --target web -t coursehub/web .
+
+  # The images a deploy of this commit fetches, in a private registry (infra/tofu/images.tf). It
+  # runs for every push to main, since the deploy asks for them by name, but builds only what
+  # changed. No key is kept on GitHub: Google trusts the token GitHub signs for this workflow on
+  # main and gives half an hour's pass that can add images and nothing else. The secrets are
+  # addresses, kept out of the public log.
+  publish:
+    name: publish images
+    if: github.event_name == 'push' && github.repository == 'levch6/coursehub'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - *checkout
+      - id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ secrets.IMAGES_PROVIDER }}
+          service_account: ${{ secrets.IMAGES_WRITER }}
+          token_format: access_token
+          access_token_lifetime: 1800s
+          create_credentials_file: false
+      - name: Build and push what the registry does not have
+        env:
+          REGISTRY: ${{ secrets.IMAGES_REGISTRY }}
+          REGISTRY_TOKEN: ${{ steps.auth.outputs.access_token }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+        run: scripts/publish-images.sh

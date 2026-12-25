@@ -1,13 +1,13 @@
 # Інфраструктура
 
-| Папка                      | Що там                                                                                                                                                                                        |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `monitoring/`              | Налаштування Prometheus, Loki, Alloy і Grafana, дашборди (для `compose.monitoring.yaml`)                                                                                                      |
-| `caddy/`, `elasticsearch/` | Конфіг Caddy і образ Elasticsearch з українським аналізатором (для compose-файлів у корені)                                                                                                   |
-| `redis/`                   | Права скрапера в Redis ядра (`scraper.acl`)                                                                                                                                                   |
-| `postgres/`                | Окрема роль бази для сайту, перенос даних на нову мажорну версію PostgreSQL (`upgrade.sh`) і контрольні суми таблиць для звірки                                                               |
-| `tofu/`                    | [OpenTofu](https://opentofu.org): ресурси Google Cloud — мережа VPC, firewall, статичні IP, обидві VM, щоденні знімки дисків, перевірка доступності сайту з листом власнику (`monitoring.tf`) |
-| `ansible/`                 | [Ansible](https://docs.ansible.com): система всередині VM (оновлення, swap, параметри ядра, SSH, Docker) і застосунок (код, `.env`, `docker compose`)                                         |
+| Папка                      | Що там                                                                                                                                                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `monitoring/`              | Налаштування Prometheus, Loki, Alloy і Grafana, дашборди (для `compose.monitoring.yaml`)                                                                                                                                             |
+| `caddy/`, `elasticsearch/` | Конфіг Caddy і образ Elasticsearch з українським аналізатором (для compose-файлів у корені)                                                                                                                                          |
+| `redis/`                   | Права скрапера в Redis ядра (`scraper.acl`)                                                                                                                                                                                          |
+| `postgres/`                | Окрема роль бази для сайту, перенос даних на нову мажорну версію PostgreSQL (`upgrade.sh`) і контрольні суми таблиць для звірки                                                                                                      |
+| `tofu/`                    | [OpenTofu](https://opentofu.org): ресурси Google Cloud — мережа VPC, firewall, статичні IP, обидві VM, щоденні знімки дисків, перевірка доступності сайту з листом власнику (`monitoring.tf`), закритий реєстр образів (`images.tf`) |
+| `ansible/`                 | [Ansible](https://docs.ansible.com): система всередині VM (оновлення, swap, параметри ядра, SSH, Docker) і застосунок (код, `.env`, `docker compose`)                                                                                |
 
 Зміни на серверах і в хмарі робляться лише через цей код: так сервер можна підняти з нуля, а кожна зміна видна в історії.
 
@@ -61,9 +61,10 @@ ansible-playbook site.yml --limit scraper                  # застосува�
 | `base`                 | Оновлення й автоматичні оновлення безпеки, Docker теж (перезавантаження о 04:30 UTC), swap, параметри ядра, системний журнал (1 ГБ, 13 днів, файл на день) як єдиний лог, без rsyslog; посилений SSH (тунель лише до Grafana), без користувача `ubuntu` з образу, заборонені модулі ядра; `-e base_reboot_if_required=true` перезавантажує одразу, якщо потрібно |
 | `docker`               | Docker Engine і compose з офіційного репозиторію, ліміт логів контейнерів                                                                                                                                                                                                                                                                                        |
 | `coursehub_code`       | Окремий deploy key кожного сервера (лише читання, реєструється в GitHub через `gh`), ключі хоста GitHub з `api.github.com/meta`, код у `/opt/coursehub`                                                                                                                                                                                                          |
-| `coursehub_core`       | `.env` з Vault (адреса сайту — `coursehub_domain` з Vault або, без нього, зовнішня IP), `docker compose -f compose.prod.yaml up --wait`; база країн DB-IP для вибору мови; перенос на нову мажорну версію PostgreSQL лише з `-e coursehub_core_postgres_upgrade=true`; далі прибирає кеш збірок Docker понад межу (`coursehub_core_build_cache_limit`)           |
+| `coursehub_images`     | Образи, які CI зібрав із цього коду: рахує їхні назви, завантажує ті, яких на сервері ще немає; після запуску контейнерів прибирає кеш збірок і образи без контейнерів                                                                                                                                                                                           |
+| `coursehub_core`       | `.env` з Vault (адреса сайту — `coursehub_domain` з Vault або, без нього, зовнішня IP), `docker compose -f compose.prod.yaml up --wait`; база країн DB-IP для вибору мови; перенос на нову мажорну версію PostgreSQL лише з `-e coursehub_core_postgres_upgrade=true`                                                                                            |
 | `coursehub_monitoring` | Prometheus, Loki, Alloy і Grafana поруч із основним стеком (`docker compose -f compose.monitoring.yaml up`), сервіс systemd, що вимірює контейнери; окремий тег `monitoring`                                                                                                                                                                                     |
-| `coursehub_scraper`    | `.env` з адресою Redis основного сервера в приватній мережі; перед стартом питає ядро, чи не йде запуск скрапера, і тоді зупиняється (`-e coursehub_scraper_allow_running=true` — деплоїти все одно); `docker compose -f compose.scraper.yaml up`; далі прибирає кеш збірок Docker понад межу (`coursehub_scraper_build_cache_limit`)                            |
+| `coursehub_scraper`    | `.env` з адресою Redis основного сервера в приватній мережі; перед стартом питає ядро, чи не йде запуск скрапера, і тоді зупиняється (`-e coursehub_scraper_allow_running=true` — деплоїти все одно); `docker compose -f compose.scraper.yaml up`                                                                                                                |
 
 ```bash
 ansible-playbook site.yml --limit core --tags code,app           # лише код і застосунок
@@ -75,6 +76,16 @@ ansible-playbook jobs.yml --tags drop-old-postgres                # дані п�
 ```
 
 Разові дії винесено в `jobs.yml`: у ролі тег `app` вибрав би їх разом з усією роллю.
+
+### Образи
+
+CI на `main` збирає `api`, `scraper`, `web` і `elasticsearch` та кладе їх у закритий Artifact Registry (`tofu/images.tf`), деплой їх лише завантажує. Назва образу — хеш файлів, з яких його зібрано (`scripts/image-tags.sh`): та сама назва в CI і на сервері, нічого зайвого не збирається й не перезапускається.
+
+- **Закритий, бо** Next.js кладе в кожну збірку сайту власні ключі режиму попереднього перегляду: хто їх має, той може вимкнути кеш сторінок.
+- **Постійних ключів немає.** CI входить за токеном, який GitHub підписує для workflow `ci.yml` на `main` (Workload Identity Federation), і може лише додавати образи, не замінювати. Деплой бере на комп'ютері адміна перепустку на годину, лише на читання, і передає її серверу на час завантаження; у самих серверів прав у Google Cloud немає.
+- **Налаштування** (`tofu output images`): у Vault — `coursehub_images_registry` і `coursehub_images_reader`; у секретах репозиторію на GitHub — `IMAGES_REGISTRY`, `IMAGES_PROVIDER`, `IMAGES_WRITER` і `SITE_URL` (`https://<домен>`, вбудовується в образ `web`; має збігатися з `coursehub_domain`).
+- **Повернутися до старішої версії:** `ansible-playbook site.yml -e coursehub_version=<sha>`. Реєстр тримає п'ять останніх версій кожного образу, старші видаляє через тиждень.
+- **Без реєстру** (GitHub чи Google недоступні): `-e coursehub_images_registry=''` збирає образи на сервері.
 
 ### Grafana і логи
 

@@ -1,0 +1,25 @@
+# Run after the containers were replaced.
+
+# Nothing is built on a server that fetches its images. One that builds them collects layers:
+# four days of deploys took 13 GB of the 30 GB disk, and Elasticsearch stops writing to an index
+# on a disk that is 95% full. There the least recently used layers go first, so the cache of the
+# build that just ran stays and the next run of an unchanged checkout is still a cache hit.
+- name: Clean up the Docker build cache
+  ansible.builtin.command:
+    argv: >-
+      {{ ['docker', 'builder', 'prune', '--force']
+         + (['--all'] if coursehub_images_registry | length > 0
+            else ['--max-used-space', coursehub_images_build_cache_limit]) }}
+  become: false
+  register: coursehub_images_build_cache
+  # the output ends with the space freed: "Total: 0B" when there was nothing to remove
+  changed_when: coursehub_images_build_cache.stdout is not search('Total:\\s+0B')
+
+# Every deploy of new code and every update of a third-party image leaves the version before it
+# behind. Only images without a container go, so what runs, monitoring included, keeps its own;
+# an older version needed again comes from its registry.
+- name: Remove the images no container uses
+  ansible.builtin.command: docker image prune --all --force
+  become: false
+  register: coursehub_images_unused
+  changed_when: coursehub_images_unused.stdout is not search('Total reclaimed space:\\s+0B')
