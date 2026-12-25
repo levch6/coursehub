@@ -49,10 +49,11 @@ const CATALOG_FIELDS = {
   instructors: 'cardinality(c.instructors) > 0',
   institution: 'c.institution_id IS NOT NULL',
   image: 'c.image_url IS NOT NULL',
-  // a topic of ours other than the catch-all one
-  topic: `EXISTS (
-    SELECT 1 FROM course_categories cc JOIN categories t ON t.id = cc.category_id
-    WHERE cc.course_id = c.id AND t.slug <> 'other')`,
+  // a topic of ours other than the catch-all one; IN, not EXISTS: the list is read once
+  // for the whole catalog instead of once per course
+  topic: `c.id IN (
+    SELECT cc.course_id FROM course_categories cc JOIN categories t ON t.id = cc.category_id
+    WHERE t.slug <> 'other')`,
 } as const;
 type CatalogField = keyof typeof CATALOG_FIELDS;
 

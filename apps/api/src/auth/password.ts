@@ -1,11 +1,15 @@
-import bcrypt from 'bcryptjs';
+import { hash, verify } from '@node-rs/bcrypt';
 import { BCRYPT_COST } from './auth.constants.js';
 
+/*
+ * Native bcrypt: it works in Node's thread pool. The one in JavaScript took the only
+ * thread for half a second per password, and every other request waited for it.
+ */
 export const hashPassword = (password: string) =>
-  bcrypt.hash(password, BCRYPT_COST);
+  hash(password, { cost: BCRYPT_COST });
 
-export const verifyPassword = (password: string, hash: string) =>
-  bcrypt.compare(password, hash);
+export const verifyPassword = (password: string, stored: string) =>
+  verify(password, stored);
 
 let dummyHash: Promise<string> | undefined;
 
