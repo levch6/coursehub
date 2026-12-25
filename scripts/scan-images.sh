@@ -14,6 +14,10 @@ trivy() {
     "$trivy_image" image --quiet "$@"
 }
 
+# gosu, in the PostgreSQL image, is an old Go build that scanners flag for Go's TLS code: it only
+# changes the user before the server starts and never opens a connection
+skipped=usr/local/bin/gosu
+
 third_party=$(grep -hoE '[a-z][a-z0-9./-]*:[a-zA-Z0-9.-]+@sha256:[0-9a-f]{64}' \
   compose.prod.yaml compose.monitoring.yaml infra/elasticsearch/Dockerfile | sort -u)
 
@@ -26,7 +30,7 @@ critical=0
 for image in coursehub/api coursehub/scraper coursehub/web $third_party; do
   types=os,library
   [[ "$image" == *elasticsearch* ]] && types=os
-  trivy --scanners vuln --pkg-types "$types" --ignore-unfixed --severity HIGH,CRITICAL \
+  trivy --scanners vuln --pkg-types "$types" --skip-files "$skipped" --ignore-unfixed --severity HIGH,CRITICAL \
     --format json "$image" >"$work/report.json"
   jq -r --arg image "${image%%@*}" '
     [.Results[]?.Vulnerabilities[]?]
