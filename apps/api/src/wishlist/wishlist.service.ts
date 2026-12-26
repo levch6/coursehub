@@ -42,6 +42,7 @@ export class WishlistService {
       alertEnabled: item.alertEnabled,
       history: histories.get(item.courseId) ?? [],
       stale: item.course.isStale,
+      paused: !item.course.platform.cronExpr,
       lastSeenAt: item.course.lastSeenAt.toISOString(),
     }));
   }

@@ -30,7 +30,8 @@ export interface CommitResult {
   /**
    * Existing courses whose price came in another currency: a new price basis
    * (another region, as when Udemy is read from Ukraine instead of Poland), not
-   * a price change. Their history starts over and no price alert follows.
+   * a price change. The history shown starts over (`priceHistories`; the old
+   * snapshots stay) and no price alert follows.
    */
   rebased: number;
 }
@@ -179,9 +180,6 @@ export async function commitCourses(
   }
   // a new price basis: amounts in another currency are not comparable with the old ones
   for (const chunk of chunks(rebasedIds)) {
-    await manager.query('DELETE FROM course_prices WHERE course_id = ANY($1)', [
-      chunk,
-    ]);
     await manager.query(
       `DELETE FROM notifications WHERE type = 'price_drop' AND course_id = ANY($1)`,
       [chunk],

@@ -11,7 +11,7 @@ import type { LegalDocument } from './legal';
 export const BOT: Record<Locale, LegalDocument> = {
   uk: {
     title: 'CourseHubBot',
-    updated: 'Редакція від 29 листопада 2026 року',
+    updated: 'Редакція від 26 грудня 2026 року',
     summaryTitle: 'Коротко',
     summary: [
       'CourseHubBot збирає відкриті відомості про онлайн-курси (назви, описи, ціни, рейтинги) для каталогу CourseHub.',
@@ -56,7 +56,7 @@ export const BOT: Record<Locale, LegalDocument> = {
       {
         title: '4. Звідки він приходить',
         blocks: [
-          'З сервера CourseHub у Google Cloud (Варшава). Для платформ, ціни яких залежать від країни відвідувача, запити йдуть через українську адресу, щоб каталог показував ціни, які бачать відвідувачі з України.',
+          'З сервера CourseHub у Google Cloud (Варшава). Для окремих платформ запити можуть іти через українську адресу: зокрема там, де ціни залежать від країни відвідувача.',
         ],
       },
       {
@@ -74,7 +74,7 @@ export const BOT: Record<Locale, LegalDocument> = {
   },
   en: {
     title: 'CourseHubBot',
-    updated: 'Version of 29 November 2026',
+    updated: 'Version of 26 December 2026',
     summaryTitle: 'In short',
     summary: [
       'CourseHubBot collects public information about online courses (titles, descriptions, prices, ratings) for the CourseHub catalog.',
@@ -119,7 +119,7 @@ export const BOT: Record<Locale, LegalDocument> = {
       {
         title: '4. Where it comes from',
         blocks: [
-          'From the CourseHub server in Google Cloud (Warsaw). For platforms whose prices depend on the visitor’s country, requests go through a Ukrainian address, so that the catalog shows the prices visitors from Ukraine see.',
+          'From the CourseHub server in Google Cloud (Warsaw). For some platforms requests may go through a Ukrainian address, for example where prices depend on the visitor’s country.',
         ],
       },
       {

@@ -90,6 +90,27 @@ describe('deals for the home page (PostgreSQL)', () => {
     );
   });
 
+  it('does not take the price of another region for a drop', async () => {
+    const prices = ds.getRepository(CoursePrice);
+    const point = (priceUah: number, currency: string, at: Date) =>
+      prices.save({
+        courseId: ids.plain,
+        priceUah,
+        priceOriginal: priceUah,
+        currency,
+        capturedAt: at,
+      });
+    const dropped = async () =>
+      (await catalog.deals(4)).drops.map((d) => d.course.id);
+    await point(900, 'USD', daysAgo(5));
+    await point(400, 'PLN', daysAgo(3));
+    expect(await dropped()).toEqual([ids.dropped]);
+    // a later drop in the same currency is one
+    await point(300, 'PLN', daysAgo(1));
+    expect(await dropped()).toEqual([ids.dropped, ids.plain]);
+    await prices.delete({ courseId: ids.plain });
+  });
+
   it('lists the platform discounts apart from the drops', async () => {
     const { discounts } = await catalog.deals(4);
     expect(discounts.map((c) => c.id)).toEqual([ids.discounted]);

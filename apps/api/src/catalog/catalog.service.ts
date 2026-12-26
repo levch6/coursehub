@@ -232,11 +232,13 @@ export class CatalogService {
       dropped_at: Date;
     }> = await this.courses.query(
       `WITH ranked AS (
-         SELECT cp.course_id, cp.price_uah, cp.captured_at, cp.simulated,
-                LAG(cp.price_uah) OVER (PARTITION BY cp.course_id ORDER BY cp.captured_at) AS previous
+         SELECT cp.course_id, cp.price_uah, cp.currency, cp.captured_at, cp.simulated,
+                LAG(cp.price_uah) OVER by_time AS previous,
+                LAG(cp.currency) OVER by_time AS previous_currency
          FROM course_prices cp
+         WINDOW by_time AS (PARTITION BY cp.course_id ORDER BY cp.captured_at)
        ), latest AS (
-         SELECT DISTINCT ON (course_id) course_id, price_uah, previous, captured_at, simulated
+         SELECT DISTINCT ON (course_id) *
          FROM ranked
          ORDER BY course_id, captured_at DESC
        )
@@ -246,6 +248,8 @@ export class CatalogService {
        JOIN platforms p ON p.id = c.platform_id AND p.is_active
        -- a simulated drop (the admin's control example) is not a deal
        WHERE l.previous > 0 AND l.price_uah < l.previous AND NOT l.simulated
+         -- nor is the price of another region
+         AND (l.currency = l.previous_currency) IS NOT FALSE
          AND l.captured_at > now() - make_interval(days => $1)
        ORDER BY (l.previous - l.price_uah) / l.previous DESC, l.captured_at DESC
        LIMIT $2`,

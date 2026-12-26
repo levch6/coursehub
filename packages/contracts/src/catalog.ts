@@ -107,6 +107,11 @@ export interface CourseInfo extends CourseCard {
    * N courses): hidden from the catalog, its data and price are not updated.
    */
   stale: boolean;
+  /**
+   * Its platform has no schedule now: the course stays in the catalog with the
+   * price and terms of `lastSeenAt`, and no price alert can follow.
+   */
+  paused: boolean;
 }
 
 export interface CourseDetail extends CourseInfo {

@@ -45,6 +45,7 @@ export function toComparedCourse(course: Course): ComparedCourse {
     sourceCategories: course.sourceCategories,
     lastSeenAt: course.lastSeenAt.toISOString(),
     stale: course.isStale,
+    paused: !course.platform.cronExpr,
   };
 }
 

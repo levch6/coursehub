@@ -26,7 +26,8 @@ vault_smtp_user: ''
 vault_smtp_pass: ''
 # Outbound proxies of the scraper node, by platform code (an owner decision per source);
 # percent-encode special characters of the password. A platform listed in PROXIED_SOURCES
-# (apps/scraper/src/adapters/live-adapters.ts) is never read directly without its proxy.
+# (apps/scraper/src/adapters/live-adapters.ts) is never read directly without its proxy, unless
+# coursehub_scraper_direct (roles/coursehub_scraper/defaults) names it.
 vault_scraper_proxies:
   prometheus: 'http://user:change-me@203.0.113.10:8080'
   udemy: 'http://user:change-me@203.0.113.10:8080'

@@ -35,6 +35,8 @@ export interface WishlistEntry {
   history: PricePoint[];
   /** The course is stale (see CourseInfo.stale): its price is not followed any more. */
   stale: boolean;
+  /** The platform is not read now (see CourseInfo.paused). */
+  paused: boolean;
   /** ISO 8601: when a sync last saw the course. */
   lastSeenAt: string;
 }
