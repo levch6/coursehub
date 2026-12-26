@@ -1,10 +1,22 @@
-# Pinned collections: ansible-galaxy collection install -r requirements.yml -p .collections
+# Pinned collections, from their repositories on GitHub: an outage of galaxy.ansible.com then stops
+# neither CI nor a new machine. A commit cannot be moved, unlike a tag; the comment names its version.
+#   ansible-galaxy collection install -r requirements.yml -p .collections --no-deps
+# `--no-deps`: looking dependencies up asks Galaxy, so what a collection needs is listed here too.
+# A new version: git ls-remote https://github.com/ansible-collections/<name>.git "refs/tags/<version>^{}"
 collections:
-  - name: ansible.posix
-    version: 2.2.2
-  - name: community.crypto
-    version: 3.5.1
-  - name: community.docker
-    version: 5.4.0
-  - name: community.general
-    version: 14.0.1
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: e98d9a0756458be1ac710988498000973889075c # 2.2.2
+  - name: https://github.com/ansible-collections/community.crypto.git
+    type: git
+    version: 6a39540b661690a8a986499045fbe9ffab29ad21 # 3.5.1
+  - name: https://github.com/ansible-collections/community.docker.git
+    type: git
+    version: 6be1a09bebd60cb5d07e4f4753b2f393e44fe0e2 # 5.4.0
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: bfe334c57c3962b6660bfdad1b589cc04223e58a # 14.0.1
+  # needed by community.docker
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: 5f70dd8678885157cb186e8b64382a30cab3e12f # 1.1.5

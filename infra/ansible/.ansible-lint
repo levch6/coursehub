@@ -1,4 +1,6 @@
 profile: production
+# it would install the collections itself, from Galaxy when a dependency is missing
+offline: true
 exclude_paths:
   - .collections/
   - secrets/

@@ -49,7 +49,7 @@ gcloud storage buckets update gs://<bucket> --versioning
 
 ```bash
 cd infra/ansible
-ansible-galaxy collection install -r requirements.yml -p .collections
+ansible-galaxy collection install -r requirements.yml -p .collections --no-deps
 ansible-playbook site.yml --limit scraper --check --diff   # що зміниться, без змін
 ansible-playbook site.yml --limit scraper                  # застосувати
 ```
