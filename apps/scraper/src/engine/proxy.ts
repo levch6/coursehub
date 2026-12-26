@@ -5,6 +5,13 @@ export const proxyVariable = (platform: string): string =>
   `SCRAPER_PROXY_${platform.toUpperCase().replace(/-/g, '_')}`;
 
 /**
+ * The value of that variable that says to read the platform directly for now:
+ * its owner chose the prices of the server's region over none. An empty
+ * variable never means this, so a lost setting cannot change the prices.
+ */
+export const DIRECT = 'direct';
+
+/**
  * `fetch` through an HTTP(S) proxy, for a source that refuses the scraper's
  * datacenter IP (an owner's decision per source). The credentials travel in
  * the Proxy-Authorization header; the proxy address the agent knows has none,

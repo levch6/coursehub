@@ -25,6 +25,7 @@ import { getLocale } from '@/i18n/server';
 import { getCourse, getPriceHistory } from '@/lib/api';
 import { courseJsonLd, jsonLdScript } from '@/lib/course-json-ld';
 import { formatter } from '@/lib/format';
+import { pricedForPoland } from '@/lib/price';
 import { getViewer } from '@/lib/session';
 import { languageAlternates, openGraph, snippet } from '@/lib/seo';
 
@@ -390,7 +391,7 @@ async function History({
               {t.unchangedAfter(f.date(point.capturedAt))}
             </>
           )}{' '}
-          {t.nextPoint}
+          {!course.paused && t.nextPoint}
         </p>
       ) : (
         <>
@@ -417,6 +418,14 @@ function Sidebar({
 }) {
   const f = formatter(locale);
   const saved = viewer.savedIds.has(course.id);
+  const platform = platformName(course.platform, locale);
+  // what the visitor should know before trusting the amount above
+  const notes = [
+    course.paused &&
+      !course.stale &&
+      t.course.paused(platform, f.date(course.lastSeenAt)),
+    pricedForPoland(course) && t.course.pricedForPoland(platform),
+  ].filter((note) => note !== false);
   const facts: Array<[string, string | false | null | undefined]> = [
     [t.course.facts.access, t.access[course.accessType]],
     [
@@ -470,13 +479,20 @@ function Sidebar({
             )}
           {t.course.updated(f.shortDateTime(course.lastSeenAt))}
         </p>
+        {/* a stale course says the same, and more, under its title */}
+        {notes.map((note) => (
+          <p key={note} className="mt-3 flex gap-2 text-sm">
+            <AlertIcon size={18} className="mt-px shrink-0" />
+            {note}
+          </p>
+        ))}
         <a
           href={course.url}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-5 flex h-12 items-center justify-center gap-2 rounded-xl bg-foreground px-4 font-medium text-background transition-[background-color,transform] hover:bg-primary-hover active:scale-[0.98]"
         >
-          {t.course.goTo(platformName(course.platform, locale))}
+          {t.course.goTo(platform)}
           <ExternalIcon size={18} />
           <span className="sr-only">{t.course.newTab}</span>
         </a>
@@ -490,7 +506,9 @@ function Sidebar({
           />
           <CompareToggle courseId={course.id} variant="full" />
         </div>
-        <p className="mt-2.5 text-[0.8125rem] text-dim">{t.course.saveHint}</p>
+        <p className="mt-2.5 text-[0.8125rem] text-dim">
+          {course.paused ? t.course.pausedSaveHint : t.course.saveHint}
+        </p>
         <dl className="mt-5 divide-y divide-line border-t border-line text-sm">
           {facts
             .filter(([, value]) => value)

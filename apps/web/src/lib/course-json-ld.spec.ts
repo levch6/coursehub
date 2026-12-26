@@ -30,6 +30,7 @@ const course: CourseDetail = {
   sourceCategories: ['Python'],
   lastSeenAt: '2026-11-24T00:00:00.000Z',
   stale: false,
+  paused: false,
   categories: [],
   similar: [],
   alsoOn: [],

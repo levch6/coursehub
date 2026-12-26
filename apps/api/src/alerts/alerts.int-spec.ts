@@ -2,6 +2,7 @@ import type { RawCourse } from '@coursehub/contracts';
 import type { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 import { commitCourses } from '../catalog/catalog-writer.js';
+import { priceHistories } from '../catalog/price-history.js';
 import { CoursePrice } from '../catalog/entities/course-price.entity.js';
 import { simulatePriceDrop } from '../catalog/price-simulation.js';
 import { Course } from '../catalog/entities/course.entity.js';
@@ -181,7 +182,7 @@ describe('price alerts (PostgreSQL)', () => {
     ]);
   });
 
-  it('takes a price in another currency as a new basis: no alert, history restarts, the next drop counts', async () => {
+  it('takes a price in another currency as a new basis: no alert, the history shown restarts, the next drop counts', async () => {
     await subscribe('olena@example.com', 'instant');
     await alerts.checkPriceDrops(await sync(700));
     expect(sent).toHaveLength(1);
@@ -203,10 +204,11 @@ describe('price alerts (PostgreSQL)', () => {
       );
     const rebase = await inDollars(20); // 900 ₴, below the saved 1 000 ₴
     expect(rebase).toMatchObject({ rebased: 1, priceChangedIds: [] });
-    const history = await ds.getRepository(CoursePrice).findBy({ courseId });
-    expect(history.map((p) => [p.priceUah, p.currency])).toEqual([
-      [900, 'USD'],
-    ]);
+    const shown = async () =>
+      (await priceHistories(ds, [courseId]))
+        .get(courseId)!
+        .map((p) => [p.priceUah, p.currency]);
+    expect(await shown()).toEqual([[900, 'USD']]);
     const item = await ds
       .getRepository(WishlistItem)
       .findOneByOrFail({ courseId });
@@ -218,6 +220,14 @@ describe('price alerts (PostgreSQL)', () => {
     ).toBe(1);
     expect(sent).toHaveLength(2);
     expect(sent[1]!.text.replace(/\s/g, ' ')).toContain('900 ₴ → 810 ₴');
+
+    // nothing of the first currency was lost: it returns with its prices
+    await sync(950);
+    expect(await shown()).toEqual([
+      [1000, 'UAH'],
+      [700, 'UAH'],
+      [950, 'UAH'],
+    ]);
   });
 
   it('refuses to simulate a drop for a free course', async () => {

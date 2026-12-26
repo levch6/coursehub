@@ -275,6 +275,12 @@ export const en: Messages = {
     newTab: '(opens in a new tab)',
     saveHint: 'Save the course and we will email you when it gets cheaper.',
     updated: (date) => `checked ${date}`,
+    paused: (platform, date) =>
+      `Price and terms as of ${date}: updates from ${platform} are paused. See the platform's site for the current ones.`,
+    pausedSaveHint:
+      'You can save the course, but there will be no emails about its price while updates are paused.',
+    pricedForPoland: (platform) =>
+      `This is the price for Poland: ${platform} may show visitors from Ukraine another one.`,
   },
   chart: {
     noData: 'No price data yet.',
@@ -292,6 +298,8 @@ export const en: Messages = {
     onPlatform: 'On the platform',
     discount: 'Discount',
     was: (amount) => `was ${amount}`,
+    checked: 'Checked',
+    forPoland: (money) => `${money} (price for Poland)`,
     lede: 'The best value in each row is marked. Length is shown but never ranked: longer is not better.',
     title: 'Compare courses',
     price: 'Price',
@@ -339,6 +347,8 @@ export const en: Messages = {
     basePrice: (amount) => `, price then ${amount}`,
     stale: (date) =>
       `This course is not followed now (the sync last saw it ${date}): the price may be out of date, and there will be no alerts about it.`,
+    paused: (date) =>
+      `Price as of ${date}: updates from this platform are paused, so there will be no alerts about it for now.`,
   },
   categories: {
     title: 'Course topics',

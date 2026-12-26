@@ -2,6 +2,11 @@ coursehub_scraper_batch_size: 50
 # fixture: replay the saved demo data; live: platforms with a live adapter go to the network
 coursehub_scraper_mode: live
 
+# Platforms with a proxy in the vault that are read directly for now, without it: their prices
+# are those of the server's region. Empty the list to go back to the proxy.
+coursehub_scraper_direct:
+  - udemy
+
 # A deploy waits while a scrape is running (a restart kills it and the core fails that run);
 # -e coursehub_scraper_allow_running=true deploys anyway.
 coursehub_scraper_allow_running: false

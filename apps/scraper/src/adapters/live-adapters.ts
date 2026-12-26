@@ -49,7 +49,9 @@ export type WhenProxyDown =
 /**
  * Sources read through their own proxy (`SCRAPER_PROXY_<CODE>`, owner decisions):
  * the address that proves the proxy works, and the fallback when it does not.
- * A proxied source without an entry stops, like `stop`.
+ * A proxied source without an entry stops, like `stop`. While a source has no
+ * proxy at all, `SCRAPER_PROXY_<CODE>=direct` reads it from the server's own
+ * address (prices of that region), and its fallback is not used.
  */
 export const PROXIED_SOURCES: Record<
   string,

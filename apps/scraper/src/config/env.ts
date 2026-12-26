@@ -1,3 +1,5 @@
+import { DIRECT } from '../engine/proxy.js';
+
 /**
  * Loads `.env` from the app directory, then from the monorepo root.
  * Variables already present in the environment win, then the first file.
@@ -48,11 +50,11 @@ export function validateEnv(
   }
   for (const [key, value] of Object.entries(config)) {
     // the message names the variable, never its value: it holds a password
-    if (key.startsWith('SCRAPER_PROXY_') && value) {
+    if (key.startsWith('SCRAPER_PROXY_') && value && value !== DIRECT) {
       const url = URL.canParse(text(value)) ? new URL(text(value)) : null;
       if (!url || !['http:', 'https:'].includes(url.protocol)) {
         throw new Error(
-          `${key} must be an http(s) proxy URL: percent-encode special characters in the password`,
+          `${key} must be an http(s) proxy URL or "${DIRECT}": percent-encode special characters in the password`,
         );
       }
     }

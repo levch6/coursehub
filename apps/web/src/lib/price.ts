@@ -64,6 +64,13 @@ export function priceView(
   };
 }
 
+/**
+ * A platform with regional prices, read from the scraper's server in Warsaw,
+ * answers in złoty: the price is Poland's, not the visitor's.
+ */
+export const pricedForPoland = (course: { currency: string | null }): boolean =>
+  course.currency === 'PLN';
+
 /** Free counts as 0 ₴ when prices are compared; an unknown price takes no part. */
 export function comparablePrice(course: PriceFields): number | null {
   if (course.accessType === 'free' || course.accessType === 'free_audit')

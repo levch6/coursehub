@@ -135,10 +135,10 @@ async function Wishlist({ locale }: { locale: Locale }) {
             <p className="mt-1">
               <PriceChange entry={entry} locale={locale} />
             </p>
-            {entry.stale && (
+            {(entry.stale || entry.paused) && (
               <p className="mt-2 flex gap-2 text-sm">
                 <AlertIcon size={18} className="shrink-0" />
-                {t.stale(f.date(entry.lastSeenAt))}
+                {(entry.stale ? t.stale : t.paused)(f.date(entry.lastSeenAt))}
               </p>
             )}
             {entry.history.length > 1 && (

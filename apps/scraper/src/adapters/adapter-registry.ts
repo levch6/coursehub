@@ -5,7 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import type { ScraperMode } from '../config/env.js';
 import { HttpClient } from '../engine/http-client.js';
 import { USER_AGENT } from '../engine/http-client.js';
-import { proxyAlive, proxyVariable } from '../engine/proxy.js';
+import { DIRECT, proxyAlive, proxyVariable } from '../engine/proxy.js';
 import { RawArchive } from '../engine/raw-archive.js';
 import { FixtureAdapter } from './fixture.adapter.js';
 import {
@@ -68,12 +68,18 @@ export class AdapterRegistry {
         : undefined;
       // a platform that refuses datacenter IPs, or prices by region, may have
       // its own proxy (owner's decision); a dead proxy is checked before the run
-      let proxy = this.config.get<string>(proxyVariable(platform)) || undefined;
+      const setting = this.config.get<string>(proxyVariable(platform));
+      const direct = setting === DIRECT;
+      let proxy = direct ? undefined : setting || undefined;
       let proxyDown: WhenProxyDown | undefined;
       const source = PROXIED_SOURCES[platform];
-      if (source && !proxy) {
+      if (source && direct) {
+        this.logger.log(
+          `${platform} is read directly: its prices are for the server's region`,
+        );
+      } else if (source && !proxy) {
         // a variable lost from the settings is no licence to read it directly:
-        // regional prices in another currency would reset every price history
+        // regional prices in another currency would start every history over
         this.logger.warn(
           `${proxyVariable(platform)} is not set: ${platform} is read only through its proxy`,
         );

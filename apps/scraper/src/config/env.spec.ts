@@ -9,6 +9,7 @@ describe('validateEnv', () => {
         ...base,
         SCRAPER_PROXY_PROMETHEUS: 'http://user:p%40ss@203.0.113.10:8080',
         SCRAPER_PROXY_EDX: '',
+        SCRAPER_PROXY_UDEMY: 'direct',
       }),
     ).not.toThrow();
   });

@@ -2,7 +2,21 @@ import type { PricePoint } from '@coursehub/contracts';
 import { In, type DataSource } from 'typeorm';
 import { CoursePrice } from './entities/course-price.entity.js';
 
-/** Snapshots of several courses at once, oldest first, grouped by course. */
+/**
+ * The snapshots comparable with today's price: those in the currency the
+ * course is priced in now, and those without one (free, price not shown). A
+ * platform read from another region answers in another currency; those
+ * snapshots stay in the database and return with their currency.
+ */
+function inCurrentCurrency(points: PricePoint[]): PricePoint[] {
+  const current = points.findLast((p) => p.currency !== null)?.currency;
+  return points.filter((p) => p.currency === null || p.currency === current);
+}
+
+/**
+ * Snapshots of several courses at once, in the currency each is priced in now,
+ * oldest first, grouped by course.
+ */
 export async function priceHistories(
   dataSource: DataSource,
   courseIds: number[],
@@ -24,5 +38,7 @@ export async function priceHistories(
       ...(row.simulated && { simulated: true }),
     });
   }
+  for (const [id, points] of histories)
+    histories.set(id, inCurrentCurrency(points));
   return histories;
 }

@@ -21,7 +21,7 @@ import { messages } from '@/i18n/messages';
 import { getLocale } from '@/i18n/server';
 import { getCompared } from '@/lib/api';
 import { formatter } from '@/lib/format';
-import { comparablePrice, priceView } from '@/lib/price';
+import { comparablePrice, pricedForPoland, priceView } from '@/lib/price';
 import type { SearchParams } from '@/lib/search-params';
 import { NOINDEX } from '@/lib/seo';
 
@@ -109,10 +109,12 @@ function rowsFor(locale: Locale): Row[] {
     // the price before conversion: the proof behind the hryvnias above
     {
       label: t.onPlatform,
-      text: (x) =>
-        x.priceOriginal !== null && x.currency && x.currency !== 'UAH'
-          ? f.money(x.priceOriginal, x.currency)
-          : null,
+      text: (x) => {
+        if (x.priceOriginal === null || !x.currency || x.currency === 'UAH')
+          return null;
+        const money = f.money(x.priceOriginal, x.currency);
+        return pricedForPoland(x) ? t.forPoland(money) : money;
+      },
     },
     {
       label: t.discount,
@@ -169,6 +171,8 @@ function rowsFor(locale: Locale): Row[] {
             : null,
     },
     { label: c.facts.institution, text: (x) => x.institution?.name ?? null },
+    // platforms are not all read every night: how old each price is
+    { label: t.checked, text: (x) => f.date(x.lastSeenAt) },
   ];
 }
 
