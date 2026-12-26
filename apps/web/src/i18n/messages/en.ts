@@ -280,7 +280,7 @@ export const en: Messages = {
     pausedSaveHint:
       'You can save the course, but there will be no emails about its price while updates are paused.',
     pricedForPoland: (platform) =>
-      `This is the price for Poland: ${platform} may show visitors from Ukraine another one.`,
+      `This is the price for Poland: ${platform} usually shows visitors from Ukraine a higher one.`,
   },
   chart: {
     noData: 'No price data yet.',
