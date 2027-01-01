@@ -41,7 +41,7 @@
     "demo:prune": "pnpm --filter @coursehub/api run demo:prune"
   },
   "devDependencies": {
-    "knip": "^6.56.2",
+    "knip": "^6.58.0",
     "prettier": "^3.10.3"
   }
 }
